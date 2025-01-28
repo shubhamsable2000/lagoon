@@ -38,7 +38,7 @@ const Chat = () => {
       setUserInfo(parsedUserInfo);
       setMessages([
         {
-          text: `Hello ${parsedUserInfo.name}! I'm Tarj, your legal assistant. How can I help you with your immigration questions today?`,
+          text: `Hey ${parsedUserInfo.name}! I am Tarj, your personal legal assistant. How can I help you?`,
           isUser: false,
         },
       ]);
