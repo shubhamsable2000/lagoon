@@ -2,10 +2,25 @@ import { UserForm } from "@/components/UserForm";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useEffect } from "react";
 
 const Onboarding = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  const checkSession = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      const storedUserInfo = localStorage.getItem("userInfo");
+      if (storedUserInfo) {
+        navigate("/chat");
+      }
+    }
+  };
 
   const handleSubmit = async (userInfo: {
     name: string;
@@ -47,8 +62,12 @@ const Onboarding = () => {
         title: "Success!",
         description: "Your account has been created. Redirecting to chat...",
       });
+
+      // Add a small delay to ensure localStorage is set before navigation
+      setTimeout(() => {
+        navigate("/chat");
+      }, 500);
       
-      navigate("/chat");
     } catch (error) {
       console.error("Error creating user:", error);
       toast({
