@@ -4,16 +4,21 @@ import { ChatInput } from "@/components/ChatInput";
 import { Bot, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface Message {
   text: string;
   isUser: boolean;
+  sources?: { title: string; url: string }[];
 }
 
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { toast } = useToast();
 
   useEffect(() => {
     const storedUserInfo = localStorage.getItem("userInfo");
@@ -29,20 +34,67 @@ const Chat = () => {
         isUser: false,
       },
     ]);
+
+    // Load chat history
+    loadChatHistory(parsedUserInfo.id);
   }, [navigate]);
 
+  const loadChatHistory = async (userId: string) => {
+    try {
+      const { data: messages, error } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      if (messages) {
+        setMessages(messages.map(msg => ({
+          text: msg.message,
+          isUser: msg.is_user_message,
+          sources: msg.sources,
+        })));
+      }
+    } catch (error) {
+      console.error('Error loading chat history:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load chat history",
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleSendMessage = async (message: string) => {
-    setMessages((prev) => [...prev, { text: message, isUser: true }]);
-    // Simulate AI response - Replace with actual API integration
-    setTimeout(() => {
-      setMessages((prev) => [
+    if (!userInfo) return;
+
+    setIsLoading(true);
+    setMessages(prev => [...prev, { text: message, isUser: true }]);
+
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { message, userProfile: userInfo },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+
+      setMessages(prev => [
         ...prev,
-        {
-          text: "I understand your question. Let me help you with that based on your visa status and country of origin...",
-          isUser: false,
-        },
+        { text: answer, isUser: false, sources },
       ]);
-    }, 1000);
+    } catch (error) {
+      console.error('Error sending message:', error);
+      toast({
+        title: "Error",
+        description: "Failed to get response from assistant",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -71,11 +123,16 @@ const Chat = () => {
       <div className="flex-1 flex flex-col">
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((message, index) => (
-            <ChatMessage key={index} message={message.text} isUser={message.isUser} />
+            <ChatMessage 
+              key={index} 
+              message={message.text} 
+              isUser={message.isUser}
+              sources={message.sources}
+            />
           ))}
         </div>
         <div className="border-t border-gray-800 p-4">
-          <ChatInput onSendMessage={handleSendMessage} />
+          <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
         </div>
       </div>
     </div>
