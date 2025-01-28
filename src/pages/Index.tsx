@@ -1,102 +1,70 @@
-import { useState } from "react";
-import { UserForm } from "@/components/UserForm";
-import { ChatMessage } from "@/components/ChatMessage";
-import { ChatInput } from "@/components/ChatInput";
-import { useToast } from "@/components/ui/use-toast";
-
-interface Message {
-  text: string;
-  isUser: boolean;
-}
-
-interface UserInfo {
-  name: string;
-  email: string;
-  visaStatus: string;
-  countryOfOrigin: string;
-  occupation: string;
-}
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
 
 const Index = () => {
-  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
-
-  const handleUserSubmit = (info: UserInfo) => {
-    setUserInfo(info);
-    setMessages([
-      {
-        text: `Hello ${info.name}! I'm your immigration legal assistant. How can I help you today?`,
-        isUser: false,
-      },
-    ]);
-  };
-
-  const handleSendMessage = async (message: string) => {
-    try {
-      setIsLoading(true);
-      setMessages((prev) => [...prev, { text: message, isUser: true }]);
-
-      // Simulate AI response - Replace with actual API call
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          {
-            text: "I understand your question. Based on your visa status and country of origin, here's what you need to know...",
-            isUser: false,
-          },
-        ]);
-        setIsLoading(false);
-      }, 1000);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to get response. Please try again.",
-        variant: "destructive",
-      });
-      setIsLoading(false);
-    }
-  };
-
-  if (!userInfo) {
-    return (
-      <div className="min-h-screen bg-chat-background text-chat-foreground p-6">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-3xl font-bold text-center mb-8 text-chat-primary">
-            Lagoon Immigration Assistant
-          </h1>
-          <p className="text-center mb-8 text-lg">
-            Please provide your details to get started with personalized immigration
-            assistance.
-          </p>
-          <UserForm onSubmit={handleUserSubmit} />
-        </div>
-      </div>
-    );
-  }
+  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-chat-background text-chat-foreground">
-      <div className="max-w-4xl mx-auto p-6 flex flex-col h-screen">
-        <div className="flex-1 overflow-y-auto space-y-4 mb-4">
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={index}
-              message={message.text}
-              isUser={message.isUser}
-            />
-          ))}
-          {isLoading && (
-            <div className="flex gap-2 items-center text-chat-primary">
-              <div className="w-2 h-2 bg-chat-primary rounded-full animate-typing"></div>
-              <div className="w-2 h-2 bg-chat-primary rounded-full animate-typing [animation-delay:0.2s]"></div>
-              <div className="w-2 h-2 bg-chat-primary rounded-full animate-typing [animation-delay:0.4s]"></div>
-            </div>
-          )}
+    <div className="min-h-screen bg-chat-background text-chat-foreground flex flex-col">
+      {/* Header */}
+      <header className="border-b border-gray-800">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="text-2xl font-bold text-chat-primary">Lagoon Legal</div>
+            <nav className="hidden md:flex space-x-8">
+              <a href="#features" className="hover:text-chat-primary transition-colors">Features</a>
+              <a href="#about" className="hover:text-chat-primary transition-colors">About</a>
+              <a href="#contact" className="hover:text-chat-primary transition-colors">Contact</a>
+            </nav>
+          </div>
         </div>
-        <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
-      </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="flex-1">
+        <div className="container mx-auto px-4 py-20">
+          <div className="max-w-3xl mx-auto text-center">
+            <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
+              Your AI Immigration Legal Assistant
+            </h1>
+            <p className="text-xl mb-8 text-gray-400">
+              Get instant, personalized immigration guidance powered by advanced AI technology.
+              Navigate your legal journey with confidence.
+            </p>
+            <Button 
+              onClick={() => navigate("/onboarding")}
+              className="bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg"
+            >
+              Get Started
+            </Button>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-gray-800">
+        <div className="container mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-chat-primary">About Lagoon</h3>
+              <p className="text-gray-400">
+                Empowering immigrants with AI-powered legal assistance.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-chat-primary">Contact</h3>
+              <p className="text-gray-400">support@lagoon-legal.com</p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-chat-primary">Legal</h3>
+              <ul className="space-y-2 text-gray-400">
+                <li>Privacy Policy</li>
+                <li>Terms of Service</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
