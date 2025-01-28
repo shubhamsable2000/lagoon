@@ -21,6 +21,17 @@ const Chat = () => {
   const { toast } = useToast();
 
   useEffect(() => {
+    checkSession();
+  }, [navigate]);
+
+  const checkSession = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (!session) {
+      navigate("/onboarding");
+      return;
+    }
+
     const storedUserInfo = localStorage.getItem("userInfo");
     if (!storedUserInfo) {
       navigate("/onboarding");
@@ -36,14 +47,12 @@ const Chat = () => {
       }
 
       setUserInfo(parsedUserInfo);
-      
-      // Load chat history
       loadChatHistory(parsedUserInfo.id);
     } catch (error) {
       console.error("Error parsing user info:", error);
       navigate("/onboarding");
     }
-  }, [navigate]);
+  };
 
   const loadChatHistory = async (userId: string) => {
     if (!userId) {
@@ -83,6 +92,18 @@ const Chat = () => {
   };
 
   const handleSendMessage = async (message: string) => {
+    // Verify session before sending message
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
+
     if (!userInfo || !userInfo.id) {
       toast({
         title: "Error",
