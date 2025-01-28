@@ -26,19 +26,36 @@ const Chat = () => {
       navigate("/onboarding");
       return;
     }
-    const parsedUserInfo = JSON.parse(storedUserInfo);
-    setUserInfo(parsedUserInfo);
-    setMessages([
-      {
-        text: `Hello ${parsedUserInfo.name}! I'm Tarj, your legal assistant. How can I help you with your immigration questions today?`,
-        isUser: false,
-      },
-    ]);
+    
+    try {
+      const parsedUserInfo = JSON.parse(storedUserInfo);
+      if (!parsedUserInfo || !parsedUserInfo.id) {
+        console.error("Invalid user info:", parsedUserInfo);
+        navigate("/onboarding");
+        return;
+      }
 
-    loadChatHistory(parsedUserInfo.id);
+      setUserInfo(parsedUserInfo);
+      setMessages([
+        {
+          text: `Hello ${parsedUserInfo.name}! I'm Tarj, your legal assistant. How can I help you with your immigration questions today?`,
+          isUser: false,
+        },
+      ]);
+
+      loadChatHistory(parsedUserInfo.id);
+    } catch (error) {
+      console.error("Error parsing user info:", error);
+      navigate("/onboarding");
+    }
   }, [navigate]);
 
   const loadChatHistory = async (userId: string) => {
+    if (!userId) {
+      console.error("No user ID provided to loadChatHistory");
+      return;
+    }
+
     try {
       const { data: messages, error } = await supabase
         .from('chat_messages')
@@ -66,7 +83,15 @@ const Chat = () => {
   };
 
   const handleSendMessage = async (message: string) => {
-    if (!userInfo) return;
+    if (!userInfo || !userInfo.id) {
+      toast({
+        title: "Error",
+        description: "User information is missing. Please try logging in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
 
     setIsLoading(true);
     setMessages(prev => [...prev, { text: message, isUser: true }]);
