@@ -35,7 +35,6 @@ const Chat = () => {
       },
     ]);
 
-    // Load chat history
     loadChatHistory(parsedUserInfo.id);
   }, [navigate]);
 
@@ -72,6 +71,12 @@ const Chat = () => {
     setIsLoading(true);
     setMessages(prev => [...prev, { text: message, isUser: true }]);
 
+    // Add loading message
+    setMessages(prev => [...prev, { 
+      text: "Tarj is searching through legal documents and websites to provide you with accurate information...", 
+      isUser: false 
+    }]);
+
     try {
       const response = await supabase.functions.invoke('chat', {
         body: { message, userProfile: userInfo },
@@ -81,6 +86,8 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
 
+      // Remove loading message and add the actual response
+      setMessages(prev => prev.slice(0, -1));
       setMessages(prev => [
         ...prev,
         { text: answer, isUser: false, sources },
@@ -102,6 +109,8 @@ const Chat = () => {
       ]);
     } catch (error) {
       console.error('Error sending message:', error);
+      // Remove loading message
+      setMessages(prev => prev.slice(0, -1));
       toast({
         title: "Error",
         description: "Failed to get response from assistant",

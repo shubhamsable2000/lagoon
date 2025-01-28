@@ -8,7 +8,6 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -16,7 +15,7 @@ serve(async (req) => {
   try {
     const { message, userProfile } = await req.json();
 
-    // Initialize OpenAI API call to understand the user's question
+    // Get detailed answer from OpenAI
     const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -43,7 +42,7 @@ serve(async (req) => {
     const openAIData = await openAIResponse.json();
     const interpretedQuestion = openAIData.choices[0].message.content;
 
-    // Use Perplexity to search for relevant information
+    // Use Perplexity to search for relevant information and get sources
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -60,7 +59,7 @@ serve(async (req) => {
               - Country of Origin: ${userProfile.countryOfOrigin}
               - Occupation: ${userProfile.occupation}
               
-              Provide accurate, relevant information with sources.`
+              Provide a clear 3-5 sentence summary of the key points, followed by a "Details:" section with more comprehensive information. Make sure the summary is easy to understand for non-experts.`
           },
           {
             role: 'user',
@@ -75,26 +74,6 @@ serve(async (req) => {
 
     const perplexityData = await perplexityResponse.json();
     
-    // Store the message in the database
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    await supabase.from('chat_messages').insert([
-      {
-        user_id: userProfile.id,
-        message: message,
-        is_user_message: true,
-      },
-      {
-        user_id: userProfile.id,
-        message: perplexityData.choices[0].message.content,
-        is_user_message: false,
-        sources: perplexityData.choices[0].message.sources || null,
-      }
-    ]);
-
     return new Response(
       JSON.stringify({
         answer: perplexityData.choices[0].message.content,
