@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 
 interface UserFormProps {
   onSubmit: (userInfo: {
     name: string;
     email: string;
+    password: string;
     visaStatus: string;
     countryOfOrigin: string;
     occupation: string;
@@ -18,6 +18,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    password: "",
     visaStatus: "",
     countryOfOrigin: "",
     occupation: "",
@@ -49,6 +50,18 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           required
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          className="bg-chat-background text-chat-foreground"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="password">Password</Label>
+        <Input
+          id="password"
+          type="password"
+          required
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
           className="bg-chat-background text-chat-foreground"
         />
       </div>
@@ -86,8 +99,15 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <Button type="submit" className="w-full bg-chat-primary hover:bg-chat-accent">
-        Start Chat
+        Create Account
       </Button>
+
+      <p className="text-center text-sm">
+        Already have an account?{" "}
+        <a href="/login" className="text-chat-primary hover:underline">
+          Login
+        </a>
+      </p>
     </form>
   );
 };
