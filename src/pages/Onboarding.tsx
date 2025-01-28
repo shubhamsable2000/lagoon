@@ -1,25 +1,57 @@
 import { UserForm } from "@/components/UserForm";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Onboarding = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const handleSubmit = (userInfo: {
+  const handleSubmit = async (userInfo: {
     name: string;
     email: string;
     visaStatus: string;
     countryOfOrigin: string;
     occupation: string;
   }) => {
-    // Store user info in localStorage for demo purposes
-    localStorage.setItem("userInfo", JSON.stringify(userInfo));
-    toast({
-      title: "Success!",
-      description: "Your information has been saved. Redirecting to chat...",
-    });
-    navigate("/chat");
+    try {
+      // Insert into profiles table and get the ID
+      const { data, error } = await supabase
+        .from('profiles')
+        .insert([{
+          name: userInfo.name,
+          email: userInfo.email,
+          visa_status: userInfo.visaStatus,
+          country_of_origin: userInfo.countryOfOrigin,
+          occupation: userInfo.occupation || null
+        }])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      // Store user info with the ID from Supabase
+      const userInfoWithId = {
+        ...userInfo,
+        id: data.id
+      };
+      
+      localStorage.setItem("userInfo", JSON.stringify(userInfoWithId));
+      
+      toast({
+        title: "Success!",
+        description: "Your information has been saved. Redirecting to chat...",
+      });
+      
+      navigate("/chat");
+    } catch (error) {
+      console.error("Error saving user info:", error);
+      toast({
+        title: "Error",
+        description: "There was a problem saving your information. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
