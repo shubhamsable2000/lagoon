@@ -15,16 +15,20 @@ const Onboarding = () => {
     occupation: string;
   }) => {
     try {
-      // Insert into profiles table and get the ID
+      // Generate a UUID for the new user
+      const newUserId = crypto.randomUUID();
+
+      // Insert into profiles table with the generated ID
       const { data, error } = await supabase
         .from('profiles')
-        .insert([{
+        .insert({
+          id: newUserId,
           name: userInfo.name,
           email: userInfo.email,
           visa_status: userInfo.visaStatus,
           country_of_origin: userInfo.countryOfOrigin,
           occupation: userInfo.occupation || null
-        }])
+        })
         .select()
         .single();
 
@@ -33,7 +37,7 @@ const Onboarding = () => {
       // Store user info with the ID from Supabase
       const userInfoWithId = {
         ...userInfo,
-        id: data.id
+        id: newUserId
       };
       
       localStorage.setItem("userInfo", JSON.stringify(userInfoWithId));
