@@ -37,19 +37,8 @@ const Chat = () => {
 
       setUserInfo(parsedUserInfo);
       
-      // Load chat history first
-      loadChatHistory(parsedUserInfo.id).then(() => {
-        // Add welcome message only if there are no messages
-        setMessages(prevMessages => {
-          if (prevMessages.length === 0) {
-            return [{
-              text: `Hey ${parsedUserInfo.name}! I am Tarj, your personal legal assistant. How can I help you?`,
-              isUser: false,
-            }];
-          }
-          return prevMessages;
-        });
-      });
+      // Load chat history
+      loadChatHistory(parsedUserInfo.id);
     } catch (error) {
       console.error("Error parsing user info:", error);
       navigate("/onboarding");
@@ -71,13 +60,18 @@ const Chat = () => {
 
       if (error) throw error;
 
-      if (messages) {
-        setMessages(messages.map(msg => ({
+      // Set messages including the welcome message
+      setMessages([
+        {
+          text: `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`,
+          isUser: false
+        },
+        ...(messages || []).map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
           sources: msg.sources as { title: string; url: string }[] | undefined,
-        })));
-      }
+        }))
+      ]);
     } catch (error) {
       console.error('Error loading chat history:', error);
       toast({
@@ -100,9 +94,11 @@ const Chat = () => {
     }
 
     setIsLoading(true);
+    // Add user message to UI immediately
     setMessages(prev => [...prev, { text: message, isUser: true }]);
 
     try {
+      // Get AI response
       const response = await supabase.functions.invoke('chat', {
         body: { message, userProfile: userInfo },
       });
@@ -111,27 +107,32 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
 
-      setMessages(prev => [
-        ...prev,
-        { text: answer, isUser: false, sources },
-      ]);
+      // Add AI response to UI
+      setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
 
-      // Store messages in database
-      await supabase.from('chat_messages').insert([
-        {
-          user_id: userInfo.id,
-          message: message,
-          is_user_message: true,
-        },
-        {
-          user_id: userInfo.id,
-          message: answer,
-          is_user_message: false,
-          sources: sources,
-        }
-      ]);
+      // Store both messages in database
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: message,
+            is_user_message: true,
+          },
+          {
+            user_id: userInfo.id,
+            message: answer,
+            is_user_message: false,
+            sources: sources,
+          }
+        ]);
+
+      if (insertError) {
+        console.error('Error storing messages:', insertError);
+        throw insertError;
+      }
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error('Error in chat interaction:', error);
       toast({
         title: "Error",
         description: "Failed to get response from assistant",
