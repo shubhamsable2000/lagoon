@@ -15,44 +15,45 @@ const Onboarding = () => {
     occupation: string;
   }) => {
     try {
-      // Generate a UUID for the new user
-      const newUserId = crypto.randomUUID();
+      // First, sign up the user with Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: userInfo.email,
+        password: crypto.randomUUID(), // Generate a random password
+        options: {
+          data: {
+            name: userInfo.name,
+            visa_status: userInfo.visaStatus,
+            country_of_origin: userInfo.countryOfOrigin,
+            occupation: userInfo.occupation
+          }
+        }
+      });
 
-      // Insert into profiles table with the generated ID
-      const { data, error } = await supabase
-        .from('profiles')
-        .insert({
-          id: newUserId,
-          name: userInfo.name,
-          email: userInfo.email,
-          visa_status: userInfo.visaStatus,
-          country_of_origin: userInfo.countryOfOrigin,
-          occupation: userInfo.occupation || null
-        })
-        .select()
-        .single();
+      if (authError) throw authError;
 
-      if (error) throw error;
+      if (!authData.user) {
+        throw new Error("No user data returned after signup");
+      }
 
-      // Store user info with the ID from Supabase
+      // Store user info in localStorage
       const userInfoWithId = {
         ...userInfo,
-        id: newUserId
+        id: authData.user.id
       };
       
       localStorage.setItem("userInfo", JSON.stringify(userInfoWithId));
       
       toast({
         title: "Success!",
-        description: "Your information has been saved. Redirecting to chat...",
+        description: "Your account has been created. Redirecting to chat...",
       });
       
       navigate("/chat");
     } catch (error) {
-      console.error("Error saving user info:", error);
+      console.error("Error creating user:", error);
       toast({
         title: "Error",
-        description: "There was a problem saving your information. Please try again.",
+        description: "There was a problem creating your account. Please try again.",
         variant: "destructive",
       });
     }
