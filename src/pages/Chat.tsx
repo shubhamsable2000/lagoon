@@ -53,7 +53,7 @@ const Chat = () => {
         setMessages(messages.map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
-          sources: msg.sources,
+          sources: msg.sources as { title: string; url: string }[] | undefined,
         })));
       }
     } catch (error) {
@@ -84,6 +84,21 @@ const Chat = () => {
       setMessages(prev => [
         ...prev,
         { text: answer, isUser: false, sources },
+      ]);
+
+      // Store messages in database
+      await supabase.from('chat_messages').insert([
+        {
+          user_id: userInfo.id,
+          message: message,
+          is_user_message: true,
+        },
+        {
+          user_id: userInfo.id,
+          message: answer,
+          is_user_message: false,
+          sources: sources,
+        }
       ]);
     } catch (error) {
       console.error('Error sending message:', error);
