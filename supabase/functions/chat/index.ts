@@ -1,6 +1,5 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,34 +14,7 @@ serve(async (req) => {
   try {
     const { message, userProfile } = await req.json();
 
-    // Get detailed answer from OpenAI
-    const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `You are a legal assistant specializing in immigration law. The user has the following profile:
-              - Visa Status: ${userProfile.visaStatus}
-              - Country of Origin: ${userProfile.countryOfOrigin}
-              - Occupation: ${userProfile.occupation}
-              
-              Interpret their question and provide context for a search query.`
-          },
-          { role: 'user', content: message }
-        ],
-      }),
-    });
-
-    const openAIData = await openAIResponse.json();
-    const interpretedQuestion = openAIData.choices[0].message.content;
-
-    // Use Perplexity to search for relevant information and get sources
+    // First, get detailed answer and sources using Perplexity
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -54,43 +26,83 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are a legal assistant helping with immigration law questions. The user has the following profile:
-              - Visa Status: ${userProfile.visaStatus}
-              - Country of Origin: ${userProfile.countryOfOrigin}
-              - Occupation: ${userProfile.occupation}
-              
-              Provide a clear 3-5 sentence summary of the key points, followed by a "Details:" section with more comprehensive information. Make sure the summary is easy to understand for non-experts.`
+            content: 'You are a legal assistant. Provide detailed answers with sources.'
           },
           {
             role: 'user',
-            content: interpretedQuestion
+            content: message
           }
         ],
         temperature: 0.2,
         max_tokens: 1000,
-        return_sources: true,
       }),
     });
 
     const perplexityData = await perplexityResponse.json();
+    const detailedAnswer = perplexityData.choices[0].message.content;
     
+    // Extract sources from the detailed answer
+    const sources = extractSources(detailedAnswer);
+
+    // Then, use OpenAI to create a concise summary
+    const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a legal assistant. Summarize the following detailed answer in 4 concise sentences, focusing on the most important points:'
+          },
+          {
+            role: 'user',
+            content: detailedAnswer
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 250,
+      }),
+    });
+
+    const openaiData = await openaiResponse.json();
+    const summary = openaiData.choices[0].message.content;
+
     return new Response(
       JSON.stringify({
-        answer: perplexityData.choices[0].message.content,
-        sources: perplexityData.choices[0].message.sources || [],
+        answer: summary,
+        sources: sources
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+      },
     );
   } catch (error) {
-    console.error('Error in chat function:', error);
+    console.error('Error:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
+      },
     );
   }
 });
+
+function extractSources(text: string): { title: string; url: string }[] {
+  const sources: { title: string; url: string }[] = [];
+  const regex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
+  let match;
+
+  while ((match = regex.exec(text)) !== null) {
+    sources.push({
+      title: match[1],
+      url: match[2]
+    });
+  }
+
+  return sources;
+}

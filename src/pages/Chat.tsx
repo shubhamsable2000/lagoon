@@ -36,14 +36,20 @@ const Chat = () => {
       }
 
       setUserInfo(parsedUserInfo);
-      setMessages([
-        {
-          text: `Hey ${parsedUserInfo.name}! I am Tarj, your personal legal assistant. How can I help you?`,
-          isUser: false,
-        },
-      ]);
-
-      loadChatHistory(parsedUserInfo.id);
+      
+      // Load chat history first
+      loadChatHistory(parsedUserInfo.id).then(() => {
+        // Add welcome message only if there are no messages
+        setMessages(prevMessages => {
+          if (prevMessages.length === 0) {
+            return [{
+              text: `Hey ${parsedUserInfo.name}! I am Tarj, your personal legal assistant. How can I help you?`,
+              isUser: false,
+            }];
+          }
+          return prevMessages;
+        });
+      });
     } catch (error) {
       console.error("Error parsing user info:", error);
       navigate("/onboarding");
