@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { Bot } from "lucide-react";
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -61,7 +60,6 @@ const Onboarding = () => {
         throw new Error("No user data returned after signup");
       }
 
-      // Automatically sign in the user after registration
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: formData.email,
         password: formData.password,
@@ -87,31 +85,13 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
+    <div className="min-h-screen bg-chat-background">
       <AppHeader showLogout={false} />
-      
       <div className="container mx-auto px-4 py-8 pt-24 pb-20">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="inline-block p-3 rounded-full bg-chat-primary/10 mb-6">
-              <Bot className="w-12 h-12 text-chat-primary" />
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
-              Join Lagoon Legal
-            </h1>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-              Get expert legal assistance powered by AI. Create your account to start exploring immigration solutions tailored just for you.
-            </p>
-          </div>
-
-          <div className="glass-morphism rounded-2xl p-6 md:p-8">
-            <div className="max-w-md mx-auto">
-              <UserForm onSubmit={handleSubmit} />
-            </div>
-          </div>
+        <div className="max-w-md mx-auto glass-morphism rounded-xl p-8">
+          <UserForm onSubmit={handleSubmit} />
         </div>
       </div>
-
       <AppFooter />
     </div>
   );
