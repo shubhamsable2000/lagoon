@@ -20,18 +20,18 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2">
+    <form onSubmit={handleSubmit} className="flex gap-2 w-full max-w-full px-2 sm:px-4">
       <Input
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Type your message..."
         disabled={disabled}
-        className="flex-1 bg-chat-background text-chat-foreground"
+        className="flex-1 bg-chat-background text-chat-foreground min-w-0"
       />
       <Button
         type="submit"
         disabled={disabled || !message.trim()}
-        className="bg-chat-primary hover:bg-chat-accent"
+        className="bg-chat-primary hover:bg-chat-accent shrink-0"
       >
         <Send className="w-4 h-4" />
       </Button>

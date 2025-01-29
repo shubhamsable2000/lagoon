@@ -93,11 +93,11 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-chat-background text-chat-foreground flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center mb-8 text-chat-primary">
+      <div className="w-full max-w-md px-4 sm:px-0">
+        <h1 className="text-2xl sm:text-3xl font-bold text-center mb-6 sm:mb-8 text-chat-primary">
           Welcome Back
         </h1>
-        <form onSubmit={handleLogin} className="space-y-6 w-full max-w-md mx-auto p-6 bg-chat-secondary rounded-lg shadow-xl">
+        <form onSubmit={handleLogin} className="space-y-6 w-full bg-chat-secondary rounded-lg shadow-xl p-4 sm:p-6">
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -106,7 +106,7 @@ const Login = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-chat-background text-chat-foreground"
+              className="bg-chat-background text-chat-foreground w-full"
             />
           </div>
 
@@ -118,7 +118,7 @@ const Login = () => {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="bg-chat-background text-chat-foreground"
+              className="bg-chat-background text-chat-foreground w-full"
             />
           </div>
 
