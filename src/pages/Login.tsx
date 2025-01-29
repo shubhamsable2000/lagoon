@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
@@ -23,7 +23,23 @@ const Login = () => {
         password,
       });
 
-      if (error) throw error;
+      if (error) {
+        if (error.message.includes("Email not confirmed")) {
+          toast({
+            title: "Email Not Verified",
+            description: "Please check your email and verify your account before logging in. Check your spam folder if you can't find the verification email.",
+            variant: "destructive",
+            duration: 6000,
+          });
+        } else {
+          toast({
+            title: "Login Failed",
+            description: "Invalid email or password. Please try again or reset your password.",
+            variant: "destructive",
+          });
+        }
+        throw error;
+      }
 
       if (data.user) {
         toast({
@@ -33,13 +49,32 @@ const Login = () => {
         navigate("/chat");
       }
     } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "An error occurred during login",
-        variant: "destructive",
-      });
+      console.error("Login error:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+      });
+      
+      if (error) throw error;
+      
+      toast({
+        title: "Verification Email Sent",
+        description: "Please check your inbox for the verification link.",
+        duration: 5000,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: "Failed to resend verification email. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -82,16 +117,25 @@ const Login = () => {
             {loading ? "Logging in..." : "Login"}
           </Button>
 
-          <p className="text-center text-sm">
-            Don't have an account?{" "}
+          <div className="text-center space-y-2">
+            <p className="text-sm">
+              Don't have an account?{" "}
+              <button
+                type="button"
+                onClick={() => navigate("/onboarding")}
+                className="text-chat-primary hover:underline"
+              >
+                Sign up
+              </button>
+            </p>
             <button
               type="button"
-              onClick={() => navigate("/onboarding")}
-              className="text-chat-primary hover:underline"
+              onClick={handleResendVerification}
+              className="text-sm text-chat-primary hover:underline"
             >
-              Sign up
+              Resend verification email
             </button>
-          </p>
+          </div>
         </form>
       </div>
     </div>
