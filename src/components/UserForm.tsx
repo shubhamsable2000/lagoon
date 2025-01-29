@@ -35,7 +35,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     occupation: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (formData.password.length < 6) {
@@ -48,7 +48,16 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       return;
     }
 
-    onSubmit(formData);
+    try {
+      await onSubmit(formData);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "An error occurred during signup.",
+        variant: "destructive",
+        duration: 5000,
+      });
+    }
   };
 
   const visaOptions = [
