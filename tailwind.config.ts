@@ -20,15 +20,16 @@ export default {
     extend: {
       colors: {
         lagoon: {
-          primary: "#00B8B9",
-          secondary: "#0A2540",
+          primary: "#9b87f5", // Purple primary
+          secondary: "#1A1D1E", // Dark background
+          accent: "#7E69AB", // Secondary purple
         },
         chat: {
-          background: "#1A1D1E",
-          foreground: "#E5E7EB",
-          primary: "#00B8B9",
-          secondary: "#374151",
-          accent: "#059699",
+          background: "#0A0A0B", // Very dark background
+          foreground: "#FFFFFF",
+          primary: "#9b87f5",
+          secondary: "#1A1F2C",
+          accent: "#7E69AB",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -80,12 +81,26 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0" },
         },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-20px)' },
+        },
+        glow: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.5' },
+        }
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         typing: "typing 1s infinite",
+        float: "float 6s ease-in-out infinite",
+        glow: "glow 3s ease-in-out infinite",
       },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'hero-pattern': 'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
+      }
     },
   },
   plugins: [require("tailwindcss-animate")],
