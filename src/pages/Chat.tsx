@@ -227,10 +227,10 @@ const Chat = () => {
               navigate("/");
             }}
             variant="outline"
-            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200"
+            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
           >
-            <Search className="w-4 h-4 mr-2" />
-            New Chat
+            <Search className="w-4 h-4 mr-2 shrink-0" />
+            <span className="truncate">New Chat</span>
           </Button>
         </div>
       </div>

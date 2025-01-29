@@ -21,7 +21,7 @@ export const ChatMessage = ({ message, isUser }: ChatMessageProps) => {
       </div>
       <div className="flex flex-col gap-1 sm:gap-2 max-w-[75%] sm:max-w-[80%]">
         <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base ${
+          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words ${
             isUser
               ? "bg-chat-primary text-white"
               : "bg-chat-secondary text-chat-foreground"
