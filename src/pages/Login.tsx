@@ -14,10 +14,8 @@ const Login = () => {
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
   const [isResetMode, setIsResetMode] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -56,42 +54,24 @@ const Login = () => {
     setLoading(true);
 
     try {
-      // First, try to sign in with the old password
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
       });
 
-      if (signInError) {
-        toast({
-          title: "Error",
-          description: "Current password is incorrect.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // If sign in successful, update the password
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: newPassword,
-      });
-
-      if (updateError) throw updateError;
+      if (error) throw error;
 
       toast({
         title: "Success",
-        description: "Password updated successfully. Please sign in with your new password.",
+        description: "Password reset link has been sent to your email.",
         duration: 5000,
       });
       
       setIsResetMode(false);
-      setPassword("");
-      setNewPassword("");
     } catch (error: any) {
       console.error("Reset password error:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to reset password. Please try again.",
+        description: error.message || "Failed to send reset link. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -113,7 +93,7 @@ const Login = () => {
             </h1>
             <p className="mt-2 text-sm text-gray-400">
               {isResetMode 
-                ? "Enter your email and current password to set a new password" 
+                ? "Enter your email to receive a password reset link" 
                 : "Sign in to continue your legal journey"}
             </p>
           </div>
@@ -133,51 +113,27 @@ const Login = () => {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">{isResetMode ? "Current Password" : "Password"}</Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="bg-chat-background/50 border-gray-700 text-white pr-10 h-11"
-                    placeholder={isResetMode ? "Enter current password" : "Enter your password"}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
-                  >
-                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
-              </div>
-
-              {isResetMode && (
+              {!isResetMode && (
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword">New Password</Label>
+                  <Label htmlFor="password">Password</Label>
                   <div className="relative">
                     <Input
-                      id="newPassword"
-                      type={showNewPassword ? "text" : "password"}
+                      id="password"
+                      type={showPassword ? "text" : "password"}
                       required
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
                       className="bg-chat-background/50 border-gray-700 text-white pr-10 h-11"
-                      placeholder="Enter new password"
-                      minLength={6}
+                      placeholder="Enter your password"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
                     >
-                      {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500">Password must be at least 6 characters long</p>
                 </div>
               )}
 
@@ -187,8 +143,8 @@ const Login = () => {
                 disabled={loading}
               >
                 {loading 
-                  ? (isResetMode ? "Updating Password..." : "Signing in...") 
-                  : (isResetMode ? "Update Password" : "Sign In")}
+                  ? (isResetMode ? "Sending Reset Link..." : "Signing in...") 
+                  : (isResetMode ? "Send Reset Link" : "Sign In")}
               </Button>
 
               <div className="text-center space-y-2">
@@ -197,7 +153,6 @@ const Login = () => {
                   onClick={() => {
                     setIsResetMode(!isResetMode);
                     setPassword("");
-                    setNewPassword("");
                   }}
                   className="text-sm text-chat-primary hover:underline"
                 >
