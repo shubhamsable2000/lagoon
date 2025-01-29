@@ -1,6 +1,6 @@
 import { UserForm } from "@/components/UserForm";
 import { useNavigate } from "react-router-dom";
-import { useToast } from "@/components/ui/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 
@@ -44,7 +44,18 @@ const Onboarding = () => {
         }
       });
 
-      if (authError) throw authError;
+      if (authError) {
+        if (authError.message.includes("already registered")) {
+          toast({
+            title: "Account Already Exists",
+            description: "An account with this email already exists. Please login or use a different email.",
+            variant: "destructive",
+            duration: 5000,
+          });
+          return;
+        }
+        throw authError;
+      }
 
       if (!authData.user) {
         throw new Error("No user data returned after signup");
