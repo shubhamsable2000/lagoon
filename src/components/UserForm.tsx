@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserFormProps {
   onSubmit: (userInfo: {
@@ -22,6 +23,7 @@ interface UserFormProps {
 }
 
 export const UserForm = ({ onSubmit }: UserFormProps) => {
+  const { toast } = useToast();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -33,6 +35,18 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate password length
+    if (formData.password.length < 6) {
+      toast({
+        title: "Invalid Password",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+        duration: 3000,
+      });
+      return;
+    }
+
     onSubmit(formData);
   };
 
@@ -81,10 +95,12 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           id="password"
           type="password"
           required
+          minLength={6}
           value={formData.password}
           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
           className="bg-chat-background text-chat-foreground"
         />
+        <p className="text-xs text-chat-muted-foreground">Password must be at least 6 characters long</p>
       </div>
 
       <div className="space-y-2">
