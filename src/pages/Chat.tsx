@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
+import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 
 interface Message {
   text: string;
@@ -28,6 +29,7 @@ const Chat = () => {
   const [userInfo, setUserInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -100,6 +102,15 @@ const Chat = () => {
         text: welcomeMessage,
         isUser: false
       }]);
+      
+      // Check if this is the user's first chat
+      const { data: chatHistory } = await supabase
+        .from('chat_messages')
+        .select('id')
+        .eq('user_id', profile.id)
+        .limit(1);
+
+      setShowSuggestions(!chatHistory || chatHistory.length === 0);
       
       loadChatHistory(profile.id);
     } catch (error) {
@@ -219,6 +230,11 @@ const Chat = () => {
     }
   };
 
+  const handleSuggestedQuestion = (question: string) => {
+    handleSendMessage(question);
+    setShowSuggestions(false);
+  };
+
   return (
     <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
       <AppHeader />
@@ -243,6 +259,12 @@ const Chat = () => {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative">
         <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+          {showSuggestions && (
+            <SuggestedQuestions
+              onQuestionSelect={handleSuggestedQuestion}
+              onDismiss={() => setShowSuggestions(false)}
+            />
+          )}
           {messages.map((message, index) => (
             <ChatMessage 
               key={index} 
