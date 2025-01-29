@@ -104,36 +104,6 @@ const Onboarding = () => {
               <UserForm onSubmit={handleSubmit} />
             </div>
           </div>
-
-          {/* Features Section */}
-          <div className="grid md:grid-cols-3 gap-6 mt-12">
-            {[
-              {
-                title: "24/7 Assistance",
-                description: "Get legal help anytime, anywhere with our AI-powered assistant",
-                icon: "🌙"
-              },
-              {
-                title: "Expert Guidance",
-                description: "Receive accurate immigration advice based on your specific situation",
-                icon: "⚖️"
-              },
-              {
-                title: "Secure & Private",
-                description: "Your information is protected with enterprise-grade security",
-                icon: "🔒"
-              }
-            ].map((feature, index) => (
-              <div 
-                key={index}
-                className="glass-morphism p-6 rounded-xl text-center hover:scale-105 transition-transform duration-300"
-              >
-                <div className="text-4xl mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-semibold mb-2 text-chat-primary">{feature.title}</h3>
-                <p className="text-gray-400">{feature.description}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
