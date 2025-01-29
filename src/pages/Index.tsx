@@ -79,9 +79,9 @@ const Index = () => {
     <div className="min-h-screen bg-chat-background text-white">
       {/* Header */}
       <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
-        <div className="container mx-auto px-4 py-4">
+        <nav className="w-full px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
+            <div className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
               Lagoon Legal
             </div>
             
@@ -92,10 +92,10 @@ const Index = () => {
               <Menu className="h-6 w-6" />
             </button>
 
-            <nav className="hidden md:flex space-x-8">
-              <a href="#features" className="text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefits</a>
-              <a href="#faqs" className="text-white/80 hover:text-white transition-colors">FAQs</a>
+            <nav className="hidden md:flex space-x-4 lg:space-x-8">
+              <a href="#features" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">Features</a>
+              <a href="#benefits" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">Benefits</a>
+              <a href="#faqs" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           </div>
 
@@ -106,7 +106,7 @@ const Index = () => {
               <a href="#faqs" className="block text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           )}
-        </div>
+        </nav>
       </header>
 
       {/* Hero Section */}
@@ -142,7 +142,7 @@ const Index = () => {
         </div>
 
         {/* Trusted By Section - Full Width */}
-        <div className="w-full py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
+        <div className="w-screen bg-[#312F35] backdrop-blur-sm border-y border-white/10 py-12 overflow-hidden">
           <div className="text-center mb-8">
             <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
           </div>
