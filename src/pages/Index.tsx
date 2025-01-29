@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Menu, ArrowRight, CheckCircle2, MessageSquare, Shield, Users, Globe2, Clock, Award, ArrowUpRight, Bot, Lock, Sparkles } from "lucide-react";
+import { Menu, ArrowRight, Bot, Lock, Sparkles, MessageSquare, Shield, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
-import { Separator } from "@/components/ui/separator";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -32,14 +31,12 @@ const Index = () => {
   ];
 
   const trustedBy = [
-    "Fortune 500 Companies",
     "Leading Universities",
     "Global Corporations",
     "Tech Startups",
     "International Organizations",
     "Government Agencies",
     "Fortune 500 Companies",
-    "Leading Universities",
   ];
 
   const benefits = [
@@ -60,107 +57,83 @@ const Index = () => {
     }
   ];
 
-  const faqs = [
-    {
-      question: "How does the AI legal assistant work?",
-      answer: "Our AI analyzes your specific situation based on the information you provide about your visa status, country of origin, and goals. It then provides personalized guidance using up-to-date immigration laws and regulations."
-    },
-    {
-      question: "Is my information secure?",
-      answer: "Absolutely. We use military-grade encryption and strict security protocols to protect your data. Your information is never shared with third parties without your explicit consent."
-    },
-    {
-      question: "How accurate is the legal guidance?",
-      answer: "Our AI is continuously updated with the latest immigration laws and regulations. While highly accurate, we recommend using our service as a starting point and consulting with a legal professional for final decisions."
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-chat-background text-white">
       {/* Header */}
-      <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
-              Lagoon Legal
-            </div>
-            
-            <button 
-              className="md:hidden text-white hover:text-chat-primary transition-colors"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              <Menu className="h-6 w-6" />
-            </button>
-
-            <nav className="hidden md:flex space-x-8">
-              <a href="#features" className="text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefits</a>
-              <a href="#faqs" className="text-white/80 hover:text-white transition-colors">FAQs</a>
-            </nav>
+      <header className="fixed w-screen bg-chat-background/80 backdrop-blur-sm border-b border-white/10 z-50">
+        <div className="flex items-center justify-between px-6 py-4 max-w-[1400px] mx-auto">
+          <div className="text-2xl font-bold text-chat-primary">
+            Lagoon Legal
           </div>
+          
+          <button 
+            className="md:hidden text-white hover:text-chat-primary transition-colors"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+          >
+            <Menu className="h-6 w-6" />
+          </button>
 
-          {isMenuOpen && (
-            <nav className="md:hidden py-4 space-y-4">
-              <a href="#features" className="block text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="block text-white/80 hover:text-white transition-colors">Benefits</a>
-              <a href="#faqs" className="block text-white/80 hover:text-white transition-colors">FAQs</a>
-            </nav>
-          )}
+          <nav className="hidden md:flex space-x-8">
+            <a href="#features" className="text-white/80 hover:text-white transition-colors">Features</a>
+            <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefits</a>
+          </nav>
         </div>
+
+        {isMenuOpen && (
+          <nav className="md:hidden py-4 px-6 space-y-4 border-t border-white/10">
+            <a href="#features" className="block text-white/80 hover:text-white transition-colors">Features</a>
+            <a href="#benefits" className="block text-white/80 hover:text-white transition-colors">Benefits</a>
+          </nav>
+        )}
       </header>
 
       {/* Hero Section */}
       <main className="flex-1">
-        <div className="relative overflow-hidden pt-32 pb-20">
-          <div className="container mx-auto px-4">
+        <div className="relative pt-32 pb-20">
+          <div className="max-w-[1400px] mx-auto px-6">
             <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
             }`}>
-              <div className="overflow-hidden">
-                <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
-                  <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
-                    Your personalized AI legal assistant for your immigration needs
-                  </span>
-                </h1>
-              </div>
+              <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
+                <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block">
+                  Your personalized AI legal assistant for your immigration needs
+                </span>
+              </h1>
               
-              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 leading-relaxed">
                 Personalized immigration assistance tailored to your visa status, country of origin, and more.
                 Get accurate answers instantly, 24/7.
               </p>
-              <div className="flex justify-center items-center">
-                <Button 
-                  onClick={() => navigate("/onboarding")}
-                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
-                >
-                  Start Your Journey
-                  <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-              </div>
+              
+              <Button 
+                onClick={() => navigate("/onboarding")}
+                className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
+              >
+                Start Your Journey
+                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+              </Button>
             </div>
           </div>
         </div>
 
-      {/* Trusted By Section */}
-      <div className="py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
-        <div className="text-center mb-8">
-          <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
-        </div>
-        <div className="relative flex overflow-x-hidden">
-          <div className="animate-marquee whitespace-nowrap flex items-center">
-            {trustedBy.map((company, index) => (
-              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
-            ))}
+        {/* Trusted By Section */}
+        <div className="w-screen bg-[#1A1A1D] py-12">
+          <div className="text-center mb-8">
+            <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
           </div>
-          <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-            {trustedBy.map((company, index) => (
-              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
-            ))}
+          <div className="relative flex overflow-x-hidden">
+            <div className="animate-marquee whitespace-nowrap flex items-center">
+              {trustedBy.map((company, index) => (
+                <span key={index} className="mx-12 text-white/40 text-lg">{company}</span>
+              ))}
+              {trustedBy.map((company, index) => (
+                <span key={`duplicate-${index}`} className="mx-12 text-white/40 text-lg">{company}</span>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Features Section */}
+        {/* Features Section */}
         <section id="features" className="py-20 relative">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
@@ -275,7 +248,7 @@ const Index = () => {
               </ul>
             </div>
           </div>
-          <Separator className="my-8 bg-white/10" />
+          <div className="my-8 bg-white/10" />
           <div className="text-center text-white/40 text-sm">
             © {new Date().getFullYear()} Lagoon Legal. All rights reserved.
           </div>
