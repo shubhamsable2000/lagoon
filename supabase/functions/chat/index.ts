@@ -12,7 +12,14 @@ serve(async (req) => {
   }
 
   try {
-    const { message, userProfile } = await req.json();
+    const { message, userProfile, isFirstMessage } = await req.json();
+
+    // Create a personalized system prompt based on user profile
+    const systemPrompt = `You are Tarj, a legal assistant specializing in immigration law. 
+    You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works as ${userProfile.occupation}` : ''}.
+    Always provide advice that is specifically relevant to their visa status and situation.
+    Be precise and cite sources when possible.
+    Format sources as markdown links: [Title](URL)`;
 
     // First, get detailed answer and sources using Perplexity
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
@@ -26,7 +33,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a legal assistant. Provide detailed answers with sources.'
+            content: systemPrompt
           },
           {
             role: 'user',
@@ -44,7 +51,7 @@ serve(async (req) => {
     // Extract sources from the detailed answer
     const sources = extractSources(detailedAnswer);
 
-    // Then, use OpenAI to create a concise summary
+    // Then, use OpenAI to create a concise, personalized summary
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -56,7 +63,9 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a legal assistant. Summarize the following detailed answer in 4 concise sentences, focusing on the most important points:'
+            content: `You are a legal assistant. Create a concise, personalized 4-sentence summary of the following detailed answer.
+            The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
+            Start with "For ${userProfile.visa_status} visa holders," if this is their first message.`
           },
           {
             role: 'user',
@@ -69,7 +78,12 @@ serve(async (req) => {
     });
 
     const openaiData = await openaiResponse.json();
-    const summary = openaiData.choices[0].message.content;
+    let summary = openaiData.choices[0].message.content;
+
+    // If it's the first message and doesn't already start with the visa status, add it
+    if (isFirstMessage && !summary.startsWith(`For ${userProfile.visa_status}`)) {
+      summary = `For ${userProfile.visa_status} visa holders, ${summary}`;
+    }
 
     return new Response(
       JSON.stringify({
