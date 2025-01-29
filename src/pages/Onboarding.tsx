@@ -58,13 +58,14 @@ const Onboarding = () => {
       localStorage.setItem("userInfo", JSON.stringify(userInfoWithId));
       
       toast({
-        title: "Success!",
-        description: "Your account has been created. Redirecting to chat...",
+        title: "Account Created Successfully! 🎉",
+        description: "A confirmation email has been sent to your email address. Please check your inbox and follow the instructions to verify your account.",
+        duration: 5000,
       });
 
       setTimeout(() => {
-        navigate("/chat");
-      }, 500);
+        navigate("/login");
+      }, 2000);
       
     } catch (error: any) {
       console.error("Error creating user:", error);
