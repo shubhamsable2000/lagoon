@@ -89,7 +89,7 @@ const Chat = () => {
     }
 
     try {
-      const { data: messages, error } = await supabase
+      const { data: chatMessages, error } = await supabase
         .from('chat_messages')
         .select('*')
         .eq('user_id', userId)
@@ -104,7 +104,7 @@ const Chat = () => {
           text: welcomeMessage,
           isUser: false
         },
-        ...(messages || []).map(msg => ({
+        ...(chatMessages || []).map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
           sources: convertToSources(msg.sources)
@@ -162,10 +162,8 @@ const Chat = () => {
       console.log("Received AI response:", answer);
       console.log("Received sources:", sources);
 
-      // Validate sources before setting them
-      const validatedSources = Array.isArray(sources) ? 
-        sources.filter(isValidSource) : 
-        undefined;
+      // Convert sources to proper type using our helper function
+      const validatedSources = convertToSources(sources);
 
       setMessages(prev => [...prev, { 
         text: answer, 
