@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,16 +12,31 @@ interface Message {
   isUser: boolean;
 }
 
+const loadingMessages = [
+  "Scanning through legal documents... 📚",
+  "Analyzing immigration policies... 🔍",
+  "Cross-referencing visa requirements... 🌐",
+  "Processing your query with care... ⚡",
+  "Almost there, finding the best answer for you... ✨"
+];
+
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    checkSession();
-  }, [navigate]);
+    let interval: number;
+    if (isLoading) {
+      interval = setInterval(() => {
+        setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+      }, 2000);
+    }
+    return () => clearInterval(interval);
+  }, [isLoading]);
 
   const checkSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -203,12 +218,24 @@ const Chat = () => {
             />
           ))}
           {isLoading && (
-            <div className="flex items-center space-x-2 text-chat-primary">
-              <Bot className="w-6 h-6" />
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
+              <Bot className="w-6 h-6 mt-1" />
+              <div className="bg-chat-secondary rounded-lg p-4 max-w-[80%]">
+                <div className="flex items-center space-x-2 mb-2">
+                  {loadingMessageIndex === 0 && <BookOpen className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 1 && <Search className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 2 && <Globe className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 3 && <Database className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
+                  <span className="text-chat-foreground">
+                    {loadingMessages[loadingMessageIndex]}
+                  </span>
+                </div>
+                <div className="flex space-x-1">
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                </div>
               </div>
             </div>
           )}
