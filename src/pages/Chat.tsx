@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
+import { AppFooter } from "@/components/AppFooter";
 
 interface Message {
   text: string;
@@ -237,7 +238,7 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
           {messages.map((message, index) => (
             <ChatMessage 
               key={index} 
@@ -268,10 +269,11 @@ const Chat = () => {
             </div>
           )}
         </div>
-        <div className="border-t border-gray-800 p-4">
+        <div className="fixed bottom-16 left-0 right-0 border-t border-gray-800 bg-chat-background/80 backdrop-blur-sm p-4">
           <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
         </div>
       </div>
+      <AppFooter />
     </div>
   );
 };
