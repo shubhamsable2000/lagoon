@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SendHorizontal } from "lucide-react";
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -14,29 +13,30 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
-      onSendMessage(message);
+      onSendMessage(message.trim());
       setMessage("");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 w-full max-w-full">
-      <Input
+    <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full">
+      <input
+        type="text"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Type your message..."
         disabled={disabled}
-        className="flex-1 bg-chat-secondary border-chat-primary text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg"
+        className="flex-1 bg-chat-secondary border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal"
         style={{
           caretColor: 'white'
         }}
       />
       <Button
         type="submit"
-        disabled={disabled || !message.trim()}
-        className="bg-chat-primary hover:bg-chat-accent shrink-0"
+        disabled={!message.trim() || disabled}
+        className="bg-chat-primary hover:bg-chat-primary/90"
       >
-        <Send className="w-4 h-4" />
+        <SendHorizontal className="w-5 h-5" />
       </Button>
     </form>
   );
