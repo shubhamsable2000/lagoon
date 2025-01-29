@@ -11,7 +11,7 @@ import { Json } from "@/integrations/supabase/types";
 interface Message {
   text: string;
   isUser: boolean;
-  sources?: { title: string; url: string; }[];
+  sources?: Source[];
 }
 
 interface Source {
@@ -82,9 +82,23 @@ const Chat = () => {
 
       if (error) throw error;
 
-      // Set initial welcome message with just the name
       const welcomeMessage = `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`;
       
+      // Type guard function to validate source structure
+      const isValidSource = (source: any): source is Source => {
+        return typeof source === 'object' && 
+               source !== null && 
+               typeof source.title === 'string' && 
+               typeof source.url === 'string';
+      };
+
+      // Helper function to safely convert Json to Source[]
+      const convertToSources = (json: Json | null): Source[] | undefined => {
+        if (!json || !Array.isArray(json)) return undefined;
+        const validSources = json.filter(isValidSource);
+        return validSources.length > 0 ? validSources : undefined;
+      };
+
       setMessages([
         {
           text: welcomeMessage,
@@ -93,7 +107,7 @@ const Chat = () => {
         ...(messages || []).map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
-          sources: msg.sources as Source[] || undefined
+          sources: convertToSources(msg.sources)
         }))
       ]);
     } catch (error) {
@@ -148,10 +162,15 @@ const Chat = () => {
       console.log("Received AI response:", answer);
       console.log("Received sources:", sources);
 
+      // Validate sources before setting them
+      const validatedSources = Array.isArray(sources) ? 
+        sources.filter(isValidSource) : 
+        undefined;
+
       setMessages(prev => [...prev, { 
         text: answer, 
         isUser: false, 
-        sources: sources as Source[]
+        sources: validatedSources
       }]);
 
       const { error: insertError } = await supabase
