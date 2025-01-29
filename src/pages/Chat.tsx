@@ -90,7 +90,7 @@ const Chat = () => {
 
       if (error) throw error;
 
-      const welcomeMessage = `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`;
+      const welcomeMessage = `Hey ${userInfo?.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?`;
 
       setMessages([
         {
