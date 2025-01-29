@@ -31,6 +31,17 @@ const Index = () => {
     }
   ];
 
+  const trustedBy = [
+    "Fortune 500 Companies",
+    "Leading Universities",
+    "Global Corporations",
+    "Tech Startups",
+    "International Organizations",
+    "Government Agencies",
+    "Fortune 500 Companies",
+    "Leading Universities",
+  ];
+
   const benefits = [
     {
       icon: <Clock className="w-12 h-12 text-chat-primary" />,
@@ -106,7 +117,7 @@ const Index = () => {
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
             }`}>
               <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-chat-primary via-purple-400 to-chat-accent bg-clip-text text-transparent leading-tight">
-                Get Instant Legal Advice with Our AI-Powered Chatbot
+                Get Instant Legal Advice with Our AI-Powered Legal Assistant
               </h1>
               <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
                 Personalized immigration assistance tailored to your visa status, country of origin, and more.
@@ -123,12 +134,31 @@ const Index = () => {
                 <Button 
                   variant="outline"
                   onClick={() => navigate("/chat")}
-                  className="group px-8 py-6 text-lg rounded-lg border-white text-white hover:bg-white hover:text-chat-background transition-all duration-300 w-full sm:w-auto"
+                  className="group px-8 py-6 text-lg rounded-lg border-white/20 text-white hover:bg-white/10 transition-all duration-300 w-full sm:w-auto"
                 >
                   Try Demo
                   <ArrowUpRight className="ml-2 group-hover:rotate-45 transition-transform" />
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Trusted By Section */}
+        <div className="py-12 bg-black/20 backdrop-blur-sm border-y border-white/10">
+          <div className="text-center mb-8">
+            <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+          </div>
+          <div className="relative flex overflow-x-hidden">
+            <div className="animate-marquee whitespace-nowrap flex items-center">
+              {trustedBy.map((company, index) => (
+                <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+              ))}
+            </div>
+            <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
+              {trustedBy.map((company, index) => (
+                <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+              ))}
             </div>
           </div>
         </div>
