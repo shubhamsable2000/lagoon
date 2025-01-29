@@ -32,7 +32,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     password: "",
     visa_status: "",
     country_of_origin: "",
-    occupation: "",
+    occupation: "", // Keeping this in state but not showing in UI
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -157,17 +157,6 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
             onChange={(e) => setFormData({ ...formData, country_of_origin: e.target.value })}
             className="bg-chat-background/50 border-gray-700 text-white h-11"
             placeholder="Enter your country of origin"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="occupation" className="text-left block text-gray-300">Occupation (Optional)</Label>
-          <Input
-            id="occupation"
-            value={formData.occupation}
-            onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
-            className="bg-chat-background/50 border-gray-700 text-white h-11"
-            placeholder="Enter your occupation"
           />
         </div>
       </div>
