@@ -69,10 +69,12 @@ const Chat = () => {
 
       if (error) throw error;
 
-      // Set messages including the welcome message
+      // Set messages including the personalized welcome message
+      const welcomeMessage = `Hey ${userInfo?.name || 'there'} (${userInfo?.visa_status || 'visa status not set'})! I am Tarj, your personal legal assistant. How can I help you?`;
+      
       setMessages([
         {
-          text: `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`,
+          text: welcomeMessage,
           isUser: false
         },
         ...(messages || []).map(msg => ({
