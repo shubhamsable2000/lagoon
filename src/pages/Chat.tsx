@@ -29,6 +29,10 @@ const Chat = () => {
   const { toast } = useToast();
 
   useEffect(() => {
+    checkSession();
+  }, []); // Add this useEffect to call checkSession when component mounts
+
+  useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isLoading) {
       interval = setInterval(() => {
@@ -68,6 +72,15 @@ const Chat = () => {
 
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
+      
+      // Initialize welcome message immediately after setting user info
+      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?`;
+      setMessages([{
+        text: welcomeMessage,
+        isUser: false
+      }]);
+      
+      // Then load chat history
       loadChatHistory(profile.id);
     } catch (error) {
       console.error("Error checking session:", error);
@@ -90,18 +103,15 @@ const Chat = () => {
 
       if (error) throw error;
 
-      const welcomeMessage = `Hey ${userInfo?.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?`;
-
-      setMessages([
-        {
-          text: welcomeMessage,
-          isUser: false
-        },
-        ...(chatMessages || []).map(msg => ({
-          text: msg.message,
-          isUser: msg.is_user_message
-        }))
-      ]);
+      if (chatMessages && chatMessages.length > 0) {
+        setMessages(prev => [
+          prev[0], // Keep the welcome message
+          ...(chatMessages || []).map(msg => ({
+            text: msg.message,
+            isUser: msg.is_user_message
+          }))
+        ]);
+      }
     } catch (error) {
       console.error('Error loading chat history:', error);
       toast({
