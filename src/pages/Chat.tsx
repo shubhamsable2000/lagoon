@@ -236,8 +236,8 @@ const Chat = () => {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col mt-16">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24 scrollbar-thin scrollbar-thumb-gray-800 scrollbar-track-transparent">
+      <div className="flex-1 flex flex-col mt-16 relative">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-800 scrollbar-track-transparent">
           {messages.map((message, index) => (
             <ChatMessage 
               key={index} 
@@ -268,9 +268,11 @@ const Chat = () => {
             </div>
           )}
         </div>
-        <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-chat-background to-transparent pt-10 pb-6">
-          <div className="max-w-5xl mx-auto px-4">
-            <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+        <div className="absolute bottom-0 left-0 right-0">
+          <div className="bg-gradient-to-t from-chat-background to-transparent pt-10 pb-6">
+            <div className="max-w-5xl mx-auto px-4 md:pl-4 md:pr-8">
+              <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+            </div>
           </div>
         </div>
       </div>
