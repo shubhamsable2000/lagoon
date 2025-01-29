@@ -87,7 +87,7 @@ const Chat = () => {
         ...(messages || []).map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
-          sources: msg.sources as { title: string; url: string }[] | undefined,
+          sources: msg.sources // Make sure sources are included here
         }))
       ]);
     } catch (error) {
@@ -141,6 +141,7 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
       console.log("Received AI response:", answer);
+      console.log("Received sources:", sources); // Add this line for debugging
 
       setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
 
@@ -172,8 +173,6 @@ const Chat = () => {
       setIsLoading(false);
     }
   };
-
-  // ... keep existing code (render method with sidebar and chat UI)
 
   return (
     <div className="flex h-screen bg-chat-background">
