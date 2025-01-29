@@ -16,51 +16,51 @@ const Index = () => {
   const features = [
     {
       icon: <Bot className="w-6 h-6 text-chat-primary" />,
-      title: "AI-Powered Assistance",
-      description: "Get instant, accurate responses to your immigration queries 24/7"
+      title: "Smart Legal Assistant",
+      description: "Advanced AI technology providing accurate immigration guidance tailored to your specific case"
     },
     {
       icon: <Shield className="w-6 h-6 text-chat-primary" />,
-      title: "Secure & Confidential",
-      description: "Your information is protected with enterprise-grade security"
+      title: "Data Protection",
+      description: "Bank-level encryption and security measures to keep your information completely confidential"
     },
     {
       icon: <Sparkles className="w-6 h-6 text-chat-primary" />,
-      title: "Personalized Guidance",
-      description: "Tailored advice based on your visa status and country of origin"
+      title: "Instant Solutions",
+      description: "Get immediate answers to complex immigration questions in simple, clear language"
     }
   ];
 
   const benefits = [
     {
       icon: <Clock className="w-12 h-12 text-chat-primary" />,
-      title: "24/7 Availability",
-      description: "Get answers to your immigration questions anytime, anywhere"
+      title: "Always Available",
+      description: "Access expert legal guidance anytime, anywhere - no appointments needed"
     },
     {
       icon: <Lock className="w-12 h-12 text-chat-primary" />,
-      title: "Privacy First",
-      description: "Your data is encrypted and protected at all times"
+      title: "Secure & Private",
+      description: "Your personal information is protected with military-grade encryption"
     },
     {
       icon: <MessageSquare className="w-12 h-12 text-chat-primary" />,
       title: "Clear Communication",
-      description: "Legal advice in simple, easy-to-understand language"
+      description: "Complex legal concepts explained in simple, easy-to-understand terms"
     }
   ];
 
   const faqs = [
     {
-      question: "How accurate is the AI chatbot?",
-      answer: "Our AI is trained on the latest immigration laws and regulations, providing up-to-date and accurate information. However, we always recommend consulting with a legal professional for final decisions."
+      question: "How does the AI legal assistant work?",
+      answer: "Our AI analyzes your specific situation based on the information you provide about your visa status, country of origin, and goals. It then provides personalized guidance using up-to-date immigration laws and regulations."
     },
     {
       question: "Is my information secure?",
-      answer: "Yes, we use enterprise-grade encryption and security measures to protect your personal information. We never share your data with third parties."
+      answer: "Absolutely. We use military-grade encryption and strict security protocols to protect your data. Your information is never shared with third parties without your explicit consent."
     },
     {
-      question: "How do I get started?",
-      answer: "Simply click the 'Start Chat' button, enter your basic details like visa status and country of origin, and start asking your immigration-related questions."
+      question: "How accurate is the legal guidance?",
+      answer: "Our AI is continuously updated with the latest immigration laws and regulations. While highly accurate, we recommend using our service as a starting point and consulting with a legal professional for final decisions."
     }
   ];
 
@@ -141,7 +141,7 @@ const Index = () => {
                 How It Works
               </h2>
               <p className="text-white/60 max-w-2xl mx-auto">
-                Simple steps to get started with your immigration journey
+                Get started with your immigration journey in three simple steps
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -225,7 +225,7 @@ const Index = () => {
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">About Lagoon</h3>
               <p className="text-white/60">
-                Empowering immigrants with AI-powered legal assistance for a brighter future.
+                Transforming immigration legal assistance with AI-powered technology for a brighter future.
               </p>
             </div>
             <div>
