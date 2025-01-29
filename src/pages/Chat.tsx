@@ -69,8 +69,8 @@ const Chat = () => {
 
       if (error) throw error;
 
-      // Set messages including the personalized welcome message
-      const welcomeMessage = `Hey ${userInfo?.name || 'there'} (${userInfo?.visa_status || 'visa status not set'})! I am Tarj, your personal legal assistant. How can I help you?`;
+      // Set initial welcome message with just the name
+      const welcomeMessage = `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`;
       
       setMessages([
         {
@@ -123,15 +123,25 @@ const Chat = () => {
     try {
       // Get AI response
       const response = await supabase.functions.invoke('chat', {
-        body: { message, userProfile: userInfo },
+        body: { 
+          message, 
+          userProfile: userInfo,
+          isFirstMessage: messages.length === 1 // Check if this is the first user message
+        },
       });
 
       if (response.error) throw response.error;
 
       const { answer, sources } = response.data;
 
+      // For the first user message, prepend the visa status to the AI response
+      let aiResponse = answer;
+      if (messages.length === 1) {
+        aiResponse = `As you are on ${userInfo?.visa_status || 'unknown visa status'}, ${answer}`;
+      }
+
       // Add AI response to UI
-      setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
+      setMessages(prev => [...prev, { text: aiResponse, isUser: false, sources }]);
 
       // Store both messages in database
       const { error: insertError } = await supabase
@@ -144,7 +154,7 @@ const Chat = () => {
           },
           {
             user_id: userInfo.id,
-            message: answer,
+            message: aiResponse,
             is_user_message: false,
             sources: sources,
           }
