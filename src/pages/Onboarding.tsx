@@ -41,7 +41,6 @@ const Onboarding = () => {
             country_of_origin: formData.country_of_origin,
             occupation: formData.occupation,
           },
-          emailRedirectTo: `${window.location.origin}/login`,
         },
       });
 
@@ -62,13 +61,21 @@ const Onboarding = () => {
         throw new Error("No user data returned after signup");
       }
 
-      toast({
-        title: "Verification Email Sent",
-        description: "Please check your email to verify your account. Check your spam folder if you can't find the verification email.",
-        duration: 6000,
+      // Automatically sign in the user after registration
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
       });
 
-      navigate("/login");
+      if (signInError) throw signInError;
+
+      toast({
+        title: "Account Created Successfully",
+        description: "Welcome to Lagoon Legal! Redirecting to chat...",
+        duration: 3000,
+      });
+
+      navigate("/chat");
     } catch (error: any) {
       console.error("Signup error:", error);
       toast({
@@ -85,7 +92,6 @@ const Onboarding = () => {
       
       <div className="container mx-auto px-4 py-8 pt-24 pb-20">
         <div className="max-w-4xl mx-auto">
-          {/* Hero Section */}
           <div className="text-center mb-12">
             <div className="inline-block p-3 rounded-full bg-chat-primary/10 mb-6">
               <Bot className="w-12 h-12 text-chat-primary" />
@@ -98,7 +104,6 @@ const Onboarding = () => {
             </p>
           </div>
 
-          {/* Form Section */}
           <div className="glass-morphism rounded-2xl p-6 md:p-8">
             <div className="max-w-md mx-auto">
               <UserForm onSubmit={handleSubmit} />
