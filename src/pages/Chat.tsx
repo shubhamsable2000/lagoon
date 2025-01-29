@@ -29,7 +29,7 @@ const Chat = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    let interval: number;
+    let interval: NodeJS.Timeout;
     if (isLoading) {
       interval = setInterval(() => {
         setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
