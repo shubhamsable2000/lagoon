@@ -6,33 +6,11 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Json } from "@/integrations/supabase/types";
 
 interface Message {
   text: string;
   isUser: boolean;
-  sources?: Source[];
 }
-
-interface Source {
-  title: string;
-  url: string;
-}
-
-// Type guard function to validate source structure
-const isValidSource = (source: any): source is Source => {
-  return typeof source === 'object' && 
-         source !== null && 
-         typeof source.title === 'string' && 
-         typeof source.url === 'string';
-};
-
-// Helper function to safely convert Json to Source[]
-const convertToSources = (json: Json | null): Source[] | undefined => {
-  if (!json || !Array.isArray(json)) return undefined;
-  const validSources = json.filter(isValidSource);
-  return validSources.length > 0 ? validSources : undefined;
-};
 
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -106,8 +84,7 @@ const Chat = () => {
         },
         ...(chatMessages || []).map(msg => ({
           text: msg.message,
-          isUser: msg.is_user_message,
-          sources: convertToSources(msg.sources)
+          isUser: msg.is_user_message
         }))
       ]);
     } catch (error) {
@@ -158,17 +135,12 @@ const Chat = () => {
 
       if (response.error) throw response.error;
 
-      const { answer, sources } = response.data;
+      const { answer } = response.data;
       console.log("Received AI response:", answer);
-      console.log("Received sources:", sources);
-
-      // Convert sources to proper type using our helper function
-      const validatedSources = convertToSources(sources);
 
       setMessages(prev => [...prev, { 
         text: answer, 
-        isUser: false, 
-        sources: validatedSources
+        isUser: false
       }]);
 
       const { error: insertError } = await supabase
@@ -183,7 +155,6 @@ const Chat = () => {
             user_id: userInfo.id,
             message: answer,
             is_user_message: false,
-            sources: sources,
           }
         ]);
 
@@ -229,7 +200,6 @@ const Chat = () => {
               key={index} 
               message={message.text} 
               isUser={message.isUser}
-              sources={message.sources}
             />
           ))}
           {isLoading && (
