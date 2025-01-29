@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database, LogOut } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, LogOut, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -215,7 +215,33 @@ const Chat = () => {
 
   return (
     <div className="flex h-screen bg-chat-background">
-      {/* Sidebar */}
+      {/* Mobile Navigation Header */}
+      <div className="fixed top-0 left-0 right-0 bg-chat-background border-b border-gray-800 p-4 md:hidden z-50">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/")}
+            className="text-chat-foreground hover:text-chat-primary"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+          <div className="flex items-center space-x-2">
+            <Bot className="w-6 h-6 text-chat-primary" />
+            <span className="text-lg font-bold text-chat-primary">Lagoon Legal</span>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleLogout}
+            className="text-chat-foreground hover:text-chat-primary"
+          >
+            <LogOut className="h-6 w-6" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
       <div className="w-64 border-r border-gray-800 p-4 hidden md:block">
         <div className="flex items-center space-x-2 mb-8">
           <Bot className="w-8 h-8 text-chat-primary" />
@@ -246,7 +272,7 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 md:pt-4 pt-20">
           {messages.map((message, index) => (
             <ChatMessage 
               key={index} 
