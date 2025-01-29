@@ -13,11 +13,11 @@ interface Message {
 }
 
 const loadingMessages = [
-  "Scanning through legal documents... 📚",
-  "Analyzing immigration policies... 🔍",
-  "Cross-referencing visa requirements... 🌐",
-  "Processing your query with care... ⚡",
-  "Almost there, finding the best answer for you... ✨"
+  "Tarj is scanning through legal documents... 📚",
+  "Tarj is analyzing immigration policies... 🔍",
+  "Tarj is cross-referencing visa requirements... 🌐",
+  "Tarj is processing your query with care... ⚡",
+  "Almost there, Tarj is finding the best answer for you... ✨"
 ];
 
 const Chat = () => {
