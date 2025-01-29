@@ -57,6 +57,25 @@ const Index = () => {
     }
   ];
 
+  const faqs = [
+    {
+      question: "How accurate is the AI legal assistant?",
+      answer: "Our AI is trained on extensive immigration law data and is regularly updated with the latest regulations. While highly accurate, we recommend using it as a preliminary guide and consulting with legal professionals for final decisions."
+    },
+    {
+      question: "Is my information secure?",
+      answer: "Yes, we use bank-level encryption and strict security protocols to protect your personal information. Your data is encrypted both in transit and at rest."
+    },
+    {
+      question: "How quickly can I get answers?",
+      answer: "Our AI provides instant responses to your questions 24/7. Complex queries might take a few seconds to process for comprehensive answers."
+    },
+    {
+      question: "What types of immigration questions can I ask?",
+      answer: "You can ask about visa applications, eligibility requirements, documentation needed, processing times, and any other immigration-related queries. Our AI is trained to handle a wide range of topics."
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-chat-background text-white">
       {/* Header */}
