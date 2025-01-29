@@ -20,13 +20,13 @@ export default {
     extend: {
       colors: {
         lagoon: {
-          primary: "#9b87f5", // Purple primary
-          secondary: "#1A1D1E", // Dark background
-          accent: "#7E69AB", // Secondary purple
+          primary: "#9b87f5",
+          secondary: "#221F26", // Updated darker background
+          accent: "#7E69AB",
         },
         chat: {
-          background: "#0A0A0B", // Very dark background
-          foreground: "#FFFFFF",
+          background: "#221F26", // Updated to match design
+          foreground: "#FFFFFF", // White text
           primary: "#9b87f5",
           secondary: "#1A1F2C",
           accent: "#7E69AB",
@@ -88,6 +88,10 @@ export default {
         glow: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.5' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-100%)' },
         }
       },
       animation: {
@@ -96,6 +100,7 @@ export default {
         typing: "typing 1s infinite",
         float: "float 6s ease-in-out infinite",
         glow: "glow 3s ease-in-out infinite",
+        marquee: "marquee 25s linear infinite",
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
