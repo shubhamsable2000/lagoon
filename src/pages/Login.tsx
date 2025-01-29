@@ -7,7 +7,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { Eye, EyeOff, Bot } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -15,8 +14,6 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [isResetMode, setIsResetMode] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +25,23 @@ const Login = () => {
         password,
       });
 
-      if (error) throw error;
+      if (error) {
+        if (error.message.includes("Email not confirmed")) {
+          toast({
+            title: "Email Not Verified",
+            description: "Please check your email and verify your account before logging in. Check your spam folder if you can't find the verification email.",
+            variant: "destructive",
+            duration: 6000,
+          });
+        } else {
+          toast({
+            title: "Login Failed",
+            description: error.message,
+            variant: "destructive",
+          });
+        }
+        return;
+      }
 
       if (data.user) {
         toast({
@@ -41,7 +54,7 @@ const Login = () => {
       console.error("Login error:", error);
       toast({
         title: "Error",
-        description: error.message || "An unexpected error occurred. Please try again.",
+        description: "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -49,33 +62,39 @@ const Login = () => {
     }
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
+  const handleResendVerification = async () => {
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
+      if (!email) {
+        toast({
+          title: "Email Required",
+          description: "Please enter your email address to resend verification.",
+          variant: "destructive",
+        });
+        return;
+      }
 
-      if (error) throw error;
-
-      toast({
-        title: "Success",
-        description: "Password reset link has been sent to your email.",
-        duration: 5000,
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+        },
       });
       
-      setIsResetMode(false);
+      if (error) throw error;
+      
+      toast({
+        title: "Verification Email Sent",
+        description: "Please check your inbox for the verification link.",
+        duration: 5000,
+      });
     } catch (error: any) {
-      console.error("Reset password error:", error);
+      console.error("Resend verification error:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to send reset link. Please try again.",
+        description: "Failed to resend verification email. Please try again.",
         variant: "destructive",
       });
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -84,93 +103,69 @@ const Login = () => {
       <AppHeader showLogout={false} />
       <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
         <div className="w-full max-w-md space-y-8">
-          <div className="text-center space-y-2">
-            <div className="inline-block p-3 rounded-full bg-chat-primary/10 mb-2">
-              <Bot className="w-8 h-8 text-chat-primary" />
-            </div>
-            <h1 className="text-3xl font-bold text-chat-primary">
-              {isResetMode ? "Reset Password" : "Welcome Back"}
+          <div className="text-center">
+            <h1 className="text-3xl font-bold tracking-tight text-chat-primary animate-slide-up">
+              Welcome Back
             </h1>
             <p className="mt-2 text-sm text-gray-400">
-              {isResetMode 
-                ? "Enter your email to receive a password reset link" 
-                : "Sign in to continue your legal journey"}
+              Sign in to continue your legal journey
             </p>
           </div>
 
           <div className="mt-8">
-            <form onSubmit={isResetMode ? handleResetPassword : handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
+            <form onSubmit={handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-left block">Email</Label>
+                <Label htmlFor="email">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="bg-chat-background/50 border-gray-700 text-white h-11"
+                  className="bg-chat-background text-chat-foreground w-full"
                   placeholder="Enter your email"
                 />
               </div>
 
-              {!isResetMode && (
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-left block">Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="bg-chat-background/50 border-gray-700 text-white pr-10 h-11"
-                      placeholder="Enter your password"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
-                    >
-                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                    </button>
-                  </div>
-                </div>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-chat-background text-chat-foreground w-full"
+                  placeholder="Enter your password"
+                />
+              </div>
 
               <Button 
                 type="submit" 
-                className="w-full bg-chat-primary hover:bg-chat-primary/90 text-white h-11"
+                className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
                 disabled={loading}
               >
-                {loading 
-                  ? (isResetMode ? "Sending Reset Link..." : "Signing in...") 
-                  : (isResetMode ? "Send Reset Link" : "Sign In")}
+                {loading ? "Signing in..." : "Sign In"}
               </Button>
 
               <div className="text-center space-y-2">
+                <p className="text-sm">
+                  Don't have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => navigate("/onboarding")}
+                    className="text-chat-primary hover:underline"
+                  >
+                    Sign up
+                  </button>
+                </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsResetMode(!isResetMode);
-                    setPassword("");
-                  }}
+                  onClick={handleResendVerification}
                   className="text-sm text-chat-primary hover:underline"
                 >
-                  {isResetMode ? "Back to Login" : "Forgot password?"}
+                  Resend verification email
                 </button>
-                
-                {!isResetMode && (
-                  <p className="text-sm text-gray-400">
-                    Don't have an account?{" "}
-                    <button
-                      type="button"
-                      onClick={() => navigate("/onboarding")}
-                      className="text-chat-primary hover:underline"
-                    >
-                      Sign up
-                    </button>
-                  </p>
-                )}
               </div>
             </form>
           </div>
