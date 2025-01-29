@@ -27,9 +27,10 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Type your message..."
           disabled={disabled}
-          className="flex-1 bg-chat-secondary border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal"
+          className="flex-1 bg-[#1A1F2C] border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal glass-morphism"
           style={{
-            caretColor: 'white'
+            caretColor: 'white',
+            backgroundColor: 'rgba(26, 31, 44, 0.95)'
           }}
         />
         <Button
