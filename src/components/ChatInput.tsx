@@ -19,7 +19,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   };
 
   return (
-    <div className="w-full bg-gradient-to-t from-chat-background to-transparent pt-10 pb-6">
+    <div className="w-full bg-gradient-to-t from-chat-background to-transparent pt-6 pb-2">
       <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full max-w-5xl mx-auto px-4">
         <input
           type="text"
