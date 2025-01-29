@@ -93,7 +93,7 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?\n\n***** This is not Legal Advice *****`;
+      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?`;
       setMessages([{
         text: welcomeMessage,
         isUser: false
@@ -182,7 +182,7 @@ const Chat = () => {
       console.log("Received AI response:", answer);
 
       setMessages(prev => [...prev, { 
-        text: `${answer}\n\n***** This is not Legal Advice *****`, 
+        text: answer, 
         isUser: false
       }]);
 
@@ -196,7 +196,7 @@ const Chat = () => {
           },
           {
             user_id: userInfo.id,
-            message: `${answer}\n\n***** This is not Legal Advice *****`,
+            message: answer,
             is_user_message: false,
           }
         ]);

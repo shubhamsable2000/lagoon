@@ -26,7 +26,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
         onChange={(e) => setMessage(e.target.value)}
         placeholder="Type your message..."
         disabled={disabled}
-        className="flex-1 bg-chat-background text-chat-foreground min-w-0"
+        className="flex-1 bg-chat-background text-white placeholder:text-gray-400 min-w-0"
       />
       <Button
         type="submit"
