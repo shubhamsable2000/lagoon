@@ -145,7 +145,7 @@ const Index = () => {
         </div>
 
       {/* Trusted By Section */}
-      <div className="py-12 bg-[#221F26] backdrop-blur-sm border-y border-white/10">
+      <div className="py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
         <div className="text-center mb-8">
           <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
         </div>
