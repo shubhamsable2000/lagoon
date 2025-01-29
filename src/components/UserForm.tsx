@@ -80,7 +80,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="name" className="text-gray-300">Name</Label>
+          <Label htmlFor="name" className="text-left block text-gray-300">Name</Label>
           <Input
             id="name"
             required
@@ -92,7 +92,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-gray-300">Email</Label>
+          <Label htmlFor="email" className="text-left block text-gray-300">Email</Label>
           <Input
             id="email"
             type="email"
@@ -105,7 +105,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password" className="text-gray-300">Password</Label>
+          <Label htmlFor="password" className="text-left block text-gray-300">Password</Label>
           <div className="relative">
             <Input
               id="password"
@@ -129,7 +129,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="visa_status" className="text-gray-300">Current Visa Status</Label>
+          <Label htmlFor="visa_status" className="text-left block text-gray-300">Current Visa Status</Label>
           <Select
             value={formData.visa_status}
             onValueChange={(value) => setFormData({ ...formData, visa_status: value })}
@@ -149,7 +149,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="country_of_origin" className="text-gray-300">Country of Origin</Label>
+          <Label htmlFor="country_of_origin" className="text-left block text-gray-300">Country of Origin</Label>
           <Input
             id="country_of_origin"
             required
@@ -161,7 +161,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="occupation" className="text-gray-300">Occupation (Optional)</Label>
+          <Label htmlFor="occupation" className="text-left block text-gray-300">Occupation (Optional)</Label>
           <Input
             id="occupation"
             value={formData.occupation}
