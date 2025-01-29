@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
+import { AppHeader } from "@/components/AppHeader";
+import { AppFooter } from "@/components/AppFooter";
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -43,7 +45,6 @@ const Onboarding = () => {
       });
 
       if (authError) {
-        // Check for the specific error message that Supabase returns for existing users
         if (authError.message === "User already registered") {
           toast({
             title: "Account Already Exists",
@@ -78,13 +79,17 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-chat-background text-chat-foreground flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center mb-8 text-chat-primary">
-          Create Account
-        </h1>
-        <UserForm onSubmit={handleSubmit} />
+    <div className="min-h-screen bg-chat-background text-chat-foreground">
+      <AppHeader showLogout={false} />
+      <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
+        <div className="w-full max-w-md">
+          <h1 className="text-3xl font-bold text-center mb-8 text-chat-primary">
+            Create Account
+          </h1>
+          <UserForm onSubmit={handleSubmit} />
+        </div>
       </div>
+      <AppFooter />
     </div>
   );
 };
