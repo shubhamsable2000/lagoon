@@ -41,9 +41,11 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     "O-1",
     "H-4",
     "F-1",
+    "F-2",
     "J-1",
-    "M-2",
     "J-2",
+    "M-1",
+    "M-2",
     "TN",
     "Green Card"
   ];
