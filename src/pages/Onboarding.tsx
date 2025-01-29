@@ -41,7 +41,6 @@ const Onboarding = () => {
             country_of_origin: formData.country_of_origin,
             occupation: formData.occupation,
           },
-          emailRedirectTo: `${window.location.origin}/login`,
         },
       });
 
@@ -63,12 +62,13 @@ const Onboarding = () => {
       }
 
       toast({
-        title: "Verification Email Sent",
-        description: "Please check your email to verify your account. Check your spam folder if you can't find the verification email.",
-        duration: 6000,
+        title: "Account Created",
+        description: "Your account has been created successfully!",
+        duration: 3000,
       });
 
-      navigate("/login");
+      // Directly navigate to chat page after successful signup
+      navigate("/chat");
     } catch (error: any) {
       console.error("Signup error:", error);
       toast({
