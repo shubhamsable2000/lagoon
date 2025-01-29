@@ -144,26 +144,26 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Trusted By Section */}
-        <div className="py-12 bg-black/20 backdrop-blur-sm border-y border-white/10">
-          <div className="text-center mb-8">
-            <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+      {/* Trusted By Section */}
+      <div className="py-12 bg-[#221F26] backdrop-blur-sm border-y border-white/10">
+        <div className="text-center mb-8">
+          <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+        </div>
+        <div className="relative flex overflow-x-hidden">
+          <div className="animate-marquee whitespace-nowrap flex items-center">
+            {trustedBy.map((company, index) => (
+              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+            ))}
           </div>
-          <div className="relative flex overflow-x-hidden">
-            <div className="animate-marquee whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
-                <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
-              ))}
-            </div>
-            <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
-                <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
-              ))}
-            </div>
+          <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
+            {trustedBy.map((company, index) => (
+              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+            ))}
           </div>
         </div>
+      </div>
 
-        {/* Features Section */}
+      {/* Features Section */}
         <section id="features" className="py-20 relative">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
