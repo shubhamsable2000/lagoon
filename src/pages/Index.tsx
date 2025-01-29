@@ -128,21 +128,13 @@ const Index = () => {
                 Personalized immigration assistance tailored to your visa status, country of origin, and more.
                 Get accurate answers instantly, 24/7.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <div className="flex justify-center items-center">
                 <Button 
                   onClick={() => navigate("/onboarding")}
-                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
+                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
                   Start Your Journey
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                <Button 
-                  variant="outline"
-                  onClick={() => navigate("/chat")}
-                  className="group px-8 py-6 text-lg rounded-lg border-white/20 text-white hover:bg-white/10 transition-all duration-300 w-full sm:w-auto"
-                >
-                  Try Demo
-                  <ArrowUpRight className="ml-2 group-hover:rotate-45 transition-transform" />
                 </Button>
               </div>
             </div>
