@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
-import { AppFooter } from "@/components/AppFooter";
 
 interface Message {
   text: string;
@@ -216,11 +215,11 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex h-screen bg-chat-background">
+    <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
       <AppHeader />
       
       {/* Desktop Sidebar */}
-      <div className="w-64 border-r border-gray-800 p-4 hidden md:block mt-16">
+      <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
         <div className="space-y-2">
           <Button
             onClick={() => {
@@ -228,7 +227,7 @@ const Chat = () => {
               navigate("/");
             }}
             variant="outline"
-            className="w-full justify-start text-gray-400 hover:text-white"
+            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200"
           >
             <Search className="w-4 h-4 mr-2" />
             New Chat
@@ -238,7 +237,7 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-24 scrollbar-thin scrollbar-thumb-gray-800 scrollbar-track-transparent">
           {messages.map((message, index) => (
             <ChatMessage 
               key={index} 
@@ -249,7 +248,7 @@ const Chat = () => {
           {isLoading && (
             <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
               <Bot className="w-6 h-6 mt-1" />
-              <div className="bg-chat-secondary rounded-lg p-4 max-w-[80%]">
+              <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
                 <div className="flex items-center space-x-2 mb-2">
                   {loadingMessageIndex === 0 && <BookOpen className="w-4 h-4 animate-pulse" />}
                   {loadingMessageIndex === 1 && <Search className="w-4 h-4 animate-pulse" />}
@@ -269,11 +268,12 @@ const Chat = () => {
             </div>
           )}
         </div>
-        <div className="fixed bottom-16 left-0 right-0 border-t border-gray-800 bg-chat-background/80 backdrop-blur-sm p-4">
-          <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+        <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-chat-background to-transparent pt-10 pb-6">
+          <div className="max-w-5xl mx-auto px-4">
+            <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+          </div>
         </div>
       </div>
-      <AppFooter />
     </div>
   );
 };
