@@ -119,7 +119,7 @@ const Index = () => {
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
                   <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
-                    Get Instant Legal Advice with Our AI-Powered Legal Assistant
+                    Your personalized legal assistant for your immigration needs
                   </span>
                 </h1>
               </div>
