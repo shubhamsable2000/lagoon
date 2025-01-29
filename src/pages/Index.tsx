@@ -141,23 +141,21 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Trusted By Section - Now Full Width */}
+        {/* Trusted By Section - Full Width */}
         <div className="w-full py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
-          <div className="max-w-[2000px] mx-auto"> {/* Increased max-width for larger screens */}
-            <div className="text-center mb-8">
-              <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+          <div className="text-center mb-8">
+            <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+          </div>
+          <div className="relative flex overflow-x-hidden">
+            <div className="animate-marquee whitespace-nowrap flex items-center">
+              {trustedBy.map((company, index) => (
+                <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
+              ))}
             </div>
-            <div className="relative flex overflow-x-hidden">
-              <div className="animate-marquee whitespace-nowrap flex items-center">
-                {trustedBy.map((company, index) => (
-                  <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
-                ))}
-              </div>
-              <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-                {trustedBy.map((company, index) => (
-                  <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
-                ))}
-              </div>
+            <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
+              {trustedBy.map((company, index) => (
+                <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
+              ))}
             </div>
           </div>
         </div>
