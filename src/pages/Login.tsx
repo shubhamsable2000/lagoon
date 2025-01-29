@@ -101,7 +101,7 @@ const Login = () => {
           <div className="mt-8">
             <form onSubmit={isResetMode ? handleResetPassword : handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-left block">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -115,7 +115,7 @@ const Login = () => {
 
               {!isResetMode && (
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password" className="text-left block">Password</Label>
                   <div className="relative">
                     <Input
                       id="password"
