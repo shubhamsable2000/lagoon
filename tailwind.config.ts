@@ -65,9 +65,6 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
       },
-      fontFamily: {
-        sans: ["Inter", "sans-serif"],
-      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -86,8 +83,14 @@ export default {
           '50%': { transform: 'translateY(-20px)' },
         },
         glow: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.5' },
+          '0%, 100%': {
+            'text-shadow': '0 0 20px rgba(155, 135, 245, 0.5), 0 0 40px rgba(155, 135, 245, 0.3)',
+            transform: 'scale(1)'
+          },
+          '50%': {
+            'text-shadow': '0 0 30px rgba(155, 135, 245, 0.8), 0 0 60px rgba(155, 135, 245, 0.5)',
+            transform: 'scale(1.01)'
+          }
         },
         marquee: {
           '0%': { transform: 'translateX(0%)' },
@@ -99,7 +102,7 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         typing: "typing 1s infinite",
         float: "float 6s ease-in-out infinite",
-        glow: "glow 3s ease-in-out infinite",
+        glow: 'glow 3s ease-in-out infinite',
         marquee: "marquee 25s linear infinite",
       },
       backgroundImage: {
