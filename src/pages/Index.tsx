@@ -116,11 +116,13 @@ const Index = () => {
             <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
             }`}>
-              <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight">
-                <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
-                  Get Instant Legal Advice with Our AI-Powered Legal Assistant
-                </span>
-              </h1>
+              <div className="overflow-hidden">
+                <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
+                  <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
+                    Get Instant Legal Advice with Our AI-Powered Legal Assistant
+                  </span>
+                </h1>
+              </div>
               
               <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
                 Personalized immigration assistance tailored to your visa status, country of origin, and more.
