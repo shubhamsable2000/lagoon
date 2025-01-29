@@ -30,7 +30,9 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
           className="flex-1 bg-[#1A1F2C] border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal glass-morphism"
           style={{
             caretColor: 'white',
-            backgroundColor: 'rgba(26, 31, 44, 0.95)'
+            backgroundColor: 'rgba(26, 31, 44, 0.95)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)'
           }}
         />
         <Button
