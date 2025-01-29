@@ -15,9 +15,9 @@ interface UserFormProps {
     name: string;
     email: string;
     password: string;
-    visaStatus: string;
-    countryOfOrigin: string;
-    occupation: string;
+    visa_status: string;
+    country_of_origin: string;
+    occupation?: string;
   }) => void;
 }
 
@@ -26,8 +26,8 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     name: "",
     email: "",
     password: "",
-    visaStatus: "",
-    countryOfOrigin: "",
+    visa_status: "",
+    country_of_origin: "",
     occupation: "",
   });
 
@@ -88,10 +88,10 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="visaStatus">Current Visa Status</Label>
+        <Label htmlFor="visa_status">Current Visa Status</Label>
         <Select
-          value={formData.visaStatus}
-          onValueChange={(value) => setFormData({ ...formData, visaStatus: value })}
+          value={formData.visa_status}
+          onValueChange={(value) => setFormData({ ...formData, visa_status: value })}
           required
         >
           <SelectTrigger className="bg-chat-background text-chat-foreground">
@@ -108,12 +108,12 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="countryOfOrigin">Country of Origin</Label>
+        <Label htmlFor="country_of_origin">Country of Origin</Label>
         <Input
-          id="countryOfOrigin"
+          id="country_of_origin"
           required
-          value={formData.countryOfOrigin}
-          onChange={(e) => setFormData({ ...formData, countryOfOrigin: e.target.value })}
+          value={formData.country_of_origin}
+          onChange={(e) => setFormData({ ...formData, country_of_origin: e.target.value })}
           className="bg-chat-background text-chat-foreground"
         />
       </div>
