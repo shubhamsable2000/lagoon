@@ -102,63 +102,73 @@ const Login = () => {
     <div className="min-h-screen bg-chat-background text-chat-foreground">
       <AppHeader showLogout={false} />
       <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
-        <div className="w-full max-w-md px-4 sm:px-0">
-          <h1 className="text-2xl sm:text-3xl font-bold text-center mb-6 sm:mb-8 text-chat-primary">
-            Welcome Back
-          </h1>
-          <form onSubmit={handleLogin} className="space-y-6 w-full bg-chat-secondary rounded-lg shadow-xl p-4 sm:p-6">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-chat-background text-chat-foreground w-full"
-              />
-            </div>
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <h1 className="text-3xl font-bold tracking-tight text-chat-primary animate-slide-up">
+              Welcome Back
+            </h1>
+            <p className="mt-2 text-sm text-gray-400">
+              Sign in to continue your legal journey
+            </p>
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-chat-background text-chat-foreground w-full"
-              />
-            </div>
+          <div className="mt-8">
+            <form onSubmit={handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-chat-background text-chat-foreground w-full"
+                  placeholder="Enter your email"
+                />
+              </div>
 
-            <Button 
-              type="submit" 
-              className="w-full bg-chat-primary hover:bg-chat-accent"
-              disabled={loading}
-            >
-              {loading ? "Logging in..." : "Login"}
-            </Button>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-chat-background text-chat-foreground w-full"
+                  placeholder="Enter your password"
+                />
+              </div>
 
-            <div className="text-center space-y-2">
-              <p className="text-sm">
-                Don't have an account?{" "}
+              <Button 
+                type="submit" 
+                className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
+                disabled={loading}
+              >
+                {loading ? "Signing in..." : "Sign In"}
+              </Button>
+
+              <div className="text-center space-y-2">
+                <p className="text-sm">
+                  Don't have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => navigate("/onboarding")}
+                    className="text-chat-primary hover:underline"
+                  >
+                    Sign up
+                  </button>
+                </p>
                 <button
                   type="button"
-                  onClick={() => navigate("/onboarding")}
-                  className="text-chat-primary hover:underline"
+                  onClick={handleResendVerification}
+                  className="text-sm text-chat-primary hover:underline"
                 >
-                  Sign up
+                  Resend verification email
                 </button>
-              </p>
-              <button
-                type="button"
-                onClick={handleResendVerification}
-                className="text-sm text-chat-primary hover:underline"
-              >
-                Resend verification email
-              </button>
-            </div>
-          </form>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
       <AppFooter />
