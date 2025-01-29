@@ -6,11 +6,17 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Json } from "@/integrations/supabase/types";
 
 interface Message {
   text: string;
   isUser: boolean;
-  sources?: { title: string; url: string }[];
+  sources?: { title: string; url: string; }[];
+}
+
+interface Source {
+  title: string;
+  url: string;
 }
 
 const Chat = () => {
@@ -87,7 +93,7 @@ const Chat = () => {
         ...(messages || []).map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
-          sources: msg.sources // Make sure sources are included here
+          sources: msg.sources as Source[] || undefined
         }))
       ]);
     } catch (error) {
@@ -101,7 +107,6 @@ const Chat = () => {
   };
 
   const handleSendMessage = async (message: string) => {
-    // Verify session and profile data before sending message
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       toast({
@@ -141,9 +146,13 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
       console.log("Received AI response:", answer);
-      console.log("Received sources:", sources); // Add this line for debugging
+      console.log("Received sources:", sources);
 
-      setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
+      setMessages(prev => [...prev, { 
+        text: answer, 
+        isUser: false, 
+        sources: sources as Source[]
+      }]);
 
       const { error: insertError } = await supabase
         .from('chat_messages')
