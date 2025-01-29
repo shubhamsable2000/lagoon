@@ -33,19 +33,26 @@ const Chat = () => {
     }
 
     try {
-      // Fetch user profile directly from the database
+      console.log("Fetching profile for user:", session.user.id);
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', session.user.id)
         .single();
 
-      if (profileError || !profile) {
+      if (profileError) {
         console.error("Error fetching profile:", profileError);
         navigate("/onboarding");
         return;
       }
 
+      if (!profile) {
+        console.error("No profile found for user");
+        navigate("/onboarding");
+        return;
+      }
+
+      console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       loadChatHistory(profile.id);
     } catch (error) {
@@ -94,7 +101,7 @@ const Chat = () => {
   };
 
   const handleSendMessage = async (message: string) => {
-    // Verify session before sending message
+    // Verify session and profile data before sending message
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       toast({
@@ -106,7 +113,8 @@ const Chat = () => {
       return;
     }
 
-    if (!userInfo || !userInfo.id) {
+    if (!userInfo || !userInfo.id || !userInfo.visa_status) {
+      console.error("Missing user info:", userInfo);
       toast({
         title: "Error",
         description: "User information is missing. Please try logging in again.",
@@ -116,12 +124,11 @@ const Chat = () => {
       return;
     }
 
+    console.log("Sending message with user profile:", userInfo);
     setIsLoading(true);
-    // Add user message to UI immediately
     setMessages(prev => [...prev, { text: message, isUser: true }]);
 
     try {
-      // Get AI response with user profile context
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
@@ -133,11 +140,10 @@ const Chat = () => {
       if (response.error) throw response.error;
 
       const { answer, sources } = response.data;
+      console.log("Received AI response:", answer);
 
-      // Add AI response to UI
       setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
 
-      // Store both messages in database
       const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
@@ -167,6 +173,8 @@ const Chat = () => {
     }
   };
 
+  // ... keep existing code (render method with sidebar and chat UI)
+
   return (
     <div className="flex h-screen bg-chat-background">
       {/* Sidebar */}
@@ -178,7 +186,6 @@ const Chat = () => {
         <Button
           onClick={() => {
             setMessages([]);
-            localStorage.removeItem("userInfo");
             navigate("/");
           }}
           variant="outline"
