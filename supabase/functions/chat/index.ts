@@ -7,12 +7,27 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const { message, userProfile, isFirstMessage } = await req.json();
+    
+    if (!message || !userProfile) {
+      console.error('Missing required parameters:', { message, userProfile });
+      throw new Error('Missing required parameters');
+    }
+
+    console.log('Processing chat request:', {
+      messageLength: message.length,
+      userProfile: {
+        visa_status: userProfile.visa_status,
+        country_of_origin: userProfile.country_of_origin
+      },
+      isFirstMessage
+    });
 
     // Create a personalized system prompt based on user profile
     const systemPrompt = `You are Tarj, a legal assistant specializing in immigration law. 
@@ -23,6 +38,7 @@ serve(async (req) => {
     Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
     // First, get detailed answer and sources using Perplexity
+    console.log('Calling Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -46,13 +62,20 @@ serve(async (req) => {
       }),
     });
 
+    if (!perplexityResponse.ok) {
+      console.error('Perplexity API error:', await perplexityResponse.text());
+      throw new Error('Failed to get response from Perplexity API');
+    }
+
     const perplexityData = await perplexityResponse.json();
+    console.log('Received Perplexity response');
     const detailedAnswer = perplexityData.choices[0].message.content;
     
     // Extract sources from the detailed answer
     const sources = extractSources(detailedAnswer);
 
     // Then, use OpenAI to create a concise, personalized summary
+    console.log('Calling OpenAI API...');
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -60,7 +83,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4',
         messages: [
           {
             role: 'system',
@@ -78,7 +101,13 @@ serve(async (req) => {
       }),
     });
 
+    if (!openaiResponse.ok) {
+      console.error('OpenAI API error:', await openaiResponse.text());
+      throw new Error('Failed to get response from OpenAI API');
+    }
+
     const openaiData = await openaiResponse.json();
+    console.log('Received OpenAI response');
     let summary = openaiData.choices[0].message.content;
 
     // Ensure the response always starts with the visa status context
@@ -96,9 +125,12 @@ serve(async (req) => {
       },
     );
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error in chat function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        error: error.message || 'An unexpected error occurred',
+        details: error.toString()
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
