@@ -19,6 +19,21 @@ interface Source {
   url: string;
 }
 
+// Type guard function to validate source structure
+const isValidSource = (source: any): source is Source => {
+  return typeof source === 'object' && 
+         source !== null && 
+         typeof source.title === 'string' && 
+         typeof source.url === 'string';
+};
+
+// Helper function to safely convert Json to Source[]
+const convertToSources = (json: Json | null): Source[] | undefined => {
+  if (!json || !Array.isArray(json)) return undefined;
+  const validSources = json.filter(isValidSource);
+  return validSources.length > 0 ? validSources : undefined;
+};
+
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
@@ -83,21 +98,6 @@ const Chat = () => {
       if (error) throw error;
 
       const welcomeMessage = `Hey ${userInfo?.name || 'there'}! I am Tarj, your personal legal assistant. How can I help you?`;
-      
-      // Type guard function to validate source structure
-      const isValidSource = (source: any): source is Source => {
-        return typeof source === 'object' && 
-               source !== null && 
-               typeof source.title === 'string' && 
-               typeof source.url === 'string';
-      };
-
-      // Helper function to safely convert Json to Source[]
-      const convertToSources = (json: Json | null): Source[] | undefined => {
-        if (!json || !Array.isArray(json)) return undefined;
-        const validSources = json.filter(isValidSource);
-        return validSources.length > 0 ? validSources : undefined;
-      };
 
       setMessages([
         {
