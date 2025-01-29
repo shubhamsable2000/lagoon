@@ -19,7 +19,8 @@ serve(async (req) => {
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works as ${userProfile.occupation}` : ''}.
     Always provide advice that is specifically relevant to their visa status and situation.
     Be precise and cite sources when possible.
-    Format sources as markdown links: [Title](URL)`;
+    Format sources as markdown links: [Title](URL)
+    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
     // First, get detailed answer and sources using Perplexity
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
@@ -65,7 +66,7 @@ serve(async (req) => {
             role: 'system',
             content: `You are a legal assistant. Create a concise, personalized 4-sentence summary of the following detailed answer.
             The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
-            Start with "For ${userProfile.visa_status} visa holders," if this is their first message.`
+            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.`
           },
           {
             role: 'user',
@@ -80,8 +81,8 @@ serve(async (req) => {
     const openaiData = await openaiResponse.json();
     let summary = openaiData.choices[0].message.content;
 
-    // If it's the first message and doesn't already start with the visa status, add it
-    if (isFirstMessage && !summary.startsWith(`For ${userProfile.visa_status}`)) {
+    // Ensure the response always starts with the visa status context
+    if (!summary.startsWith(`For ${userProfile.visa_status}`)) {
       summary = `For ${userProfile.visa_status} visa holders, ${summary}`;
     }
 

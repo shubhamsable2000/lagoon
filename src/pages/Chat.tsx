@@ -32,24 +32,24 @@ const Chat = () => {
       return;
     }
 
-    const storedUserInfo = localStorage.getItem("userInfo");
-    if (!storedUserInfo) {
-      navigate("/onboarding");
-      return;
-    }
-    
     try {
-      const parsedUserInfo = JSON.parse(storedUserInfo);
-      if (!parsedUserInfo || !parsedUserInfo.id) {
-        console.error("Invalid user info:", parsedUserInfo);
+      // Fetch user profile directly from the database
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        console.error("Error fetching profile:", profileError);
         navigate("/onboarding");
         return;
       }
 
-      setUserInfo(parsedUserInfo);
-      loadChatHistory(parsedUserInfo.id);
+      setUserInfo(profile);
+      loadChatHistory(profile.id);
     } catch (error) {
-      console.error("Error parsing user info:", error);
+      console.error("Error checking session:", error);
       navigate("/onboarding");
     }
   };
@@ -121,12 +121,12 @@ const Chat = () => {
     setMessages(prev => [...prev, { text: message, isUser: true }]);
 
     try {
-      // Get AI response
+      // Get AI response with user profile context
       const response = await supabase.functions.invoke('chat', {
         body: { 
-          message, 
+          message,
           userProfile: userInfo,
-          isFirstMessage: messages.length === 1 // Check if this is the first user message
+          isFirstMessage: messages.length === 1
         },
       });
 
@@ -134,14 +134,8 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
 
-      // For the first user message, prepend the visa status to the AI response
-      let aiResponse = answer;
-      if (messages.length === 1) {
-        aiResponse = `As you are on ${userInfo?.visa_status || 'unknown visa status'}, ${answer}`;
-      }
-
       // Add AI response to UI
-      setMessages(prev => [...prev, { text: aiResponse, isUser: false, sources }]);
+      setMessages(prev => [...prev, { text: answer, isUser: false, sources }]);
 
       // Store both messages in database
       const { error: insertError } = await supabase
@@ -154,16 +148,13 @@ const Chat = () => {
           },
           {
             user_id: userInfo.id,
-            message: aiResponse,
+            message: answer,
             is_user_message: false,
             sources: sources,
           }
         ]);
 
-      if (insertError) {
-        console.error('Error storing messages:', insertError);
-        throw insertError;
-      }
+      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error in chat interaction:', error);
       toast({
