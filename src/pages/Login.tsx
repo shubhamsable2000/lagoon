@@ -34,11 +34,11 @@ const Login = () => {
         } else {
           toast({
             title: "Login Failed",
-            description: "Invalid email or password. Please try again or reset your password.",
+            description: error.message,
             variant: "destructive",
           });
         }
-        throw error;
+        return;
       }
 
       if (data.user) {
@@ -50,6 +50,11 @@ const Login = () => {
       }
     } catch (error: any) {
       console.error("Login error:", error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -70,7 +75,7 @@ const Login = () => {
         type: 'signup',
         email: email,
         options: {
-          emailRedirectTo: window.location.origin + '/login',
+          emailRedirectTo: `${window.location.origin}/login`,
         },
       });
       
