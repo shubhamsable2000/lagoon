@@ -79,9 +79,9 @@ const Index = () => {
     <div className="min-h-screen bg-chat-background text-white">
       {/* Header */}
       <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
-        <nav className="w-full px-4 py-4">
+        <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
+            <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
               Lagoon Legal
             </div>
             
@@ -92,10 +92,10 @@ const Index = () => {
               <Menu className="h-6 w-6" />
             </button>
 
-            <nav className="hidden md:flex space-x-4 lg:space-x-8">
-              <a href="#features" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">Benefits</a>
-              <a href="#faqs" className="text-sm lg:text-base text-white/80 hover:text-white transition-colors">FAQs</a>
+            <nav className="hidden md:flex space-x-8">
+              <a href="#features" className="text-white/80 hover:text-white transition-colors">Features</a>
+              <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefits</a>
+              <a href="#faqs" className="text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           </div>
 
@@ -106,32 +106,32 @@ const Index = () => {
               <a href="#faqs" className="block text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           )}
-        </nav>
+        </div>
       </header>
 
       {/* Hero Section */}
       <main className="flex-1">
         <div className="relative overflow-hidden pt-32 pb-20">
-          <div className="container mx-auto px-4 lg:px-8 xl:px-12">
+          <div className="container mx-auto px-4">
             <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
             }`}>
               <div className="overflow-hidden">
-                <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
+                <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
                   <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
                     Your personalized AI legal assistant for your immigration needs
                   </span>
                 </h1>
               </div>
               
-              <p className="text-lg sm:text-xl lg:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
                 Personalized immigration assistance tailored to your visa status, country of origin, and more.
                 Get accurate answers instantly, 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button 
                   onClick={() => navigate("/onboarding")}
-                  className="group bg-chat-primary hover:bg-chat-accent text-white px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
+                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
                   Start Your Journey
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -141,46 +141,46 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Trusted By Section - Full Width */}
-        <div className="w-screen bg-[#312F35] backdrop-blur-sm border-y border-white/10 py-12 overflow-hidden">
-          <div className="text-center mb-8">
-            <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+      {/* Trusted By Section */}
+      <div className="py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
+        <div className="text-center mb-8">
+          <h3 className="text-lg text-white/60 uppercase tracking-wider">Trusted By Industry Leaders</h3>
+        </div>
+        <div className="relative flex overflow-x-hidden">
+          <div className="animate-marquee whitespace-nowrap flex items-center">
+            {trustedBy.map((company, index) => (
+              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+            ))}
           </div>
-          <div className="relative flex overflow-x-hidden">
-            <div className="animate-marquee whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
-                <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
-              ))}
-            </div>
-            <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
-                <span key={index} className="mx-8 text-white/40 text-base sm:text-lg">{company}</span>
-              ))}
-            </div>
+          <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
+            {trustedBy.map((company, index) => (
+              <span key={index} className="mx-8 text-white/40 text-lg">{company}</span>
+            ))}
           </div>
         </div>
+      </div>
 
-        {/* Features Section */}
+      {/* Features Section */}
         <section id="features" className="py-20 relative">
-          <div className="container mx-auto px-4 lg:px-8 xl:px-12">
+          <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 text-white">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 How It Works
               </h2>
               <p className="text-white/60 max-w-2xl mx-auto">
                 Get started with your immigration journey in three simple steps
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
               {features.map((feature, index) => (
                 <div 
                   key={index}
-                  className="bg-white/5 p-6 lg:p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-chat-primary group"
+                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-chat-primary group"
                 >
                   <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
-                  <h3 className="text-lg lg:text-xl font-semibold mb-3 text-white">{feature.title}</h3>
+                  <h3 className="text-xl font-semibold mb-3 text-white">{feature.title}</h3>
                   <p className="text-white/60">{feature.description}</p>
                 </div>
               ))}
@@ -190,7 +190,7 @@ const Index = () => {
 
         {/* Benefits Section */}
         <section id="benefits" className="py-20 bg-gray-900/50">
-          <div className="container mx-auto px-4 lg:px-8 xl:px-12">
+          <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
                 Why Choose Lagoon Legal
@@ -221,7 +221,7 @@ const Index = () => {
 
         {/* FAQs Section */}
         <section id="faqs" className="py-20">
-          <div className="container mx-auto px-4 lg:px-8 xl:px-12">
+          <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 Frequently Asked Questions
