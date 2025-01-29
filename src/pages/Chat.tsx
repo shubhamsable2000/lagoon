@@ -21,6 +21,8 @@ const loadingMessages = [
   "Almost there, Tarj is finding the best answer for you... ✨"
 ];
 
+const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
+
 const Chat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
@@ -93,7 +95,7 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?`;
+      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
       setMessages([{
         text: welcomeMessage,
         isUser: false
@@ -181,8 +183,11 @@ const Chat = () => {
       const { answer } = response.data;
       console.log("Received AI response:", answer);
 
+      // Append the legal disclaimer to the AI response
+      const responseWithDisclaimer = `${answer}${LEGAL_DISCLAIMER}`;
+
       setMessages(prev => [...prev, { 
-        text: answer, 
+        text: responseWithDisclaimer, 
         isUser: false
       }]);
 
@@ -196,7 +201,7 @@ const Chat = () => {
           },
           {
             user_id: userInfo.id,
-            message: answer,
+            message: responseWithDisclaimer,
             is_user_message: false,
           }
         ]);
