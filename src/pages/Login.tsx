@@ -57,9 +57,21 @@ const Login = () => {
 
   const handleResendVerification = async () => {
     try {
+      if (!email) {
+        toast({
+          title: "Email Required",
+          description: "Please enter your email address to resend verification.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const { error } = await supabase.auth.resend({
         type: 'signup',
-        email,
+        email: email,
+        options: {
+          emailRedirectTo: window.location.origin + '/login',
+        },
       });
       
       if (error) throw error;
@@ -70,6 +82,7 @@ const Login = () => {
         duration: 5000,
       });
     } catch (error: any) {
+      console.error("Resend verification error:", error);
       toast({
         title: "Error",
         description: "Failed to resend verification email. Please try again.",
