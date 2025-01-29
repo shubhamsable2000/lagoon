@@ -67,10 +67,10 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-chat-background text-white">
       {/* Header */}
-      <header className="fixed w-full z-50 top-0 border-b border-white/5">
-        <div className="container mx-auto px-6">
-          <div className="flex items-center justify-between h-20">
-            <div className="text-2xl font-bold text-chat-primary">
+      <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
               Lagoon Legal
             </div>
             
@@ -81,20 +81,18 @@ const Index = () => {
               <Menu className="h-6 w-6" />
             </button>
 
-            <nav className="hidden md:flex space-x-12">
+            <nav className="hidden md:flex space-x-8">
               <a href="#features" className="text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="text-white/80 hover:text-white transition-colors">How It Works</a>
-              <a href="#testimonials" className="text-white/80 hover:text-white transition-colors">Testimonials</a>
-              <a href="#contact" className="text-white/80 hover:text-white transition-colors">Contact</a>
+              <a href="#benefits" className="text-white/80 hover:text-white transition-colors">Benefits</a>
+              <a href="#faqs" className="text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           </div>
 
           {isMenuOpen && (
-            <nav className="md:hidden py-4 space-y-4 border-t border-white/5">
+            <nav className="md:hidden py-4 space-y-4">
               <a href="#features" className="block text-white/80 hover:text-white transition-colors">Features</a>
-              <a href="#benefits" className="block text-white/80 hover:text-white transition-colors">How It Works</a>
-              <a href="#testimonials" className="block text-white/80 hover:text-white transition-colors">Testimonials</a>
-              <a href="#contact" className="block text-white/80 hover:text-white transition-colors">Contact</a>
+              <a href="#benefits" className="block text-white/80 hover:text-white transition-colors">Benefits</a>
+              <a href="#faqs" className="block text-white/80 hover:text-white transition-colors">FAQs</a>
             </nav>
           )}
         </div>
@@ -102,23 +100,22 @@ const Index = () => {
 
       {/* Hero Section */}
       <main className="flex-1">
-        <div className="relative min-h-screen flex items-center justify-center pt-20 pb-32">
-          <div className="absolute inset-0 bg-gradient-radial from-chat-primary/10 via-transparent to-transparent opacity-50"></div>
-          <div className="container mx-auto px-6">
-            <div className={`max-w-5xl mx-auto text-center transform transition-all duration-700 ${
+        <div className="relative overflow-hidden pt-32 pb-20">
+          <div className="container mx-auto px-4">
+            <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
               isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
             }`}>
-              <h1 className="text-5xl md:text-7xl font-bold mb-8 text-chat-primary leading-tight">
-                Taking Immigration Legal Services to the Next Level
+              <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 bg-gradient-to-r from-chat-primary via-purple-400 to-chat-accent bg-clip-text text-transparent leading-tight">
+                Get Instant Legal Advice with Our AI-Powered Chatbot
               </h1>
-              <p className="text-xl md:text-2xl mb-12 text-white/80 max-w-3xl mx-auto leading-relaxed">
-                Gain control of your immigration journey with AI-powered legal assistance 
-                that works across all visa types and countries.
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
+                Personalized immigration assistance tailored to your visa status, country of origin, and more.
+                Get accurate answers instantly, 24/7.
               </p>
-              <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <Button 
                   onClick={() => navigate("/onboarding")}
-                  className="group bg-white hover:bg-chat-primary text-chat-background hover:text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 w-full sm:w-auto"
+                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
                 >
                   Start Your Journey
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -126,29 +123,12 @@ const Index = () => {
                 <Button 
                   variant="outline"
                   onClick={() => navigate("/chat")}
-                  className="group px-8 py-6 text-lg rounded-lg border-white/20 text-white hover:bg-white/5 transition-all duration-300 w-full sm:w-auto"
+                  className="group px-8 py-6 text-lg rounded-lg border-white text-white hover:bg-white hover:text-chat-background transition-all duration-300 w-full sm:w-auto"
                 >
                   Try Demo
                   <ArrowUpRight className="ml-2 group-hover:rotate-45 transition-transform" />
                 </Button>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Trusted By Section */}
-        <div className="border-t border-white/5 py-12 bg-chat-background/50 backdrop-blur-sm">
-          <div className="container mx-auto px-6">
-            <p className="text-center text-white/60 mb-8 text-sm uppercase tracking-wider">
-              TRUSTED BY INDUSTRY LEADERS
-            </p>
-            <div className="flex flex-wrap justify-center gap-x-12 gap-y-6 text-white/40 text-lg md:text-xl">
-              <span>Government Agencies</span>
-              <span>Fortune 500 Companies</span>
-              <span>Leading Universities</span>
-              <span>Global Corporations</span>
-              <span>Tech Startups</span>
-              <span>International Organizations</span>
             </div>
           </div>
         </div>
@@ -236,6 +216,7 @@ const Index = () => {
             </div>
           </div>
         </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-white/10 bg-chat-background/50 backdrop-blur-sm">
@@ -273,7 +254,6 @@ const Index = () => {
           </div>
         </div>
       </footer>
-      </main>
     </div>
   );
 };
