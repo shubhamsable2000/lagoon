@@ -2,6 +2,13 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface UserFormProps {
   onSubmit: (userInfo: {
@@ -28,6 +35,18 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     e.preventDefault();
     onSubmit(formData);
   };
+
+  const visaOptions = [
+    "H-1B",
+    "O-1",
+    "H-4",
+    "F-1",
+    "J-1",
+    "M-2",
+    "J-2",
+    "TN",
+    "Green Card"
+  ];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto p-6 bg-chat-secondary rounded-lg shadow-xl">
@@ -68,13 +87,22 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
 
       <div className="space-y-2">
         <Label htmlFor="visaStatus">Current Visa Status</Label>
-        <Input
-          id="visaStatus"
-          required
+        <Select
           value={formData.visaStatus}
-          onChange={(e) => setFormData({ ...formData, visaStatus: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
-        />
+          onValueChange={(value) => setFormData({ ...formData, visaStatus: value })}
+          required
+        >
+          <SelectTrigger className="bg-chat-background text-chat-foreground">
+            <SelectValue placeholder="Select your visa status" />
+          </SelectTrigger>
+          <SelectContent>
+            {visaOptions.map((visa) => (
+              <SelectItem key={visa} value={visa}>
+                {visa}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">
