@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,6 +41,25 @@ const Chat = () => {
     }
     return () => clearInterval(interval);
   }, [isLoading]);
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast({
+        title: "Success",
+        description: "Logged out successfully",
+      });
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "An error occurred during logout",
+        variant: "destructive",
+      });
+    }
+  };
 
   const checkSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -202,17 +221,27 @@ const Chat = () => {
           <Bot className="w-8 h-8 text-chat-primary" />
           <span className="text-xl font-bold text-chat-primary">Lagoon Legal</span>
         </div>
-        <Button
-          onClick={() => {
-            setMessages([]);
-            navigate("/");
-          }}
-          variant="outline"
-          className="w-full justify-start text-gray-400 hover:text-white"
-        >
-          <Search className="w-4 h-4 mr-2" />
-          New Chat
-        </Button>
+        <div className="space-y-2">
+          <Button
+            onClick={() => {
+              setMessages([]);
+              navigate("/");
+            }}
+            variant="outline"
+            className="w-full justify-start text-gray-400 hover:text-white"
+          >
+            <Search className="w-4 h-4 mr-2" />
+            New Chat
+          </Button>
+          <Button
+            onClick={handleLogout}
+            variant="outline"
+            className="w-full justify-start text-gray-400 hover:text-white"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
+        </div>
       </div>
 
       {/* Main Chat Area */}
