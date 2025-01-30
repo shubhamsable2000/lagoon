@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database, MessageCircle, X } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
 import { SuggestedQuestions } from "@/components/SuggestedQuestions";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface Message {
   text: string;
@@ -40,7 +39,6 @@ const Chat = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -68,6 +66,7 @@ const Chat = () => {
 
       if (error) throw error;
 
+      // Group messages by conversation and get the latest message
       const conversationMap = new Map<string, Conversation>();
       data?.forEach(msg => {
         if (msg.conversation_id && !conversationMap.has(msg.conversation_id)) {
@@ -87,10 +86,10 @@ const Chat = () => {
   };
 
   const handleNewChat = async () => {
-    setIsHistoryOpen(true);
     const newConversationId = crypto.randomUUID();
     setCurrentConversationId(newConversationId);
     
+    // Reset messages to just the welcome message
     const welcomeMessage = `Hey ${userInfo?.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
     setMessages([{
       text: welcomeMessage,
@@ -101,7 +100,6 @@ const Chat = () => {
 
   const switchConversation = async (conversationId: string) => {
     setCurrentConversationId(conversationId);
-    setIsHistoryOpen(false);
     try {
       const { data: chatMessages, error } = await supabase
         .from('chat_messages')
@@ -323,51 +321,43 @@ const Chat = () => {
     <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
       <AppHeader />
       
-      {/* Chat History Sheet */}
-      <Sheet open={isHistoryOpen} onOpenChange={setIsHistoryOpen}>
-        <SheetTrigger asChild>
+      {/* Desktop Sidebar */}
+      <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
+        <div className="space-y-2">
           <Button
             onClick={handleNewChat}
             variant="outline"
-            className="fixed top-20 left-4 z-50 bg-background/80 backdrop-blur-sm"
+            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
           >
-            <Search className="w-4 h-4 mr-2" />
-            New Chat
+            <Search className="w-4 h-4 mr-2 shrink-0" />
+            <span className="truncate">New Chat</span>
           </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="w-[300px] p-0 bg-background/80 backdrop-blur-sm">
-          <div className="flex flex-col h-full p-4 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Chat History</h2>
+
+          {/* Conversations List */}
+          <div className="mt-4 space-y-2">
+            {conversations.map((conv) => (
               <Button
+                key={conv.id}
+                onClick={() => switchConversation(conv.id)}
                 variant="ghost"
-                size="icon"
-                onClick={() => setIsHistoryOpen(false)}
+                className={`w-full justify-start text-sm ${
+                  currentConversationId === conv.id
+                    ? "bg-chat-primary/10 text-white"
+                    : "text-gray-400 hover:text-white"
+                } transition-colors duration-200`}
               >
-                <X className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4 mr-2 shrink-0" />
+                <div className="truncate">
+                  <span className="block truncate">{conv.title}</span>
+                  <span className="block text-xs text-gray-500 truncate">
+                    {new Date(conv.created_at).toLocaleDateString()}
+                  </span>
+                </div>
               </Button>
-            </div>
-            <div className="flex-1 overflow-y-auto space-y-2">
-              {conversations.map((conv) => (
-                <Button
-                  key={conv.id}
-                  onClick={() => switchConversation(conv.id)}
-                  variant="ghost"
-                  className="w-full justify-start text-sm hover:bg-accent"
-                >
-                  <MessageCircle className="w-4 h-4 mr-2 shrink-0" />
-                  <div className="truncate text-left">
-                    <span className="block truncate">{conv.title}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {new Date(conv.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                </Button>
-              ))}
-            </div>
+            ))}
           </div>
-        </SheetContent>
-      </Sheet>
+        </div>
+      </div>
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative">
