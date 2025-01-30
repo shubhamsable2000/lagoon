@@ -2,20 +2,18 @@ import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
 import { Bot, Search, Globe, BookOpen, Database } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
 import { SuggestedQuestions } from "@/components/SuggestedQuestions";
-import { ChatSidebar } from "@/components/ChatSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { Json } from "@/integrations/supabase/types";
 
 interface Message {
   text: string;
   isUser: boolean;
   id?: string;
-  sources?: { title: string; url: string; }[];
+  sources?: { title: string; url: string }[];
 }
 
 const loadingMessages = [
@@ -34,7 +32,6 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [currentConversationId, setCurrentConversationId] = useState<string>();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -51,41 +48,6 @@ const Chat = () => {
     }
     return () => clearInterval(interval);
   }, [isLoading]);
-
-  const startNewChat = () => {
-    setMessages([]);
-    setCurrentConversationId(undefined);
-    checkSession(); // This will show the welcome message
-  };
-
-  const loadConversation = async (conversationId: string) => {
-    try {
-      const { data: chatMessages, error } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      if (chatMessages) {
-        setMessages(chatMessages.map(msg => ({
-          text: msg.message,
-          isUser: msg.is_user_message,
-          id: msg.id,
-          sources: msg.sources as { title: string; url: string; }[] || undefined
-        })));
-        setCurrentConversationId(conversationId);
-      }
-    } catch (error) {
-      console.error('Error loading conversation:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load conversation",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -234,10 +196,6 @@ const Chat = () => {
       const { answer, sources } = response.data;
       console.log("Received AI response:", answer);
 
-      // Generate a new conversation ID if this is a new chat
-      const conversationId = currentConversationId || crypto.randomUUID();
-      setCurrentConversationId(conversationId);
-
       // Format the response with proper line breaks and spacing
       const formattedResponse = answer
         .split('\n')
@@ -245,6 +203,7 @@ const Chat = () => {
         .filter(line => line.length > 0)
         .join('\n\n');
 
+      // Add sources section if there are any
       const sourcesSection = sources && sources.length > 0 
         ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
             `• [${source.title}](${source.url})`
@@ -259,7 +218,6 @@ const Chat = () => {
         sources
       }]);
 
-      // Save both user message and AI response
       const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
@@ -267,16 +225,12 @@ const Chat = () => {
             user_id: userInfo.id,
             message: message,
             is_user_message: true,
-            conversation_id: conversationId,
-            conversation_title: message.substring(0, 50) // Use first 50 chars of first message as title
           },
           {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            sources,
-            conversation_id: conversationId,
-            conversation_title: message.substring(0, 50)
+            sources
           }
         ]);
 
@@ -361,67 +315,76 @@ const Chat = () => {
   };
 
   return (
-    <SidebarProvider>
-      <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        <AppHeader />
-        
-        <ChatSidebar 
-          onNewChat={startNewChat}
-          onSelectChat={loadConversation}
-          currentConversationId={currentConversationId}
-        />
-
-        {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col mt-16 relative">
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
-            {showSuggestions && (
-              <SuggestedQuestions
-                onQuestionSelect={handleSuggestedQuestion}
-                onDismiss={() => setShowSuggestions(false)}
-              />
-            )}
-            {messages.map((message, index) => (
-              <ChatMessage 
-                key={index} 
-                message={message.text} 
-                isUser={message.isUser}
-                onGetDetailedAnswer={
-                  !message.isUser ? 
-                  () => handleGetDetailedAnswer(message.text) : 
-                  undefined
-                }
-                isWelcomeMessage={index === 0}
-              />
-            ))}
-            {isLoading && (
-              <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
-                <Bot className="w-6 h-6 mt-1" />
-                <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
-                  <div className="flex items-center space-x-2 mb-2">
-                    {loadingMessageIndex === 0 && <BookOpen className="w-4 h-4 animate-pulse" />}
-                    {loadingMessageIndex === 1 && <Search className="w-4 h-4 animate-pulse" />}
-                    {loadingMessageIndex === 2 && <Globe className="w-4 h-4 animate-pulse" />}
-                    {loadingMessageIndex === 3 && <Database className="w-4 h-4 animate-pulse" />}
-                    {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
-                    <span className="text-chat-foreground">
-                      {loadingMessages[loadingMessageIndex]}
-                    </span>
-                  </div>
-                  <div className="flex space-x-1">
-                    <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                    <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                    <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-          <div className="absolute bottom-0 left-0 right-0">
-            <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
-          </div>
+    <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
+      <AppHeader />
+      
+      {/* Desktop Sidebar */}
+      <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
+        <div className="space-y-2">
+          <Button
+            onClick={() => {
+              setMessages([]);
+              navigate("/");
+            }}
+            variant="outline"
+            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
+          >
+            <Search className="w-4 h-4 mr-2 shrink-0" />
+            <span className="truncate">New Chat</span>
+          </Button>
         </div>
       </div>
-    </SidebarProvider>
+
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col mt-16 relative">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+          {showSuggestions && (
+            <SuggestedQuestions
+              onQuestionSelect={handleSuggestedQuestion}
+              onDismiss={() => setShowSuggestions(false)}
+            />
+          )}
+          {messages.map((message, index) => (
+            <ChatMessage 
+              key={index} 
+              message={message.text} 
+              isUser={message.isUser}
+              onGetDetailedAnswer={
+                !message.isUser ? 
+                () => handleGetDetailedAnswer(message.text) : 
+                undefined
+              }
+              isWelcomeMessage={index === 0}
+            />
+          ))}
+          {isLoading && (
+            <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
+              <Bot className="w-6 h-6 mt-1" />
+              <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
+                <div className="flex items-center space-x-2 mb-2">
+                  {loadingMessageIndex === 0 && <BookOpen className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 1 && <Search className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 2 && <Globe className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 3 && <Database className="w-4 h-4 animate-pulse" />}
+                  {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
+                  <span className="text-chat-foreground">
+                    {loadingMessages[loadingMessageIndex]}
+                  </span>
+                </div>
+                <div className="flex space-x-1">
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                  <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="absolute bottom-0 left-0 right-0">
+          <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+        </div>
+      </div>
+    </div>
   );
 };
 
