@@ -78,20 +78,20 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen bg-chat-background">
+    <div className="min-h-screen bg-chat-background flex flex-col">
       <AppHeader showLogout={false} />
       
-      <div className="container mx-auto px-4 py-8 pt-24 pb-20">
-        <div className="max-w-md mx-auto text-center mb-8">
-          <h1 className="text-4xl font-bold mb-2 text-chat-primary">
+      <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
+        <div className="w-full max-w-md space-y-4 text-center mb-6">
+          <h1 className="text-3xl font-bold tracking-tight text-chat-primary">
             Create Account
           </h1>
-          <p className="text-gray-400 text-lg">
+          <p className="text-gray-400">
             Sign up to continue your legal journey
           </p>
         </div>
 
-        <div className="glass-morphism rounded-2xl p-8">
+        <div className="w-full max-w-md bg-[#1E2128] rounded-2xl p-8">
           <UserForm onSubmit={handleSubmit} />
         </div>
       </div>

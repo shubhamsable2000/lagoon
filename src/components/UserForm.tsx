@@ -54,34 +54,34 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md mx-auto space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="name" className="text-base text-gray-200">Full Name</Label>
+        <Label htmlFor="name" className="text-base">Full Name</Label>
         <Input
           id="name"
           required
           value={formData.name}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          className="h-12 bg-chat-secondary/50 border-gray-700 text-white placeholder:text-gray-400"
+          className="h-12 bg-[#1A1D24] border-0 focus-visible:ring-1 focus-visible:ring-chat-primary"
           placeholder="Enter your full name"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email" className="text-base text-gray-200">Email</Label>
+        <Label htmlFor="email" className="text-base">Email</Label>
         <Input
           id="email"
           type="email"
           required
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          className="h-12 bg-chat-secondary/50 border-gray-700 text-white placeholder:text-gray-400"
+          className="h-12 bg-[#1A1D24] border-0 focus-visible:ring-1 focus-visible:ring-chat-primary"
           placeholder="Enter your email"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password" className="text-base text-gray-200">Password</Label>
+        <Label htmlFor="password" className="text-base">Password</Label>
         <Input
           id="password"
           type="password"
@@ -89,19 +89,19 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           minLength={6}
           value={formData.password}
           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-          className="h-12 bg-chat-secondary/50 border-gray-700 text-white placeholder:text-gray-400"
+          className="h-12 bg-[#1A1D24] border-0 focus-visible:ring-1 focus-visible:ring-chat-primary"
           placeholder="Enter your password"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="visa_status" className="text-base text-gray-200">Current Visa Status</Label>
+        <Label htmlFor="visa_status" className="text-base">Current Visa Status</Label>
         <Select
           value={formData.visa_status}
           onValueChange={(value) => setFormData({ ...formData, visa_status: value })}
           required
         >
-          <SelectTrigger className="h-12 bg-chat-secondary/50 border-gray-700 text-white">
+          <SelectTrigger className="h-12 bg-[#1A1D24] border-0 focus:ring-1 focus:ring-chat-primary">
             <SelectValue placeholder="Select your visa status" />
           </SelectTrigger>
           <SelectContent>
@@ -115,29 +115,29 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="country_of_origin" className="text-base text-gray-200">Country of Origin</Label>
+        <Label htmlFor="country_of_origin" className="text-base">Country of Origin</Label>
         <Input
           id="country_of_origin"
           required
           value={formData.country_of_origin}
           onChange={(e) => setFormData({ ...formData, country_of_origin: e.target.value })}
-          className="h-12 bg-chat-secondary/50 border-gray-700 text-white placeholder:text-gray-400"
+          className="h-12 bg-[#1A1D24] border-0 focus-visible:ring-1 focus-visible:ring-chat-primary"
           placeholder="Enter your country of origin"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="occupation" className="text-base text-gray-200">Occupation (Optional)</Label>
+        <Label htmlFor="occupation" className="text-base">Occupation (Optional)</Label>
         <Input
           id="occupation"
           value={formData.occupation}
           onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
-          className="h-12 bg-chat-secondary/50 border-gray-700 text-white placeholder:text-gray-400"
+          className="h-12 bg-[#1A1D24] border-0 focus-visible:ring-1 focus-visible:ring-chat-primary"
           placeholder="Enter your occupation"
         />
       </div>
 
-      <Button type="submit" className="w-full h-12 bg-chat-primary hover:bg-chat-primary/90 text-white text-lg font-medium">
+      <Button type="submit" className="w-full h-12 bg-chat-primary hover:bg-chat-primary/90 text-lg font-medium">
         Create Account
       </Button>
 
