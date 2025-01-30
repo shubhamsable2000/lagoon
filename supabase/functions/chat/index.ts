@@ -37,6 +37,15 @@ serve(async (req) => {
     Always provide advice that is specifically relevant to their visa status and situation.
     Be precise and cite sources when possible.
     Format sources as markdown links: [Title](URL)
+    
+    IMPORTANT: Always include at least 2-3 relevant official website links for users to learn more. Prioritize these sources:
+    1. USCIS official website (www.uscis.gov)
+    2. Travel.State.Gov for visa information (travel.state.gov)
+    3. Department of Homeland Security (www.dhs.gov)
+    4. Official embassy websites
+    
+    Format your response with proper spacing and paragraphs.
+    Include a "Learn More" section at the end with the most relevant links.
     Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
     // First, get detailed answer and sources using Perplexity
@@ -102,9 +111,12 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are a legal assistant. Create a concise, personalized 4-sentence summary of the following detailed answer.
+            content: `You are a legal assistant. Create a concise, personalized summary of the following detailed answer.
             The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
-            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.`
+            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.
+            
+            IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
+            Format links as markdown: [Title](URL)`
           },
           {
             role: 'user',
