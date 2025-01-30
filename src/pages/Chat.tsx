@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database, MessageCircle } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,13 +12,6 @@ import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 interface Message {
   text: string;
   isUser: boolean;
-}
-
-interface Conversation {
-  id: string;
-  title: string;
-  lastMessage: string;
-  created_at: string;
 }
 
 const loadingMessages = [
@@ -37,8 +30,6 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -56,39 +47,7 @@ const Chat = () => {
     return () => clearInterval(interval);
   }, [isLoading]);
 
-  const loadConversations = async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('chat_messages')
-        .select('conversation_id, conversation_title, message, created_at')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      // Group messages by conversation and get the latest message
-      const conversationMap = new Map<string, Conversation>();
-      data?.forEach(msg => {
-        if (msg.conversation_id && !conversationMap.has(msg.conversation_id)) {
-          conversationMap.set(msg.conversation_id, {
-            id: msg.conversation_id,
-            title: msg.conversation_title || 'New Conversation',
-            lastMessage: msg.message,
-            created_at: msg.created_at
-          });
-        }
-      });
-
-      setConversations(Array.from(conversationMap.values()));
-    } catch (error) {
-      console.error('Error loading conversations:', error);
-    }
-  };
-
   const handleNewChat = async () => {
-    const newConversationId = crypto.randomUUID();
-    setCurrentConversationId(newConversationId);
-    
     // Reset messages to just the welcome message
     const welcomeMessage = `Hey ${userInfo?.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
     setMessages([{
@@ -96,33 +55,6 @@ const Chat = () => {
       isUser: false
     }]);
     setShowSuggestions(true);
-  };
-
-  const switchConversation = async (conversationId: string) => {
-    setCurrentConversationId(conversationId);
-    try {
-      const { data: chatMessages, error } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      if (chatMessages) {
-        setMessages(chatMessages.map(msg => ({
-          text: msg.message,
-          isUser: msg.is_user_message
-        })));
-      }
-    } catch (error) {
-      console.error('Error loading conversation:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load conversation",
-        variant: "destructive",
-      });
-    }
   };
 
   const handleLogout = async () => {
@@ -204,12 +136,22 @@ const Chat = () => {
     }
 
     try {
-      // Load conversations first
-      await loadConversations(userId);
+      const { data: chatMessages, error } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: true });
 
-      // If there's no current conversation, load the most recent one
-      if (!currentConversationId && conversations.length > 0) {
-        await switchConversation(conversations[0].id);
+      if (error) throw error;
+
+      if (chatMessages && chatMessages.length > 0) {
+        setMessages(prev => [
+          prev[0], // Keep the welcome message
+          ...(chatMessages || []).map(msg => ({
+            text: msg.message,
+            isUser: msg.is_user_message
+          }))
+        ]);
       }
     } catch (error) {
       console.error('Error loading chat history:', error);
@@ -244,12 +186,6 @@ const Chat = () => {
       return;
     }
 
-    // Create a new conversation if none exists
-    if (!currentConversationId) {
-      const newId = crypto.randomUUID();
-      setCurrentConversationId(newId);
-    }
-
     console.log("Sending message with user profile:", userInfo);
     setIsLoading(true);
     setMessages(prev => [...prev, { text: message, isUser: true }]);
@@ -276,7 +212,6 @@ const Chat = () => {
         isUser: false
       }]);
 
-      // Save messages with conversation ID
       const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
@@ -284,22 +219,15 @@ const Chat = () => {
             user_id: userInfo.id,
             message: message,
             is_user_message: true,
-            conversation_id: currentConversationId,
-            conversation_title: message.substring(0, 50) // Use first message as title
           },
           {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            conversation_id: currentConversationId,
-            conversation_title: message.substring(0, 50) // Use same title for response
           }
         ]);
 
       if (insertError) throw insertError;
-
-      // Reload conversations to update the list
-      await loadConversations(userInfo.id);
     } catch (error) {
       console.error('Error in chat interaction:', error);
       toast({
@@ -332,30 +260,6 @@ const Chat = () => {
             <Search className="w-4 h-4 mr-2 shrink-0" />
             <span className="truncate">New Chat</span>
           </Button>
-
-          {/* Conversations List */}
-          <div className="mt-4 space-y-2">
-            {conversations.map((conv) => (
-              <Button
-                key={conv.id}
-                onClick={() => switchConversation(conv.id)}
-                variant="ghost"
-                className={`w-full justify-start text-sm ${
-                  currentConversationId === conv.id
-                    ? "bg-chat-primary/10 text-white"
-                    : "text-gray-400 hover:text-white"
-                } transition-colors duration-200`}
-              >
-                <MessageCircle className="w-4 h-4 mr-2 shrink-0" />
-                <div className="truncate">
-                  <span className="block truncate">{conv.title}</span>
-                  <span className="block text-xs text-gray-500 truncate">
-                    {new Date(conv.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-              </Button>
-            ))}
-          </div>
         </div>
       </div>
 
