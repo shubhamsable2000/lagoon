@@ -195,7 +195,14 @@ const Chat = () => {
       const { answer } = response.data;
       console.log("Received AI response:", answer);
 
-      const responseWithDisclaimer = `${answer}${LEGAL_DISCLAIMER}`;
+      // Format the response with proper line breaks and spacing
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+
+      const responseWithDisclaimer = `${formattedResponse}${LEGAL_DISCLAIMER}`;
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
