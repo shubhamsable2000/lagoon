@@ -91,7 +91,7 @@ const Onboarding = () => {
           </p>
         </div>
 
-        <div className="w-full max-w-md bg-[#1E2128] rounded-2xl p-8">
+        <div className="w-full max-w-md bg-[#221F26] rounded-2xl p-8 shadow-lg border border-white/5">
           <UserForm onSubmit={handleSubmit} />
         </div>
       </div>
