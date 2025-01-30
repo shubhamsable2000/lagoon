@@ -35,11 +35,9 @@ serve(async (req) => {
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
     Always provide advice that is specifically relevant to their visa status and situation.
-    Be precise and always include at least 2-3 relevant sources.
-    Format sources as markdown links and include the official government or educational institution website URLs when possible.
-    Always include links to relevant USCIS pages, travel.state.gov, or other official sources.
-    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.
-    Format your response with proper spacing and paragraphs for readability.`;
+    Be precise and cite sources when possible.
+    Format sources as markdown links: [Title](URL)
+    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
@@ -104,11 +102,9 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: `You are a legal assistant. Create a concise, personalized summary of the following detailed answer.
+            content: `You are a legal assistant. Create a concise, personalized 4-sentence summary of the following detailed answer.
             The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
-            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.
-            Include the most important 1-2 reference links from the original response.
-            Format your response with proper spacing and paragraphs for readability.`
+            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.`
           },
           {
             role: 'user',
@@ -134,13 +130,10 @@ serve(async (req) => {
       summary = `For ${userProfile.visa_status} visa holders, ${summary}`;
     }
 
-    // Extract the most relevant sources (limit to 2 for concise responses)
-    const limitedSources = sources.slice(0, 2);
-
     return new Response(
       JSON.stringify({
         answer: summary,
-        sources: limitedSources
+        sources: sources
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

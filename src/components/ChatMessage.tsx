@@ -48,42 +48,14 @@ export const ChatMessage = ({
                     {...props} 
                     target="_blank" 
                     rel="noopener noreferrer" 
-                    className="text-blue-400 hover:text-blue-300 underline"
+                    className="text-chat-primary hover:text-chat-primary/80 underline"
                   />
                 ),
-                p: ({ node, ...props }) => (
-                  <p {...props} className="mb-4" />
-                ),
-                ul: ({ node, ...props }) => (
-                  <ul {...props} className="list-disc pl-4 mb-4" />
-                ),
-                li: ({ node, ...props }) => (
-                  <li {...props} className="mb-2" />
-                )
               }}
             >
               {message}
             </ReactMarkdown>
           </div>
-          {sources && sources.length > 0 && !isUser && (
-            <div className="mt-4 pt-4 border-t border-gray-700">
-              <p className="text-sm font-semibold mb-2 text-gray-300">References:</p>
-              <ul className="list-none space-y-2">
-                {sources.map((source, index) => (
-                  <li key={index}>
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-blue-400 hover:text-blue-300 underline"
-                    >
-                      {source.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           {!isUser && !isWelcomeMessage && onGetDetailedAnswer && (
             <div className="mt-4 border-t border-gray-700 pt-3">
               <Button 
