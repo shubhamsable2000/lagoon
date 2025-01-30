@@ -6,9 +6,16 @@ interface ChatMessageProps {
   isUser: boolean;
   onGetDetailedAnswer?: () => void;
   messageId?: string;
+  isWelcomeMessage?: boolean;
 }
 
-export const ChatMessage = ({ message, isUser, onGetDetailedAnswer, messageId }: ChatMessageProps) => {
+export const ChatMessage = ({ 
+  message, 
+  isUser, 
+  onGetDetailedAnswer, 
+  messageId,
+  isWelcomeMessage 
+}: ChatMessageProps) => {
   return (
     <div className={`flex items-start gap-2 sm:gap-3 px-2 sm:px-4 ${isUser ? "flex-row-reverse" : ""}`}>
       <div
@@ -30,9 +37,11 @@ export const ChatMessage = ({ message, isUser, onGetDetailedAnswer, messageId }:
               : "bg-chat-secondary text-chat-foreground"
           }`}
         >
-          {message}
-          {!isUser && onGetDetailedAnswer && (
-            <div className="mt-2">
+          <div className="whitespace-pre-line leading-relaxed">
+            {message}
+          </div>
+          {!isUser && !isWelcomeMessage && onGetDetailedAnswer && (
+            <div className="mt-4 border-t border-gray-700 pt-3">
               <Button 
                 variant="link" 
                 onClick={onGetDetailedAnswer}
