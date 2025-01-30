@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
+import { Eye, EyeOff } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -14,6 +15,8 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,20 +29,11 @@ const Login = () => {
       });
 
       if (error) {
-        if (error.message.includes("Email not confirmed")) {
-          toast({
-            title: "Email Not Verified",
-            description: "Please check your email and verify your account before logging in. Check your spam folder if you can't find the verification email.",
-            variant: "destructive",
-            duration: 6000,
-          });
-        } else {
-          toast({
-            title: "Login Failed",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
+        toast({
+          title: "Login Failed",
+          description: error.message,
+          variant: "destructive",
+        });
         return;
       }
 
@@ -62,39 +56,39 @@ const Login = () => {
     }
   };
 
-  const handleResendVerification = async () => {
-    try {
-      if (!email) {
-        toast({
-          title: "Email Required",
-          description: "Please enter your email address to resend verification.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/login`,
-        },
-      });
-      
-      if (error) throw error;
-      
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
       toast({
-        title: "Verification Email Sent",
-        description: "Please check your inbox for the verification link.",
-        duration: 5000,
-      });
-    } catch (error: any) {
-      console.error("Resend verification error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to resend verification email. Please try again.",
+        title: "Email Required",
+        description: "Please enter your email address to reset your password.",
         variant: "destructive",
       });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/login`,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Password Reset Email Sent",
+        description: "Check your email for the password reset link.",
+        duration: 5000,
+      });
+      setIsResettingPassword(false);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -113,61 +107,103 @@ const Login = () => {
           </div>
 
           <div className="mt-8">
-            <form onSubmit={handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-chat-background text-chat-foreground w-full"
-                  placeholder="Enter your email"
-                />
-              </div>
+            {!isResettingPassword ? (
+              <form onSubmit={handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="bg-chat-background text-chat-foreground w-full"
+                    placeholder="Enter your email"
+                  />
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-chat-background text-chat-foreground w-full"
-                  placeholder="Enter your password"
-                />
-              </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="bg-chat-background text-chat-foreground w-full pr-10"
+                      placeholder="Enter your password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
+                    >
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </button>
+                  </div>
+                </div>
 
-              <Button 
-                type="submit" 
-                className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
-                disabled={loading}
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </Button>
+                <Button 
+                  type="submit" 
+                  className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
+                  disabled={loading}
+                >
+                  {loading ? "Signing in..." : "Sign In"}
+                </Button>
 
-              <div className="text-center space-y-2">
-                <p className="text-sm">
-                  Don't have an account?{" "}
+                <div className="text-center space-y-2">
+                  <p className="text-sm">
+                    Don't have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => navigate("/onboarding")}
+                      className="text-chat-primary hover:underline"
+                    >
+                      Sign up
+                    </button>
+                  </p>
                   <button
                     type="button"
-                    onClick={() => navigate("/onboarding")}
-                    className="text-chat-primary hover:underline"
+                    onClick={() => setIsResettingPassword(true)}
+                    className="text-sm text-chat-primary hover:underline"
                   >
-                    Sign up
+                    Forgot password?
                   </button>
-                </p>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleForgotPassword} className="space-y-6 glass-morphism p-6 rounded-xl">
+                <div className="space-y-2">
+                  <Label htmlFor="reset-email">Email</Label>
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="bg-chat-background text-chat-foreground w-full"
+                    placeholder="Enter your email"
+                  />
+                </div>
+
+                <Button 
+                  type="submit" 
+                  className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
+                  disabled={loading}
+                >
+                  {loading ? "Sending..." : "Send Reset Link"}
+                </Button>
+
                 <button
                   type="button"
-                  onClick={handleResendVerification}
-                  className="text-sm text-chat-primary hover:underline"
+                  onClick={() => setIsResettingPassword(false)}
+                  className="w-full text-sm text-chat-primary hover:underline"
                 >
-                  Resend verification email
+                  Back to login
                 </button>
-              </div>
-            </form>
+              </form>
+            )}
           </div>
         </div>
       </div>
