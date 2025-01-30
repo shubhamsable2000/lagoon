@@ -1,5 +1,6 @@
 import { MessageCircle, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ReactMarkdown from 'react-markdown';
 
 interface ChatMessageProps {
   message: string;
@@ -18,37 +19,6 @@ export const ChatMessage = ({
   isWelcomeMessage,
   sources 
 }: ChatMessageProps) => {
-  // Function to convert URLs to clickable links
-  const renderMessageWithLinks = (text: string) => {
-    // Regular expression to match markdown links [text](url)
-    const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    
-    // Split the text by markdown links
-    const parts = text.split(markdownLinkRegex);
-    
-    return parts.map((part, index) => {
-      // Every third part is a URL (based on regex capture groups)
-      if (index % 3 === 0) {
-        return part;
-      } else if (index % 3 === 1) {
-        // This is the link text
-        const url = parts[index + 1];
-        return (
-          <a
-            key={index}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-chat-primary hover:text-chat-primary/80 underline"
-          >
-            {part}
-          </a>
-        );
-      }
-      return null; // Skip URL parts as they're handled with the text
-    });
-  };
-
   return (
     <div className={`flex items-start gap-2 sm:gap-3 px-2 sm:px-4 ${isUser ? "flex-row-reverse" : ""}`}>
       <div
@@ -71,7 +41,20 @@ export const ChatMessage = ({
           }`}
         >
           <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
-            {renderMessageWithLinks(message)}
+            <ReactMarkdown
+              components={{
+                a: ({ node, ...props }) => (
+                  <a 
+                    {...props} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-chat-primary hover:text-chat-primary/80 underline"
+                  />
+                ),
+              }}
+            >
+              {message}
+            </ReactMarkdown>
           </div>
           {!isUser && !isWelcomeMessage && onGetDetailedAnswer && (
             <div className="mt-4 border-t border-gray-700 pt-3">
