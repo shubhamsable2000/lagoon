@@ -9,12 +9,13 @@ import { AppHeader } from "@/components/AppHeader";
 import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { Json } from "@/integrations/supabase/types";
 
 interface Message {
   text: string;
   isUser: boolean;
   id?: string;
-  sources?: { title: string; url: string }[];
+  sources?: { title: string; url: string; }[];
 }
 
 const loadingMessages = [
@@ -71,7 +72,8 @@ const Chat = () => {
         setMessages(chatMessages.map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
-          sources: msg.sources
+          id: msg.id,
+          sources: msg.sources as { title: string; url: string; }[] || undefined
         })));
         setCurrentConversationId(conversationId);
       }
