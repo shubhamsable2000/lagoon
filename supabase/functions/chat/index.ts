@@ -31,7 +31,7 @@ serve(async (req) => {
     });
 
     // Create a personalized system prompt based on user profile and whether detailed response is requested
-    const systemPrompt = `You are Tarj, a legal assistant specializing in immigration law. 
+    const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
     Always provide advice that is specifically relevant to their visa status and situation.

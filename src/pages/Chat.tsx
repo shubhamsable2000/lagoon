@@ -17,11 +17,11 @@ interface Message {
 }
 
 const loadingMessages = [
-  "Tarj is scanning through legal documents... 📚",
-  "Tarj is analyzing immigration policies... 🔍",
-  "Tarj is cross-referencing visa requirements... 🌐",
-  "Tarj is processing your query with care... ⚡",
-  "Almost there, Tarj is finding the best answer for you... ✨"
+  "Tasha is scanning through legal documents... 📚",
+  "Tasha is analyzing immigration policies... 🔍",
+  "Tasha is cross-referencing visa requirements... 🌐",
+  "Tasha is processing your query with care... ⚡",
+  "Almost there, Tasha is finding the best answer for you... ✨"
 ];
 
 const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
@@ -48,6 +48,17 @@ const Chat = () => {
     }
     return () => clearInterval(interval);
   }, [isLoading]);
+
+  const startNewChat = () => {
+    if (userInfo) {
+      const welcomeMessage = `Hey ${userInfo.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
+      setMessages([{
+        text: welcomeMessage,
+        isUser: false
+      }]);
+      setShowSuggestions(true);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -99,7 +110,7 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
+      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
       setMessages([{
         text: welcomeMessage,
         isUser: false
@@ -196,14 +207,12 @@ const Chat = () => {
       const { answer, sources } = response.data;
       console.log("Received AI response:", answer);
 
-      // Format the response with proper line breaks and spacing
       const formattedResponse = answer
         .split('\n')
         .map(line => line.trim())
         .filter(line => line.length > 0)
         .join('\n\n');
 
-      // Add sources section if there are any
       const sourcesSection = sources && sources.length > 0 
         ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
             `• [${source.title}](${source.url})`
@@ -322,10 +331,7 @@ const Chat = () => {
       <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
         <div className="space-y-2">
           <Button
-            onClick={() => {
-              setMessages([]);
-              navigate("/");
-            }}
+            onClick={startNewChat}
             variant="outline"
             className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
           >
