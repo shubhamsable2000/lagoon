@@ -47,16 +47,6 @@ const Chat = () => {
     return () => clearInterval(interval);
   }, [isLoading]);
 
-  const handleNewChat = async () => {
-    // Reset messages to just the welcome message
-    const welcomeMessage = `Hey ${userInfo?.name || 'there'}! 👋 I am Tarj, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
-    setMessages([{
-      text: welcomeMessage,
-      isUser: false
-    }]);
-    setShowSuggestions(true);
-  };
-
   const handleLogout = async () => {
     try {
       const { error } = await supabase.auth.signOut();
@@ -253,7 +243,10 @@ const Chat = () => {
       <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
         <div className="space-y-2">
           <Button
-            onClick={handleNewChat}
+            onClick={() => {
+              setMessages([]);
+              navigate("/");
+            }}
             variant="outline"
             className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
           >

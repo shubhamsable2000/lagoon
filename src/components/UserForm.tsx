@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -25,7 +24,6 @@ interface UserFormProps {
 
 export const UserForm = ({ onSubmit }: UserFormProps) => {
   const { toast } = useToast();
-  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -38,6 +36,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate password length
     if (formData.password.length < 6) {
       toast({
         title: "Invalid Password",
@@ -92,24 +91,15 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
 
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={6}
-            value={formData.password}
-            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-            className="bg-chat-background text-chat-foreground pr-10"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-300"
-          >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-          </button>
-        </div>
+        <Input
+          id="password"
+          type="password"
+          required
+          minLength={6}
+          value={formData.password}
+          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+          className="bg-chat-background text-chat-foreground"
+        />
         <p className="text-xs text-chat-muted-foreground">Password must be at least 6 characters long</p>
       </div>
 
@@ -145,7 +135,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="occupation">University Name / Company Name (Optional)</Label>
+        <Label htmlFor="occupation">Occupation (Optional)</Label>
         <Input
           id="occupation"
           value={formData.occupation}

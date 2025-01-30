@@ -6,19 +6,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const greetings = [
-  'hello',
-  'hi',
-  'hey',
-  'greetings',
-  'good morning',
-  'good afternoon',
-  'good evening',
-  'howdy',
-  'hola',
-  'namaste'
-];
-
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -37,28 +24,10 @@ serve(async (req) => {
       messageLength: message.length,
       userProfile: {
         visa_status: userProfile.visa_status,
-        country_of_origin: userProfile.country_of_origin,
-        name: userProfile.name
+        country_of_origin: userProfile.country_of_origin
       },
       isFirstMessage
     });
-
-    // Check if the message is a greeting
-    const isGreeting = greetings.some(greeting => 
-      message.toLowerCase().trim().includes(greeting.toLowerCase())
-    );
-
-    if (isGreeting) {
-      const greetingResponse = `Hey ${userProfile.name}! 👋 How can I assist you with your ${userProfile.visa_status} visa today?`;
-      return new Response(
-        JSON.stringify({
-          answer: greetingResponse
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
 
     // Create a personalized system prompt based on user profile
     const systemPrompt = `You are Tarj, a legal assistant specializing in immigration law. 
@@ -114,7 +83,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4',
         messages: [
           {
             role: 'system',

@@ -11,8 +11,6 @@ export type Database = {
     Tables: {
       chat_messages: {
         Row: {
-          conversation_id: string | null
-          conversation_title: string | null
           created_at: string
           id: string
           is_user_message: boolean
@@ -21,8 +19,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          conversation_id?: string | null
-          conversation_title?: string | null
           created_at?: string
           id?: string
           is_user_message: boolean
@@ -31,8 +27,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          conversation_id?: string | null
-          conversation_title?: string | null
           created_at?: string
           id?: string
           is_user_message?: boolean
