@@ -12,6 +12,7 @@ import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 interface Message {
   text: string;
   isUser: boolean;
+  id?: string;
 }
 
 const loadingMessages = [
@@ -103,7 +104,6 @@ const Chat = () => {
         isUser: false
       }]);
       
-      // Check if this is the user's first chat
       const { data: chatHistory } = await supabase
         .from('chat_messages')
         .select('id')
@@ -185,7 +185,8 @@ const Chat = () => {
         body: { 
           message,
           userProfile: userInfo,
-          isFirstMessage: messages.length === 1
+          isFirstMessage: messages.length === 1,
+          isDetailedResponse: false
         },
       });
 
@@ -194,7 +195,6 @@ const Chat = () => {
       const { answer } = response.data;
       console.log("Received AI response:", answer);
 
-      // Append the legal disclaimer to the AI response
       const responseWithDisclaimer = `${answer}${LEGAL_DISCLAIMER}`;
 
       setMessages(prev => [...prev, { 
@@ -223,6 +223,52 @@ const Chat = () => {
       toast({
         title: "Error",
         description: "Failed to get response from assistant",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGetDetailedAnswer = async (originalMessage: string) => {
+    setIsLoading(true);
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: originalMessage,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer } = response.data;
+      
+      const responseWithDisclaimer = `${answer}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error getting detailed answer:', error);
+      toast({
+        title: "Error",
+        description: "Failed to get detailed response",
         variant: "destructive",
       });
     } finally {
@@ -270,6 +316,7 @@ const Chat = () => {
               key={index} 
               message={message.text} 
               isUser={message.isUser}
+              onGetDetailedAnswer={!message.isUser ? () => handleGetDetailedAnswer(message.text) : undefined}
             />
           ))}
           {isLoading && (

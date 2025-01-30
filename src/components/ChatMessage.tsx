@@ -1,11 +1,14 @@
 import { MessageCircle, Bot } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ChatMessageProps {
   message: string;
   isUser: boolean;
+  onGetDetailedAnswer?: () => void;
+  messageId?: string;
 }
 
-export const ChatMessage = ({ message, isUser }: ChatMessageProps) => {
+export const ChatMessage = ({ message, isUser, onGetDetailedAnswer, messageId }: ChatMessageProps) => {
   return (
     <div className={`flex items-start gap-2 sm:gap-3 px-2 sm:px-4 ${isUser ? "flex-row-reverse" : ""}`}>
       <div
@@ -21,13 +24,24 @@ export const ChatMessage = ({ message, isUser }: ChatMessageProps) => {
       </div>
       <div className="flex flex-col gap-1 sm:gap-2 max-w-[75%] sm:max-w-[80%]">
         <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words ${
+          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
             isUser
               ? "bg-chat-primary text-white"
               : "bg-chat-secondary text-chat-foreground"
           }`}
         >
           {message}
+          {!isUser && onGetDetailedAnswer && (
+            <div className="mt-2">
+              <Button 
+                variant="link" 
+                onClick={onGetDetailedAnswer}
+                className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
+              >
+                Get Detailed Answer
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </div>

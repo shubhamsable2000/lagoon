@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { message, userProfile, isFirstMessage } = await req.json();
+    const { message, userProfile, isFirstMessage, isDetailedResponse } = await req.json();
     
     if (!message || !userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
@@ -26,12 +26,14 @@ serve(async (req) => {
         visa_status: userProfile.visa_status,
         country_of_origin: userProfile.country_of_origin
       },
-      isFirstMessage
+      isFirstMessage,
+      isDetailedResponse
     });
 
-    // Create a personalized system prompt based on user profile
+    // Create a personalized system prompt based on user profile and whether detailed response is requested
     const systemPrompt = `You are Tarj, a legal assistant specializing in immigration law. 
-    You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works as ${userProfile.occupation}` : ''}.
+    You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
+    ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
     Always provide advice that is specifically relevant to their visa status and situation.
     Be precise and cite sources when possible.
     Format sources as markdown links: [Title](URL)
@@ -54,11 +56,11 @@ serve(async (req) => {
           },
           {
             role: 'user',
-            content: message
+            content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
           }
         ],
         temperature: 0.2,
-        max_tokens: 1000,
+        max_tokens: isDetailedResponse ? 2000 : 1000,
       }),
     });
 
@@ -74,8 +76,21 @@ serve(async (req) => {
     // Extract sources from the detailed answer
     const sources = extractSources(detailedAnswer);
 
-    // Then, use OpenAI to create a concise, personalized summary
-    console.log('Calling OpenAI API...');
+    // For detailed responses, use the Perplexity response directly
+    if (isDetailedResponse) {
+      return new Response(
+        JSON.stringify({
+          answer: detailedAnswer,
+          sources: sources
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
+
+    // For regular responses, use OpenAI to create a concise summary
+    console.log('Calling OpenAI API for concise summary...');
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -83,7 +98,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
