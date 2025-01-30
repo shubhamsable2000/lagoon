@@ -342,8 +342,9 @@ const Chat = () => {
       </div>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col mt-16 relative">
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
+      <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
+        {/* Messages Container */}
+        <div className="flex-1 overflow-y-auto pb-24 px-4 space-y-4">
           {showSuggestions && (
             <SuggestedQuestions
               onQuestionSelect={handleSuggestedQuestion}
@@ -386,7 +387,9 @@ const Chat = () => {
             </div>
           )}
         </div>
-        <div className="absolute bottom-0 left-0 right-0">
+
+        {/* Chat Input - Fixed at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 bg-chat-background">
           <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
         </div>
       </div>
