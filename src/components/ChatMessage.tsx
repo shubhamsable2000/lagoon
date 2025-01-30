@@ -1,5 +1,6 @@
 import { MessageCircle, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ReactMarkdown from 'react-markdown';
 
 interface ChatMessageProps {
   message: string;
@@ -7,6 +8,7 @@ interface ChatMessageProps {
   onGetDetailedAnswer?: () => void;
   messageId?: string;
   isWelcomeMessage?: boolean;
+  sources?: { title: string; url: string }[];
 }
 
 export const ChatMessage = ({ 
@@ -14,7 +16,8 @@ export const ChatMessage = ({
   isUser, 
   onGetDetailedAnswer, 
   messageId,
-  isWelcomeMessage 
+  isWelcomeMessage,
+  sources 
 }: ChatMessageProps) => {
   return (
     <div className={`flex items-start gap-2 sm:gap-3 px-2 sm:px-4 ${isUser ? "flex-row-reverse" : ""}`}>
@@ -37,8 +40,21 @@ export const ChatMessage = ({
               : "bg-chat-secondary text-chat-foreground"
           }`}
         >
-          <div className="whitespace-pre-line leading-relaxed">
-            {message}
+          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
+            <ReactMarkdown
+              components={{
+                a: ({ node, ...props }) => (
+                  <a 
+                    {...props} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-chat-primary hover:text-chat-primary/80 underline"
+                  />
+                ),
+              }}
+            >
+              {message}
+            </ReactMarkdown>
           </div>
           {!isUser && !isWelcomeMessage && onGetDetailedAnswer && (
             <div className="mt-4 border-t border-gray-700 pt-3">

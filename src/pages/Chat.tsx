@@ -13,6 +13,7 @@ interface Message {
   text: string;
   isUser: boolean;
   id?: string;
+  sources?: { title: string; url: string }[];
 }
 
 const loadingMessages = [
@@ -192,7 +193,7 @@ const Chat = () => {
 
       if (response.error) throw response.error;
 
-      const { answer } = response.data;
+      const { answer, sources } = response.data;
       console.log("Received AI response:", answer);
 
       // Format the response with proper line breaks and spacing
@@ -202,11 +203,19 @@ const Chat = () => {
         .filter(line => line.length > 0)
         .join('\n\n');
 
-      const responseWithDisclaimer = `${formattedResponse}${LEGAL_DISCLAIMER}`;
+      // Add sources section if there are any
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
-        isUser: false
+        isUser: false,
+        sources
       }]);
 
       const { error: insertError } = await supabase
@@ -221,6 +230,7 @@ const Chat = () => {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
+            sources
           }
         ]);
 
@@ -251,7 +261,7 @@ const Chat = () => {
 
       if (response.error) throw response.error;
 
-      const { answer } = response.data;
+      const { answer, sources } = response.data;
       
       // Format the response with proper line breaks and spacing
       const formattedResponse = answer
@@ -260,11 +270,19 @@ const Chat = () => {
         .filter(line => line.length > 0)
         .join('\n\n');
       
-      const responseWithDisclaimer = `${formattedResponse}${LEGAL_DISCLAIMER}`;
+      // Add sources section if there are any
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
+        sources
       }]);
 
       const { error: insertError } = await supabase
@@ -274,6 +292,7 @@ const Chat = () => {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
+            sources
           }
         ]);
 
