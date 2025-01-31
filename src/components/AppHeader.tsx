@@ -32,14 +32,16 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <div 
-            className="flex items-center space-x-3 cursor-pointer"
+            className="flex items-center gap-4 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <img 
-              src="/logoLA.png" 
-              alt="Lagoon Logo" 
-              className="h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 object-contain"
-            />
+            <div className="relative w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24">
+              <img 
+                src="/logoLA.png" 
+                alt="Lagoon Logo" 
+                className="w-full h-full object-contain"
+              />
+            </div>
             <span className="text-2xl md:text-3xl lg:text-4xl font-bold text-chat-primary font-noto">
               Lagoon
             </span>
