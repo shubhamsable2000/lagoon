@@ -53,7 +53,6 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   const visaOptions = [
     "H-1B",
     "O-1",
-    "O-2",
     "H-4",
     "F-1",
     "F-2",
