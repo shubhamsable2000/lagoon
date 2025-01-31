@@ -18,6 +18,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        noto: ["Noto Sans JP", "sans-serif"],
+      },
       colors: {
         lagoon: {
           primary: "#9b87f5",

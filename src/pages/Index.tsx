@@ -81,8 +81,15 @@ const Index = () => {
       <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
-              Lagoon Legal
+            <div className="flex items-center space-x-3">
+              <img 
+                src="/logoLA.png" 
+                alt="Lagoon Logo" 
+                className="h-16 w-16 md:h-20 md:w-20 lg:h-24 lg:w-24 object-contain"
+              />
+              <span className="text-2xl md:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent font-noto">
+                Lagoon
+              </span>
             </div>
             
             <button 
