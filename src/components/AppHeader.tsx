@@ -1,4 +1,4 @@
-import { Bot, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,8 +35,11 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
             className="flex items-center space-x-2 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <Bot className="w-6 h-6 text-chat-primary" />
-            <span className="text-lg font-bold text-chat-primary">Lagoon Legal</span>
+            <img 
+              src="/lovable-uploads/7521a132-b925-4184-a2be-4f6749b8fe8f.png" 
+              alt="Lagoon Legal Logo" 
+              className="h-8 md:h-10 w-auto object-contain"
+            />
           </div>
           {showLogout && (
             <Button
