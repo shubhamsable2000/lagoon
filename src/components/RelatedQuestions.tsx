@@ -12,10 +12,10 @@ export const RelatedQuestions = ({ currentQuestion, onQuestionSelect }: RelatedQ
     const visaRelatedQuestions = {
       "visa denial": [
         "What are the most common reasons for visa denial in the U.S",
-        "How can I appeal a visa denial?",
-        "What documents can help prevent visa denial?",
-        "Can I reapply after a visa denial?",
-        "How long should I wait before reapplying after a denial?"
+        "How long does it typically take to process a U.S. visa",
+        "What documents are required for a U.S. tourist visa",
+        "Are there any expedited visa options for urgent travel to the U.S",
+        "How can I check the current wait times for U.S. visa interviews"
       ],
       "visa process": [
         "How long does it typically take to process a U.S. visa",

@@ -450,24 +450,8 @@ const Chat = () => {
     <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
       <AppHeader />
       
-      {/* Desktop Sidebar */}
-      <div className="w-64 border-r border-gray-800/50 backdrop-blur-sm p-4 hidden md:block mt-16 glass-morphism">
-        <div className="space-y-2">
-          <Button
-            onClick={startNewChat}
-            variant="outline"
-            className="w-full justify-start text-gray-400 hover:text-white transition-colors duration-200 truncate"
-          >
-            <Search className="w-4 h-4 mr-2 shrink-0" />
-            <span className="truncate">New Chat</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
         <div className="flex flex-1 overflow-hidden">
-          {/* Messages Container */}
           <div 
             ref={messagesContainerRef} 
             className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4 w-full"
@@ -496,7 +480,8 @@ const Chat = () => {
                   isWelcomeMessage={index === 0}
                   messageId={message.id}
                 />
-                {!message.isUser && index !== 0 && (
+                {/* Only show related questions after the most recent AI response */}
+                {!message.isUser && index === messages.length - 1 && index !== 0 && (
                   <RelatedQuestions
                     currentQuestion={lastUserQuestion}
                     onQuestionSelect={handleRelatedQuestionSelect}
@@ -553,7 +538,6 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Chat Input */}
         <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
       </div>
     </div>
