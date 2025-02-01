@@ -32,11 +32,17 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           <div
-            className="flex items-center space-x-2 cursor-pointer"
+            className="flex items-center space-x-1 cursor-pointer"
             onClick={() => navigate('/')}
           >
-            <Bot className="w-6 h-6 text-chat-primary" />
-            <span className="text-lg font-bold font-sans text-white">
+            <div>
+              <img
+                src="/Lagon.png"
+                alt="Lagoon Logo"
+                className="h-10 w-auto " // Height of 10 units, width is auto to maintain aspect ratio
+              />
+            </div>
+            <span className="text-lg font-bold font-sans text-[#D3D2D3]">
               Lagoon
             </span>
           </div>
