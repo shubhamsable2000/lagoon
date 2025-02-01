@@ -2,7 +2,7 @@ import { UserForm } from "@/components/UserForm";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { Bot } from "lucide-react";
@@ -10,15 +10,34 @@ import { Bot } from "lucide-react";
 const Onboarding = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     checkUser();
   }, []);
 
   const checkUser = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      navigate("/chat");
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.error("Session check error:", error);
+        toast({
+          title: "Authentication Error",
+          description: "Please try signing in again.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (session?.user) {
+        navigate("/chat");
+        return;
+      }
+    } catch (error) {
+      console.error("Session check error:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -31,6 +50,7 @@ const Onboarding = () => {
     occupation?: string;
   }) => {
     try {
+      setIsLoading(true);
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -63,12 +83,12 @@ const Onboarding = () => {
 
       toast({
         title: "Account Created",
-        description: "Your account has been created successfully!",
-        duration: 3000,
+        description: "Please check your email to verify your account before logging in.",
+        duration: 5000,
       });
 
-      // Directly navigate to chat page after successful signup
-      navigate("/chat");
+      // Navigate to login page after successful signup
+      navigate("/login");
     } catch (error: any) {
       console.error("Signup error:", error);
       toast({
@@ -76,8 +96,18 @@ const Onboarding = () => {
         description: error.message || "An error occurred during signup. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
