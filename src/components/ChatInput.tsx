@@ -19,32 +19,30 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 w-full bg-gradient-to-t from-chat-background to-transparent pt-6 pb-4 px-4">
-      <div className="max-w-[1400px] mx-auto">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full">
-          <input
-            type="text"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Type your message..."
-            disabled={disabled}
-            className="flex-1 bg-[#1A1F2C] border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal glass-morphism"
-            style={{
-              caretColor: 'white',
-              backgroundColor: 'rgba(26, 31, 44, 0.95)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)'
-            }}
-          />
-          <Button
-            type="submit"
-            disabled={!message.trim() || disabled}
-            className="bg-chat-primary hover:bg-chat-primary/90"
-          >
-            <SendHorizontal className="w-5 h-5" />
-          </Button>
-        </form>
-      </div>
+    <div className="w-full bg-gradient-to-t from-chat-background to-transparent pt-6 pb-2 px-4">
+      <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Type your message..."
+          disabled={disabled}
+          className="flex-1 bg-[#1A1F2C] border border-chat-primary/50 rounded-lg px-4 py-3 text-white placeholder:text-gray-400 min-w-0 focus:ring-2 focus:ring-chat-primary focus:border-transparent shadow-lg leading-normal glass-morphism"
+          style={{
+            caretColor: 'white',
+            backgroundColor: 'rgba(26, 31, 44, 0.95)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)'
+          }}
+        />
+        <Button
+          type="submit"
+          disabled={!message.trim() || disabled}
+          className="bg-chat-primary hover:bg-chat-primary/90"
+        >
+          <SendHorizontal className="w-5 h-5" />
+        </Button>
+      </form>
     </div>
   );
 };
