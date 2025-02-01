@@ -238,16 +238,12 @@ const Chat = () => {
     setMessages(prev => [...prev, { text: message, isUser: true }]);
 
     try {
-      // Get the last 5 messages for context (excluding the welcome message)
-      const contextMessages = messages.slice(1).slice(-5);
-      
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
           userProfile: userInfo,
           isFirstMessage: messages.length === 1,
-          isDetailedResponse: false,
-          previousMessages: contextMessages
+          isDetailedResponse: false
         },
       });
 
