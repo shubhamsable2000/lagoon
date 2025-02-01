@@ -45,8 +45,8 @@ export const RelatedQuestions = ({ currentQuestion, onQuestionSelect }: RelatedQ
   const relatedQuestions = getRelatedQuestions(currentQuestion);
 
   return (
-    <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 space-y-3 border border-chat-primary/20">
-      <h3 className="text-chat-foreground font-medium flex items-center gap-2">
+    <div className="w-full max-w-full px-2 py-4 space-y-3">
+      <h3 className="text-chat-foreground font-medium flex items-center gap-2 px-2">
         Related Questions
       </h3>
       <div className="space-y-2">
@@ -54,10 +54,10 @@ export const RelatedQuestions = ({ currentQuestion, onQuestionSelect }: RelatedQ
           <Button
             key={index}
             variant="ghost"
-            className="w-full justify-between text-left hover:bg-chat-primary/20 group"
+            className="w-full justify-between text-left hover:bg-chat-primary/20 group px-4"
             onClick={() => onQuestionSelect(question)}
           >
-            <span className="text-chat-muted-foreground group-hover:text-chat-foreground truncate pr-2">
+            <span className="text-chat-muted-foreground group-hover:text-chat-foreground truncate pr-2 text-sm">
               {question}
             </span>
             <Plus className="w-4 h-4 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
