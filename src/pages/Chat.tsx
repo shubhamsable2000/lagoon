@@ -298,6 +298,154 @@ const Chat = () => {
     handleSendMessage(question);
   };
 
+  const handleSuggestedQuestion = (question: string) => {
+    handleSendMessage(question);
+    setShowSuggestions(false);
+  };
+
+  const handleGetDetailedAnswer = async (originalResponse: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: lastUserQuestion,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+        sources
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error getting detailed answer:', error);
+      toast({
+        title: "Error",
+        description: "Failed to get detailed response",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRewrite = async (originalResponse: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: lastUserQuestion,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: false,
+          rewrite: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+        sources
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error rewriting response:', error);
+      toast({
+        title: "Error",
+        description: "Failed to rewrite response",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
       <AppHeader />
