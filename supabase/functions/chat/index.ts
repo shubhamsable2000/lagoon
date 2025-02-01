@@ -13,7 +13,7 @@ serve(async (req) => {
   }
 
   try {
-    const { message, userProfile, isFirstMessage, isDetailedResponse } = await req.json();
+    const { message, userProfile, isFirstMessage, isDetailedResponse, previousMessages = [] } = await req.json();
     
     if (!message || !userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
@@ -27,10 +27,11 @@ serve(async (req) => {
         country_of_origin: userProfile.country_of_origin
       },
       isFirstMessage,
-      isDetailedResponse
+      isDetailedResponse,
+      previousMessagesCount: previousMessages.length
     });
 
-    // Create a personalized system prompt based on user profile and whether detailed response is requested
+    // Create a personalized system prompt based on user profile
     const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
@@ -48,8 +49,17 @@ serve(async (req) => {
     Include a "Learn More" section at the end with the most relevant links.
     Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
-    // First, get detailed answer and sources using Perplexity
-    console.log('Calling Perplexity API...');
+    // Prepare conversation history for context
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...previousMessages.map((msg: { text: string; isUser: boolean }) => ({
+        role: msg.isUser ? 'user' : 'assistant',
+        content: msg.text
+      })),
+      { role: 'user', content: message }
+    ];
+
+    console.log('Calling Perplexity API with conversation history...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -58,16 +68,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt
-          },
-          {
-            role: 'user',
-            content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-          }
-        ],
+        messages: messages,
         temperature: 0.2,
         max_tokens: isDetailedResponse ? 2000 : 1000,
       }),
