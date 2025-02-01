@@ -20,12 +20,6 @@ serve(async (req) => {
       throw new Error('Missing required parameters');
     }
 
-    const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
-    if (!perplexityApiKey) {
-      console.error('Perplexity API key is not configured');
-      throw new Error('Perplexity API key is not configured');
-    }
-
     console.log('Processing chat request:', {
       messageLength: message.length,
       userProfile: {
@@ -66,41 +60,34 @@ serve(async (req) => {
     ];
 
     console.log('Calling Perplexity API with conversation history...');
+    const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${Deno.env.get('PERPLEXITY_API_KEY')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: messages,
+        temperature: 0.2,
+        max_tokens: isDetailedResponse ? 2000 : 1000,
+      }),
+    });
+
+    if (!perplexityResponse.ok) {
+      console.error('Perplexity API error:', await perplexityResponse.text());
+      throw new Error('Failed to get response from Perplexity API');
+    }
+
+    const perplexityData = await perplexityResponse.json();
+    console.log('Received Perplexity response');
+    const detailedAnswer = perplexityData.choices[0].message.content;
     
-    try {
-      const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${perplexityApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'llama-3.1-sonar-small-128k-online',
-          messages: messages,
-          temperature: 0.2,
-          max_tokens: isDetailedResponse ? 2000 : 1000,
-        }),
-      });
+    // Extract sources from the detailed answer
+    const sources = extractSources(detailedAnswer);
 
-      if (!perplexityResponse.ok) {
-        const errorText = await perplexityResponse.text();
-        console.error('Perplexity API error response:', errorText);
-        throw new Error(`Perplexity API returned status ${perplexityResponse.status}: ${errorText}`);
-      }
-
-      const perplexityData = await perplexityResponse.json();
-      console.log('Received Perplexity response');
-      
-      if (!perplexityData.choices || !perplexityData.choices[0]) {
-        console.error('Invalid response format from Perplexity:', perplexityData);
-        throw new Error('Invalid response format from Perplexity API');
-      }
-
-      const detailedAnswer = perplexityData.choices[0].message.content;
-      
-      // Extract sources from the detailed answer
-      const sources = extractSources(detailedAnswer);
-
+    // For detailed responses, use the Perplexity response directly
+    if (isDetailedResponse) {
       return new Response(
         JSON.stringify({
           answer: detailedAnswer,
@@ -110,10 +97,61 @@ serve(async (req) => {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         },
       );
-    } catch (perplexityError) {
-      console.error('Perplexity API error:', perplexityError);
-      throw new Error(`Failed to get response from Perplexity API: ${perplexityError.message}`);
     }
+
+    // For regular responses, use OpenAI to create a concise summary
+    console.log('Calling OpenAI API for concise summary...');
+    const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `You are a legal assistant. Create a concise, personalized summary of the following detailed answer.
+            The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
+            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.
+            
+            IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
+            Format links as markdown: [Title](URL)`
+          },
+          {
+            role: 'user',
+            content: detailedAnswer
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 250,
+      }),
+    });
+
+    if (!openaiResponse.ok) {
+      console.error('OpenAI API error:', await openaiResponse.text());
+      throw new Error('Failed to get response from OpenAI API');
+    }
+
+    const openaiData = await openaiResponse.json();
+    console.log('Received OpenAI response');
+    let summary = openaiData.choices[0].message.content;
+
+    // Ensure the response always starts with the visa status context
+    if (!summary.startsWith(`For ${userProfile.visa_status}`)) {
+      summary = `For ${userProfile.visa_status} visa holders, ${summary}`;
+    }
+
+    return new Response(
+      JSON.stringify({
+        answer: summary,
+        sources: sources
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      },
+    );
   } catch (error) {
     console.error('Error in chat function:', error);
     return new Response(
