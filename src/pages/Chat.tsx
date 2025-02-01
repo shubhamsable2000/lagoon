@@ -67,7 +67,6 @@ const Chat = () => {
     const messagesContainer = messagesContainerRef.current;
     if (messagesContainer) {
       messagesContainer.addEventListener('scroll', handleScroll);
-      // Initial check
       handleScroll();
     }
 
@@ -193,10 +192,11 @@ const Chat = () => {
 
       if (chatMessages && chatMessages.length > 0) {
         setMessages(prev => [
-          prev[0], // Keep the welcome message
+          prev[0],
           ...(chatMessages || []).map(msg => ({
             text: msg.message,
-            isUser: msg.is_user_message
+            isUser: msg.is_user_message,
+            id: msg.id
           }))
         ]);
       }
@@ -317,14 +317,12 @@ const Chat = () => {
 
       const { answer, sources } = response.data;
       
-      // Format the response with proper line breaks and spacing
       const formattedResponse = answer
         .split('\n')
         .map(line => line.trim())
         .filter(line => line.length > 0)
         .join('\n\n');
       
-      // Add sources section if there are any
       const sourcesSection = sources && sources.length > 0 
         ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
             `• [${source.title}](${source.url})`
@@ -363,6 +361,67 @@ const Chat = () => {
     }
   };
 
+  const handleRewrite = async (originalMessage: string) => {
+    setIsLoading(true);
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: originalMessage,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: false,
+          isRewrite: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+      
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+      
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+        sources
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error getting rewritten answer:', error);
+      toast({
+        title: "Error",
+        description: "Failed to get rewritten response",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSuggestedQuestion = (question: string) => {
     handleSendMessage(question);
     setShowSuggestions(false);
@@ -388,7 +447,6 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-        {/* Messages Container - Added extra padding bottom for mobile */}
         <div 
           ref={messagesContainerRef} 
           className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4"
@@ -409,7 +467,13 @@ const Chat = () => {
                 () => handleGetDetailedAnswer(message.text) : 
                 undefined
               }
+              onRewrite={
+                !message.isUser && index !== 0 ? 
+                () => handleRewrite(message.text) : 
+                undefined
+              }
               isWelcomeMessage={index === 0}
+              messageId={message.id}
             />
           ))}
           {isLoading && (
@@ -436,7 +500,7 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Scroll Buttons - Adjusted z-index */}
+        {/* Scroll Buttons */}
         <div className="fixed right-8 bottom-32 space-y-2 z-40">
           {showScrollUp && (
             <Button

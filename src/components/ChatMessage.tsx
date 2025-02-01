@@ -1,5 +1,7 @@
-import { MessageCircle, Bot } from "lucide-react";
+import { MessageCircle, Bot, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ChatMessageProps {
   message: string;
@@ -8,6 +10,7 @@ interface ChatMessageProps {
   messageId?: string;
   isWelcomeMessage?: boolean;
   sources?: { title: string; url: string }[];
+  onRewrite?: () => void;
 }
 
 export const ChatMessage = ({ 
@@ -16,22 +19,21 @@ export const ChatMessage = ({
   onGetDetailedAnswer, 
   messageId,
   isWelcomeMessage,
-  sources 
+  sources,
+  onRewrite
 }: ChatMessageProps) => {
+  const [liked, setLiked] = useState<boolean | null>(null);
+  const { toast } = useToast();
+
   // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
-    // Regular expression to match markdown links [text](url)
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    
-    // Split the text by markdown links
     const parts = text.split(markdownLinkRegex);
     
     return parts.map((part, index) => {
-      // Every third part is a URL (based on regex capture groups)
       if (index % 3 === 0) {
         return part;
       } else if (index % 3 === 1) {
-        // This is the link text
         const url = parts[index + 1];
         return (
           <a
@@ -45,7 +47,56 @@ export const ChatMessage = ({
           </a>
         );
       }
-      return null; // Skip URL parts as they're handled with the text
+      return null;
+    });
+  };
+
+  const handleShare = async () => {
+    try {
+      const shareUrl = `${window.location.origin}/shared-response/${messageId}`;
+      await navigator.clipboard.writeText(shareUrl);
+      toast({
+        title: "Link copied!",
+        description: "Share this link with others to show them this response.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to copy share link.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      toast({
+        title: "Copied!",
+        description: "Response copied to clipboard.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to copy response.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleLike = () => {
+    setLiked(true);
+    toast({
+      title: "Thanks for your feedback!",
+      description: "We're glad this response was helpful.",
+    });
+  };
+
+  const handleDislike = () => {
+    setLiked(false);
+    toast({
+      title: "Thanks for your feedback!",
+      description: "We'll work on improving our responses.",
     });
   };
 
@@ -73,16 +124,69 @@ export const ChatMessage = ({
           <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
             {renderMessageWithLinks(message)}
           </div>
-          {!isUser && !isWelcomeMessage && onGetDetailedAnswer && (
-            <div className="mt-4 border-t border-gray-700 pt-3">
-              <Button 
-                variant="link" 
-                onClick={onGetDetailedAnswer}
-                className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
-              >
-                Get Detailed Answer
-              </Button>
-            </div>
+          {!isUser && (
+            <>
+              {!isWelcomeMessage && onGetDetailedAnswer && (
+                <div className="mt-4 border-t border-gray-700 pt-3">
+                  <Button 
+                    variant="link" 
+                    onClick={onGetDetailedAnswer}
+                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
+                  >
+                    Get Detailed Answer
+                  </Button>
+                </div>
+              )}
+              <div className="mt-4 border-t border-gray-700 pt-3 flex flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleShare}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <Share2 className="w-4 h-4 mr-1" />
+                  Share
+                </Button>
+                {onRewrite && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onRewrite}
+                    className="text-gray-400 hover:text-white"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-1" />
+                    Rewrite
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLike}
+                  className={`text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
+                >
+                  <ThumbsUp className="w-4 h-4 mr-1" />
+                  Like
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDislike}
+                  className={`text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
+                >
+                  <ThumbsDown className="w-4 h-4 mr-1" />
+                  Dislike
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <Copy className="w-4 h-4 mr-1" />
+                  Copy
+                </Button>
+              </div>
+            </>
           )}
         </div>
       </div>
