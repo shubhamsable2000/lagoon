@@ -66,6 +66,7 @@ serve(async (req) => {
     ];
 
     console.log('Calling Perplexity API with conversation history...');
+    
     try {
       const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
         method: 'POST',
@@ -89,6 +90,12 @@ serve(async (req) => {
 
       const perplexityData = await perplexityResponse.json();
       console.log('Received Perplexity response');
+      
+      if (!perplexityData.choices || !perplexityData.choices[0]) {
+        console.error('Invalid response format from Perplexity:', perplexityData);
+        throw new Error('Invalid response format from Perplexity API');
+      }
+
       const detailedAnswer = perplexityData.choices[0].message.content;
       
       // Extract sources from the detailed answer
