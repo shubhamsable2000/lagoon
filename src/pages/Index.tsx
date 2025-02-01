@@ -111,7 +111,9 @@ const Index = () => {
                 className="h-10 w-auto mr-1" // Height of 10 units, width is auto to maintain aspect ratio
               />
             </div>
-            <div className="text-2xl font-bold font-sans bg-gradient-to-r text-[#D3D2D3] bg-clip-text text-transparent">
+            <div
+              className="text-2xl font-bold font-sans bg-gradient-to-r text-[#D3D2D3] bg-clip-text " //added
+            >
               Lagoon
             </div>
           </div>
