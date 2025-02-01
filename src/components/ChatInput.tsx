@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SendHorizontal } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -9,6 +10,7 @@ interface ChatInputProps {
 
 export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   const [message, setMessage] = useState("");
+  const isMobile = useIsMobile();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -18,9 +20,17 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     }
   };
 
+  const containerClasses = isMobile
+    ? "fixed bottom-0 left-0 right-0 bg-chat-background/95 backdrop-blur-lg border-t border-chat-primary/20 shadow-lg py-3 px-4 z-50"
+    : "w-full bg-gradient-to-t from-chat-background to-transparent pt-6 pb-2 px-4";
+
+  const formClasses = isMobile
+    ? "flex items-center gap-2 w-full max-w-[95%] mx-auto"
+    : "flex items-center gap-2 w-full";
+
   return (
-    <div className="w-full bg-gradient-to-t from-chat-background to-transparent pt-6 pb-2 px-4">
-      <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full">
+    <div className={containerClasses}>
+      <form onSubmit={handleSubmit} className={formClasses}>
         <input
           type="text"
           value={message}

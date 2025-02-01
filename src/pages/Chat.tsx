@@ -388,8 +388,11 @@ const Chat = () => {
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-        {/* Messages Container */}
-        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto pb-24 px-4 space-y-4">
+        {/* Messages Container - Added extra padding bottom for mobile */}
+        <div 
+          ref={messagesContainerRef} 
+          className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4"
+        >
           {showSuggestions && (
             <SuggestedQuestions
               onQuestionSelect={handleSuggestedQuestion}
@@ -433,8 +436,8 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Scroll Buttons */}
-        <div className="fixed right-8 bottom-32 space-y-2 z-50">
+        {/* Scroll Buttons - Adjusted z-index */}
+        <div className="fixed right-8 bottom-32 space-y-2 z-40">
           {showScrollUp && (
             <Button
               variant="secondary"
@@ -457,10 +460,8 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Chat Input - Fixed at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 bg-chat-background">
-          <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
-        </div>
+        {/* Chat Input */}
+        <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
       </div>
     </div>
   );
