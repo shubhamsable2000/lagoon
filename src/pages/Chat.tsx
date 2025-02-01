@@ -470,7 +470,7 @@ const Chat = () => {
           {/* Messages Container */}
           <div 
             ref={messagesContainerRef} 
-            className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4"
+            className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4 w-full"
           >
             {showSuggestions && (
               <SuggestedQuestions
@@ -479,23 +479,30 @@ const Chat = () => {
               />
             )}
             {messages.map((message, index) => (
-              <ChatMessage 
-                key={index} 
-                message={message.text} 
-                isUser={message.isUser}
-                onGetDetailedAnswer={
-                  !message.isUser ? 
-                  () => handleGetDetailedAnswer(message.text) : 
-                  undefined
-                }
-                onRewrite={
-                  !message.isUser && index !== 0 ? 
-                  () => handleRewrite(message.text) : 
-                  undefined
-                }
-                isWelcomeMessage={index === 0}
-                messageId={message.id}
-              />
+              <div key={index} className="space-y-4">
+                <ChatMessage 
+                  message={message.text} 
+                  isUser={message.isUser}
+                  onGetDetailedAnswer={
+                    !message.isUser ? 
+                    () => handleGetDetailedAnswer(message.text) : 
+                    undefined
+                  }
+                  onRewrite={
+                    !message.isUser && index !== 0 ? 
+                    () => handleRewrite(message.text) : 
+                    undefined
+                  }
+                  isWelcomeMessage={index === 0}
+                  messageId={message.id}
+                />
+                {!message.isUser && index !== 0 && (
+                  <RelatedQuestions
+                    currentQuestion={lastUserQuestion}
+                    onQuestionSelect={handleRelatedQuestionSelect}
+                  />
+                )}
+              </div>
             ))}
             {isLoading && (
               <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
@@ -520,16 +527,6 @@ const Chat = () => {
               </div>
             )}
           </div>
-
-          {/* Related Questions Sidebar */}
-          {showRelatedQuestions && !isLoading && (
-            <div className="hidden lg:block w-80 p-4 overflow-y-auto">
-              <RelatedQuestions
-                currentQuestion={lastUserQuestion}
-                onQuestionSelect={handleRelatedQuestionSelect}
-              />
-            </div>
-          )}
         </div>
 
         {/* Scroll Buttons */}
