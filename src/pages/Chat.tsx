@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,8 +32,11 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showScrollUp, setShowScrollUp] = useState(false);
+  const [showScrollDown, setShowScrollDown] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     checkSession();
@@ -48,6 +51,48 @@ const Chat = () => {
     }
     return () => clearInterval(interval);
   }, [isLoading]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!messagesContainerRef.current) return;
+      
+      const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
+      const isAtBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
+      const isAtTop = scrollTop < 100;
+      
+      setShowScrollUp(!isAtTop);
+      setShowScrollDown(!isAtBottom);
+    };
+
+    const messagesContainer = messagesContainerRef.current;
+    if (messagesContainer) {
+      messagesContainer.addEventListener('scroll', handleScroll);
+      // Initial check
+      handleScroll();
+    }
+
+    return () => {
+      if (messagesContainer) {
+        messagesContainer.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    messagesContainerRef.current?.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  const scrollToBottom = () => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTo({
+        top: messagesContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   const startNewChat = () => {
     if (userInfo) {
@@ -344,7 +389,7 @@ const Chat = () => {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
         {/* Messages Container */}
-        <div className="flex-1 overflow-y-auto pb-24 px-4 space-y-4">
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto pb-24 px-4 space-y-4">
           {showSuggestions && (
             <SuggestedQuestions
               onQuestionSelect={handleSuggestedQuestion}
@@ -385,6 +430,30 @@ const Chat = () => {
                 </div>
               </div>
             </div>
+          )}
+        </div>
+
+        {/* Scroll Buttons */}
+        <div className="fixed right-8 bottom-32 space-y-2 z-50">
+          {showScrollUp && (
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={scrollToTop}
+              className="rounded-full shadow-lg animate-fade-in"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </Button>
+          )}
+          {showScrollDown && (
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={scrollToBottom}
+              className="rounded-full shadow-lg animate-fade-in"
+            >
+              <ArrowDown className="h-4 w-4" />
+            </Button>
           )}
         </div>
 
