@@ -1,8 +1,8 @@
-import { Bot, LogOut } from "lucide-react";
-import { Button } from "./ui/button";
-import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { useToast } from "@/hooks/use-toast";
+import { Bot, LogOut } from 'lucide-react';
+import { Button } from './ui/button';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
@@ -12,17 +12,17 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      
+
       toast({
-        title: "Success",
-        description: "Logged out successfully",
+        title: 'Success',
+        description: 'Logged out successfully',
       });
-      navigate("/");
+      navigate('/');
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "An error occurred during logout",
-        variant: "destructive",
+        title: 'Error',
+        description: error.message || 'An error occurred during logout',
+        variant: 'destructive',
       });
     }
   };
@@ -31,12 +31,14 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
     <header className="fixed top-0 left-0 right-0 bg-chat-background border-b border-gray-800 z-50">
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          <div 
+          <div
             className="flex items-center space-x-2 cursor-pointer"
-            onClick={() => navigate("/")}
+            onClick={() => navigate('/')}
           >
             <Bot className="w-6 h-6 text-chat-primary" />
-            <span className="text-lg font-bold text-chat-primary">Lagoon Legal</span>
+            <span className="text-lg font-bold font-sans text-white">
+              Lagoon
+            </span>
           </div>
           {showLogout && (
             <Button
