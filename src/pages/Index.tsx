@@ -208,7 +208,7 @@ const Index = () => {
                   onClick={() => navigate('/onboarding')}
                   className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
-                  Start Your Journey
+                  Get Started
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
