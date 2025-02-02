@@ -8,7 +8,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "./ui/sidebar";
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,14 +29,15 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
         .from('chat_messages')
         .select('conversation_title, conversation_id')
         .not('conversation_title', 'is', null)
-        .order('conversation_title', { ascending: true });
+        .order('created_at', { ascending: false })
+        .limit(5);
 
       if (error) throw error;
 
       // Handle the distinct filtering in JavaScript
       const uniqueChats = chats?.reduce((acc: SavedChat[], current) => {
         const x = acc.find(item => item.conversation_id === current.conversation_id);
-        if (!x) {
+        if (!x && current.conversation_title) {
           return acc.concat([current]);
         } else {
           return acc;
@@ -55,7 +55,11 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
       <SidebarHeader className="p-4">
         <Button
           variant="ghost"
-          onClick={onNewChat}
+          onClick={() => {
+            onNewChat();
+            // Reload saved chats after creating a new chat
+            setTimeout(loadSavedChats, 500);
+          }}
           className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-6 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
         >
           <MessageSquarePlus className="h-5 w-5" />
