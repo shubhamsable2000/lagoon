@@ -108,14 +108,14 @@ const Index = () => {
               <div>
                 <img
                   src="/Lagon.png"
-                  alt="Lagoon Logo"
+                  alt="Donna Logo"
                   className="h-10 w-auto mr-1" // Height of 10 units, width is auto to maintain aspect ratio
                 />
               </div>
               <div
                 className="text-2xl font-bold font-sans bg-gradient-to-r text-[#D3D2D3] mt-1 bg-clip-text " //added
               >
-                Lagoon
+                Donna
               </div>
             </div>
 
@@ -332,7 +332,7 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">
-                About Lagoon
+                About Donna
               </h3>
               <p className="text-white/60">
                 Transforming immigration legal assistance with AI-powered
@@ -388,7 +388,7 @@ const Index = () => {
           </div>
           <Separator className="my-8 bg-white/10" />
           <div className="text-center text-white/40 text-sm">
-            © {new Date().getFullYear()} Lagoon Legal. All rights reserved.
+            © {new Date().getFullYear()} Donna Legal. All rights reserved.
           </div>
         </div>
       </footer>
