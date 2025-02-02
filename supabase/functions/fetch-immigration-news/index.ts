@@ -22,7 +22,7 @@ serve(async (req) => {
     console.log('Fetching news for visa status:', visa_status);
 
     // Create a query based on visa status
-    const query = `Find the latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 6 news items, each containing title, description, url, and image_url fields. Make sure all URLs are valid and point to official government sources or reputable news websites. For image_url, provide URLs to relevant immigration-related images or photos that represent the news story.`;
+    const query = `Find the latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 3 news items, each containing title, description, url, and image_url fields. Make sure all URLs are valid and point to official government sources or reputable news websites. For image_url, provide URLs to relevant immigration-related images or photos that represent the news story.`;
 
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
@@ -77,8 +77,8 @@ serve(async (req) => {
       throw new Error('Invalid news data format');
     }
 
-    // Format and validate each news item
-    const formattedNews = newsItems.map(item => ({
+    // Format and validate each news item (limit to 3)
+    const formattedNews = newsItems.slice(0, 3).map(item => ({
       title: item.title || 'Immigration Update',
       description: item.description || 'Latest immigration news update',
       url: item.url || 'https://www.uscis.gov',
