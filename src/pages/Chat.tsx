@@ -32,15 +32,55 @@ const loadingMessages = [
 
 const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
 
-const MobileNav = ({ onNewChat }: { onNewChat: () => void }) => {
+const ScrollButtons = ({ 
+  showScrollUp, 
+  showScrollDown, 
+  onScrollTop, 
+  onScrollBottom 
+}: { 
+  showScrollUp: boolean;
+  showScrollDown: boolean;
+  onScrollTop: () => void;
+  onScrollBottom: () => void;
+}) => {
   return (
-    <Button
-      onClick={onNewChat}
-      className="md:hidden fixed right-4 bottom-24 z-50 rounded-full size-12 bg-chat-primary hover:bg-chat-primary/90 shadow-lg"
-      size="icon"
-    >
-      <Plus className="h-5 w-5" />
-    </Button>
+    <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
+      {showScrollUp && (
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={onScrollTop}
+          className="rounded-full shadow-lg animate-fade-in"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </Button>
+      )}
+      {showScrollDown && (
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={onScrollBottom}
+          className="rounded-full shadow-lg animate-fade-in"
+        >
+          <ArrowDown className="h-4 w-4" />
+        </Button>
+      )}
+    </div>
+  );
+};
+
+const HeaderActions = ({ onNewChat }: { onNewChat: () => void }) => {
+  return (
+    <div className="md:hidden">
+      <Button
+        onClick={onNewChat}
+        size="sm"
+        className="bg-chat-primary hover:bg-chat-primary/90"
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        New Chat
+      </Button>
+    </div>
   );
 };
 
@@ -520,10 +560,11 @@ const Chat = () => {
           />
         </div>
         <div className="flex-1 flex flex-col">
-          <AppHeader />
+          <div className="flex items-center justify-between px-4">
+            <AppHeader />
+            <HeaderActions onNewChat={startNewChat} />
+          </div>
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-            <MobileNav onNewChat={startNewChat} />
-
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendMessage} />
@@ -592,28 +633,12 @@ const Chat = () => {
 
             {!showWelcome && (
               <>
-                <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
-                  {showScrollUp && (
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      onClick={scrollToTop}
-                      className="rounded-full shadow-lg animate-fade-in"
-                    >
-                      <ArrowUp className="h-4 w-4" />
-                    </Button>
-                  )}
-                  {showScrollDown && (
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      onClick={scrollToBottom}
-                      className="rounded-full shadow-lg animate-fade-in"
-                    >
-                      <ArrowDown className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
+                <ScrollButtons 
+                  showScrollUp={showScrollUp}
+                  showScrollDown={showScrollDown}
+                  onScrollTop={scrollToTop}
+                  onScrollBottom={scrollToBottom}
+                />
                 <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
               </>
             )}
