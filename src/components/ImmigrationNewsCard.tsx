@@ -13,8 +13,19 @@ interface ImmigrationNewsCardProps {
 }
 
 export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
-  // Default image URL for news items without images
-  const defaultImageUrl = "https://images.unsplash.com/photo-1550645612-83f5d594b671?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80";
+  // Sample images for fallback
+  const sampleImages = [
+    "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b",
+    "https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7",
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c",
+    "https://images.unsplash.com/photo-1498050108023-c5249f4df085"
+  ];
+
+  // Get a random sample image
+  const getRandomSampleImage = () => {
+    const randomIndex = Math.floor(Math.random() * sampleImages.length);
+    return sampleImages[randomIndex];
+  };
 
   return (
     <a 
@@ -24,24 +35,22 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
       className="block transition-transform hover:scale-[1.02]"
     >
       <Card className="bg-chat-secondary/50 backdrop-blur-sm border-gray-800/30 overflow-hidden hover:border-chat-primary/50 transition-colors">
-        <div className="w-full h-40 relative overflow-hidden">
-          <img 
-            src={news.imageUrl || defaultImageUrl} 
-            alt={news.title}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-        </div>
-        <div className="p-4">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="text-chat-foreground font-medium text-sm sm:text-base truncate">
-              {news.title}
-            </h3>
-            <ExternalLink className="w-4 h-4 text-chat-primary flex-shrink-0" />
+        <div className="flex items-center gap-4 p-4">
+          <div className="w-24 h-24 sm:w-32 sm:h-32 relative flex-shrink-0 overflow-hidden rounded-lg">
+            <img 
+              src={news.imageUrl || getRandomSampleImage()} 
+              alt={news.title}
+              className="w-full h-full object-cover"
+            />
           </div>
-          <p className="text-gray-400 text-sm mt-1 line-clamp-2">
-            {news.description}
-          </p>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-chat-foreground font-medium text-sm sm:text-base truncate">
+                {news.title}
+              </h3>
+              <ExternalLink className="w-4 h-4 text-chat-primary flex-shrink-0" />
+            </div>
+          </div>
         </div>
       </Card>
     </a>

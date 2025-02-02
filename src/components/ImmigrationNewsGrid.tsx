@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { Newspaper, Info } from "lucide-react";
+import { Newspaper } from "lucide-react";
 import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
 
 interface NewsItem {
@@ -20,13 +20,13 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion }: Immigra
   const displayedNews = news.slice(0, 3);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="flex flex-col gap-4">
       {displayedNews.length > 0 ? (
         displayedNews.map((item, index) => (
           <ImmigrationNewsCard key={index} news={item} />
         ))
       ) : (
-        <Card className="col-span-full bg-chat-secondary/30 backdrop-blur-xl border-gray-800/30 p-6 text-center">
+        <Card className="bg-chat-secondary/30 backdrop-blur-xl border-gray-800/30 p-6 text-center">
           <Newspaper className="w-8 h-8 text-chat-primary mx-auto mb-3" />
           <h3 className="text-white font-medium mb-2">No Recent Updates</h3>
           <p className="text-gray-400 text-sm">
