@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
+import { ToggleLeft, ToggleRight } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -14,87 +15,61 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [name, setName] = useState("");
+  const [visaStatus, setVisaStatus] = useState("");
+  const [countryOfOrigin, setCountryOfOrigin] = useState("");
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      if (isSignUp) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              name,
+              visa_status: visaStatus,
+              country_of_origin: countryOfOrigin,
+            },
+          },
+        });
 
-      if (error) {
-        if (error.message.includes("Email not confirmed")) {
-          toast({
-            title: "Email Not Verified",
-            description: "Please check your email and verify your account before logging in. Check your spam folder if you can't find the verification email.",
-            variant: "destructive",
-            duration: 6000,
-          });
-        } else {
-          toast({
-            title: "Login Failed",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
-        return;
-      }
+        if (error) throw error;
 
-      if (data.user) {
         toast({
           title: "Success!",
-          description: "Logged in successfully. Redirecting to chat...",
+          description: "Please check your email to verify your account.",
+          duration: 5000,
         });
-        navigate("/chat");
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) throw error;
+
+        if (data.user) {
+          toast({
+            title: "Success!",
+            description: "Logged in successfully. Redirecting to chat...",
+          });
+          navigate("/chat");
+        }
       }
     } catch (error: any) {
-      console.error("Login error:", error);
+      console.error(isSignUp ? "Signup error:" : "Login error:", error);
       toast({
         title: "Error",
-        description: "An unexpected error occurred. Please try again.",
+        description: error.message,
         variant: "destructive",
       });
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleResendVerification = async () => {
-    try {
-      if (!email) {
-        toast({
-          title: "Email Required",
-          description: "Please enter your email address to resend verification.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email: email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/login`,
-        },
-      });
-      
-      if (error) throw error;
-      
-      toast({
-        title: "Verification Email Sent",
-        description: "Please check your inbox for the verification link.",
-        duration: 5000,
-      });
-    } catch (error: any) {
-      console.error("Resend verification error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to resend verification email. Please try again.",
-        variant: "destructive",
-      });
     }
   };
 
@@ -105,70 +80,106 @@ const Login = () => {
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-chat-primary animate-slide-up">
-              Welcome Back
+              {isSignUp ? "Create Account" : "Welcome Back"}
             </h1>
             <p className="mt-2 text-sm text-gray-400">
-              Sign in to continue your legal journey
+              {isSignUp ? "Sign up to start your legal journey" : "Sign in to continue your legal journey"}
             </p>
           </div>
 
-          <div className="mt-8">
-            <form onSubmit={handleLogin} className="space-y-6 glass-morphism p-6 rounded-xl">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-chat-background text-chat-foreground w-full"
-                  placeholder="Enter your email"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-chat-background text-chat-foreground w-full"
-                  placeholder="Enter your password"
-                />
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
-                disabled={loading}
-              >
-                {loading ? "Signing in..." : "Sign In"}
-              </Button>
-
-              <div className="text-center space-y-2">
-                <p className="text-sm">
-                  Don't have an account?{" "}
-                  <button
-                    type="button"
-                    onClick={() => navigate("/onboarding")}
-                    className="text-chat-primary hover:underline"
-                  >
-                    Sign up
-                  </button>
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResendVerification}
-                  className="text-sm text-chat-primary hover:underline"
-                >
-                  Resend verification email
-                </button>
-              </div>
-            </form>
+          <div className="flex justify-center items-center space-x-2 my-6">
+            <span className={`text-sm ${!isSignUp ? 'text-chat-primary' : 'text-gray-400'}`}>Sign In</span>
+            <button
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="p-2 hover:bg-chat-secondary rounded-lg transition-colors"
+              aria-label="Toggle sign up mode"
+            >
+              {isSignUp ? (
+                <ToggleRight className="w-8 h-8 text-chat-primary" />
+              ) : (
+                <ToggleLeft className="w-8 h-8 text-chat-primary" />
+              )}
+            </button>
+            <span className={`text-sm ${isSignUp ? 'text-chat-primary' : 'text-gray-400'}`}>Sign Up</span>
           </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6 glass-morphism p-6 rounded-xl">
+            {isSignUp && (
+              <div className="space-y-2">
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  required={isSignUp}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="bg-chat-background text-chat-foreground w-full"
+                  placeholder="Enter your name"
+                />
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-chat-background text-chat-foreground w-full"
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-chat-background text-chat-foreground w-full"
+                placeholder="Enter your password"
+              />
+            </div>
+
+            {isSignUp && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="visa_status">Visa Status</Label>
+                  <Input
+                    id="visa_status"
+                    required={isSignUp}
+                    value={visaStatus}
+                    onChange={(e) => setVisaStatus(e.target.value)}
+                    className="bg-chat-background text-chat-foreground w-full"
+                    placeholder="Enter your visa status"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="country_of_origin">Country of Origin</Label>
+                  <Input
+                    id="country_of_origin"
+                    required={isSignUp}
+                    value={countryOfOrigin}
+                    onChange={(e) => setCountryOfOrigin(e.target.value)}
+                    className="bg-chat-background text-chat-foreground w-full"
+                    placeholder="Enter your country of origin"
+                  />
+                </div>
+              </>
+            )}
+
+            <Button 
+              type="submit" 
+              className="w-full bg-chat-primary hover:bg-chat-accent transition-colors"
+              disabled={loading}
+            >
+              {loading ? (isSignUp ? "Creating account..." : "Signing in...") : (isSignUp ? "Create Account" : "Sign In")}
+            </Button>
+          </form>
         </div>
       </div>
       <AppFooter />
