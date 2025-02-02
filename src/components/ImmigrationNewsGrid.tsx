@@ -20,7 +20,7 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion }: Immigra
   const displayedNews = news.slice(0, 3);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 max-w-2xl mx-auto">
       {displayedNews.length > 0 ? (
         displayedNews.map((item, index) => (
           <ImmigrationNewsCard key={index} news={item} />
