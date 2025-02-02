@@ -53,7 +53,7 @@ const MobileNav = ({ onNewChat, onChatSelect }: {
           side="left" 
           className="w-[280px] sm:w-[320px] p-0 bg-chat-background border-chat-accent/10"
         >
-          <div className="h-[calc(100vh-2rem)] flex flex-col mt-16">
+          <div className="relative h-[calc(100vh-4rem)] overflow-y-auto">
             <ChatSidebar 
               onNewChat={() => {
                 onNewChat();
