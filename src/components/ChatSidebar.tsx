@@ -72,7 +72,7 @@ export function ChatSidebar({ onNewChat, currentConversationId }: ChatSidebarPro
   };
 
   return (
-    <Sidebar className="bg-chat-background border-r border-chat-accent/20">
+    <Sidebar className="w-64 min-h-screen bg-chat-background border-r border-chat-accent/20">
       <SidebarHeader className="border-b border-chat-accent/20 p-4">
         <div className="flex items-center justify-between">
           <Button
@@ -86,9 +86,9 @@ export function ChatSidebar({ onNewChat, currentConversationId }: ChatSidebarPro
           <SidebarTrigger />
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="p-2">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-2 text-chat-foreground/70">
+          <SidebarGroupLabel className="px-2 py-1 text-sm text-chat-foreground/70">
             Recent Chats
           </SidebarGroupLabel>
           <SidebarGroupContent>
