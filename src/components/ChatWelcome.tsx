@@ -1,13 +1,65 @@
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
 }
 
+interface NewsItem {
+  title: string;
+  description: string;
+  url: string;
+  imageUrl?: string;
+}
+
 export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [userProfile, setUserProfile] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        
+        if (profile) {
+          setUserProfile(profile);
+          // In a real application, you would fetch news based on profile.visa_status
+          // For now, we'll use sample data
+          setNews([
+            {
+              title: "H-1B Visa Cap Reached for 2024",
+              description: "USCIS announces that the H-1B visa cap for fiscal year 2024 has been reached. Learn about the next steps and alternatives.",
+              url: "#",
+              imageUrl: "https://images.unsplash.com/photo-1569025743873-ea3a9ade89f9?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
+            },
+            {
+              title: "New STEM OPT Extension Rules",
+              description: "Important updates to STEM OPT extension regulations affecting international students in technical fields.",
+              url: "#",
+              imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
+            },
+            {
+              title: "Immigration Fee Updates 2024",
+              description: "USCIS announces new fee schedule for various immigration applications and petitions.",
+              url: "#",
+              imageUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
+            },
+          ]);
+        }
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,6 +104,24 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             </Button>
           </div>
         </form>
+
+        {news.length > 0 && (
+          <div className="mt-12">
+            <h2 className="text-lg sm:text-xl font-medium text-white mb-4 px-2">
+              Latest Immigration Updates
+              {userProfile?.visa_status && (
+                <span className="text-chat-primary text-sm ml-2">
+                  for {userProfile.visa_status}
+                </span>
+              )}
+            </h2>
+            <div className="space-y-4">
+              {news.map((item, index) => (
+                <ImmigrationNewsCard key={index} news={item} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
