@@ -76,12 +76,12 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
             <div>
               <img
                 src="/Lagon.png"
-                alt="Lagoon Logo"
+                alt="Donna Logo"
                 className="h-10 w-auto"
               />
             </div>
             <span className="text-lg font-bold font-sans text-[#D3D2D3]">
-              Lagoon
+              Donna
             </span>
           </div>
           {showLogout && isAuthenticated && (

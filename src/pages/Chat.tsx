@@ -23,11 +23,11 @@ interface Message {
 }
 
 const loadingMessages = [
-  "Tasha is scanning through legal documents... 📚",
-  "Tasha is analyzing immigration policies... 🔍",
-  "Tasha is cross-referencing visa requirements... 🌐",
-  "Tasha is processing your query with care... ⚡",
-  "Almost there, Tasha is finding the best answer for you... ✨"
+  "Donna is scanning through legal documents... 📚",
+  "Donna is analyzing immigration policies... 🔍",
+  "Donna is cross-referencing visa requirements... 🌐",
+  "Donna is processing your query with care... ⚡",
+  "Almost there, Donna is finding the best answer for you... ✨"
 ];
 
 const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
