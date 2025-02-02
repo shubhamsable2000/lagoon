@@ -17,7 +17,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           <div className="flex items-center gap-2">
             <textarea
               placeholder="Ask anything..."
-              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-4 focus:outline-none min-h-[60px] text-sm sm:text-base"
+              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -32,7 +32,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             />
             <Button
               size="icon"
-              className="bg-chat-primary hover:bg-chat-primary/90 h-8 w-8 sm:h-9 sm:w-9 self-end mb-2 mr-2"
+              className="bg-chat-primary hover:bg-chat-primary/90 h-8 w-8 sm:h-9 sm:w-9 self-end mb-1 mr-1"
             >
               <Send className="h-4 w-4" />
             </Button>
