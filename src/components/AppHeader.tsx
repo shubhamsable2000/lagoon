@@ -3,10 +3,48 @@ import { Button } from './ui/button';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useEffect, useState } from 'react';
 
 export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    checkUser();
+    
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN') {
+        setIsAuthenticated(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsAuthenticated(false);
+        navigate('/login');
+      } else if (event === 'TOKEN_REFRESHED') {
+        setIsAuthenticated(true);
+      }
+    });
+
+    // Cleanup subscription
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  const checkUser = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        // If no session, redirect to login
+        navigate('/login');
+        return;
+      }
+      setIsAuthenticated(true);
+    } catch (error) {
+      console.error('Error checking auth status:', error);
+      navigate('/login');
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -17,7 +55,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         title: 'Success',
         description: 'Logged out successfully',
       });
-      navigate('/');
+      navigate('/login');
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -39,14 +77,14 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
               <img
                 src="/Lagon.png"
                 alt="Lagoon Logo"
-                className="h-10 w-auto " // Height of 10 units, width is auto to maintain aspect ratio
+                className="h-10 w-auto"
               />
             </div>
             <span className="text-lg font-bold font-sans text-[#D3D2D3]">
               Lagoon
             </span>
           </div>
-          {showLogout && (
+          {showLogout && isAuthenticated && (
             <Button
               variant="ghost"
               size="sm"
