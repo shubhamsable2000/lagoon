@@ -30,7 +30,7 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
 
       const { data: chats, error } = await supabase
         .from('chat_messages')
-        .select('conversation_title, conversation_id, created_at')
+        .select('conversation_title, conversation_id')
         .eq('user_id', session.user.id)
         .not('conversation_title', 'is', null)
         .order('created_at', { ascending: false });
@@ -41,15 +41,11 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
       }
 
       // Get unique conversations with their latest title
-      const uniqueChats = chats?.reduce((acc: SavedChat[], current) => {
-        if (!acc.find(chat => chat.conversation_id === current.conversation_id) && current.conversation_title) {
-          acc.push({
-            conversation_id: current.conversation_id,
-            conversation_title: current.conversation_title
-          });
-        }
-        return acc;
-      }, []);
+      const uniqueChats = Array.from(
+        new Map(
+          chats?.map(chat => [chat.conversation_id, chat])
+        ).values()
+      );
 
       // Take only the first 5 chats
       setSavedChats(uniqueChats?.slice(0, 5) || []);
@@ -70,8 +66,8 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
           }}
           className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-6 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
         >
-          <MessageSquarePlus className="h-5 w-5" />
-          <span className="text-lg font-medium">New Chat</span>
+          <MessageSquarePlus className="h-4 w-4" />
+          <span className="text-base font-medium">New Chat</span>
         </Button>
       </SidebarHeader>
       <SidebarContent>
@@ -79,9 +75,9 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
           <div>
             <SidebarMenuItem>
               <SidebarMenuButton
-                className="w-full justify-start gap-3 px-4 py-2 text-lg font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                className="w-full justify-start gap-3 px-4 py-2 text-base font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
               >
-                <Library className="h-5 w-5" />
+                <Library className="h-4 w-4" />
                 <span>Library</span>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -241,23 +241,46 @@ const Chat = () => {
 
     // Generate a title for the first message in a conversation
     const isFirstMessage = messages.length === 1;
-    const conversationTitle = isFirstMessage ? message.slice(0, 50) + '...' : messages[0]?.conversationTitle;
+    let conversationTitle = messages[0]?.conversationTitle;
+    
+    if (isFirstMessage) {
+      // Create a summary title from the first message
+      conversationTitle = message.length > 50 
+        ? message.substring(0, 47) + '...'
+        : message;
+    }
 
-    setMessages(prev => [...prev, { 
+    const newMessage = { 
       text: message, 
       isUser: true,
-      conversationId: currentConversationId,
+      conversationId: currentConversationId || crypto.randomUUID(),
       conversationTitle
-    }]);
+    };
+
+    setMessages(prev => [...prev, newMessage]);
+    setCurrentConversationId(newMessage.conversationId);
 
     try {
+      // Save user message
+      const { error: userMessageError } = await supabase
+        .from('chat_messages')
+        .insert({
+          user_id: session.user.id,
+          message: message,
+          is_user_message: true,
+          conversation_id: newMessage.conversationId,
+          conversation_title: conversationTitle
+        });
+
+      if (userMessageError) throw userMessageError;
+
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
           userProfile: userInfo,
           isFirstMessage,
           isDetailedResponse: false,
-          conversationId: currentConversationId
+          conversationId: newMessage.conversationId
         },
       });
 
@@ -280,36 +303,28 @@ const Chat = () => {
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
+      // Save AI response
+      const { error: aiMessageError } = await supabase
+        .from('chat_messages')
+        .insert({
+          user_id: session.user.id,
+          message: responseWithDisclaimer,
+          is_user_message: false,
+          sources,
+          conversation_id: newMessage.conversationId,
+          conversation_title: conversationTitle
+        });
+
+      if (aiMessageError) throw aiMessageError;
+
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
         sources,
-        conversationId: currentConversationId,
+        conversationId: newMessage.conversationId,
         conversationTitle
       }]);
 
-      // Save both messages with the conversation title
-      const { error: insertError } = await supabase
-        .from('chat_messages')
-        .insert([
-          {
-            user_id: session.user.id,
-            message: message,
-            is_user_message: true,
-            conversation_id: currentConversationId,
-            conversation_title: conversationTitle
-          },
-          {
-            user_id: session.user.id,
-            message: responseWithDisclaimer,
-            is_user_message: false,
-            sources,
-            conversation_id: currentConversationId,
-            conversation_title: conversationTitle
-          }
-        ]);
-
-      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error in chat interaction:', error);
       toast({
