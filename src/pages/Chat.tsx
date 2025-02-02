@@ -460,7 +460,7 @@ const Chat = () => {
             <div className="flex flex-1 overflow-hidden">
               <div 
                 ref={messagesContainerRef} 
-                className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 space-y-4 w-full"
+                className="flex-1 overflow-y-auto pb-32 md:pb-24 px-2 sm:px-4 space-y-4 w-full"
               >
                 {showSuggestions && (
                   <SuggestedQuestions
@@ -486,7 +486,6 @@ const Chat = () => {
                       isWelcomeMessage={index === 0}
                       messageId={message.id}
                     />
-                    {/* Only show related questions after the most recent AI response */}
                     {!message.isUser && index === messages.length - 1 && index !== 0 && (
                       <RelatedQuestions
                         currentQuestion={lastUserQuestion}
@@ -496,7 +495,7 @@ const Chat = () => {
                   </div>
                 ))}
                 {isLoading && (
-                  <div className="flex items-start space-x-3 text-chat-primary animate-fade-in">
+                  <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
                     <Bot className="w-6 h-6 mt-1" />
                     <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
                       <div className="flex items-center space-x-2 mb-2">
@@ -521,7 +520,7 @@ const Chat = () => {
             </div>
 
             {/* Scroll Buttons */}
-            <div className="fixed right-8 bottom-32 space-y-2 z-40">
+            <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
               {showScrollUp && (
                 <Button
                   variant="secondary"
