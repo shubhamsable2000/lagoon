@@ -121,19 +121,19 @@ export function ChatSidebar({
       <div className="flex-1" />
       <SidebarFooter className="p-4 space-y-4">
         <div className="space-y-4 pb-4 border-b border-chat-accent/10">
-          <div className="space-y-2 bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
-            <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 animate-glow">Try Pro</h3>
+          <div className="space-y-2 bg-gradient-to-r from-cyan-500/10 via-teal-500/10 to-emerald-500/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
+            <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 animate-glow">Try Pro</h3>
             <p className="text-sm text-gray-300 leading-relaxed">
               Free Consultation, Advanced Search, 5x Limits & More in Lagoon Pro!
             </p>
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-purple-500/5 to-orange-500/5 hover:from-purple-500/10 hover:to-orange-500/10 transition-all duration-300"
+            className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-cyan-500/5 to-emerald-500/5 hover:from-cyan-500/10 hover:to-emerald-500/10 transition-all duration-300"
             onClick={() => window.open('https://example.com/waitlist', '_blank')}
           >
-            <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-orange-400">Join the waitlist</span>
-            <ExternalLink className="h-4 w-4 text-orange-400" />
+            <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">Join the waitlist</span>
+            <ExternalLink className="h-4 w-4 text-emerald-400" />
           </Button>
         </div>
         {userProfile && (
