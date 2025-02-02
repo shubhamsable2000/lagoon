@@ -240,7 +240,8 @@ const Chat = () => {
     setIsLoading(true);
 
     // Generate a title for the first message in a conversation
-    const conversationTitle = messages.length === 1 ? message.slice(0, 50) + '...' : messages[0]?.conversationTitle;
+    const isFirstMessage = messages.length === 1;
+    const conversationTitle = isFirstMessage ? message.slice(0, 50) + '...' : messages[0]?.conversationTitle;
 
     setMessages(prev => [...prev, { 
       text: message, 
@@ -254,7 +255,7 @@ const Chat = () => {
         body: { 
           message,
           userProfile: userInfo,
-          isFirstMessage: messages.length === 1,
+          isFirstMessage,
           isDetailedResponse: false,
           conversationId: currentConversationId
         },
@@ -292,14 +293,14 @@ const Chat = () => {
         .from('chat_messages')
         .insert([
           {
-            user_id: userInfo.id,
+            user_id: session.user.id,
             message: message,
             is_user_message: true,
             conversation_id: currentConversationId,
             conversation_title: conversationTitle
           },
           {
-            user_id: userInfo.id,
+            user_id: session.user.id,
             message: responseWithDisclaimer,
             is_user_message: false,
             sources,

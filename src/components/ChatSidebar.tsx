@@ -25,26 +25,34 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
 
   const loadSavedChats = async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
       const { data: chats, error } = await supabase
         .from('chat_messages')
-        .select('conversation_title, conversation_id')
+        .select('conversation_title, conversation_id, created_at')
+        .eq('user_id', session.user.id)
         .not('conversation_title', 'is', null)
-        .order('created_at', { ascending: false })
-        .limit(5);
+        .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error loading chats:', error);
+        return;
+      }
 
-      // Handle the distinct filtering in JavaScript
+      // Get unique conversations with their latest title
       const uniqueChats = chats?.reduce((acc: SavedChat[], current) => {
-        const x = acc.find(item => item.conversation_id === current.conversation_id);
-        if (!x && current.conversation_title) {
-          return acc.concat([current]);
-        } else {
-          return acc;
+        if (!acc.find(chat => chat.conversation_id === current.conversation_id) && current.conversation_title) {
+          acc.push({
+            conversation_id: current.conversation_id,
+            conversation_title: current.conversation_title
+          });
         }
+        return acc;
       }, []);
 
-      setSavedChats(uniqueChats || []);
+      // Take only the first 5 chats
+      setSavedChats(uniqueChats?.slice(0, 5) || []);
     } catch (error) {
       console.error('Error loading saved chats:', error);
     }
