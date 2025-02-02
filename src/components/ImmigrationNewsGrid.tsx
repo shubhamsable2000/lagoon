@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Newspaper, Info } from "lucide-react";
+import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
 
 interface NewsItem {
   title: string;
@@ -44,35 +45,7 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, visaInfo, onAskQuestion 
 
       {/* News Cards */}
       {news.map((item, index) => (
-        <a
-          key={index}
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-        >
-          <Card className="h-full bg-chat-secondary/30 backdrop-blur-xl border-gray-800/30 overflow-hidden hover:border-chat-primary/50 transition-all group p-6">
-            <div className="flex items-start gap-3">
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="w-12 h-12 rounded-lg object-cover"
-                />
-              ) : (
-                <Newspaper className="w-6 h-6 text-chat-primary shrink-0" />
-              )}
-              <div>
-                <h3 className="font-medium text-white group-hover:text-chat-primary transition-colors line-clamp-2">
-                  {item.title}
-                </h3>
-                <p className="text-gray-400 text-sm mt-1 line-clamp-2">
-                  {item.description}
-                </p>
-              </div>
-            </div>
-          </Card>
-        </a>
+        <ImmigrationNewsCard key={index} news={item} />
       ))}
 
       {/* Quick Questions Card */}
