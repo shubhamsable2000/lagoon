@@ -111,6 +111,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
               news={news}
               visaStatus={userProfile.visa_status}
               onAskQuestion={onSendMessage}
+              isLoading={isLoading}
             />
           </div>
         )}

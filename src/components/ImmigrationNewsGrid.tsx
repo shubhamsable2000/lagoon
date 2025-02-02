@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { Newspaper } from "lucide-react";
+import { Newspaper, GraduationCap, BookOpen, Globe2 } from "lucide-react";
 import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
 
 interface NewsItem {
@@ -13,11 +13,34 @@ interface ImmigrationNewsGridProps {
   news: NewsItem[];
   visaStatus: string;
   onAskQuestion: (question: string) => void;
+  isLoading?: boolean;
 }
 
-export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion }: ImmigrationNewsGridProps) => {
+export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
   // Take only the first 3 news items
   const displayedNews = news.slice(0, 3);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-3 max-w-2xl mx-auto">
+        <Card className="bg-chat-secondary/30 backdrop-blur-xl border-gray-800/30 p-6 text-center">
+          <div className="flex flex-col items-center space-y-4">
+            <div className="flex space-x-4">
+              <GraduationCap className="w-6 h-6 text-chat-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+              <BookOpen className="w-6 h-6 text-chat-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+              <Globe2 className="w-6 h-6 text-chat-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+            </div>
+            <h3 className="text-white font-medium mb-2 animate-pulse">
+              Finding Personalized News For You...
+            </h3>
+            <p className="text-gray-400 text-sm">
+              Curating the latest updates for {visaStatus} visa holders
+            </p>
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3 max-w-2xl mx-auto">

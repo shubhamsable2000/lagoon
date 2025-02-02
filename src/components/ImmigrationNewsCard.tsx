@@ -13,13 +13,13 @@ interface ImmigrationNewsCardProps {
 }
 
 export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
-  // Sample images for fallback
+  // Education/student-focused sample images
   const sampleImages = [
-    "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=800&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60"
+    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60", // Students studying
+    "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60", // International classroom
+    "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60", // Student with laptop
+    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=60", // Group study
+    "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&auto=format&fit=crop&q=60"  // Campus life
   ];
 
   // Get a random sample image
@@ -30,7 +30,7 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
 
   // Ensure we have a valid image URL
   const imageUrl = news.imageUrl || getRandomSampleImage();
-  console.log('Using image URL:', imageUrl); // Debug log
+  console.log('Using image URL:', imageUrl);
 
   return (
     <a 
