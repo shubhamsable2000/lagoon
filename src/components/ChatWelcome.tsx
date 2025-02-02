@@ -8,12 +8,12 @@ interface ChatWelcomeProps {
 
 export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4">
-      <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium text-white mb-12 animate-fade-in">
+    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
+      <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium text-white mb-12 animate-fade-in px-4">
         What do you want to know?
       </h1>
       
-      <div className="w-full max-w-3xl">
+      <div className="w-full max-w-3xl mx-auto px-4">
         <div className="relative glass-morphism rounded-xl p-2">
           <textarea
             placeholder="Ask anything..."
