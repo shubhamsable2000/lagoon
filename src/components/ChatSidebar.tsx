@@ -42,11 +42,11 @@ const menuItems = [
 
 export function ChatSidebar() {
   return (
-    <Sidebar className="border-r border-gray-800 bg-[#0C0C0C] text-gray-400">
+    <Sidebar className="border-r border-chat-accent/10 bg-chat-background text-chat-foreground">
       <SidebarHeader className="p-4">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-2 rounded-full border border-gray-800 bg-[#1C1C1C] px-4 py-6 text-gray-400 hover:bg-gray-800"
+          className="w-full justify-start gap-2 rounded-lg border border-chat-accent/10 bg-chat-secondary/80 px-4 py-6 text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
         >
           <Plus className="h-5 w-5" />
           <span className="text-lg">New Thread</span>
@@ -64,7 +64,7 @@ export function ChatSidebar() {
                 <SidebarMenuButton
                   asChild
                   className={cn(
-                    "w-full justify-start gap-3 px-4 py-2 text-lg font-normal hover:bg-gray-800",
+                    "w-full justify-start gap-3 px-4 py-2 text-lg font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors",
                     item.submenu && "mb-2"
                   )}
                 >
@@ -80,7 +80,7 @@ export function ChatSidebar() {
                     <Button
                       key={subItem}
                       variant="ghost"
-                      className="w-full justify-start px-4 py-2 text-sm font-normal text-gray-400 hover:bg-gray-800"
+                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                     >
                       {subItem}
                     </Button>
