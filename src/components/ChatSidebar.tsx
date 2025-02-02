@@ -34,13 +34,20 @@ export function ChatSidebar({ onNewChat, currentConversationId }: ChatSidebarPro
 
   const loadConversations = async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
       const { data: messages, error } = await supabase
         .from('chat_messages')
-        .select('conversation_id, conversation_title')
+        .select('conversation_id, conversation_title, created_at')
+        .eq('user_id', session.user.id)
         .not('conversation_id', 'is', null)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error loading conversations:', error);
+        return;
+      }
 
       // Remove duplicates and get unique conversations
       const uniqueConversations = messages?.reduce((acc: Conversation[], message) => {
@@ -57,14 +64,15 @@ export function ChatSidebar({ onNewChat, currentConversationId }: ChatSidebarPro
         return acc;
       }, []) || [];
 
-      setConversations(uniqueConversations);
+      // Only take the 5 most recent conversations
+      setConversations(uniqueConversations.slice(0, 5));
     } catch (error) {
       console.error('Error loading conversations:', error);
     }
   };
 
   return (
-    <Sidebar>
+    <Sidebar className="bg-chat-background border-r border-chat-accent/20">
       <SidebarHeader className="border-b border-chat-accent/20 p-4">
         <div className="flex items-center justify-between">
           <Button
@@ -80,24 +88,32 @@ export function ChatSidebar({ onNewChat, currentConversationId }: ChatSidebarPro
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
+          <SidebarGroupLabel className="px-2 text-chat-foreground/70">
+            Recent Chats
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {conversations.map((conversation) => (
-                <SidebarMenuItem key={conversation.id}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={currentConversationId === conversation.id}
-                  >
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start text-chat-foreground hover:bg-chat-accent/20"
+              {conversations.length > 0 ? (
+                conversations.map((conversation) => (
+                  <SidebarMenuItem key={conversation.id}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={currentConversationId === conversation.id}
                     >
-                      {conversation.title}
-                    </Button>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start text-chat-foreground hover:bg-chat-accent/20"
+                      >
+                        {conversation.title}
+                      </Button>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))
+              ) : (
+                <div className="px-2 py-1 text-sm text-chat-foreground/50">
+                  No recent chats
+                </div>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -474,12 +474,10 @@ const Chat = () => {
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
-        <div className="hidden md:block">
-          <ChatSidebar 
-            onNewChat={startNewChat}
-            currentConversationId={currentConversationId} 
-          />
-        </div>
+        <ChatSidebar 
+          onNewChat={startNewChat}
+          currentConversationId={currentConversationId}
+        />
         <div className="flex-1 flex flex-col">
           <AppHeader />
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
