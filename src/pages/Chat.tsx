@@ -223,6 +223,55 @@ const Chat = () => {
     }
   };
 
+  const loadChatHistory = async (conversationId?: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      console.error("No session found");
+      return;
+    }
+
+    try {
+      let query = supabase
+        .from('chat_messages')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: true });
+
+      if (conversationId) {
+        query = query.eq('conversation_id', conversationId);
+      }
+
+      const { data: chatMessages, error } = await query;
+
+      if (error) throw error;
+
+      if (chatMessages && chatMessages.length > 0) {
+        const formattedMessages = chatMessages.map(msg => ({
+          text: msg.message,
+          isUser: msg.is_user_message,
+          id: msg.id,
+          sources: msg.sources,
+          conversationId: msg.conversation_id,
+          conversationTitle: msg.conversation_title
+        }));
+
+        setMessages(formattedMessages);
+        setCurrentConversationId(formattedMessages[0].conversationId);
+      }
+    } catch (error) {
+      console.error('Error loading chat history:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load chat history",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleChatSelect = async (conversationId: string) => {
+    await loadChatHistory(conversationId);
+  };
+
   const handleSendMessage = async (message: string) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -492,7 +541,10 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        <ChatSidebar onNewChat={startNewChat} />
+        <ChatSidebar 
+          onNewChat={startNewChat} 
+          onChatSelect={handleChatSelect}
+        />
         <div className="flex-1 flex flex-col">
           <AppHeader />
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">

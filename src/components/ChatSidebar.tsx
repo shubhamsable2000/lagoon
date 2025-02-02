@@ -16,7 +16,13 @@ interface SavedChat {
   conversation_id: string;
 }
 
-export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
+export function ChatSidebar({ 
+  onNewChat, 
+  onChatSelect 
+}: { 
+  onNewChat: () => void;
+  onChatSelect: (conversationId: string) => void;
+}) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
 
   useEffect(() => {
@@ -64,10 +70,10 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
             // Reload saved chats after creating a new chat
             setTimeout(loadSavedChats, 500);
           }}
-          className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-6 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+          className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
         >
           <MessageSquarePlus className="h-4 w-4" />
-          <span className="text-base font-medium">New Chat</span>
+          <span className="text-sm font-medium">New Chat</span>
         </Button>
       </SidebarHeader>
       <SidebarContent>
@@ -75,7 +81,7 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
           <div>
             <SidebarMenuItem>
               <SidebarMenuButton
-                className="w-full justify-start gap-3 px-4 py-2 text-base font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                className="w-full justify-start gap-3 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
               >
                 <Library className="h-4 w-4" />
                 <span>Library</span>
@@ -86,6 +92,7 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
                 <Button
                   key={chat.conversation_id}
                   variant="ghost"
+                  onClick={() => onChatSelect(chat.conversation_id)}
                   className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                 >
                   {chat.conversation_title}
