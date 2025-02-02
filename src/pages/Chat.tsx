@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
+import { ChatWelcome } from "@/components/ChatWelcome";
 import { Bot, ArrowUp, ArrowDown, Plus, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -80,6 +81,7 @@ const Chat = () => {
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
   const [currentConversationId, setCurrentConversationId] = useState<string>();
+  const [showWelcome, setShowWelcome] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -263,6 +265,7 @@ const Chat = () => {
 
         setMessages(formattedMessages);
         setCurrentConversationId(formattedMessages[0].conversationId);
+        setShowWelcome(false);
       }
     } catch (error) {
       console.error('Error loading chat history:', error);
@@ -279,6 +282,7 @@ const Chat = () => {
   };
 
   const handleSendMessage = async (message: string) => {
+    setShowWelcome(false);
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       toast({
@@ -556,92 +560,98 @@ const Chat = () => {
             />
 
             <div className="flex flex-1 overflow-hidden">
-              <div 
-                ref={messagesContainerRef} 
-                className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full"
-              >
-                {showSuggestions && (
-                  <SuggestedQuestions
-                    onQuestionSelect={handleSuggestedQuestion}
-                    onDismiss={() => setShowSuggestions(false)}
-                  />
-                )}
-                {messages.map((message, index) => (
-                  <div key={index} className="space-y-4">
-                    <ChatMessage 
-                      message={message.text} 
-                      isUser={message.isUser}
-                      onGetDetailedAnswer={
-                        !message.isUser ? 
-                        () => handleGetDetailedAnswer(message.text) : 
-                        undefined
-                      }
-                      onRewrite={
-                        !message.isUser && index !== 0 ? 
-                        () => handleRewrite(message.text) : 
-                        undefined
-                      }
-                      isWelcomeMessage={index === 0}
-                      messageId={message.id}
+              {showWelcome ? (
+                <ChatWelcome onSendMessage={handleSendMessage} />
+              ) : (
+                <div 
+                  ref={messagesContainerRef} 
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full"
+                >
+                  {showSuggestions && (
+                    <SuggestedQuestions
+                      onQuestionSelect={handleSuggestedQuestion}
+                      onDismiss={() => setShowSuggestions(false)}
                     />
-                    {!message.isUser && index === messages.length - 1 && index !== 0 && (
-                      <RelatedQuestions
-                        currentQuestion={lastUserQuestion}
-                        onQuestionSelect={handleRelatedQuestionSelect}
+                  )}
+                  {messages.map((message, index) => (
+                    <div key={index} className="space-y-4">
+                      <ChatMessage 
+                        message={message.text} 
+                        isUser={message.isUser}
+                        onGetDetailedAnswer={
+                          !message.isUser ? 
+                          () => handleGetDetailedAnswer(message.text) : 
+                          undefined
+                        }
+                        onRewrite={
+                          !message.isUser && index !== 0 ? 
+                          () => handleRewrite(message.text) : 
+                          undefined
+                        }
+                        isWelcomeMessage={index === 0}
+                        messageId={message.id}
                       />
-                    )}
-                  </div>
-                ))}
-                {isLoading && (
-                  <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
-                    <Bot className="w-6 h-6 mt-1" />
-                    <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
-                      <div className="flex items-center space-x-2 mb-2">
-                        {loadingMessageIndex === 0 && <Bot className="w-4 h-4 animate-pulse" />}
-                        {loadingMessageIndex === 1 && <Bot className="w-4 h-4 animate-pulse" />}
-                        {loadingMessageIndex === 2 && <Bot className="w-4 h-4 animate-pulse" />}
-                        {loadingMessageIndex === 3 && <Bot className="w-4 h-4 animate-pulse" />}
-                        {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
-                        <span className="text-chat-foreground">
-                          {loadingMessages[loadingMessageIndex]}
-                        </span>
-                      </div>
-                      <div className="flex space-x-1">
-                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                      {!message.isUser && index === messages.length - 1 && index !== 0 && (
+                        <RelatedQuestions
+                          currentQuestion={lastUserQuestion}
+                          onQuestionSelect={handleRelatedQuestionSelect}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  {isLoading && (
+                    <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
+                      <Bot className="w-6 h-6 mt-1" />
+                      <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
+                        <div className="flex items-center space-x-2 mb-2">
+                          {loadingMessageIndex === 0 && <Bot className="w-4 h-4 animate-pulse" />}
+                          {loadingMessageIndex === 1 && <Bot className="w-4 h-4 animate-pulse" />}
+                          {loadingMessageIndex === 2 && <Bot className="w-4 h-4 animate-pulse" />}
+                          {loadingMessageIndex === 3 && <Bot className="w-4 h-4 animate-pulse" />}
+                          {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
+                          <span className="text-chat-foreground">
+                            {loadingMessages[loadingMessageIndex]}
+                          </span>
+                        </div>
+                        <div className="flex space-x-1">
+                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Scroll Buttons */}
-            <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
-              {showScrollUp && (
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  onClick={scrollToTop}
-                  className="rounded-full shadow-lg animate-fade-in"
-                >
-                  <ArrowUp className="h-4 w-4" />
-                </Button>
-              )}
-              {showScrollDown && (
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  onClick={scrollToBottom}
-                  className="rounded-full shadow-lg animate-fade-in"
-                >
-                  <ArrowDown className="h-4 w-4" />
-                </Button>
+                  )}
+                </div>
               )}
             </div>
 
-            <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+            {!showWelcome && (
+              <>
+                <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
+                  {showScrollUp && (
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      onClick={scrollToTop}
+                      className="rounded-full shadow-lg animate-fade-in"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {showScrollDown && (
+                    <Button
+                      variant="secondary"
+                      size="icon"
+                      onClick={scrollToBottom}
+                      className="rounded-full shadow-lg animate-fade-in"
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+                <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+              </>
+            )}
           </div>
         </div>
       </div>
