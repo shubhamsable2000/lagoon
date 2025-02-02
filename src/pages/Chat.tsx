@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Plus, Menu } from "lucide-react";
+import { Bot, ArrowUp, ArrowDown, Plus, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { RelatedQuestions } from "@/components/RelatedQuestions";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface Message {
@@ -48,7 +49,7 @@ const MobileNav = ({ onNewChat, onChatSelect }: {
               <Menu className="h-5 w-5 text-chat-foreground" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0 bg-chat-background border-r border-gray-800">
+          <SheetContent side="left" className="w-[280px] p-0">
             <ChatSidebar 
               onNewChat={onNewChat} 
               onChatSelect={onChatSelect}
@@ -74,6 +75,8 @@ const Chat = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [showScrollUp, setShowScrollUp] = useState(false);
+  const [showScrollDown, setShowScrollDown] = useState(false);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
   const [currentConversationId, setCurrentConversationId] = useState<string>();
@@ -84,6 +87,92 @@ const Chat = () => {
   useEffect(() => {
     checkSession();
   }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isLoading) {
+      interval = setInterval(() => {
+        setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+      }, 2000);
+    }
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!messagesContainerRef.current) return;
+      
+      const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
+      const isAtBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
+      const isAtTop = scrollTop < 100;
+      
+      setShowScrollUp(!isAtTop);
+      setShowScrollDown(!isAtBottom);
+    };
+
+    const messagesContainer = messagesContainerRef.current;
+    if (messagesContainer) {
+      messagesContainer.addEventListener('scroll', handleScroll);
+      handleScroll();
+    }
+
+    return () => {
+      if (messagesContainer) {
+        messagesContainer.removeEventListener('scroll', handleScroll);
+      }
+    };
+  }, []);
+
+  const scrollToTop = () => {
+    messagesContainerRef.current?.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  const scrollToBottom = () => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTo({
+        top: messagesContainerRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  const startNewChat = () => {
+    if (userInfo) {
+      const newConversationId = crypto.randomUUID();
+      setCurrentConversationId(newConversationId);
+      const welcomeMessage = `Hey ${userInfo.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
+      setMessages([{
+        text: welcomeMessage,
+        isUser: false,
+        id: crypto.randomUUID(),
+        conversationId: newConversationId,
+        conversationTitle: 'New Chat'
+      }]);
+      setShowSuggestions(true);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast({
+        title: "Success",
+        description: "Logged out successfully",
+      });
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "An error occurred during logout",
+        variant: "destructive",
+      });
+    }
+  };
 
   const checkSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -182,22 +271,6 @@ const Chat = () => {
         description: "Failed to load chat history",
         variant: "destructive",
       });
-    }
-  };
-
-  const startNewChat = () => {
-    if (userInfo) {
-      const newConversationId = crypto.randomUUID();
-      setCurrentConversationId(newConversationId);
-      const welcomeMessage = `Hey ${userInfo.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
-      setMessages([{
-        text: welcomeMessage,
-        isUser: false,
-        id: crypto.randomUUID(),
-        conversationId: newConversationId,
-        conversationTitle: 'New Chat'
-      }]);
-      setShowSuggestions(true);
     }
   };
 
@@ -324,83 +397,255 @@ const Chat = () => {
     setShowSuggestions(false);
   };
 
-  return (
-    <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-      <ChatSidebar 
-        onNewChat={startNewChat} 
-        onChatSelect={handleChatSelect}
-      />
-      <div className="flex-1 flex flex-col">
-        <AppHeader />
-        <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-          <MobileNav 
-            onNewChat={startNewChat}
-            onChatSelect={handleChatSelect}
-          />
+  const handleGetDetailedAnswer = async (originalResponse: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
 
-          <div className="flex flex-col justify-center items-center h-full">
-            {messages.length === 0 && !isLoading && (
-              <div className="text-center space-y-4 px-4">
-                <h1 className="text-4xl font-bold text-chat-foreground mb-8">
-                  What do you want to know?
-                </h1>
+    setIsLoading(true);
+
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: lastUserQuestion,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+        sources
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error getting detailed answer:', error);
+      toast({
+        title: "Error",
+        description: "Failed to get detailed response",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRewrite = async (originalResponse: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: lastUserQuestion,
+          userProfile: userInfo,
+          isFirstMessage: false,
+          isDetailedResponse: false,
+          rewrite: true
+        },
+      });
+
+      if (response.error) throw response.error;
+
+      const { answer, sources } = response.data;
+      const formattedResponse = answer
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0)
+        .join('\n\n');
+
+      const sourcesSection = sources && sources.length > 0 
+        ? "\n\nReferences:\n" + sources.map((source: { title: string, url: string }) => 
+            `• [${source.title}](${source.url})`
+          ).join('\n')
+        : '';
+
+      const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
+
+      setMessages(prev => [...prev, { 
+        text: responseWithDisclaimer, 
+        isUser: false,
+        sources
+      }]);
+
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
+
+      if (insertError) throw insertError;
+    } catch (error) {
+      console.error('Error rewriting response:', error);
+      toast({
+        title: "Error",
+        description: "Failed to rewrite response",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <SidebarProvider>
+      <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
+        <ChatSidebar 
+          onNewChat={startNewChat} 
+          onChatSelect={handleChatSelect}
+        />
+        <div className="flex-1 flex flex-col">
+          <AppHeader />
+          <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
+            <MobileNav 
+              onNewChat={startNewChat}
+              onChatSelect={handleChatSelect}
+            />
+
+            <div className="flex flex-1 overflow-hidden">
+              <div 
+                ref={messagesContainerRef} 
+                className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full"
+              >
                 {showSuggestions && (
                   <SuggestedQuestions
                     onQuestionSelect={handleSuggestedQuestion}
                     onDismiss={() => setShowSuggestions(false)}
                   />
                 )}
-              </div>
-            )}
-
-            <div 
-              ref={messagesContainerRef} 
-              className={`flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full ${
-                messages.length === 0 ? 'hidden' : ''
-              }`}
-            >
-              {messages.map((message, index) => (
-                <div key={index} className="space-y-4">
-                  <ChatMessage 
-                    message={message.text} 
-                    isUser={message.isUser}
-                    messageId={message.id}
-                    isWelcomeMessage={index === 0}
-                    sources={message.sources}
-                  />
-                  {!message.isUser && index === messages.length - 1 && index !== 0 && (
-                    <RelatedQuestions
-                      currentQuestion={lastUserQuestion}
-                      onQuestionSelect={handleRelatedQuestionSelect}
+                {messages.map((message, index) => (
+                  <div key={index} className="space-y-4">
+                    <ChatMessage 
+                      message={message.text} 
+                      isUser={message.isUser}
+                      onGetDetailedAnswer={
+                        !message.isUser ? 
+                        () => handleGetDetailedAnswer(message.text) : 
+                        undefined
+                      }
+                      onRewrite={
+                        !message.isUser && index !== 0 ? 
+                        () => handleRewrite(message.text) : 
+                        undefined
+                      }
+                      isWelcomeMessage={index === 0}
+                      messageId={message.id}
                     />
-                  )}
-                </div>
-              ))}
-              {isLoading && (
-                <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
-                  <Bot className="w-6 h-6 mt-1" />
-                  <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Bot className="w-4 h-4 animate-pulse" />
-                      <span className="text-chat-foreground">
-                        {loadingMessages[loadingMessageIndex]}
-                      </span>
-                    </div>
-                    <div className="flex space-x-1">
-                      <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                      <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                      <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                    {!message.isUser && index === messages.length - 1 && index !== 0 && (
+                      <RelatedQuestions
+                        currentQuestion={lastUserQuestion}
+                        onQuestionSelect={handleRelatedQuestionSelect}
+                      />
+                    )}
+                  </div>
+                ))}
+                {isLoading && (
+                  <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
+                    <Bot className="w-6 h-6 mt-1" />
+                    <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
+                      <div className="flex items-center space-x-2 mb-2">
+                        {loadingMessageIndex === 0 && <Bot className="w-4 h-4 animate-pulse" />}
+                        {loadingMessageIndex === 1 && <Bot className="w-4 h-4 animate-pulse" />}
+                        {loadingMessageIndex === 2 && <Bot className="w-4 h-4 animate-pulse" />}
+                        {loadingMessageIndex === 3 && <Bot className="w-4 h-4 animate-pulse" />}
+                        {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
+                        <span className="text-chat-foreground">
+                          {loadingMessages[loadingMessageIndex]}
+                        </span>
+                      </div>
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                        <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
+              </div>
+            </div>
+
+            {/* Scroll Buttons */}
+            <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
+              {showScrollUp && (
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={scrollToTop}
+                  className="rounded-full shadow-lg animate-fade-in"
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
+              )}
+              {showScrollDown && (
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  onClick={scrollToBottom}
+                  className="rounded-full shadow-lg animate-fade-in"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
               )}
             </div>
-          </div>
 
-          <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+            <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+          </div>
         </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
 
