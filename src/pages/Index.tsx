@@ -3,16 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   Menu,
   ArrowRight,
-  CheckCircle2,
-  MessageSquare,
-  Shield,
-  Users,
-  Globe2,
-  Clock,
-  Award,
-  ArrowUpRight,
   Bot,
   Lock,
+  MessageSquare,
+  Shield,
+  Clock,
   Sparkles,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -29,7 +24,7 @@ const Index = () => {
 
   const handleGetStarted = () => {
     console.log('Navigating to onboarding...');
-    navigate('/onboarding');
+    navigate('/onboarding', { replace: true }); // Added replace: true to ensure clean navigation
   };
 
   const features = [
@@ -197,16 +192,14 @@ const Index = () => {
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
                   <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
-                    Your personalized AI legal assistant for your immigration
-                    needs
+                    Your personalized AI legal assistant for your immigration needs
                   </span>
                 </h1>
               </div>
 
               <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
-                Personalized immigration assistance tailored to your visa
-                status, country of origin, and more. Get accurate answers
-                instantly, 24/7.
+                Personalized immigration assistance tailored to your visa status,
+                country of origin, and more. Get accurate answers instantly, 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button
@@ -334,7 +327,6 @@ const Index = () => {
         </section>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-white/10 bg-chat-background/50 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
