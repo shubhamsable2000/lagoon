@@ -22,7 +22,7 @@ serve(async (req) => {
     console.log('Fetching news for visa status:', visa_status);
 
     // Create a query based on visa status
-    const query = `Find the latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 5 news items, each containing title, description, and url fields. Make sure all URLs are valid and point to official government sources or reputable news websites.`;
+    const query = `Find the latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 6 news items, each containing title, description, url, and image_url fields. Make sure all URLs are valid and point to official government sources or reputable news websites. For image_url, provide URLs to relevant immigration-related images or photos that represent the news story.`;
 
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
@@ -35,7 +35,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources. Format responses as structured JSON data.'
+            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data.'
           },
           {
             role: 'user',
