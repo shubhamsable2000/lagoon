@@ -15,6 +15,47 @@ interface NewsItem {
   imageUrl?: string;
 }
 
+const visaInfo: Record<string, { description: string; commonQuestions: string[] }> = {
+  "H-1B": {
+    description: "The H-1B visa is for specialty occupations requiring theoretical and practical application of highly specialized knowledge.",
+    commonQuestions: [
+      "What is the H-1B cap?",
+      "How long can I stay on an H-1B visa?",
+      "Can my spouse work on H-4 visa?",
+      "What happens if I lose my job?"
+    ]
+  },
+  "F-1": {
+    description: "The F-1 visa is for academic students enrolled at an accredited US college or university.",
+    commonQuestions: [
+      "How does OPT work?",
+      "Can I work part-time on F-1?",
+      "What is CPT?",
+      "How to maintain F-1 status?"
+    ]
+  },
+  "L-1": {
+    description: "The L-1 visa is for intracompany transferees who work in managerial positions or have specialized knowledge.",
+    commonQuestions: [
+      "What's the difference between L-1A and L-1B?",
+      "Can my spouse work on L-2?",
+      "How to extend L-1 visa?",
+      "Can I change employers?"
+    ]
+  }
+};
+
+// Default info for any other visa type
+const defaultVisaInfo = {
+  description: "Every visa type has specific requirements and regulations. Feel free to ask about your specific situation.",
+  commonQuestions: [
+    "What are the requirements for my visa?",
+    "How can I extend my stay?",
+    "What are my work permissions?",
+    "Can my family members join me?"
+  ]
+};
+
 export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -71,6 +112,10 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     }
   };
 
+  const getVisaInfo = (visaStatus: string) => {
+    return visaInfo[visaStatus] || defaultVisaInfo;
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <h1 className="text-2xl sm:text-3xl md:text-4xl font-medium text-white mb-8 sm:mb-12 animate-fade-in px-4 text-center">
@@ -125,26 +170,31 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         )}
 
-        {!isLoading && news.length === 0 && (
-          <div className="mt-12 text-center space-y-4">
-            <p className="text-gray-400">
-              {userProfile?.visa_status ? (
-                <>
-                  No recent updates found for {userProfile.visa_status} visa holders. 
-                  <br />
-                  Feel free to ask any questions about immigration policies or requirements!
-                </>
-              ) : (
-                "Loading your immigration updates..."
-              )}
-            </p>
-            <Button
-              onClick={() => onSendMessage("What are the latest immigration policy changes?")}
-              variant="secondary"
-              className="mt-4"
-            >
-              Ask about policy changes
-            </Button>
+        {!isLoading && news.length === 0 && userProfile?.visa_status && (
+          <div className="mt-12 space-y-6 animate-fade-in">
+            <div className="glass-morphism rounded-xl p-6">
+              <h2 className="text-lg sm:text-xl font-medium text-white mb-4">
+                About {userProfile.visa_status} Visa
+              </h2>
+              <p className="text-gray-300 mb-6">
+                {getVisaInfo(userProfile.visa_status).description}
+              </p>
+              <div className="space-y-4">
+                <h3 className="text-md font-medium text-white">Common Questions</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {getVisaInfo(userProfile.visa_status).commonQuestions.map((question, index) => (
+                    <Button
+                      key={index}
+                      variant="secondary"
+                      className="text-left h-auto py-3 px-4"
+                      onClick={() => onSendMessage(question)}
+                    >
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
