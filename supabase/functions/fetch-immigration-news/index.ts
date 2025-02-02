@@ -22,7 +22,7 @@ serve(async (req) => {
     console.log('Fetching news for visa status:', visa_status);
 
     // Create a query based on visa status
-    const query = `Find the latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 3 news items, each containing title, description, url, and image_url fields. Make sure all URLs are valid and point to official government sources or reputable news websites. For image_url, provide URLs to relevant immigration-related images or photos that represent the news story.`;
+    const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. For each news item, provide a title (max 100 characters), a brief description (max 200 characters), a URL to the source, and a relevant image URL. Format the response as a JSON array with exactly 3 items, each containing title, description, url, and image_url fields. Make sure all URLs are valid and point to official sources or reputable news websites.`;
 
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
@@ -35,7 +35,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data.'
+            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data with exactly 3 news items.'
           },
           {
             role: 'user',
@@ -48,14 +48,20 @@ serve(async (req) => {
     });
 
     if (!perplexityResponse.ok) {
+      console.error('Perplexity API error:', await perplexityResponse.text());
       throw new Error('Failed to fetch news from Perplexity API');
     }
 
     const perplexityData = await perplexityResponse.json();
-    console.log('Received Perplexity response');
+    console.log('Received Perplexity response:', perplexityData);
+
+    if (!perplexityData.choices?.[0]?.message?.content) {
+      throw new Error('Invalid response format from Perplexity API');
+    }
 
     // Parse the response to extract news items
     let newsContent = perplexityData.choices[0].message.content;
+    console.log('Raw news content:', newsContent);
     
     // If the response is a string, try to parse it as JSON
     let newsItems;
@@ -67,23 +73,29 @@ serve(async (req) => {
       } else {
         newsItems = newsContent;
       }
+
+      if (!Array.isArray(newsItems)) {
+        throw new Error('News items must be an array');
+      }
+
+      console.log('Parsed news items:', newsItems);
     } catch (error) {
       console.error('Error parsing news items:', error);
-      throw new Error('Failed to parse news data');
+      throw new Error(`Failed to parse news data: ${error.message}`);
     }
 
-    // Ensure we have an array of news items
-    if (!Array.isArray(newsItems)) {
-      throw new Error('Invalid news data format');
-    }
+    // Default image for news items without images
+    const defaultImageUrl = "https://images.unsplash.com/photo-1550645612-83f5d594b671?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80";
 
     // Format and validate each news item (limit to 3)
     const formattedNews = newsItems.slice(0, 3).map(item => ({
-      title: item.title || 'Immigration Update',
-      description: item.description || 'Latest immigration news update',
+      title: String(item.title || 'Immigration Update').slice(0, 100),
+      description: String(item.description || 'Latest immigration news update').slice(0, 200),
       url: item.url || 'https://www.uscis.gov',
-      image_url: item.image_url || null
+      image_url: item.image_url || defaultImageUrl
     }));
+
+    console.log('Formatted news:', formattedNews);
 
     return new Response(
       JSON.stringify({
