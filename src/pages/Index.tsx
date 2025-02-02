@@ -27,6 +27,11 @@ const Index = () => {
     setIsVisible(true);
   }, []);
 
+  const handleGetStarted = () => {
+    console.log('Navigating to onboarding...');
+    navigate('/onboarding');
+  };
+
   const features = [
     {
       icon: <Bot className="w-6 h-6 text-chat-primary" />,
@@ -205,7 +210,7 @@ const Index = () => {
               </p>
               <div className="flex justify-center items-center">
                 <Button
-                  onClick={() => navigate('/onboarding')}
+                  onClick={handleGetStarted}
                   className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
                   Get Started
