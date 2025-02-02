@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, ArrowUp, ArrowDown } from "lucide-react";
+import { Bot, ArrowUp, ArrowDown, Plus, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,8 @@ import { AppHeader } from "@/components/AppHeader";
 import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { RelatedQuestions } from "@/components/RelatedQuestions";
 import { ChatSidebar } from "@/components/ChatSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface Message {
   text: string;
@@ -84,6 +85,8 @@ const Chat = () => {
       }
     };
   }, []);
+
+  const { toggleSidebar } = useSidebar();
 
   const scrollToTop = () => {
     messagesContainerRef.current?.scrollTo({
@@ -517,6 +520,36 @@ const Chat = () => {
         <div className="flex-1 flex flex-col">
           <AppHeader />
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
+            {/* Mobile Navigation */}
+            <div className="fixed top-4 left-4 z-50 md:hidden">
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="bg-chat-background/80 backdrop-blur-sm hover:bg-chat-accent/20"
+                  >
+                    <Menu className="h-5 w-5 text-chat-foreground" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[280px] p-0">
+                  <ChatSidebar 
+                    onNewChat={startNewChat} 
+                    onChatSelect={handleChatSelect}
+                  />
+                </SheetContent>
+              </Sheet>
+            </div>
+
+            {/* New Chat FAB for mobile */}
+            <Button
+              onClick={startNewChat}
+              className="md:hidden fixed right-4 bottom-24 z-50 rounded-full size-12 bg-chat-primary hover:bg-chat-primary/90 shadow-lg"
+              size="icon"
+            >
+              <Plus className="h-5 w-5" />
+            </Button>
+
             <div className="flex flex-1 overflow-hidden">
               <div 
                 ref={messagesContainerRef} 
