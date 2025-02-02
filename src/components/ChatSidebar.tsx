@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "./ui/avatar";
+import { WaitlistModal } from "./WaitlistModal";
 
 interface SavedChat {
   conversation_title: string;
@@ -27,6 +28,7 @@ export function ChatSidebar({
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
 
   useEffect(() => {
     loadSavedChats();
@@ -78,89 +80,95 @@ export function ChatSidebar({
   };
 
   return (
-    <Sidebar className="w-72 border-r border-chat-accent/10 bg-chat-background text-chat-foreground mt-16">
-      <SidebarHeader className="p-4">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            onNewChat();
-            setTimeout(loadSavedChats, 500);
-          }}
-          className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
-        >
-          <MessageSquarePlus className="h-4 w-4" />
-          <span className="text-sm font-medium">New Chat</span>
-        </Button>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          <div>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                className="w-full justify-start gap-3 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-              >
-                <Library className="h-4 w-4" />
-                <span>Library</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <div className="space-y-1 px-4 py-2">
-              {savedChats.map((chat) => (
-                <Button
-                  key={chat.conversation_id}
-                  variant="ghost"
-                  onClick={() => onChatSelect(chat.conversation_id)}
-                  className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
-                >
-                  {chat.conversation_title}
-                </Button>
-              ))}
-            </div>
-          </div>
-        </SidebarMenu>
-      </SidebarContent>
-      <div className="flex-1" />
-      <SidebarFooter className="p-4 space-y-4">
-        <div className="space-y-4 pb-4 border-b border-chat-accent/10">
-          <div className="space-y-2 bg-gradient-to-r from-[#9b87f5]/10 via-[#7E69AB]/10 to-[#6E59A5]/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
-            <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] via-[#7E69AB] to-[#6E59A5] animate-glow">Try Pro</h3>
-            <p className="text-sm text-gray-300 leading-relaxed">
-              Free Consultation, Advanced Search, 5x Limits & More in Lagoon Pro!
-            </p>
-          </div>
+    <>
+      <Sidebar className="w-72 border-r border-chat-accent/10 bg-chat-background text-chat-foreground mt-16">
+        <SidebarHeader className="p-4">
           <Button
             variant="ghost"
-            className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-[#9b87f5]/5 to-[#6E59A5]/5 hover:from-[#9b87f5]/10 hover:to-[#6E59A5]/10 transition-all duration-300"
-            onClick={() => window.open('https://example.com/waitlist', '_blank')}
+            onClick={() => {
+              onNewChat();
+              setTimeout(loadSavedChats, 500);
+            }}
+            className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
           >
-            <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] to-[#6E59A5]">Join the waitlist</span>
-            <ExternalLink className="h-4 w-4 text-[#7E69AB]" />
+            <MessageSquarePlus className="h-4 w-4" />
+            <span className="text-sm font-medium">New Chat</span>
           </Button>
-        </div>
-        {userProfile && (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Avatar className="h-8 w-8">
-                <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
-                  {userProfile.name?.[0]?.toUpperCase() || 'U'}
-                </div>
-              </Avatar>
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-chat-foreground">
-                  {userProfile.name}
-                </span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <div>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  className="w-full justify-start gap-3 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                >
+                  <Library className="h-4 w-4" />
+                  <span>Library</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <div className="space-y-1 px-4 py-2">
+                {savedChats.map((chat) => (
+                  <Button
+                    key={chat.conversation_id}
+                    variant="ghost"
+                    onClick={() => onChatSelect(chat.conversation_id)}
+                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                  >
+                    {chat.conversation_title}
+                  </Button>
+                ))}
               </div>
+            </div>
+          </SidebarMenu>
+        </SidebarContent>
+        <div className="flex-1" />
+        <SidebarFooter className="p-4 space-y-4">
+          <div className="space-y-4 pb-4 border-b border-chat-accent/10">
+            <div className="space-y-2 bg-gradient-to-r from-[#9b87f5]/10 via-[#7E69AB]/10 to-[#6E59A5]/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
+              <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] via-[#7E69AB] to-[#6E59A5] animate-glow">Try Pro</h3>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                Free Consultation, Advanced Search, 5x Limits & More in Lagoon Pro!
+              </p>
             </div>
             <Button
               variant="ghost"
-              size="icon"
-              className="hover:bg-chat-accent/10"
-              onClick={() => window.location.href = '/'}
+              className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-[#9b87f5]/5 to-[#6E59A5]/5 hover:from-[#9b87f5]/10 hover:to-[#6E59A5]/10 transition-all duration-300"
+              onClick={() => setIsWaitlistModalOpen(true)}
             >
-              <Settings className="h-4 w-4" />
+              <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] to-[#6E59A5]">Join the waitlist</span>
+              <ExternalLink className="h-4 w-4 text-[#7E69AB]" />
             </Button>
           </div>
-        )}
-      </SidebarFooter>
-    </Sidebar>
+          {userProfile && (
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-8 w-8">
+                  <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
+                    {userProfile.name?.[0]?.toUpperCase() || 'U'}
+                  </div>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium text-chat-foreground">
+                    {userProfile.name}
+                  </span>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-chat-accent/10"
+                onClick={() => window.location.href = '/'}
+              >
+                <Settings className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </SidebarFooter>
+      </Sidebar>
+      <WaitlistModal 
+        open={isWaitlistModalOpen} 
+        onOpenChange={setIsWaitlistModalOpen}
+      />
+    </>
   );
 }
