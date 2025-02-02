@@ -101,7 +101,7 @@ export const ChatMessage = ({
   };
 
   return (
-    <div className={`flex items-start gap-2 sm:gap-3 px-2 sm:px-4 ${isUser ? "flex-row-reverse" : ""}`}>
+    <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
       <div
         className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
           isUser ? "bg-chat-primary" : "bg-chat-secondary"
@@ -113,7 +113,7 @@ export const ChatMessage = ({
           <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
         )}
       </div>
-      <div className="flex flex-col gap-1 sm:gap-2 max-w-[75%] sm:max-w-[80%]">
+      <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
         <div
           className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
             isUser
@@ -137,54 +137,56 @@ export const ChatMessage = ({
                   </Button>
                 </div>
               )}
-              <div className="mt-4 border-t border-gray-700 pt-3 flex flex-wrap gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleShare}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <Share2 className="w-4 h-4 mr-1" />
-                  Share
-                </Button>
-                {onRewrite && (
+              <div className="mt-4 border-t border-gray-700 pt-3">
+                <div className="flex flex-wrap items-center gap-1 sm:gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={onRewrite}
-                    className="text-gray-400 hover:text-white"
+                    onClick={handleShare}
+                    className="h-8 px-2 text-xs sm:text-sm text-gray-400 hover:text-white"
                   >
-                    <RefreshCw className="w-4 h-4 mr-1" />
-                    Rewrite
+                    <Share2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                    Share
                   </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleLike}
-                  className={`text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
-                >
-                  <ThumbsUp className="w-4 h-4 mr-1" />
-                  Like
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleDislike}
-                  className={`text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
-                >
-                  <ThumbsDown className="w-4 h-4 mr-1" />
-                  Dislike
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleCopy}
-                  className="text-gray-400 hover:text-white"
-                >
-                  <Copy className="w-4 h-4 mr-1" />
-                  Copy
-                </Button>
+                  {onRewrite && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={onRewrite}
+                      className="h-8 px-2 text-xs sm:text-sm text-gray-400 hover:text-white"
+                    >
+                      <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                      Rewrite
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleLike}
+                    className={`h-8 px-2 text-xs sm:text-sm text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
+                  >
+                    <ThumbsUp className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                    Like
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleDislike}
+                    className={`h-8 px-2 text-xs sm:text-sm text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
+                  >
+                    <ThumbsDown className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                    Dislike
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCopy}
+                    className="h-8 px-2 text-xs sm:text-sm text-gray-400 hover:text-white"
+                  >
+                    <Copy className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+                    Copy
+                  </Button>
+                </div>
               </div>
             </>
           )}
