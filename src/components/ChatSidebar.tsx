@@ -27,7 +27,7 @@ const menuItems = [
 
 export function ChatSidebar() {
   return (
-    <Sidebar className="w-72 border-r border-chat-accent/10 bg-chat-background text-chat-foreground">
+    <Sidebar className="w-72 border-r border-chat-accent/10 bg-chat-background text-chat-foreground mt-16">
       <SidebarHeader className="p-4">
         <Button
           variant="ghost"
