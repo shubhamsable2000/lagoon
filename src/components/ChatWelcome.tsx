@@ -126,8 +126,25 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         )}
 
         {!isLoading && news.length === 0 && (
-          <div className="mt-12 text-center text-gray-400">
-            No recent immigration updates available for your visa status.
+          <div className="mt-12 text-center space-y-4">
+            <p className="text-gray-400">
+              {userProfile?.visa_status ? (
+                <>
+                  No recent updates found for {userProfile.visa_status} visa holders. 
+                  <br />
+                  Feel free to ask any questions about immigration policies or requirements!
+                </>
+              ) : (
+                "Loading your immigration updates..."
+              )}
+            </p>
+            <Button
+              onClick={() => onSendMessage("What are the latest immigration policy changes?")}
+              variant="secondary"
+              className="mt-4"
+            >
+              Ask about policy changes
+            </Button>
           </div>
         )}
       </div>
