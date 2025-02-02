@@ -30,11 +30,21 @@ export function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
         .from('chat_messages')
         .select('conversation_title, conversation_id')
         .not('conversation_title', 'is', null)
-        .distinct('conversation_title', 'conversation_id')
         .order('conversation_title', { ascending: true });
 
       if (error) throw error;
-      setSavedChats(chats || []);
+
+      // Handle the distinct filtering in JavaScript
+      const uniqueChats = chats?.reduce((acc: SavedChat[], current) => {
+        const x = acc.find(item => item.conversation_id === current.conversation_id);
+        if (!x) {
+          return acc.concat([current]);
+        } else {
+          return acc;
+        }
+      }, []);
+
+      setSavedChats(uniqueChats || []);
     } catch (error) {
       console.error('Error loading saved chats:', error);
     }
