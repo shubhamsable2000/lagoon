@@ -188,42 +188,7 @@ const Chat = () => {
     }
   };
 
-  const loadChatHistory = async (userId: string) => {
-    if (!userId) {
-      console.error("No user ID provided to loadChatHistory");
-      return;
-    }
-
-    try {
-      const { data: chatMessages, error } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: true });
-
-      if (error) throw error;
-
-      if (chatMessages && chatMessages.length > 0) {
-        setMessages(prev => [
-          prev[0],
-          ...(chatMessages || []).map(msg => ({
-            text: msg.message,
-            isUser: msg.is_user_message,
-            id: msg.id
-          }))
-        ]);
-      }
-    } catch (error) {
-      console.error('Error loading chat history:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load chat history",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const loadChatHistory = async (conversationId?: string) => {
+  const loadChatHistory = async (param?: string) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       console.error("No session found");
@@ -237,8 +202,9 @@ const Chat = () => {
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: true });
 
-      if (conversationId) {
-        query = query.eq('conversation_id', conversationId);
+      // If param is provided and it's a UUID, treat it as a conversationId
+      if (param && param.includes('-')) {
+        query = query.eq('conversation_id', param);
       }
 
       const { data: chatMessages, error } = await query;
@@ -246,14 +212,17 @@ const Chat = () => {
       if (error) throw error;
 
       if (chatMessages && chatMessages.length > 0) {
-        const formattedMessages = chatMessages.map(msg => ({
-          text: msg.message,
-          isUser: msg.is_user_message,
-          id: msg.id,
-          sources: msg.sources,
-          conversationId: msg.conversation_id,
-          conversationTitle: msg.conversation_title
-        }));
+        const formattedMessages = chatMessages.map(msg => {
+          const sources = msg.sources as { title: string; url: string }[] | null;
+          return {
+            text: msg.message,
+            isUser: msg.is_user_message,
+            id: msg.id,
+            sources: sources || undefined,
+            conversationId: msg.conversation_id,
+            conversationTitle: msg.conversation_title
+          };
+        });
 
         setMessages(formattedMessages);
         setCurrentConversationId(formattedMessages[0].conversationId);
