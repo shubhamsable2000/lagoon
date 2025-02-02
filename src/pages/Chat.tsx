@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
 import { ChatWelcome } from "@/components/ChatWelcome";
-import { Bot, ArrowUp, ArrowDown, Plus, Menu } from "lucide-react";
+import { Bot, ArrowUp, ArrowDown, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,6 @@ import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { RelatedQuestions } from "@/components/RelatedQuestions";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 interface Message {
   text: string;
@@ -33,57 +32,15 @@ const loadingMessages = [
 
 const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
 
-const MobileNav = ({ onNewChat, onChatSelect }: { 
-  onNewChat: () => void;
-  onChatSelect: (id: string) => void;
-}) => {
+const MobileNav = ({ onNewChat }: { onNewChat: () => void }) => {
   return (
-    <div className="fixed top-4 left-4 z-50 md:hidden">
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="bg-chat-background/80 backdrop-blur-sm hover:bg-chat-accent/20"
-          >
-            <Menu className="h-5 w-5 text-chat-foreground" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent 
-          side="left" 
-          className="w-[280px] sm:w-[320px] p-0 bg-chat-background border-chat-accent/10"
-        >
-          <div className="relative h-[calc(100vh-4rem)] overflow-y-auto">
-            <ChatSidebar 
-              onNewChat={() => {
-                onNewChat();
-                // Close the sheet after creating new chat
-                const closeButton = document.querySelector('[data-radix-collection-item]');
-                if (closeButton instanceof HTMLElement) {
-                  closeButton.click();
-                }
-              }} 
-              onChatSelect={(id) => {
-                onChatSelect(id);
-                // Close the sheet after selection
-                const closeButton = document.querySelector('[data-radix-collection-item]');
-                if (closeButton instanceof HTMLElement) {
-                  closeButton.click();
-                }
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <Button
-        onClick={onNewChat}
-        className="md:hidden fixed right-4 bottom-24 z-50 rounded-full size-12 bg-chat-primary hover:bg-chat-primary/90 shadow-lg"
-        size="icon"
-      >
-        <Plus className="h-5 w-5" />
-      </Button>
-    </div>
+    <Button
+      onClick={onNewChat}
+      className="md:hidden fixed right-4 bottom-24 z-50 rounded-full size-12 bg-chat-primary hover:bg-chat-primary/90 shadow-lg"
+      size="icon"
+    >
+      <Plus className="h-5 w-5" />
+    </Button>
   );
 };
 
@@ -556,17 +513,16 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        <ChatSidebar 
-          onNewChat={startNewChat} 
-          onChatSelect={handleChatSelect}
-        />
+        <div className="hidden md:block">
+          <ChatSidebar 
+            onNewChat={startNewChat} 
+            onChatSelect={handleChatSelect}
+          />
+        </div>
         <div className="flex-1 flex flex-col">
           <AppHeader />
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-            <MobileNav 
-              onNewChat={startNewChat}
-              onChatSelect={handleChatSelect}
-            />
+            <MobileNav onNewChat={startNewChat} />
 
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
