@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
-import TextareaAutosize from 'react-textarea-autosize';
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -17,6 +16,9 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     if (message.trim()) {
       onSendMessage(message.trim());
       setMessage("");
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
     }
   };
 
@@ -27,10 +29,16 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     }
   };
 
-  useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
     }
+  };
+
+  useEffect(() => {
+    adjustTextareaHeight();
   }, [message]);
 
   return (
@@ -40,15 +48,18 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     >
       <div className="max-w-screen-xl mx-auto px-2 py-2 md:py-4">
         <div className="relative flex items-center">
-          <TextareaAutosize
+          <textarea
             ref={textareaRef}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+              setMessage(e.target.value);
+            }}
             onKeyDown={handleKeyDown}
             placeholder="Ask me anything..."
             disabled={disabled}
-            maxRows={5}
-            className="w-full bg-chat-secondary text-chat-foreground rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32"
+            rows={1}
+            className="w-full bg-chat-secondary text-chat-foreground rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden"
+            style={{ lineHeight: '1.5' }}
           />
           <Button
             type="submit"
