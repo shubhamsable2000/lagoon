@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Paperclip, Send } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
+import { Send } from "lucide-react";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
@@ -31,22 +30,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             }}
           />
           
-          <div className="flex items-center justify-between p-2 border-t border-white/10">
-            <div className="flex items-center gap-2 sm:gap-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-chat-foreground/60 hover:text-chat-foreground hover:bg-white/5 text-xs sm:text-sm"
-              >
-                Focus
-              </Button>
-              <div className="flex items-center gap-1 sm:gap-2">
-                <Paperclip className="w-4 h-4 sm:w-5 sm:h-5 text-chat-foreground/60" />
-                <Switch />
-                <span className="text-chat-foreground/60 text-xs sm:text-sm">Pro</span>
-              </div>
-            </div>
-            
+          <div className="flex items-center justify-end p-2 border-t border-white/10">
             <Button
               size="icon"
               className="bg-chat-primary hover:bg-chat-primary/90 h-8 w-8 sm:h-9 sm:w-9"
