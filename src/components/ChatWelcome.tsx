@@ -3,6 +3,7 @@ import { Send } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
@@ -20,6 +21,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchUserProfileAndNews = async () => {
@@ -27,39 +29,58 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         setIsLoading(true);
         const { data: { session } } = await supabase.auth.getSession();
         
-        if (session) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
+        if (!session) {
+          console.error('No session found');
+          return;
+        }
 
-          if (profile) {
-            setUserProfile(profile);
-            
-            const { data: newsData } = await supabase.functions.invoke('fetch-immigration-news', {
-              body: { visa_status: profile.visa_status }
-            });
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
 
-            if (newsData?.news) {
-              setNews(newsData.news.map((item: any) => ({
-                title: item.title,
-                description: item.description,
-                url: item.url,
-                imageUrl: item.image_url
-              })));
-            }
+        if (profileError) {
+          console.error('Error fetching profile:', profileError);
+          throw profileError;
+        }
+
+        if (profile) {
+          console.log('Retrieved profile:', profile);
+          setUserProfile(profile);
+          
+          const { data: newsData, error: newsError } = await supabase.functions.invoke('fetch-immigration-news', {
+            body: { visa_status: profile.visa_status }
+          });
+
+          if (newsError) {
+            console.error('Error fetching news:', newsError);
+            throw newsError;
+          }
+
+          if (newsData?.news) {
+            setNews(newsData.news.map((item: any) => ({
+              title: item.title,
+              description: item.description,
+              url: item.url,
+              imageUrl: item.image_url
+            })));
           }
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Error fetching data:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load immigration news. Please try again later.",
+          variant: "destructive",
+        });
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchUserProfileAndNews();
-  }, []);
+  }, [toast]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
