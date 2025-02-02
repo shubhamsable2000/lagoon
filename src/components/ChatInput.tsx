@@ -44,9 +44,9 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className="fixed bottom-0 left-0 right-0 bg-chat-background/80 backdrop-blur-lg border-t border-gray-800"
+      className="fixed bottom-0 w-full md:w-[calc(100%-256px)] bg-chat-background/80 backdrop-blur-lg border-t border-gray-800"
     >
-      <div className="max-w-screen-xl mx-auto px-2 py-2 md:py-4">
+      <div className="max-w-[100%] mx-auto px-2 py-2 md:py-4">
         <div className="relative flex items-center">
           <textarea
             ref={textareaRef}
