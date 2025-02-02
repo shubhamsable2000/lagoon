@@ -4,15 +4,24 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { 
+      headers: corsHeaders,
+      status: 204
+    });
   }
 
   try {
+    // Validate request method
+    if (req.method !== 'POST') {
+      throw new Error('Method not allowed');
+    }
+
     const { visa_status } = await req.json();
     
     if (!visa_status) {
@@ -28,7 +37,6 @@ serve(async (req) => {
 
     console.log('Fetching news for visa status:', visa_status);
 
-    // Create a query based on visa status
     const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. For each news item, provide a title (max 100 characters), a brief description (max 200 characters), a URL to the source, and a relevant image URL. Format the response as a JSON array with exactly 3 items, each containing title, description, url, and image_url fields.`;
 
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
@@ -74,7 +82,6 @@ serve(async (req) => {
       "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60"
     ];
 
-    // Parse and format the news items
     let newsContent = perplexityData.choices?.[0]?.message?.content;
     if (!newsContent) {
       throw new Error('Invalid response format from Perplexity API');
@@ -93,7 +100,6 @@ serve(async (req) => {
         throw new Error('News items must be an array');
       }
 
-      // Format and validate each news item
       const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
         title: String(item.title || 'Immigration Update').slice(0, 100),
         description: String(item.description || 'Latest immigration news update').slice(0, 200),
