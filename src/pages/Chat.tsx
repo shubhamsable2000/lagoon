@@ -238,11 +238,15 @@ const Chat = () => {
     setLastUserQuestion(message);
     setShowRelatedQuestions(true);
     setIsLoading(true);
+
+    // Generate a title for the first message in a conversation
+    const conversationTitle = messages.length === 1 ? message.slice(0, 50) + '...' : messages[0]?.conversationTitle;
+
     setMessages(prev => [...prev, { 
       text: message, 
       isUser: true,
       conversationId: currentConversationId,
-      conversationTitle: prev[0]?.conversationTitle || 'New Chat'
+      conversationTitle
     }]);
 
     try {
@@ -275,9 +279,6 @@ const Chat = () => {
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
-      // Update conversation title if it's the first message
-      const conversationTitle = messages.length === 1 ? message.slice(0, 50) : messages[0]?.conversationTitle;
-
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
@@ -286,6 +287,7 @@ const Chat = () => {
         conversationTitle
       }]);
 
+      // Save both messages with the conversation title
       const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
