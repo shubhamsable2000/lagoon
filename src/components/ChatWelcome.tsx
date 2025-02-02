@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { useState, useEffect } from "react";
-import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
+import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
 
 interface ChatWelcomeProps {
@@ -45,7 +45,6 @@ const visaInfo: Record<string, { description: string; commonQuestions: string[] 
   }
 };
 
-// Default info for any other visa type
 const defaultVisaInfo = {
   description: "Every visa type has specific requirements and regulations. Feel free to ask about your specific situation.",
   commonQuestions: [
@@ -69,7 +68,6 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         const { data: { session } } = await supabase.auth.getSession();
         
         if (session) {
-          // Fetch user profile
           const { data: profile } = await supabase
             .from('profiles')
             .select('*')
@@ -79,7 +77,6 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           if (profile) {
             setUserProfile(profile);
             
-            // Fetch news based on visa status
             const { data: newsData } = await supabase.functions.invoke('fetch-immigration-news', {
               body: { visa_status: profile.visa_status }
             });
@@ -122,8 +119,8 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         What do you want to know?
       </h1>
       
-      <div className="w-full max-w-3xl mx-auto px-4">
-        <form onSubmit={handleSubmit} className="relative glass-morphism rounded-xl p-2">
+      <div className="w-full max-w-5xl mx-auto px-4">
+        <form onSubmit={handleSubmit} className="relative glass-morphism rounded-xl p-2 mb-12">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
@@ -152,49 +149,14 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </form>
 
-        {!isLoading && news.length > 0 && (
-          <div className="mt-12 animate-slide-up">
-            <h2 className="text-lg sm:text-xl font-medium text-white mb-4 px-2">
-              Latest Immigration Updates
-              {userProfile?.visa_status && (
-                <span className="text-chat-primary text-sm ml-2">
-                  for {userProfile.visa_status}
-                </span>
-              )}
-            </h2>
-            <div className="space-y-4">
-              {news.map((item, index) => (
-                <ImmigrationNewsCard key={index} news={item} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {!isLoading && news.length === 0 && userProfile?.visa_status && (
-          <div className="mt-12 space-y-6 animate-fade-in">
-            <div className="glass-morphism rounded-xl p-6">
-              <h2 className="text-lg sm:text-xl font-medium text-white mb-4">
-                About {userProfile.visa_status} Visa
-              </h2>
-              <p className="text-gray-300 mb-6">
-                {getVisaInfo(userProfile.visa_status).description}
-              </p>
-              <div className="space-y-4">
-                <h3 className="text-md font-medium text-white">Common Questions</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {getVisaInfo(userProfile.visa_status).commonQuestions.map((question, index) => (
-                    <Button
-                      key={index}
-                      variant="secondary"
-                      className="text-left h-auto py-3 px-4"
-                      onClick={() => onSendMessage(question)}
-                    >
-                      {question}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </div>
+        {!isLoading && userProfile?.visa_status && (
+          <div className="animate-fade-in">
+            <ImmigrationNewsGrid
+              news={news}
+              visaStatus={userProfile.visa_status}
+              visaInfo={getVisaInfo(userProfile.visa_status)}
+              onAskQuestion={onSendMessage}
+            />
           </div>
         )}
       </div>
