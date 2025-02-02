@@ -63,11 +63,19 @@ serve(async (req) => {
     let newsContent = perplexityData.choices[0].message.content;
     console.log('Raw news content:', newsContent);
     
-    // If the response is a string, try to parse it as JSON
+    // Default sample images
+    const sampleImages = [
+      "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&auto=format&fit=crop&q=60"
+    ];
+
+    // Parse and validate news items
     let newsItems;
     try {
       if (typeof newsContent === 'string') {
-        // Remove any markdown formatting if present
         newsContent = newsContent.replace(/```json\n?|\n?```/g, '');
         newsItems = JSON.parse(newsContent);
       } else {
@@ -78,36 +86,31 @@ serve(async (req) => {
         throw new Error('News items must be an array');
       }
 
-      console.log('Parsed news items:', newsItems);
+      // Format and validate each news item (limit to 3)
+      const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
+        title: String(item.title || 'Immigration Update').slice(0, 100),
+        description: String(item.description || 'Latest immigration news update').slice(0, 200),
+        url: item.url || 'https://www.uscis.gov',
+        image_url: item.image_url || sampleImages[index % sampleImages.length]
+      }));
+
+      console.log('Formatted news:', formattedNews);
+
+      return new Response(
+        JSON.stringify({
+          news: formattedNews
+        }),
+        {
+          headers: { 
+            ...corsHeaders, 
+            'Content-Type': 'application/json' 
+          },
+        },
+      );
     } catch (error) {
       console.error('Error parsing news items:', error);
       throw new Error(`Failed to parse news data: ${error.message}`);
     }
-
-    // Default image for news items without images
-    const defaultImageUrl = "https://images.unsplash.com/photo-1550645612-83f5d594b671?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80";
-
-    // Format and validate each news item (limit to 3)
-    const formattedNews = newsItems.slice(0, 3).map(item => ({
-      title: String(item.title || 'Immigration Update').slice(0, 100),
-      description: String(item.description || 'Latest immigration news update').slice(0, 200),
-      url: item.url || 'https://www.uscis.gov',
-      image_url: item.image_url || defaultImageUrl
-    }));
-
-    console.log('Formatted news:', formattedNews);
-
-    return new Response(
-      JSON.stringify({
-        news: formattedNews
-      }),
-      {
-        headers: { 
-          ...corsHeaders, 
-          'Content-Type': 'application/json' 
-        },
-      },
-    );
   } catch (error) {
     console.error('Error in fetch-immigration-news function:', error);
     return new Response(

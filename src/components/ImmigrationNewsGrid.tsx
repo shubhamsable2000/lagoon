@@ -23,7 +23,12 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion }: Immigra
     <div className="flex flex-col gap-3 max-w-2xl mx-auto">
       {displayedNews.length > 0 ? (
         displayedNews.map((item, index) => (
-          <ImmigrationNewsCard key={index} news={item} />
+          <ImmigrationNewsCard key={index} news={{
+            title: item.title,
+            description: item.description,
+            url: item.url,
+            imageUrl: item.imageUrl
+          }} />
         ))
       ) : (
         <Card className="bg-chat-secondary/30 backdrop-blur-xl border-gray-800/30 p-6 text-center">

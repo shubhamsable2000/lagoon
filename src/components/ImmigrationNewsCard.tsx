@@ -28,6 +28,10 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
     return sampleImages[randomIndex];
   };
 
+  // Ensure we have a valid image URL
+  const imageUrl = news.imageUrl || getRandomSampleImage();
+  console.log('Using image URL:', imageUrl); // Debug log
+
   return (
     <a 
       href={news.url}
@@ -39,9 +43,14 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
         <div className="flex items-center gap-4 p-4">
           <div className="w-20 h-20 sm:w-24 sm:h-24 relative flex-shrink-0 overflow-hidden rounded-lg">
             <img 
-              src={news.imageUrl || getRandomSampleImage()} 
+              src={imageUrl}
               alt={news.title}
               className="w-full h-full object-cover"
+              onError={(e) => {
+                console.log('Image load error, using fallback');
+                const target = e.target as HTMLImageElement;
+                target.src = getRandomSampleImage();
+              }}
             />
           </div>
           <div className="flex-1 min-w-0">
