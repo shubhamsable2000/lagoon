@@ -124,7 +124,7 @@ export function ChatSidebar({
           <div className="space-y-2">
             <h3 className="text-lg font-semibold text-white">Try Pro</h3>
             <p className="text-sm text-gray-400">
-              Upgrade for image upload, smarter AI, and more Pro Search.
+              Free Lawyer Consultation, Advanced Case Search, 5x monthly search limits and more in Lagoon Plus.
             </p>
           </div>
           <Button
