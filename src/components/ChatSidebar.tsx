@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Library, Command, Keyboard } from "lucide-react";
+import { MessageSquarePlus, Library } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -34,11 +34,7 @@ export function ChatSidebar() {
           className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-6 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
         >
           <MessageSquarePlus className="h-5 w-5" />
-          <span className="text-lg font-medium">New Thread</span>
-          <div className="ml-auto flex items-center gap-1">
-            <Command className="h-4 w-4" />
-            <Keyboard className="h-4 w-4" />
-          </div>
+          <span className="text-lg font-medium">New Chat</span>
         </Button>
       </SidebarHeader>
       <SidebarContent>
