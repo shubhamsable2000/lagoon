@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Library, ExternalLink } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -11,6 +11,7 @@ import {
 } from "./ui/sidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Avatar } from "./ui/avatar";
 
 interface SavedChat {
   conversation_title: string;
@@ -25,10 +26,27 @@ export function ChatSidebar({
   onChatSelect: (conversationId: string) => void;
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     loadSavedChats();
+    loadUserProfile();
   }, []);
+
+  const loadUserProfile = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', session.user.id)
+      .single();
+
+    if (profile) {
+      setUserProfile(profile);
+    }
+  };
 
   const loadSavedChats = async () => {
     try {
@@ -47,14 +65,12 @@ export function ChatSidebar({
         return;
       }
 
-      // Get unique conversations with their latest title
       const uniqueChats = Array.from(
         new Map(
           chats?.map(chat => [chat.conversation_id, chat])
         ).values()
       );
 
-      // Take only the first 5 chats
       setSavedChats(uniqueChats?.slice(0, 5) || []);
     } catch (error) {
       console.error('Error loading saved chats:', error);
@@ -68,7 +84,6 @@ export function ChatSidebar({
           variant="ghost"
           onClick={() => {
             onNewChat();
-            // Reload saved chats after creating a new chat
             setTimeout(loadSavedChats, 500);
           }}
           className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
@@ -103,8 +118,9 @@ export function ChatSidebar({
           </div>
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-4 mt-auto border-t border-chat-accent/10">
-        <div className="space-y-4">
+      <div className="flex-1" /> {/* Spacer */}
+      <SidebarFooter className="p-4 space-y-4">
+        <div className="space-y-4 pb-4 border-b border-chat-accent/10">
           <div className="space-y-2">
             <h3 className="text-lg font-semibold text-white">Try Pro</h3>
             <p className="text-sm text-gray-400">
@@ -113,13 +129,37 @@ export function ChatSidebar({
           </div>
           <Button
             variant="ghost"
-            className="w-full justify-between items-center glass-morphism hover:bg-chat-accent/20"
+            className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20"
             onClick={() => window.open('https://example.com/upgrade', '_blank')}
           >
             <span className="text-sm font-medium">Learn More</span>
             <ExternalLink className="h-4 w-4" />
           </Button>
         </div>
+        {userProfile && (
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-8 w-8">
+                <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
+                  {userProfile.name?.[0]?.toUpperCase() || 'U'}
+                </div>
+              </Avatar>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium text-chat-foreground">
+                  {userProfile.name}
+                </span>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hover:bg-chat-accent/10"
+              onClick={() => window.location.href = '/'}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
