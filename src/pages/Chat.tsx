@@ -143,17 +143,9 @@ const Chat = () => {
 
   const startNewChat = () => {
     if (userInfo) {
-      const newConversationId = crypto.randomUUID();
-      setCurrentConversationId(newConversationId);
-      const welcomeMessage = `Hey ${userInfo.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
-      setMessages([{
-        text: welcomeMessage,
-        isUser: false,
-        id: crypto.randomUUID(),
-        conversationId: newConversationId,
-        conversationTitle: 'New Chat'
-      }]);
-      setShowSuggestions(true);
+      setShowWelcome(true);
+      setMessages([]);
+      setCurrentConversationId(undefined);
     }
   };
 
