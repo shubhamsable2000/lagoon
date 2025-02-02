@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Library } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -7,6 +7,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarFooter,
 } from "./ui/sidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,6 +103,24 @@ export function ChatSidebar({
           </div>
         </SidebarMenu>
       </SidebarContent>
+      <SidebarFooter className="p-4 mt-auto border-t border-chat-accent/10">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-white">Try Pro</h3>
+            <p className="text-sm text-gray-400">
+              Upgrade for image upload, smarter AI, and more Pro Search.
+            </p>
+          </div>
+          <Button
+            variant="ghost"
+            className="w-full justify-between items-center glass-morphism hover:bg-chat-accent/20"
+            onClick={() => window.open('https://example.com/upgrade', '_blank')}
+          >
+            <span className="text-sm font-medium">Learn More</span>
+            <ExternalLink className="h-4 w-4" />
+          </Button>
+        </div>
+      </SidebarFooter>
     </Sidebar>
   );
 }
