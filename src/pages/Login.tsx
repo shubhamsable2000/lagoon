@@ -8,6 +8,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { ToggleLeft, ToggleRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -19,6 +26,21 @@ const Login = () => {
   const [name, setName] = useState("");
   const [visaStatus, setVisaStatus] = useState("");
   const [countryOfOrigin, setCountryOfOrigin] = useState("");
+
+  const visaOptions = [
+    "H-1B",
+    "O-1",
+    "O-2",
+    "H-4",
+    "F-1",
+    "F-2",
+    "J-1",
+    "J-2",
+    "M-1",
+    "M-2",
+    "TN",
+    "Green Card"
+  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,15 +169,23 @@ const Login = () => {
             {isSignUp && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="visa_status">Visa Status</Label>
-                  <Input
-                    id="visa_status"
-                    required={isSignUp}
+                  <Label htmlFor="visa_status">Current Visa Status</Label>
+                  <Select
                     value={visaStatus}
-                    onChange={(e) => setVisaStatus(e.target.value)}
-                    className="bg-chat-background text-chat-foreground w-full"
-                    placeholder="Enter your visa status"
-                  />
+                    onValueChange={setVisaStatus}
+                    required
+                  >
+                    <SelectTrigger className="bg-chat-background text-chat-foreground w-full">
+                      <SelectValue placeholder="Select your visa status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {visaOptions.map((visa) => (
+                        <SelectItem key={visa} value={visa}>
+                          {visa}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-2">
