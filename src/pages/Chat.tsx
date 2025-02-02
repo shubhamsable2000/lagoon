@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database, ArrowUp, ArrowDown } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, ArrowUp, ArrowDown, MessageSquarePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,8 @@ interface Message {
   isUser: boolean;
   id?: string;
   sources?: { title: string; url: string }[];
+  conversationId?: string;
+  conversationTitle?: string;
 }
 
 const loadingMessages = [
@@ -39,6 +41,7 @@ const Chat = () => {
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
+  const [currentConversationId, setCurrentConversationId] = useState<string>();
   const navigate = useNavigate();
   const { toast } = useToast();
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -100,10 +103,15 @@ const Chat = () => {
 
   const startNewChat = () => {
     if (userInfo) {
+      const newConversationId = crypto.randomUUID();
+      setCurrentConversationId(newConversationId);
       const welcomeMessage = `Hey ${userInfo.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
       setMessages([{
         text: welcomeMessage,
-        isUser: false
+        isUser: false,
+        id: crypto.randomUUID(),
+        conversationId: newConversationId,
+        conversationTitle: 'New Chat'
       }]);
       setShowSuggestions(true);
     }
@@ -230,7 +238,12 @@ const Chat = () => {
     setLastUserQuestion(message);
     setShowRelatedQuestions(true);
     setIsLoading(true);
-    setMessages(prev => [...prev, { text: message, isUser: true }]);
+    setMessages(prev => [...prev, { 
+      text: message, 
+      isUser: true,
+      conversationId: currentConversationId,
+      conversationTitle: prev[0]?.conversationTitle || 'New Chat'
+    }]);
 
     try {
       const response = await supabase.functions.invoke('chat', {
@@ -238,7 +251,8 @@ const Chat = () => {
           message,
           userProfile: userInfo,
           isFirstMessage: messages.length === 1,
-          isDetailedResponse: false
+          isDetailedResponse: false,
+          conversationId: currentConversationId
         },
       });
 
@@ -261,10 +275,15 @@ const Chat = () => {
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
+      // Update conversation title if it's the first message
+      const conversationTitle = messages.length === 1 ? message.slice(0, 50) : messages[0]?.conversationTitle;
+
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
-        sources
+        sources,
+        conversationId: currentConversationId,
+        conversationTitle
       }]);
 
       const { error: insertError } = await supabase
@@ -274,12 +293,16 @@ const Chat = () => {
             user_id: userInfo.id,
             message: message,
             is_user_message: true,
+            conversation_id: currentConversationId,
+            conversation_title: conversationTitle
           },
           {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            sources
+            sources,
+            conversation_id: currentConversationId,
+            conversation_title: conversationTitle
           }
         ]);
 
@@ -452,7 +475,10 @@ const Chat = () => {
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
         <div className="hidden md:block">
-          <ChatSidebar onNewChat={startNewChat} />
+          <ChatSidebar 
+            onNewChat={startNewChat}
+            currentConversationId={currentConversationId} 
+          />
         </div>
         <div className="flex-1 flex flex-col">
           <AppHeader />
