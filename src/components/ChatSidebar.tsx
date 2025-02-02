@@ -1,4 +1,4 @@
-import { Home, Search, Library, Plus, Command, Keyboard } from "lucide-react";
+import { MessageSquarePlus, Library, Command, Keyboard } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -11,21 +11,6 @@ import {
 import { cn } from "@/lib/utils";
 
 const menuItems = [
-  {
-    icon: Home,
-    label: "Home",
-    href: "#",
-  },
-  {
-    icon: Search,
-    label: "Discover",
-    href: "#",
-  },
-  {
-    icon: Command,
-    label: "Spaces",
-    href: "#",
-  },
   {
     icon: Library,
     label: "Library",
@@ -42,14 +27,14 @@ const menuItems = [
 
 export function ChatSidebar() {
   return (
-    <Sidebar className="border-r border-chat-accent/10 bg-chat-background text-chat-foreground">
+    <Sidebar className="w-72 border-r border-chat-accent/10 bg-chat-background text-chat-foreground">
       <SidebarHeader className="p-4">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-2 rounded-lg border border-chat-accent/10 bg-chat-secondary/80 px-4 py-6 text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+          className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-6 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
         >
-          <Plus className="h-5 w-5" />
-          <span className="text-lg">New Thread</span>
+          <MessageSquarePlus className="h-5 w-5" />
+          <span className="text-lg font-medium">New Thread</span>
           <div className="ml-auto flex items-center gap-1">
             <Command className="h-4 w-4" />
             <Keyboard className="h-4 w-4" />
