@@ -19,46 +19,48 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
   const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUserProfile = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
+    const fetchUserProfileAndNews = async () => {
+      try {
+        setIsLoading(true);
+        const { data: { session } } = await supabase.auth.getSession();
         
-        if (profile) {
-          setUserProfile(profile);
-          // In a real application, you would fetch news based on profile.visa_status
-          // For now, we'll use sample data
-          setNews([
-            {
-              title: "H-1B Visa Cap Reached for 2024",
-              description: "USCIS announces that the H-1B visa cap for fiscal year 2024 has been reached. Learn about the next steps and alternatives.",
-              url: "#",
-              imageUrl: "https://images.unsplash.com/photo-1569025743873-ea3a9ade89f9?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
-            },
-            {
-              title: "New STEM OPT Extension Rules",
-              description: "Important updates to STEM OPT extension regulations affecting international students in technical fields.",
-              url: "#",
-              imageUrl: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
-            },
-            {
-              title: "Immigration Fee Updates 2024",
-              description: "USCIS announces new fee schedule for various immigration applications and petitions.",
-              url: "#",
-              imageUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3"
-            },
-          ]);
+        if (session) {
+          // Fetch user profile
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+
+          if (profile) {
+            setUserProfile(profile);
+            
+            // Fetch news based on visa status
+            const { data: newsData } = await supabase.functions.invoke('fetch-immigration-news', {
+              body: { visa_status: profile.visa_status }
+            });
+
+            if (newsData?.news) {
+              setNews(newsData.news.map((item: any) => ({
+                title: item.title,
+                description: item.description,
+                url: item.url,
+                imageUrl: item.image_url
+              })));
+            }
+          }
         }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    fetchUserProfile();
+    fetchUserProfileAndNews();
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -105,8 +107,8 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </form>
 
-        {news.length > 0 && (
-          <div className="mt-12">
+        {!isLoading && news.length > 0 && (
+          <div className="mt-12 animate-slide-up">
             <h2 className="text-lg sm:text-xl font-medium text-white mb-4 px-2">
               Latest Immigration Updates
               {userProfile?.visa_status && (
@@ -120,6 +122,12 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
                 <ImmigrationNewsCard key={index} news={item} />
               ))}
             </div>
+          </div>
+        )}
+
+        {!isLoading && news.length === 0 && (
+          <div className="mt-12 text-center text-gray-400">
+            No recent immigration updates available for your visa status.
           </div>
         )}
       </div>

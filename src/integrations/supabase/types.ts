@@ -50,6 +50,39 @@ export type Database = {
           },
         ]
       }
+      immigration_news: {
+        Row: {
+          created_at: string | null
+          description: string
+          id: string
+          image_url: string | null
+          published_at: string | null
+          title: string
+          url: string
+          visa_status: string
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          id?: string
+          image_url?: string | null
+          published_at?: string | null
+          title: string
+          url: string
+          visa_status: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          id?: string
+          image_url?: string | null
+          published_at?: string | null
+          title?: string
+          url?: string
+          visa_status?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           country_of_origin: string
