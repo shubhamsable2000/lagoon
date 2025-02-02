@@ -48,7 +48,7 @@ const Login = () => {
     
     try {
       if (isSignUp) {
-        const { data, error } = await supabase.auth.signUp({
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -57,16 +57,26 @@ const Login = () => {
               visa_status: visaStatus,
               country_of_origin: countryOfOrigin,
             },
+            emailRedirectTo: `${window.location.origin}/chat`,
           },
         });
 
-        if (error) throw error;
+        if (signUpError) throw signUpError;
+
+        // After successful signup, immediately sign in
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (signInError) throw signInError;
 
         toast({
-          title: "Success!",
-          description: "Please check your email to verify your account.",
-          duration: 5000,
+          title: "Account created successfully!",
+          description: "Redirecting to chat...",
         });
+        
+        navigate("/chat");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
