@@ -49,11 +49,13 @@ const MobileNav = ({ onNewChat, onChatSelect }: {
               <Menu className="h-5 w-5 text-chat-foreground" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[280px] p-0">
-            <ChatSidebar 
-              onNewChat={onNewChat} 
-              onChatSelect={onChatSelect}
-            />
+          <SheetContent side="left" className="w-[280px] sm:w-[320px] p-0 bg-chat-background">
+            <div className="h-full overflow-y-auto">
+              <ChatSidebar 
+                onNewChat={onNewChat} 
+                onChatSelect={onChatSelect}
+              />
+            </div>
           </SheetContent>
         </Sheet>
       </div>
