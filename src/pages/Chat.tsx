@@ -23,14 +23,14 @@ interface Message {
 }
 
 const loadingMessages = [
-  "Donna is scanning through legal documents... 📚",
-  "Donna is analyzing immigration policies... 🔍",
-  "Donna is cross-referencing visa requirements... 🌐",
-  "Donna is processing your query with care... ⚡",
-  "Almost there, Donna is finding the best answer for you... ✨"
+  "Donna is diving into immigration laws to help you... 🤿",
+  "Donna is connecting the legal dots for you... 🔄",
+  "Donna is crafting a personalized response... ✨",
+  "Almost there! Donna is double-checking everything... 🔍",
+  "Donna is making sure to give you the most accurate info... ⭐"
 ];
 
-const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice ****";
+const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice. Donna is your friendly immigration assistant, but for official legal advice, please consult with a qualified immigration attorney. ****";
 
 const ScrollButtons = ({ 
   showScrollUp, 
@@ -214,7 +214,12 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hey ${profile.name || 'there'}! 👋 I am Tasha, your personal legal assistant. I'm here to help you navigate through immigration and visa matters. How can I assist you today?${LEGAL_DISCLAIMER}`;
+      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
+
+I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
+
+As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
+      
       setMessages([{
         text: welcomeMessage,
         isUser: false
@@ -581,7 +586,7 @@ const Chat = () => {
                     />
                   )}
                   {messages.map((message, index) => (
-                    <div key={index} className="space-y-4">
+                    <div key={index} className="space-y-4 animate-fade-in">
                       <ChatMessage 
                         message={message.text} 
                         isUser={message.isUser}
@@ -608,15 +613,11 @@ const Chat = () => {
                   ))}
                   {isLoading && (
                     <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
-                      <Bot className="w-6 h-6 mt-1" />
+                      <Bot className="w-6 h-6 mt-1 animate-bounce" />
                       <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
                         <div className="flex items-center space-x-2 mb-2">
-                          {loadingMessageIndex === 0 && <Bot className="w-4 h-4 animate-pulse" />}
-                          {loadingMessageIndex === 1 && <Bot className="w-4 h-4 animate-pulse" />}
-                          {loadingMessageIndex === 2 && <Bot className="w-4 h-4 animate-pulse" />}
-                          {loadingMessageIndex === 3 && <Bot className="w-4 h-4 animate-pulse" />}
-                          {loadingMessageIndex === 4 && <Bot className="w-4 h-4 animate-pulse" />}
-                          <span className="text-chat-foreground">
+                          <Bot className="w-4 h-4 animate-pulse" />
+                          <span className="text-chat-foreground animate-fade-in">
                             {loadingMessages[loadingMessageIndex]}
                           </span>
                         </div>
