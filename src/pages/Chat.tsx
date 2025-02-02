@@ -51,22 +51,27 @@ const MobileNav = ({ onNewChat, onChatSelect }: {
         </SheetTrigger>
         <SheetContent 
           side="left" 
-          className="w-[280px] p-0 bg-chat-background border-chat-accent/10"
+          className="w-[280px] sm:w-[320px] p-0 bg-chat-background border-chat-accent/10"
         >
-          <div className="h-full flex flex-col">
-            <div className="flex-1 overflow-y-auto">
-              <ChatSidebar 
-                onNewChat={onNewChat} 
-                onChatSelect={(id) => {
-                  onChatSelect(id);
-                  // Close the sheet after selection on mobile
-                  const closeButton = document.querySelector('[data-radix-collection-item]');
-                  if (closeButton instanceof HTMLElement) {
-                    closeButton.click();
-                  }
-                }}
-              />
-            </div>
+          <div className="h-[calc(100vh-2rem)] flex flex-col mt-16">
+            <ChatSidebar 
+              onNewChat={() => {
+                onNewChat();
+                // Close the sheet after creating new chat
+                const closeButton = document.querySelector('[data-radix-collection-item]');
+                if (closeButton instanceof HTMLElement) {
+                  closeButton.click();
+                }
+              }} 
+              onChatSelect={(id) => {
+                onChatSelect(id);
+                // Close the sheet after selection
+                const closeButton = document.querySelector('[data-radix-collection-item]');
+                if (closeButton instanceof HTMLElement) {
+                  closeButton.click();
+                }
+              }}
+            />
           </div>
         </SheetContent>
       </Sheet>
