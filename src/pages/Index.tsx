@@ -372,7 +372,7 @@ const Index = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">Contact</h3>
-              <p className="text-white/60">support@lagoon-legal.com</p>
+              <p className="text-white/60">support@ask-donna.com</p>
             </div>
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">Legal</h3>
