@@ -130,9 +130,9 @@ export function ChatSidebar({
           <Button
             variant="ghost"
             className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20"
-            onClick={() => window.open('https://example.com/upgrade', '_blank')}
+            onClick={() => window.open('https://example.com/waitlist', '_blank')}
           >
-            <span className="text-sm font-medium">Learn More</span>
+            <span className="text-sm font-medium">Join the waitlist</span>
             <ExternalLink className="h-4 w-4" />
           </Button>
         </div>
