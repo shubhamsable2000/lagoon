@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
-import { Bot, Search, Globe, BookOpen, Database, ArrowUp, ArrowDown, MessageSquarePlus } from "lucide-react";
+import { Bot, Search, Globe, BookOpen, Database, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
