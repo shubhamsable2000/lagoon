@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { ToggleLeft, ToggleRight } from "lucide-react";
+import { ToggleLeft, ToggleRight, Eye, EyeOff } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -26,6 +26,8 @@ const Login = () => {
   const [name, setName] = useState("");
   const [visaStatus, setVisaStatus] = useState("");
   const [countryOfOrigin, setCountryOfOrigin] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const visaOptions = [
     "H-1B",
@@ -56,6 +58,7 @@ const Login = () => {
               name,
               visa_status: visaStatus,
               country_of_origin: countryOfOrigin,
+              occupation: organization,
             },
           },
         });
@@ -162,16 +165,25 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-chat-background text-chat-foreground w-full"
-                placeholder="Enter your password"
-              />
+              <Label htmlFor="password">{isSignUp ? "Enter your new password" : "Password"}</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-chat-background text-chat-foreground w-full pr-10"
+                  placeholder={isSignUp ? "Enter your new password" : "Enter your password"}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
             </div>
 
             {isSignUp && (
@@ -205,6 +217,17 @@ const Login = () => {
                     onChange={(e) => setCountryOfOrigin(e.target.value)}
                     className="bg-chat-background text-chat-foreground w-full"
                     placeholder="Enter your country of origin"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="organization">University/Company Name (Optional)</Label>
+                  <Input
+                    id="organization"
+                    value={organization}
+                    onChange={(e) => setOrganization(e.target.value)}
+                    className="bg-chat-background text-chat-foreground w-full"
+                    placeholder="Enter your university or company name"
                   />
                 </div>
               </>
