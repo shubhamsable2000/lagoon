@@ -105,7 +105,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </form>
 
-        {!isLoading && userProfile?.visa_status && (
+        {userProfile?.visa_status && (
           <div className="animate-fade-in">
             <ImmigrationNewsGrid
               news={news}
