@@ -44,15 +44,15 @@ const ScrollButtons = ({
   onScrollBottom: () => void;
 }) => {
   return (
-    <div className="fixed right-4 sm:right-8 bottom-32 space-y-2 z-40">
+    <div className="fixed right-4 bottom-24 space-y-2 z-50">
       {showScrollUp && (
         <Button
           variant="secondary"
           size="icon"
           onClick={onScrollTop}
-          className="rounded-full shadow-lg animate-fade-in"
+          className="rounded-full shadow-lg bg-chat-primary hover:bg-chat-primary/90 w-10 h-10 transition-all duration-200 ease-in-out"
         >
-          <ArrowUp className="h-4 w-4" />
+          <ArrowUp className="h-5 w-5 text-white" />
         </Button>
       )}
       {showScrollDown && (
@@ -60,9 +60,9 @@ const ScrollButtons = ({
           variant="secondary"
           size="icon"
           onClick={onScrollBottom}
-          className="rounded-full shadow-lg animate-fade-in"
+          className="rounded-full shadow-lg bg-chat-primary hover:bg-chat-primary/90 w-10 h-10 transition-all duration-200 ease-in-out"
         >
-          <ArrowDown className="h-4 w-4" />
+          <ArrowDown className="h-5 w-5 text-white" />
         </Button>
       )}
     </div>
@@ -129,6 +129,7 @@ const Chat = () => {
     const messagesContainer = messagesContainerRef.current;
     if (messagesContainer) {
       messagesContainer.addEventListener('scroll', handleScroll);
+      // Trigger initial check
       handleScroll();
     }
 
@@ -571,7 +572,7 @@ const Chat = () => {
               ) : (
                 <div 
                   ref={messagesContainerRef} 
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full"
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
                 >
                   {showSuggestions && (
                     <SuggestedQuestions
