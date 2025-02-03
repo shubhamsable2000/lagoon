@@ -55,6 +55,8 @@ const Login = () => {
     'O-1',
     'O-2',
     'H-4',
+    'B-1 (Temporary Business Visitor)',
+    'B-2 (Visitor Visa) ',
     'F-1',
     'F-2',
     'J-1',
