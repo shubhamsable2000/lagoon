@@ -27,12 +27,9 @@ serve(async (req) => {
     if (!visa_status) {
       console.error('Missing visa_status in request');
       return new Response(
-        JSON.stringify({ 
-          error: 'Visa status is required',
-          news: [] // Return empty array instead of error for graceful degradation
-        }),
+        JSON.stringify({ error: 'Visa status is required' }),
         { 
-          status: 200, // Changed from 400 to 200 to prevent fetch errors
+          status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         }
       );
@@ -40,147 +37,103 @@ serve(async (req) => {
 
     console.log('Fetching news for visa status:', visa_status);
 
-    // Sample news data for graceful degradation
-    const sampleNews = [
-      {
-        title: "Latest USCIS Updates",
-        description: "Recent changes in immigration policies and procedures that may affect your visa status.",
-        url: "https://www.uscis.gov/news",
-        image_url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644"
-      },
-      {
-        title: "Immigration Policy Changes",
-        description: "Important updates and modifications to current immigration regulations.",
-        url: "https://www.uscis.gov/policy-manual",
-        image_url: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b"
-      },
-      {
-        title: "Visa Processing Updates",
-        description: "Latest information about visa processing times and procedures.",
-        url: "https://www.uscis.gov/processing-times",
-        image_url: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846"
-      }
-    ];
+    const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. For each news item, provide a title (max 100 characters), a brief description (max 200 characters), a URL to the source, and a relevant image URL. Format the response as a JSON array with exactly 3 items, each containing title, description, url, and image_url fields.`;
 
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
     if (!perplexityApiKey) {
-      console.error('PERPLEXITY_API_KEY not found, returning sample news');
-      return new Response(
-        JSON.stringify({ news: sampleNews }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 200
-        }
-      );
+      throw new Error('PERPLEXITY_API_KEY is not set');
     }
 
+    const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${perplexityApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: [
+          {
+            role: 'system',
+            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data with exactly 3 news items.'
+          },
+          {
+            role: 'user',
+            content: query
+          }
+        ],
+        temperature: 0.2,
+        max_tokens: 1000,
+      }),
+    });
+
+    if (!perplexityResponse.ok) {
+      console.error('Perplexity API error:', await perplexityResponse.text());
+      throw new Error('Failed to fetch news from Perplexity API');
+    }
+
+    const perplexityData = await perplexityResponse.json();
+    console.log('Received Perplexity response:', perplexityData);
+
+    // Sample images for fallback
+    const sampleImages = [
+      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60"
+    ];
+
+    let newsContent = perplexityData.choices?.[0]?.message?.content;
+    if (!newsContent) {
+      throw new Error('Invalid response format from Perplexity API');
+    }
+
+    let newsItems;
     try {
-      const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${perplexityApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'llama-3.1-sonar-small-128k-online',
-          messages: [
-            {
-              role: 'system',
-              content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data with exactly 3 news items.'
-            },
-            {
-              role: 'user',
-              content: `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. For each news item, provide a title (max 100 characters), a brief description (max 200 characters), a URL to the source, and a relevant image URL.`
-            }
-          ],
-          temperature: 0.2,
-          max_tokens: 1000,
-        }),
-      });
-
-      if (!perplexityResponse.ok) {
-        console.error('Perplexity API error:', await perplexityResponse.text());
-        return new Response(
-          JSON.stringify({ news: sampleNews }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200
-          }
-        );
+      if (typeof newsContent === 'string') {
+        newsContent = newsContent.replace(/```json\n?|\n?```/g, '');
+        newsItems = JSON.parse(newsContent);
+      } else {
+        newsItems = newsContent;
       }
 
-      const perplexityData = await perplexityResponse.json();
-      console.log('Received Perplexity response:', perplexityData);
-
-      let newsContent = perplexityData.choices?.[0]?.message?.content;
-      if (!newsContent) {
-        return new Response(
-          JSON.stringify({ news: sampleNews }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200
-          }
-        );
+      if (!Array.isArray(newsItems)) {
+        throw new Error('News items must be an array');
       }
 
-      let newsItems;
-      try {
-        if (typeof newsContent === 'string') {
-          newsContent = newsContent.replace(/```json\n?|\n?```/g, '');
-          newsItems = JSON.parse(newsContent);
-        } else {
-          newsItems = newsContent;
-        }
+      const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
+        title: String(item.title || 'Immigration Update').slice(0, 100),
+        description: String(item.description || 'Latest immigration news update').slice(0, 200),
+        url: item.url || 'https://www.uscis.gov',
+        image_url: item.image_url || sampleImages[index % sampleImages.length]
+      }));
 
-        if (!Array.isArray(newsItems)) {
-          throw new Error('News items must be an array');
-        }
-
-        const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
-          title: String(item.title || 'Immigration Update').slice(0, 100),
-          description: String(item.description || 'Latest immigration news update').slice(0, 200),
-          url: item.url || 'https://www.uscis.gov',
-          image_url: item.image_url || sampleNews[index % sampleNews.length].image_url
-        }));
-
-        return new Response(
-          JSON.stringify({ news: formattedNews }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200
-          }
-        );
-      } catch (error) {
-        console.error('Error parsing news items:', error);
-        return new Response(
-          JSON.stringify({ news: sampleNews }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200
-          }
-        );
-      }
-    } catch (error) {
-      console.error('Error fetching from Perplexity:', error);
       return new Response(
-        JSON.stringify({ news: sampleNews }),
+        JSON.stringify({ news: formattedNews }),
         {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 200
-        }
+          headers: { 
+            ...corsHeaders, 
+            'Content-Type': 'application/json' 
+          },
+        },
       );
+    } catch (error) {
+      console.error('Error parsing news items:', error);
+      throw new Error(`Failed to parse news data: ${error.message}`);
     }
   } catch (error) {
     console.error('Error in fetch-immigration-news function:', error);
     return new Response(
       JSON.stringify({ 
-        news: [], // Return empty array instead of error
-        error: error.message || 'An unexpected error occurred'
+        error: error.message || 'An unexpected error occurred',
+        details: error.toString()
       }),
       {
-        status: 200, // Changed from 500 to 200 to prevent fetch errors
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      }
+        status: 500,
+        headers: { 
+          ...corsHeaders, 
+          'Content-Type': 'application/json' 
+        },
+      },
     );
   }
 });
