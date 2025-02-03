@@ -44,7 +44,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="fixed bottom-0 left-0 right-0 md:left-72 bg-gradient-to-t from-chat-background via-chat-background/95 to-transparent pb-4 pt-6"
+      className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-chat-background via-chat-background/95 to-transparent pb-4 pt-6"
     >
       <div className="mx-auto max-w-5xl px-4">
         <div className="relative flex items-end rounded-lg bg-black/40 backdrop-blur-xl border border-white/10 p-2">
