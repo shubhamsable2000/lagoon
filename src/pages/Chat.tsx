@@ -577,7 +577,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
               ) : (
                 <div 
                   ref={messagesContainerRef} 
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth transition-all duration-300"
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
                 >
                   {showSuggestions && (
                     <SuggestedQuestions
