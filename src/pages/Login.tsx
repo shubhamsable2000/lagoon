@@ -1,33 +1,33 @@
-import { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { AppHeader } from "@/components/AppHeader";
-import { AppFooter } from "@/components/AppFooter";
-import { ToggleLeft, ToggleRight, Eye, EyeOff } from "lucide-react";
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { AppHeader } from '@/components/AppHeader';
+import { AppFooter } from '@/components/AppFooter';
+import { ToggleLeft, ToggleRight, Eye, EyeOff } from 'lucide-react';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
-  const [name, setName] = useState("");
-  const [visaStatus, setVisaStatus] = useState("");
-  const [countryOfOrigin, setCountryOfOrigin] = useState("");
-  const [organization, setOrganization] = useState("");
+  const [name, setName] = useState('');
+  const [visaStatus, setVisaStatus] = useState('');
+  const [countryOfOrigin, setCountryOfOrigin] = useState('');
+  const [organization, setOrganization] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -36,51 +36,75 @@ const Login = () => {
 
   const checkSession = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      console.log("Current session:", session);
-      
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      console.log('Current session:', session);
+
       if (session?.user) {
-        console.log("User is already logged in, redirecting to chat");
-        navigate("/chat");
+        console.log('User is already logged in, redirecting to chat');
+        navigate('/chat');
       }
     } catch (error) {
-      console.error("Session check error:", error);
+      console.error('Session check error:', error);
     }
   };
 
   const visaOptions = [
-    "H-1B", "O-1", "O-2", "H-4", "F-1", "F-2", "J-1", "J-2", "M-1", "M-2", "TN", "Green Card"
+    'H-1B',
+    'O-1',
+    'O-2',
+    'H-4',
+    'F-1',
+    'F-2',
+    'J-1',
+    'J-2',
+    'M-1',
+    'M-2',
+    'TN',
+    'Green Card',
+    'F1 (Unmarried Sons and Daughters of U.S. Citizens)',
+    'F2A (Spouses and Children of Lawful Permanent Residents)',
+    'F2B (Unmarried Sons and Daughters 21 years and older)',
+    'F3 (Married Sons and Daughters of U.S. Citizens)',
+    'F4 (Brothers and Sisters of U.S. Citizens)',
+    'K-1 (Fiancé(e) Visa)',
+    'K-3 (Spouse of a U.S. Citizen)',
+    'V-1 (Spouse of a Lawful Permanent Resident)',
+    'V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)',
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       if (isSignUp) {
-        console.log("Attempting signup with email:", email);
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              name,
-              visa_status: visaStatus,
-              country_of_origin: countryOfOrigin,
-              occupation: organization,
+        console.log('Attempting signup with email:', email);
+        const { data: signUpData, error: signUpError } =
+          await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                name,
+                visa_status: visaStatus,
+                country_of_origin: countryOfOrigin,
+                occupation: organization,
+              },
             },
-          },
-        });
+          });
 
-        console.log("Signup response:", signUpData);
+        console.log('Signup response:', signUpData);
 
         if (signUpError) {
-          console.error("Signup error:", signUpError);
-          if (signUpError.message === "User already registered") {
+          console.error('Signup error:', signUpError);
+          if (signUpError.message === 'User already registered') {
             toast({
-              title: "Account Already Exists",
-              description: "This email is already registered. Please try logging in instead.",
-              variant: "destructive",
+              title: 'Account Already Exists',
+              description:
+                'This email is already registered. Please try logging in instead.',
+              variant: 'destructive',
               duration: 6000,
             });
             setIsSignUp(false);
@@ -90,51 +114,51 @@ const Login = () => {
         }
 
         // If signup successful, automatically sign in
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { data: signInData, error: signInError } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
 
         if (signInError) {
           throw signInError;
         }
 
         toast({
-          title: "Account Created!",
-          description: "Welcome to Ask Donna! Redirecting you to chat...",
+          title: 'Account Created!',
+          description: 'Welcome to Ask Donna! Redirecting you to chat...',
           duration: 3000,
         });
 
-        navigate("/chat");
-
+        navigate('/chat');
       } else {
-        console.log("Attempting login with email:", email);
+        console.log('Attempting login with email:', email);
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        console.log("Login response:", data);
+        console.log('Login response:', data);
 
         if (error) {
-          console.error("Login error:", error);
+          console.error('Login error:', error);
           throw error;
         }
 
         if (data.user) {
           toast({
-            title: "Success!",
-            description: "Logged in successfully. Redirecting to chat...",
+            title: 'Success!',
+            description: 'Logged in successfully. Redirecting to chat...',
           });
-          navigate("/chat");
+          navigate('/chat');
         }
       }
     } catch (error: any) {
-      console.error(isSignUp ? "Signup error:" : "Login error:", error);
+      console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
       toast({
-        title: "Error",
+        title: 'Error',
         description: error.message,
-        variant: "destructive",
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -150,17 +174,21 @@ const Login = () => {
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
             <h1 className="text-4xl font-bold tracking-tight text-white font-caslon animate-slide-up">
-              {isSignUp ? "Create Account" : "Welcome Back"}
+              {isSignUp ? 'Create Account' : 'Welcome Back'}
             </h1>
             <p className="mt-2 text-lg text-purple-200/80">
-              {isSignUp 
-                ? "Sign up to start your immigration journey" 
-                : "Sign in to continue your immigration journey"}
+              {isSignUp
+                ? 'Sign up to start your immigration journey'
+                : 'Sign in to continue your immigration journey'}
             </p>
           </div>
 
           <div className="flex justify-center items-center space-x-2 my-6">
-            <span className={`text-sm ${!isSignUp ? 'text-white' : 'text-purple-200/80'}`}>
+            <span
+              className={`text-sm ${
+                !isSignUp ? 'text-white' : 'text-purple-200/80'
+              }`}
+            >
               Sign In
             </span>
             <button
@@ -174,18 +202,24 @@ const Login = () => {
                 <ToggleLeft className="w-8 h-8 text-purple-300" />
               )}
             </button>
-            <span className={`text-sm ${isSignUp ? 'text-white' : 'text-purple-200/80'}`}>
+            <span
+              className={`text-sm ${
+                isSignUp ? 'text-white' : 'text-purple-200/80'
+              }`}
+            >
               Sign Up
             </span>
           </div>
 
-          <form 
-            onSubmit={handleSubmit} 
+          <form
+            onSubmit={handleSubmit}
             className="space-y-6 backdrop-blur-xl bg-black/40 p-8 rounded-xl border border-purple-300/20 shadow-[0_8px_32px_0_rgba(155,135,245,0.1)]"
           >
             {isSignUp && (
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-purple-100">Name</Label>
+                <Label htmlFor="name" className="text-purple-100">
+                  Name
+                </Label>
                 <Input
                   id="name"
                   required={isSignUp}
@@ -198,7 +232,9 @@ const Login = () => {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-purple-100">Email</Label>
+              <Label htmlFor="email" className="text-purple-100">
+                Email
+              </Label>
               <Input
                 id="email"
                 type="email"
@@ -212,17 +248,21 @@ const Login = () => {
 
             <div className="space-y-2">
               <Label htmlFor="password" className="text-purple-100">
-                {isSignUp ? "Create password" : "Password"}
+                {isSignUp ? 'Create password' : 'Password'}
               </Label>
               <div className="relative">
                 <Input
                   id="password"
-                  type={showPassword ? "text" : "password"}
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="bg-black/50 border-purple-300/30 text-white pr-10 placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                  placeholder={isSignUp ? "Create a secure password" : "Enter your password"}
+                  placeholder={
+                    isSignUp
+                      ? 'Create a secure password'
+                      : 'Enter your password'
+                  }
                 />
                 <button
                   type="button"
@@ -250,9 +290,9 @@ const Login = () => {
                     </SelectTrigger>
                     <SelectContent className="bg-[#221F26] border-purple-300/30">
                       {visaOptions.map((visa) => (
-                        <SelectItem 
-                          key={visa} 
-                          value={visa} 
+                        <SelectItem
+                          key={visa}
+                          value={visa}
                           className="text-white hover:bg-purple-500/20"
                         >
                           {visa}
@@ -263,7 +303,10 @@ const Login = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="country_of_origin" className="text-purple-100">
+                  <Label
+                    htmlFor="country_of_origin"
+                    className="text-purple-100"
+                  >
                     Country of Origin
                   </Label>
                   <Input
@@ -291,14 +334,18 @@ const Login = () => {
               </>
             )}
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full bg-gradient-to-r from-purple-900 to-black hover:from-black hover:to-purple-900 text-white transition-all duration-300 transform hover:scale-105 hover:shadow-purple-500/20 font-caslon"
               disabled={loading}
             >
-              {loading 
-                ? (isSignUp ? "Creating account..." : "Signing in...") 
-                : (isSignUp ? "Create Account" : "Sign In")}
+              {loading
+                ? isSignUp
+                  ? 'Creating account...'
+                  : 'Signing in...'
+                : isSignUp
+                ? 'Create Account'
+                : 'Sign In'}
             </Button>
           </form>
         </div>
