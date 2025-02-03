@@ -24,16 +24,16 @@ export default {
       },
       colors: {
         classic: {
-          primary: '#D0B88F',
+          primary: '#9A9A89',
           secondary: '#DDDDCC',
           background: '#FFFFFF',
         },
         chat: {
           background: '#221F26',
           foreground: '#FFFFFF',
-          primary: '#D0B88F',
+          primary: '#9A9A89',
           secondary: '#DDDDCC',
-          accent: '#D0B88F',
+          accent: '#9A9A89',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

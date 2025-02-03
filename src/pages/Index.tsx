@@ -164,7 +164,7 @@ const Index = () => {
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* Main Content */}
       <main className="flex-1">
         <div className="relative overflow-hidden pt-32 pb-20">
           <div className="container mx-auto px-4">
@@ -313,6 +313,7 @@ const Index = () => {
         </section>
       </main>
 
+      {/* Footer */}
       <footer className="border-t border-classic-secondary/30 bg-classic-primary/50 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
