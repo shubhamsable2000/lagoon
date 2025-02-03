@@ -23,17 +23,12 @@ export default {
         caslon: ['"Libre Caslon Display"', 'serif'],
       },
       colors: {
-        classic: {
-          primary: '#7D7D71',
-          secondary: '#DDDDCC',
-          background: '#FFFFFF',
-        },
         chat: {
           background: '#221F26',
           foreground: '#FFFFFF',
-          primary: '#7D7D71',
-          secondary: '#DDDDCC',
-          accent: '#D0B88F',
+          primary: '#9b87f5',
+          secondary: '#7E69AB',
+          accent: '#6E59A5',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -41,23 +36,23 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#D0B88F',
+          DEFAULT: '#9b87f5',
           foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: '#DDDDCC',
-          foreground: '#000000',
+          DEFAULT: '#7E69AB',
+          foreground: '#FFFFFF',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: '#DDDDCC',
-          foreground: '#000000',
+          DEFAULT: '#7E69AB',
+          foreground: '#FFFFFF',
         },
         accent: {
-          DEFAULT: '#D0B88F',
+          DEFAULT: '#6E59A5',
           foreground: '#FFFFFF',
         },
         popover: {
@@ -88,13 +83,11 @@ export default {
         },
         glow: {
           '0%, 100%': {
-            'text-shadow':
-              '0 0 20px rgba(155, 135, 245, 0.5), 0 0 40px rgba(155, 135, 245, 0.3)',
+            'text-shadow': '0 0 20px rgba(155, 135, 245, 0.5), 0 0 40px rgba(155, 135, 245, 0.3)',
             transform: 'scale(1)',
           },
           '50%': {
-            'text-shadow':
-              '0 0 30px rgba(155, 135, 245, 0.8), 0 0 60px rgba(155, 135, 245, 0.5)',
+            'text-shadow': '0 0 30px rgba(155, 135, 245, 0.8), 0 0 60px rgba(155, 135, 245, 0.5)',
             transform: 'scale(1.01)',
           },
         },
@@ -124,8 +117,7 @@ export default {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-pattern':
-          'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
+        'hero-pattern': 'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
       },
     },
   },

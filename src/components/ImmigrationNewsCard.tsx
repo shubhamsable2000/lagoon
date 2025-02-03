@@ -36,7 +36,7 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
       rel="noopener noreferrer"
       className="block transition-all duration-300 hover:scale-[1.02]"
     >
-      <Card className="bg-chat-secondary/30 backdrop-blur-sm border-gray-800/30 overflow-hidden hover:border-chat-primary/50 transition-colors">
+      <Card className="glass-morphism overflow-hidden hover:border-chat-primary/50 transition-colors">
         <div className="flex items-center gap-3 p-3">
           <div className="w-16 h-16 relative flex-shrink-0 overflow-hidden rounded-lg">
             <img 
@@ -51,7 +51,7 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <h3 className="text-chat-foreground text-sm font-medium line-clamp-2">
+              <h3 className="text-white text-sm font-medium line-clamp-2">
                 {news.title}
               </h3>
               <ExternalLink className="w-3.5 h-3.5 text-chat-primary/70 flex-shrink-0 mt-1" />

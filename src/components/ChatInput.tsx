@@ -44,7 +44,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className="fixed bottom-0 right-0 w-full md:w-[calc(100%-288px)] bg-chat-background/80 backdrop-blur-lg border-t border-gray-800"
+      className="fixed bottom-0 right-0 w-full md:w-[calc(100%-288px)] bg-chat-background/80 backdrop-blur-lg border-t border-white/10"
     >
       <div className="max-w-[100%] mx-auto px-4 py-4">
         <div className="relative flex items-center">
@@ -58,14 +58,14 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
             placeholder="Ask me anything..."
             disabled={disabled}
             rows={1}
-            className="w-full bg-chat-secondary text-chat-foreground rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden"
+            className="w-full glass-morphism text-white rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden placeholder:text-white/60"
             style={{ lineHeight: '1.5' }}
           />
           <Button
             type="submit"
             size="icon"
             disabled={!message.trim() || disabled}
-            className="absolute right-2 p-1 h-8 w-8"
+            className="absolute right-2 p-1 h-8 w-8 bg-chat-primary hover:bg-chat-primary/90"
           >
             <Send className="h-4 w-4" />
           </Button>
