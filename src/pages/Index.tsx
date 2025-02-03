@@ -31,21 +31,21 @@ const Index = () => {
   const features = [
     {
       icon: <Heart className="w-6 h-6 text-chat-primary" />,
-      title: 'Your Friendly Guide',
+      title: "Your Friendly Guide",
       description:
-        'Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable',
+        "Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable",
     },
     {
       icon: <Shield className="w-6 h-6 text-chat-primary" />,
-      title: 'Safe & Secure',
+      title: "Safe & Secure",
       description:
-        'Your information is protected with the highest level of security, because your trust means everything to us',
+        "Your information is protected with the highest level of security, because your trust means everything to us",
     },
     {
       icon: <Sparkles className="w-6 h-6 text-chat-primary" />,
-      title: 'Clear & Simple',
+      title: "Clear & Simple",
       description:
-        'Get friendly, easy-to-understand answers to your immigration questions, no legal jargon required',
+        "Get friendly, easy-to-understand answers to your immigration questions, no legal jargon required",
     },
   ];
 
@@ -63,34 +63,34 @@ const Index = () => {
   const benefits = [
     {
       icon: <Clock className="w-12 h-12 text-chat-primary" />,
-      title: 'Here When You Need Me',
+      title: "Here When You Need Me",
       description:
-        'Day or night, Donna is ready to help you navigate your immigration journey with care and attention',
+        "Day or night, Donna is ready to help you navigate your immigration journey with care and attention",
     },
     {
       icon: <Lock className="w-12 h-12 text-chat-primary" />,
-      title: 'Your Privacy Matters',
+      title: "Your Privacy Matters",
       description:
-        'Rest easy knowing your personal information is protected with the highest security standards',
+        "Rest easy knowing your personal information is protected with the highest security standards",
     },
     {
       icon: <MessageSquare className="w-12 h-12 text-chat-primary" />,
-      title: 'Simple Conversations',
+      title: "Simple Conversations",
       description:
-        'Complex immigration topics explained in a friendly, easy-to-understand way - just like chatting with a friend',
+        "Complex immigration topics explained in a friendly, easy-to-understand way - just like chatting with a friend",
     },
   ];
 
   const faqs = [
     {
-      question: 'How can Donna help me with my immigration journey?',
+      question: "How can Donna help me with my immigration journey?",
       answer:
-        'Think of me as your friendly immigration guide! I analyze your specific situation and provide personalized guidance using the latest immigration laws. I can help you understand visa requirements, application processes, and keep you updated on important changes that affect your status.',
+        "Think of me as your friendly immigration guide! I analyze your specific situation and provide personalized guidance using the latest immigration laws. I can help you understand visa requirements, application processes, and keep you updated on important changes that affect your status.",
     },
     {
-      question: 'Is my information safe with Donna?',
+      question: "Is my information safe with Donna?",
       answer:
-        'Absolutely! Your privacy and security are my top priorities. I use bank-level encryption to protect your personal information, and I never share your data with anyone without your explicit permission.',
+        "Absolutely! Your privacy and security are my top priorities. I use bank-level encryption to protect your personal information, and I never share your data with anyone without your explicit permission.",
     },
     {
       question: "How accurate is Donna's guidance?",
@@ -107,7 +107,7 @@ const Index = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <img
-                src="/Lagon.png"
+                src="/Donna.png"
                 alt="Donna Logo"
                 className="h-10 w-auto"
               />
