@@ -31,14 +31,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    const token = searchParams.get("confirmation_token");
-    if (token) {
-      handleEmailConfirmation(token);
-    }
-
-    // Check current session on mount
     checkSession();
-  }, [searchParams]);
+  }, []);
 
   const checkSession = async () => {
     try {
@@ -51,35 +45,6 @@ const Login = () => {
       }
     } catch (error) {
       console.error("Session check error:", error);
-    }
-  };
-
-  const handleEmailConfirmation = async (token: string) => {
-    try {
-      console.log("Handling email confirmation with token:", token);
-      const { error } = await supabase.auth.verifyOtp({
-        token_hash: token,
-        type: 'signup'
-      });
-
-      if (error) {
-        console.error("Email confirmation error:", error);
-        throw error;
-      }
-
-      toast({
-        title: "Email confirmed!",
-        description: "Your email has been confirmed. You can now log in.",
-      });
-
-      navigate("/chat");
-    } catch (error: any) {
-      console.error("Email confirmation error:", error);
-      toast({
-        title: "Confirmation Error",
-        description: error.message,
-        variant: "destructive",
-      });
     }
   };
 
@@ -104,7 +69,6 @@ const Login = () => {
               country_of_origin: countryOfOrigin,
               occupation: organization,
             },
-            emailRedirectTo: `${window.location.origin}/login`,
           },
         });
 
@@ -112,7 +76,6 @@ const Login = () => {
 
         if (signUpError) {
           console.error("Signup error:", signUpError);
-          // Handle the specific case of existing user
           if (signUpError.message === "User already registered") {
             toast({
               title: "Account Already Exists",
@@ -120,17 +83,29 @@ const Login = () => {
               variant: "destructive",
               duration: 6000,
             });
-            setIsSignUp(false); // Switch to login mode
+            setIsSignUp(false);
             return;
           }
           throw signUpError;
         }
 
-        toast({
-          title: "Check your email",
-          description: "We've sent you a confirmation link to complete your registration. Please check your spam folder if you don't see it.",
-          duration: 6000,
+        // If signup successful, automatically sign in
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
         });
+
+        if (signInError) {
+          throw signInError;
+        }
+
+        toast({
+          title: "Account Created!",
+          description: "Welcome to Ask Donna! Redirecting you to chat...",
+          duration: 3000,
+        });
+
+        navigate("/chat");
 
       } else {
         console.log("Attempting login with email:", email);
@@ -166,7 +141,7 @@ const Login = () => {
     }
   };
 
-  // ... keep existing code (render JSX)
+  // ... keep existing code (render JSX for the form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
