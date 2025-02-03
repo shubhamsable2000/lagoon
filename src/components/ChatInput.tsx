@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { SendHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import TextareaAutosize from "react-textarea-autosize";
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -10,12 +9,16 @@ interface ChatInputProps {
 
 export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   const [message, setMessage] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
       onSendMessage(message.trim());
       setMessage("");
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
     }
   };
 
@@ -26,6 +29,18 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     }
   };
 
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  };
+
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [message]);
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -33,13 +48,15 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
     >
       <div className="mx-auto max-w-5xl px-4">
         <div className="relative flex items-end rounded-lg bg-black/40 backdrop-blur-xl border border-white/10 p-2">
-          <TextareaAutosize
+          <textarea
+            ref={textareaRef}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask me anything about immigration..."
             className="max-h-48 min-h-[2.5rem] w-full resize-none bg-transparent px-4 py-[0.4rem] text-base text-chat-foreground placeholder-white/60 focus:outline-none disabled:opacity-50"
             disabled={disabled}
+            rows={1}
           />
           <Button
             type="submit"
