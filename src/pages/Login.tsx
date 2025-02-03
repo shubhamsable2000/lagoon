@@ -107,24 +107,28 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1A1F2C] to-[#141821] text-white">
+    <div className="min-h-screen bg-gradient-to-br from-[#221F26] to-[#141821] text-white">
       <AppHeader showLogout={false} />
       <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-transparent bg-gradient-to-r from-white to-[#E5DEFF] bg-clip-text font-caslon animate-slide-up">
+            <h1 className="text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white to-[#9b87f5] font-caslon animate-slide-up">
               {isSignUp ? "Create Account" : "Welcome Back"}
             </h1>
-            <p className="mt-2 text-sm text-[#D6BCFA]">
-              {isSignUp ? "Sign up to start your legal journey" : "Sign in to continue your legal journey"}
+            <p className="mt-2 text-sm text-[#9b87f5]/80">
+              {isSignUp 
+                ? "Sign up to start your immigration journey" 
+                : "Sign in to continue your immigration journey"}
             </p>
           </div>
 
           <div className="flex justify-center items-center space-x-2 my-6">
-            <span className={`text-sm ${!isSignUp ? 'text-white' : 'text-[#D6BCFA]'}`}>Sign In</span>
+            <span className={`text-sm ${!isSignUp ? 'text-white' : 'text-[#9b87f5]/80'}`}>
+              Sign In
+            </span>
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="p-2 hover:bg-[#7E69AB]/10 rounded-lg transition-all duration-300"
+              className="p-2 hover:bg-[#9b87f5]/10 rounded-lg transition-all duration-300"
               aria-label="Toggle sign up mode"
             >
               {isSignUp ? (
@@ -133,10 +137,15 @@ const Login = () => {
                 <ToggleLeft className="w-8 h-8 text-[#9b87f5]" />
               )}
             </button>
-            <span className={`text-sm ${isSignUp ? 'text-white' : 'text-[#D6BCFA]'}`}>Sign Up</span>
+            <span className={`text-sm ${isSignUp ? 'text-white' : 'text-[#9b87f5]/80'}`}>
+              Sign Up
+            </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6 backdrop-blur-xl bg-[#1A1F2C]/30 p-8 rounded-xl border border-[#7E69AB]/20 shadow-[0_8px_32px_0_rgba(126,105,171,0.1)]">
+          <form 
+            onSubmit={handleSubmit} 
+            className="space-y-6 backdrop-blur-xl bg-[#221F26]/30 p-8 rounded-xl border border-[#9b87f5]/20 shadow-[0_8px_32px_0_rgba(155,135,245,0.1)]"
+          >
             {isSignUp && (
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-[#E5DEFF]">Name</Label>
@@ -145,7 +154,7 @@ const Login = () => {
                   required={isSignUp}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white placeholder:text-[#D6BCFA]/50 focus:border-[#9b87f5] transition-all duration-300"
+                  className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white placeholder:text-[#9b87f5]/50 focus:border-[#9b87f5] transition-all duration-300"
                   placeholder="Enter your name"
                 />
               </div>
@@ -159,7 +168,7 @@ const Login = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white placeholder:text-[#D6BCFA]/50 focus:border-[#9b87f5] transition-all duration-300"
+                className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white placeholder:text-[#9b87f5]/50 focus:border-[#9b87f5] transition-all duration-300"
                 placeholder="Enter your email"
               />
             </div>
@@ -175,13 +184,13 @@ const Login = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white pr-10 placeholder:text-[#D6BCFA]/50 focus:border-[#9b87f5] transition-all duration-300"
+                  className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white pr-10 placeholder:text-[#9b87f5]/50 focus:border-[#9b87f5] transition-all duration-300"
                   placeholder={isSignUp ? "Create a secure password" : "Enter your password"}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#D6BCFA] hover:text-[#9b87f5] transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9b87f5] hover:text-white transition-colors"
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
@@ -191,18 +200,24 @@ const Login = () => {
             {isSignUp && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="visa_status" className="text-[#E5DEFF]">Current Visa Status</Label>
+                  <Label htmlFor="visa_status" className="text-[#E5DEFF]">
+                    Current Visa Status
+                  </Label>
                   <Select
                     value={visaStatus}
                     onValueChange={setVisaStatus}
                     required
                   >
-                    <SelectTrigger className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white">
+                    <SelectTrigger className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white">
                       <SelectValue placeholder="Select your visa status" />
                     </SelectTrigger>
-                    <SelectContent className="bg-[#1A1F2C] border-[#7E69AB]/30">
+                    <SelectContent className="bg-[#221F26] border-[#9b87f5]/30">
                       {visaOptions.map((visa) => (
-                        <SelectItem key={visa} value={visa} className="text-white hover:bg-[#7E69AB]/20">
+                        <SelectItem 
+                          key={visa} 
+                          value={visa} 
+                          className="text-white hover:bg-[#9b87f5]/20"
+                        >
                           {visa}
                         </SelectItem>
                       ))}
@@ -211,24 +226,28 @@ const Login = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="country_of_origin" className="text-[#E5DEFF]">Country of Origin</Label>
+                  <Label htmlFor="country_of_origin" className="text-[#E5DEFF]">
+                    Country of Origin
+                  </Label>
                   <Input
                     id="country_of_origin"
                     required={isSignUp}
                     value={countryOfOrigin}
                     onChange={(e) => setCountryOfOrigin(e.target.value)}
-                    className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white placeholder:text-[#D6BCFA]/50 focus:border-[#9b87f5] transition-all duration-300"
+                    className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white placeholder:text-[#9b87f5]/50 focus:border-[#9b87f5] transition-all duration-300"
                     placeholder="Enter your country of origin"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="organization" className="text-[#E5DEFF]">University/Company Name (Optional)</Label>
+                  <Label htmlFor="organization" className="text-[#E5DEFF]">
+                    University/Company Name (Optional)
+                  </Label>
                   <Input
                     id="organization"
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
-                    className="bg-[#1A1F2C]/50 border-[#7E69AB]/30 text-white placeholder:text-[#D6BCFA]/50 focus:border-[#9b87f5] transition-all duration-300"
+                    className="bg-[#221F26]/50 border-[#9b87f5]/30 text-white placeholder:text-[#9b87f5]/50 focus:border-[#9b87f5] transition-all duration-300"
                     placeholder="Enter your university or company name"
                   />
                 </div>
@@ -240,7 +259,9 @@ const Login = () => {
               className="w-full bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] hover:from-[#7E69AB] hover:to-[#9b87f5] text-white transition-all duration-300 transform hover:scale-105 hover:shadow-[0_0_20px_rgba(155,135,245,0.3)]"
               disabled={loading}
             >
-              {loading ? (isSignUp ? "Creating account..." : "Signing in...") : (isSignUp ? "Create Account" : "Sign In")}
+              {loading 
+                ? (isSignUp ? "Creating account..." : "Signing in...") 
+                : (isSignUp ? "Create Account" : "Sign In")}
             </Button>
           </form>
         </div>
