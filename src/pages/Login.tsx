@@ -112,7 +112,7 @@ const Login = () => {
       <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
         <div className="w-full max-w-md space-y-8">
           <div className="text-center">
-            <h1 className="text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-200 to-white font-caslon animate-slide-up">
+            <h1 className="text-4xl font-bold tracking-tight text-white font-caslon animate-slide-up">
               {isSignUp ? "Create Account" : "Welcome Back"}
             </h1>
             <p className="mt-2 text-lg text-purple-200/80">
