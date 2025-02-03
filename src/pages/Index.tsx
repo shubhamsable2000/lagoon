@@ -101,17 +101,17 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-classic-primary text-white">
       {/* Header */}
-      <header className="border-b border-classic-dark/10 backdrop-blur-sm bg-classic-primary/90 fixed w-full z-50 top-0">
+      <header className="border-b border-white/10 backdrop-blur-sm bg-classic-primary/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="text-3xl font-normal text-classic-dark font-caslon hover:text-white transition-colors">
+              <div className="text-3xl font-normal text-white font-caslon">
                 Donna
               </div>
             </div>
 
             <button
-              className="md:hidden text-classic-dark hover:text-white transition-colors"
+              className="md:hidden text-white hover:text-classic-secondary transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <Menu className="h-6 w-6" />
@@ -120,19 +120,19 @@ const Index = () => {
             <nav className="hidden md:flex space-x-8">
               <a
                 href="#features"
-                className="text-classic-dark hover:text-white transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 Features
               </a>
               <a
                 href="#benefits"
-                className="text-classic-dark hover:text-white transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 Benefits
               </a>
               <a
                 href="#faqs"
-                className="text-classic-dark hover:text-white transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 FAQs
               </a>
@@ -143,19 +143,19 @@ const Index = () => {
             <nav className="md:hidden py-4 space-y-4">
               <a
                 href="#features"
-                className="block text-classic-dark hover:text-white transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 Features
               </a>
               <a
                 href="#benefits"
-                className="block text-classic-dark hover:text-white transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 Benefits
               </a>
               <a
                 href="#faqs"
-                className="block text-classic-dark hover:text-white transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 FAQs
               </a>
@@ -177,20 +177,20 @@ const Index = () => {
             >
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up">
-                  <span className="text-classic-dark inline-block transform transition-transform hover:scale-105 duration-300">
+                  <span className="text-white inline-block transform transition-transform hover:scale-105 duration-300">
                     Hi, I'm Donna! Your immigration guide
                   </span>
                 </h1>
               </div>
 
-              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-classic-dark px-4 leading-relaxed font-caslon">
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-classic-secondary px-4 leading-relaxed font-caslon">
                 Let me help simplify your immigration journey with personalized guidance, 
                 clear explanations, and support - available 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-classic-dark hover:bg-white text-white hover:text-classic-dark px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
+                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
                 >
                   Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -201,7 +201,7 @@ const Index = () => {
         </div>
 
         {/* Trusted By Section */}
-        <div className="py-12 bg-classic-dark/10 backdrop-blur-sm border-y border-classic-dark/10">
+        <div className="py-12 bg-classic-secondary/20 backdrop-blur-sm border-y border-white/10">
           <div className="text-center mb-8">
             <h3 className="text-lg text-white/60 uppercase tracking-wider">
               Helping People From All Walks of Life
@@ -229,10 +229,10 @@ const Index = () => {
         <section id="features" className="py-20 relative">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-classic-dark">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 How I Can Help You
               </h2>
-              <p className="text-classic-dark/80 max-w-2xl mx-auto">
+              <p className="text-classic-secondary max-w-2xl mx-auto">
                 Let's make your immigration journey smoother, together
               </p>
             </div>
@@ -240,15 +240,15 @@ const Index = () => {
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-classic-dark/30 hover:border-classic-dark group"
+                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-classic-secondary/30 hover:border-classic-secondary group"
                 >
-                  <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300 text-classic-dark">
+                  <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
-                  <h3 className="text-xl font-semibold mb-3 text-classic-dark">
+                  <h3 className="text-xl font-semibold mb-3 text-white">
                     {feature.title}
                   </h3>
-                  <p className="text-classic-dark/80">{feature.description}</p>
+                  <p className="text-classic-secondary">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -270,7 +270,7 @@ const Index = () => {
               {benefits.map((benefit, index) => (
                 <div key={index} className="relative group overflow-hidden">
                   <div className="absolute inset-0 bg-classic-secondary/10 transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
-                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-dark/30 group-hover:border-classic-dark transition-all duration-300">
+                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-secondary/30 group-hover:border-classic-secondary transition-all duration-300">
                     <div className="mb-6 transform group-hover:scale-110 transition-transform duration-300">
                       {benefit.icon}
                     </div>
@@ -300,7 +300,7 @@ const Index = () => {
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-dark/30 hover:border-classic-dark transition-all duration-300"
+                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-secondary/30 hover:border-classic-secondary transition-all duration-300"
                 >
                   <h3 className="text-lg font-semibold mb-2 text-white">
                     {faq.question}
@@ -314,7 +314,7 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-classic-dark/30 bg-classic-primary/50 backdrop-blur-sm">
+      <footer className="border-t border-classic-secondary/30 bg-classic-primary/50 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
@@ -373,7 +373,7 @@ const Index = () => {
               </ul>
             </div>
           </div>
-          <Separator className="my-8 bg-classic-dark/30" />
+          <Separator className="my-8 bg-classic-secondary/30" />
           <div className="text-center text-classic-secondary text-sm">
             © {new Date().getFullYear()} Donna. All rights reserved.
           </div>
