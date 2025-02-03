@@ -1,4 +1,4 @@
-import { X, ArrowLeft, ArrowRight, RefreshCw, ExternalLink } from "lucide-react";
+import { X, ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 import { Button } from "./ui/button";
 import { useState } from "react";
 
@@ -10,19 +10,19 @@ interface BrowserPreviewProps {
 export const BrowserPreview = ({ url, onClose }: BrowserPreviewProps) => {
   const [isLoading, setIsLoading] = useState(false);
 
+  // Use a proxy service to bypass X-Frame-Options
+  const getProxiedUrl = (originalUrl: string) => {
+    // Using allorigins.win as a CORS proxy
+    return `https://api.allorigins.win/raw?url=${encodeURIComponent(originalUrl)}`;
+  };
+
   const handleRefresh = () => {
     setIsLoading(true);
-    window.open(url, 'preview-window', `
-      width=${window.innerWidth / 2},
-      height=${window.innerHeight},
-      left=${window.innerWidth / 2},
-      top=0,
-      toolbar=yes,
-      location=yes,
-      status=yes,
-      menubar=yes,
-      scrollbars=yes
-    `);
+    // Reload the iframe
+    const iframe = document.getElementById('preview-iframe') as HTMLIFrameElement;
+    if (iframe) {
+      iframe.src = getProxiedUrl(url);
+    }
     setIsLoading(false);
   };
 
@@ -60,22 +60,14 @@ export const BrowserPreview = ({ url, onClose }: BrowserPreviewProps) => {
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex-1 w-full bg-gray-100 flex items-center justify-center">
-          <div className="text-center p-8">
-            <h3 className="text-xl font-semibold mb-4 text-gray-800">
-              Website Preview
-            </h3>
-            <p className="text-gray-600 mb-6">
-              Click the button below to open this website in a side window while keeping your chat visible.
-            </p>
-            <Button
-              onClick={handleRefresh}
-              className="bg-chat-primary hover:bg-chat-primary/90 text-white"
-            >
-              <ExternalLink className="h-4 w-4 mr-2" />
-              Open Preview Window
-            </Button>
-          </div>
+        <div className="flex-1 w-full bg-white">
+          <iframe
+            id="preview-iframe"
+            src={getProxiedUrl(url)}
+            className="w-full h-full border-none"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            title="Website Preview"
+          />
         </div>
       </div>
     </div>
