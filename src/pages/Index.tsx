@@ -175,7 +175,7 @@ const Index = () => {
                   onClick={handleGetStarted}
                   className="group bg-gradient-to-r from-purple-900 to-black hover:from-black hover:to-purple-900 text-white px-8 py-6 text-lg rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/20"
                 >
-                  Chat with Donna
+                  Ask Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
