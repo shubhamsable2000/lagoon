@@ -29,19 +29,19 @@ const Index = () => {
 
   const features = [
     {
-      icon: <Heart className="w-6 h-6 text-chat-primary" />,
+      icon: <Heart className="w-6 h-6 text-classic-primary" />,
       title: "Your Friendly Guide",
       description:
         "Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable",
     },
     {
-      icon: <Shield className="w-6 h-6 text-chat-primary" />,
+      icon: <Shield className="w-6 h-6 text-classic-primary" />,
       title: "Safe & Secure",
       description:
         "Your information is protected with the highest level of security, because your trust means everything to us",
     },
     {
-      icon: <Sparkles className="w-6 h-6 text-chat-primary" />,
+      icon: <Sparkles className="w-6 h-6 text-classic-primary" />,
       title: "Clear & Simple",
       description:
         "Get friendly, easy-to-understand answers to your immigration questions, no legal jargon required",
@@ -61,19 +61,19 @@ const Index = () => {
 
   const benefits = [
     {
-      icon: <Clock className="w-12 h-12 text-chat-primary" />,
+      icon: <Clock className="w-12 h-12 text-classic-primary" />,
       title: "Here When You Need Me",
       description:
         "Day or night, Donna is ready to help you navigate your immigration journey with care and attention",
     },
     {
-      icon: <Lock className="w-12 h-12 text-chat-primary" />,
+      icon: <Lock className="w-12 h-12 text-classic-primary" />,
       title: "Your Privacy Matters",
       description:
         "Rest easy knowing your personal information is protected with the highest security standards",
     },
     {
-      icon: <MessageSquare className="w-12 h-12 text-chat-primary" />,
+      icon: <MessageSquare className="w-12 h-12 text-classic-primary" />,
       title: "Simple Conversations",
       description:
         "Complex immigration topics explained in a friendly, easy-to-understand way - just like chatting with a friend",
@@ -99,9 +99,9 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-chat-background text-white">
+    <div className="min-h-screen bg-classic-primary text-white">
       {/* Header */}
-      <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
+      <header className="border-b border-white/10 backdrop-blur-sm bg-classic-primary/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -111,7 +111,7 @@ const Index = () => {
             </div>
 
             <button
-              className="md:hidden text-white hover:text-chat-primary transition-colors"
+              className="md:hidden text-white hover:text-classic-secondary transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <Menu className="h-6 w-6" />
@@ -177,20 +177,20 @@ const Index = () => {
             >
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
-                  <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
+                  <span className="text-white inline-block transform transition-transform hover:scale-105 duration-300">
                     Hi, I'm Donna! Your friendly immigration guide
                   </span>
                 </h1>
               </div>
 
-              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-classic-secondary px-4 leading-relaxed">
                 Let me help simplify your immigration journey with personalized guidance, 
                 clear explanations, and friendly support - available 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
+                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
                   Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -201,7 +201,7 @@ const Index = () => {
         </div>
 
         {/* Trusted By Section */}
-        <div className="py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
+        <div className="py-12 bg-classic-secondary/20 backdrop-blur-sm border-y border-white/10">
           <div className="text-center mb-8">
             <h3 className="text-lg text-white/60 uppercase tracking-wider">
               Helping People From All Walks of Life
@@ -232,7 +232,7 @@ const Index = () => {
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 How I Can Help You
               </h2>
-              <p className="text-white/60 max-w-2xl mx-auto">
+              <p className="text-classic-secondary max-w-2xl mx-auto">
                 Let's make your immigration journey smoother, together
               </p>
             </div>
@@ -240,7 +240,7 @@ const Index = () => {
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-chat-primary group"
+                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-classic-secondary/30 hover:border-classic-secondary group"
                 >
                   <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
@@ -248,7 +248,7 @@ const Index = () => {
                   <h3 className="text-xl font-semibold mb-3 text-white">
                     {feature.title}
                   </h3>
-                  <p className="text-white/60">{feature.description}</p>
+                  <p className="text-classic-secondary">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -256,28 +256,28 @@ const Index = () => {
         </section>
 
         {/* Benefits Section */}
-        <section id="benefits" className="py-20 bg-gray-900/50">
+        <section id="benefits" className="py-20 bg-classic-secondary/10">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 Why Choose Donna
               </h2>
-              <p className="text-white/60 max-w-2xl mx-auto">
+              <p className="text-classic-secondary max-w-2xl mx-auto">
                 Your friendly guide to immigration success
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
               {benefits.map((benefit, index) => (
                 <div key={index} className="relative group overflow-hidden">
-                  <div className="absolute inset-0 bg-chat-primary/10 transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
-                  <div className="relative bg-gray-800/30 p-8 rounded-lg backdrop-blur-sm border border-gray-700 group-hover:border-chat-primary transition-all duration-300">
+                  <div className="absolute inset-0 bg-classic-secondary/10 transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
+                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-secondary/30 group-hover:border-classic-secondary transition-all duration-300">
                     <div className="mb-6 transform group-hover:scale-110 transition-transform duration-300">
                       {benefit.icon}
                     </div>
-                    <h3 className="text-xl font-semibold mb-4 text-chat-primary">
+                    <h3 className="text-xl font-semibold mb-4 text-white">
                       {benefit.title}
                     </h3>
-                    <p className="text-white/60">{benefit.description}</p>
+                    <p className="text-classic-secondary">{benefit.description}</p>
                   </div>
                 </div>
               ))}
@@ -292,7 +292,7 @@ const Index = () => {
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
                 Common Questions
               </h2>
-              <p className="text-white/60 max-w-2xl mx-auto">
+              <p className="text-classic-secondary max-w-2xl mx-auto">
                 Here are some questions I often help with
               </p>
             </div>
@@ -300,12 +300,12 @@ const Index = () => {
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-white/10 hover:border-chat-primary transition-all duration-300"
+                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-secondary/30 hover:border-classic-secondary transition-all duration-300"
                 >
                   <h3 className="text-lg font-semibold mb-2 text-white">
                     {faq.question}
                   </h3>
-                  <p className="text-white/60">{faq.answer}</p>
+                  <p className="text-classic-secondary">{faq.answer}</p>
                 </div>
               ))}
             </div>
@@ -313,14 +313,14 @@ const Index = () => {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-chat-background/50 backdrop-blur-sm">
+      <footer className="border-t border-classic-secondary/30 bg-classic-primary/50 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">
                 About Donna
               </h3>
-              <p className="text-white/60">
+              <p className="text-classic-secondary">
                 Your friendly AI immigration assistant, here to make your journey smoother
                 and more manageable.
               </p>
@@ -329,7 +329,7 @@ const Index = () => {
               <h3 className="text-lg font-semibold mb-4 text-white">
                 Quick Links
               </h3>
-              <ul className="space-y-2 text-white/60">
+              <ul className="space-y-2 text-classic-secondary">
                 <li>
                   <a
                     href="#features"
@@ -358,11 +358,11 @@ const Index = () => {
             </div>
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">Contact</h3>
-              <p className="text-white/60">support@ask-donna.com</p>
+              <p className="text-classic-secondary">support@ask-donna.com</p>
             </div>
             <div>
               <h3 className="text-lg font-semibold mb-4 text-white">Legal</h3>
-              <ul className="space-y-2 text-white/60">
+              <ul className="space-y-2 text-classic-secondary">
                 <li className="hover:text-white transition-colors cursor-pointer">
                   Privacy Policy
                 </li>
@@ -372,8 +372,8 @@ const Index = () => {
               </ul>
             </div>
           </div>
-          <Separator className="my-8 bg-white/10" />
-          <div className="text-center text-white/40 text-sm">
+          <Separator className="my-8 bg-classic-secondary/30" />
+          <div className="text-center text-classic-secondary text-sm">
             © {new Date().getFullYear()} Donna. All rights reserved.
           </div>
         </div>
