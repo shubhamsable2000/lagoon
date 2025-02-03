@@ -118,7 +118,7 @@ export const ChatMessage = ({
           className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
             isUser
               ? "bg-chat-primary text-white"
-              : "bg-chat-secondary text-chat-foreground"
+              : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
           }`}
         >
           <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
