@@ -2,6 +2,8 @@ import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lu
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { BrowserPreview } from "./BrowserPreview";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface ChatMessageProps {
   message: string;
@@ -23,7 +25,9 @@ export const ChatMessage = ({
   onRewrite
 }: ChatMessageProps) => {
   const [liked, setLiked] = useState<boolean | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const { toast } = useToast();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
@@ -39,6 +43,12 @@ export const ChatMessage = ({
           <a
             key={index}
             href={url}
+            onClick={(e) => {
+              if (isDesktop) {
+                e.preventDefault();
+                setPreviewUrl(url);
+              }
+            }}
             target="_blank"
             rel="noopener noreferrer"
             className="text-chat-primary hover:text-chat-primary/80 underline"
@@ -101,106 +111,111 @@ export const ChatMessage = ({
   };
 
   return (
-    <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
-      <div
-        className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
-          isUser ? "bg-chat-primary" : "bg-chat-secondary"
-        }`}
-      >
-        {isUser ? (
-          <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-        ) : (
-          <span className="text-white font-bold text-sm sm:text-base">D</span>
-        )}
-      </div>
-      <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
+    <>
+      <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
         <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
-            isUser
-              ? "bg-chat-primary text-white"
-              : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
+          className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
+            isUser ? "bg-chat-primary" : "bg-chat-secondary"
           }`}
         >
-          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
-            {renderMessageWithLinks(message)}
-          </div>
-          {!isUser && (
-            <>
-              {!isWelcomeMessage && onGetDetailedAnswer && (
-                <div className="mt-4 border-t border-gray-700 pt-3">
-                  <Button 
-                    variant="link" 
-                    onClick={onGetDetailedAnswer}
-                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
-                  >
-                    Get Detailed Answer
-                  </Button>
-                </div>
-              )}
-              <div className="mt-4 border-t border-gray-700 pt-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleShare}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Share"
+          {isUser ? (
+            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          ) : (
+            <span className="text-white font-bold text-sm sm:text-base">D</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
+          <div
+            className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
+              isUser
+                ? "bg-chat-primary text-white"
+                : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
+            }`}
+          >
+            <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
+              {renderMessageWithLinks(message)}
+            </div>
+            {!isUser && (
+              <>
+                {!isWelcomeMessage && onGetDetailedAnswer && (
+                  <div className="mt-4 border-t border-gray-700 pt-3">
+                    <Button 
+                      variant="link" 
+                      onClick={onGetDetailedAnswer}
+                      className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
                     >
-                      <Share2 className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Share</span>
+                      Get Detailed Answer
                     </Button>
-                    {onRewrite && (
+                  </div>
+                )}
+                <div className="mt-4 border-t border-gray-700 pt-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={onRewrite}
+                        onClick={handleShare}
                         className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                        title="Rewrite"
+                        title="Share"
                       >
-                        <RefreshCw className="w-4 h-4" />
-                        <span className="hidden sm:inline ml-1">Rewrite</span>
+                        <Share2 className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Share</span>
                       </Button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
-                      title="Like"
-                    >
-                      <ThumbsUp className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Like</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleDislike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
-                      title="Dislike"
-                    >
-                      <ThumbsDown className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Dislike</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleCopy}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Copy"
-                    >
-                      <Copy className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Copy</span>
-                    </Button>
+                      {onRewrite && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={onRewrite}
+                          className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
+                          title="Rewrite"
+                        >
+                          <RefreshCw className="w-4 h-4" />
+                          <span className="hidden sm:inline ml-1">Rewrite</span>
+                        </Button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleLike}
+                        className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
+                        title="Like"
+                      >
+                        <ThumbsUp className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Like</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleDislike}
+                        className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
+                        title="Dislike"
+                      >
+                        <ThumbsDown className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Dislike</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleCopy}
+                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
+                        title="Copy"
+                      >
+                        <Copy className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Copy</span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+      {previewUrl && isDesktop && (
+        <BrowserPreview url={previewUrl} onClose={() => setPreviewUrl(null)} />
+      )}
+    </>
   );
 };
