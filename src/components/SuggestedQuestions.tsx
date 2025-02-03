@@ -13,7 +13,7 @@ export const SuggestedQuestions = ({ onQuestionSelect, onDismiss }: SuggestedQue
   ];
 
   return (
-    <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 mb-4 border border-chat-primary/20">
+    <div className="bg-black/40 backdrop-blur-xl rounded-lg p-4 mb-4 border border-white/10">
       <div className="flex justify-between items-center mb-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-chat-primary" />
@@ -33,7 +33,7 @@ export const SuggestedQuestions = ({ onQuestionSelect, onDismiss }: SuggestedQue
           <Button
             key={index}
             variant="outline"
-            className="w-full justify-start text-left hover:bg-chat-primary/20 hover:text-chat-foreground"
+            className="w-full justify-start text-left bg-black/20 hover:bg-chat-primary/20 hover:text-chat-foreground border-white/10"
             onClick={() => onQuestionSelect(question)}
           >
             {question}

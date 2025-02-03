@@ -54,7 +54,7 @@ export const RelatedQuestions = ({ currentQuestion, onQuestionSelect }: RelatedQ
           <Button
             key={index}
             variant="ghost"
-            className="w-full justify-between text-left hover:bg-chat-primary/10 group px-4 h-auto min-h-[2.5rem] py-2"
+            className="w-full justify-between text-left bg-black/40 backdrop-blur-xl border border-white/10 hover:bg-chat-primary/20 group px-4 h-auto min-h-[2.5rem] py-2"
             onClick={() => onQuestionSelect(question)}
           >
             <span className="text-chat-foreground text-sm leading-normal whitespace-normal text-left line-clamp-2 flex-1 pr-3">
