@@ -34,7 +34,7 @@
     @apply border-border selection:bg-white/10 selection:text-white;
   }
   body {
-    @apply bg-gradient-to-b from-[#080610] to-[#020203] text-foreground antialiased min-h-screen;
+    @apply bg-gradient-to-b from-[#050408] to-[#010102] text-foreground antialiased min-h-screen;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
   }
 }
