@@ -63,29 +63,6 @@ const Login = () => {
     }
   };
 
-  const sendConfirmationEmail = async (email: string, name: string) => {
-    try {
-      const confirmationUrl = `${window.location.origin}/login?confirmation_token=`;
-      
-      console.log('Sending confirmation email with URL:', confirmationUrl);
-      
-      const { data, error } = await supabase.functions.invoke('send-confirmation', {
-        body: {
-          email,
-          name,
-          confirmationUrl,
-        },
-      });
-
-      if (error) throw error;
-
-      console.log('Confirmation email sent:', data);
-    } catch (error: any) {
-      console.error('Error sending confirmation email:', error);
-      throw error;
-    }
-  };
-
   const visaOptions = [
     "H-1B",
     "O-1",
@@ -117,6 +94,7 @@ const Login = () => {
               country_of_origin: countryOfOrigin,
               occupation: organization,
             },
+            emailRedirectTo: `${window.location.origin}/login`
           },
         });
 
@@ -125,8 +103,6 @@ const Login = () => {
         if (!signUpData.user) {
           throw new Error("No user data returned after signup");
         }
-
-        await sendConfirmationEmail(email, name);
 
         toast({
           title: "Account created!",
@@ -160,6 +136,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  // ... keep existing code (JSX for the form and UI components)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
