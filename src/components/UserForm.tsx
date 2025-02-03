@@ -125,7 +125,11 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           <SelectTrigger id="visa_status" className="bg-chat-background text-chat-foreground">
             <SelectValue placeholder="Select your visa status" />
           </SelectTrigger>
-          <SelectContent className="max-h-[300px] overflow-y-auto bg-chat-background border border-chat-border">
+          <SelectContent 
+            className="max-h-[300px] overflow-y-auto bg-chat-background border border-chat-border"
+            position="popper"
+            sideOffset={5}
+          >
             <div className="p-2 text-sm font-semibold text-chat-muted-foreground">Employment-based Visas</div>
             {visaOptions.slice(0, 12).map((visa) => (
               <SelectItem 
