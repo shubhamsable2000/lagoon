@@ -20,6 +20,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Noto Sans JP"', 'sans-serif'],
+        caslon: ['"Libre Caslon Display"', 'serif'],
       },
       colors: {
         lagoon: {

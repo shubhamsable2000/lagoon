@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import {
   Menu,
   ArrowRight,
-  Bot,
+  Heart,
   Lock,
   MessageSquare,
   Shield,
   Clock,
   Sparkles,
-  Heart,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
@@ -105,13 +104,8 @@ const Index = () => {
       <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <img
-                src="/Donna.png"
-                alt="Donna Logo"
-                className="h-10 w-auto"
-              />
-              <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
+            <div className="flex items-center space-x-4">
+              <div className="text-3xl font-normal text-white font-caslon">
                 Donna
               </div>
             </div>
