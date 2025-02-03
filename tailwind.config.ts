@@ -27,6 +27,7 @@ export default {
           primary: '#7D7D71',
           secondary: '#DDDDCC',
           background: '#FFFFFF',
+          dark: '#2A1A1F',
         },
         chat: {
           background: '#221F26',
