@@ -93,9 +93,9 @@ const Index = () => {
         'Absolutely! Your privacy and security are my top priorities. I use bank-level encryption to protect your personal information, and I never share your data with anyone without your explicit permission.',
     },
     {
-      question: 'How accurate is Donna's guidance?',
+      question: "How accurate is Donna's guidance?",
       answer:
-        'I stay up-to-date with the latest immigration laws and regulations to provide you with accurate information. While I'm here to help guide you, I always recommend consulting with an immigration attorney for final legal decisions.',
+        "I stay up-to-date with the latest immigration laws and regulations to provide you with accurate information. While I'm here to help guide you, I always recommend consulting with an immigration attorney for final legal decisions.",
     },
   ];
 
