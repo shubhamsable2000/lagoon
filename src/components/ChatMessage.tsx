@@ -1,4 +1,4 @@
-import { MessageCircle, UserRound, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
+import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -110,7 +110,7 @@ export const ChatMessage = ({
         {isUser ? (
           <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
         ) : (
-          <UserRound className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          <span className="text-white font-bold text-sm sm:text-base">D</span>
         )}
       </div>
       <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
