@@ -111,7 +111,7 @@ const Index = () => {
             </div>
 
             <button
-              className="md:hidden text-white hover:text-classic-accent transition-colors"
+              className="md:hidden text-white hover:text-classic-secondary transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <Menu className="h-6 w-6" />
@@ -120,19 +120,19 @@ const Index = () => {
             <nav className="hidden md:flex space-x-8">
               <a
                 href="#features"
-                className="text-white/80 hover:text-classic-accent transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 Features
               </a>
               <a
                 href="#benefits"
-                className="text-white/80 hover:text-classic-accent transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 Benefits
               </a>
               <a
                 href="#faqs"
-                className="text-white/80 hover:text-classic-accent transition-colors"
+                className="text-white/80 hover:text-white transition-colors"
               >
                 FAQs
               </a>
@@ -143,19 +143,19 @@ const Index = () => {
             <nav className="md:hidden py-4 space-y-4">
               <a
                 href="#features"
-                className="block text-white/80 hover:text-classic-accent transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 Features
               </a>
               <a
                 href="#benefits"
-                className="block text-white/80 hover:text-classic-accent transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 Benefits
               </a>
               <a
                 href="#faqs"
-                className="block text-white/80 hover:text-classic-accent transition-colors"
+                className="block text-white/80 hover:text-white transition-colors"
               >
                 FAQs
               </a>
@@ -190,7 +190,7 @@ const Index = () => {
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-classic-accent hover:bg-classic-accent/90 text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
+                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
                 >
                   Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -240,7 +240,7 @@ const Index = () => {
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-classic-secondary/30 hover:border-classic-accent group"
+                  className="bg-white/5 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-classic-secondary/30 hover:border-classic-secondary group"
                 >
                   <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
@@ -270,7 +270,7 @@ const Index = () => {
               {benefits.map((benefit, index) => (
                 <div key={index} className="relative group overflow-hidden">
                   <div className="absolute inset-0 bg-classic-secondary/10 transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
-                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-secondary/30 group-hover:border-classic-accent transition-all duration-300">
+                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-secondary/30 group-hover:border-classic-secondary transition-all duration-300">
                     <div className="mb-6 transform group-hover:scale-110 transition-transform duration-300">
                       {benefit.icon}
                     </div>
@@ -300,7 +300,7 @@ const Index = () => {
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-secondary/30 hover:border-classic-accent transition-all duration-300"
+                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-secondary/30 hover:border-classic-secondary transition-all duration-300"
                 >
                   <h3 className="text-lg font-semibold mb-2 text-white">
                     {faq.question}
