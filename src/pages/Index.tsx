@@ -101,7 +101,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-[#2A1A1F] text-white">
       {/* Header */}
-      <header className="border-b border-white/10 backdrop-blur-sm bg-classic-primary/80 fixed w-full z-50 top-0">
+      <header className="border-b border-white/10 backdrop-blur-sm bg-black/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -190,7 +190,7 @@ const Index = () => {
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
+                  className="group bg-black hover:bg-black/80 text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
                 >
                   Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -300,7 +300,7 @@ const Index = () => {
               {faqs.map((faq, index) => (
                 <div
                   key={index}
-                  className="bg-white/5 p-6 rounded-lg backdrop-blur-sm border border-classic-secondary/30 hover:border-classic-secondary transition-all duration-300"
+                  className="bg-black/5 p-6 rounded-lg backdrop-blur-sm border border-white/30 hover:border-white transition-all duration-300"
                 >
                   <h3 className="text-lg font-semibold mb-2 text-white">
                     {faq.question}
@@ -314,7 +314,7 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-classic-secondary/30 bg-classic-primary/50 backdrop-blur-sm">
+      <footer className="border-t border-white/30 bg-black/50 backdrop-blur-sm">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
