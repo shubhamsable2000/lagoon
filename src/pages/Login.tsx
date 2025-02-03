@@ -84,6 +84,7 @@ const Login = () => {
     
     try {
       if (isSignUp) {
+        // For signup, we'll use Supabase's built-in email confirmation
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -94,21 +95,20 @@ const Login = () => {
               country_of_origin: countryOfOrigin,
               occupation: organization,
             },
-            emailRedirectTo: `${window.location.origin}/login`
+            emailRedirectTo: `${window.location.origin}/login`,
           },
         });
 
         if (signUpError) throw signUpError;
 
-        if (!signUpData.user) {
-          throw new Error("No user data returned after signup");
-        }
+        console.log("Signup response:", signUpData); // Debug log
 
         toast({
-          title: "Account created!",
-          description: "Please check your email to verify your account.",
-          duration: 5000,
+          title: "Check your email",
+          description: "We've sent you a confirmation link to complete your registration.",
+          duration: 6000,
         });
+
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
@@ -136,8 +136,6 @@ const Login = () => {
       setLoading(false);
     }
   };
-
-  // ... keep existing code (JSX for the form and UI components)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
