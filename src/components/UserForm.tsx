@@ -51,6 +51,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   };
 
   const visaOptions = [
+    // Employment-based visas
     "H-1B",
     "O-1",
     "O-2",
@@ -62,7 +63,17 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     "M-1",
     "M-2",
     "TN",
-    "Green Card"
+    "Green Card",
+    // Family-based visas
+    "F1 (Unmarried Sons and Daughters of U.S. Citizens)",
+    "F2A (Spouses and Children of Lawful Permanent Residents)",
+    "F2B (Unmarried Sons and Daughters 21 years and older)",
+    "F3 (Married Sons and Daughters of U.S. Citizens)",
+    "F4 (Brothers and Sisters of U.S. Citizens)",
+    "K-1 (Fiancé(e) Visa)",
+    "K-3 (Spouse of a U.S. Citizen)",
+    "V-1 (Spouse of a Lawful Permanent Resident)",
+    "V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)"
   ];
 
   return (
@@ -114,8 +125,15 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           <SelectTrigger className="bg-chat-background text-chat-foreground">
             <SelectValue placeholder="Select your visa status" />
           </SelectTrigger>
-          <SelectContent>
-            {visaOptions.map((visa) => (
+          <SelectContent className="max-h-[300px] overflow-y-auto">
+            <div className="p-2 text-sm font-semibold text-chat-muted-foreground">Employment-based Visas</div>
+            {visaOptions.slice(0, 12).map((visa) => (
+              <SelectItem key={visa} value={visa}>
+                {visa}
+              </SelectItem>
+            ))}
+            <div className="p-2 text-sm font-semibold text-chat-muted-foreground border-t">Family-based Visas</div>
+            {visaOptions.slice(12).map((visa) => (
               <SelectItem key={visa} value={visa}>
                 {visa}
               </SelectItem>
