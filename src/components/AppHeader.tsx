@@ -14,13 +14,15 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
     checkUser();
     
     // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN') {
         setIsAuthenticated(true);
       } else if (event === 'SIGNED_OUT') {
         setIsAuthenticated(false);
         navigate('/login');
       } else if (event === 'TOKEN_REFRESHED') {
+        setIsAuthenticated(true);
+      } else if (event === 'USER_UPDATED') {
         setIsAuthenticated(true);
       }
     });
@@ -33,12 +35,29 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
 
   const checkUser = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        // If no session, redirect to login
+      const { data: { session }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.error('Session error:', error);
         navigate('/login');
         return;
       }
+
+      if (!session) {
+        console.log('No active session found');
+        navigate('/login');
+        return;
+      }
+
+      // Verify the session is still valid
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      
+      if (userError || !user) {
+        console.error('User verification error:', userError);
+        navigate('/login');
+        return;
+      }
+
       setIsAuthenticated(true);
     } catch (error) {
       console.error('Error checking auth status:', error);
@@ -55,6 +74,10 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         title: 'Success',
         description: 'Logged out successfully',
       });
+      
+      // Clear any stored auth state
+      localStorage.removeItem('supabase.auth.token');
+      setIsAuthenticated(false);
       navigate('/login');
     } catch (error: any) {
       toast({
