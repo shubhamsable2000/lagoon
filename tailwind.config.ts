@@ -23,17 +23,17 @@ export default {
         caslon: ['"Libre Caslon Display"', 'serif'],
       },
       colors: {
-        lagoon: {
-          primary: '#9b87f5',
-          secondary: '#221F26',
-          accent: '#7E69AB',
+        classic: {
+          primary: '#D0B88F',
+          secondary: '#DDDDCC',
+          background: '#FFFFFF',
         },
         chat: {
           background: '#221F26',
           foreground: '#FFFFFF',
-          primary: '#9b87f5',
-          secondary: '#1A1F2C',
-          accent: '#7E69AB',
+          primary: '#D0B88F',
+          secondary: '#DDDDCC',
+          accent: '#D0B88F',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -41,24 +41,24 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: '#D0B88F',
+          foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
+          DEFAULT: '#DDDDCC',
+          foreground: '#000000',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
+          DEFAULT: '#DDDDCC',
+          foreground: '#000000',
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: '#D0B88F',
+          foreground: '#FFFFFF',
         },
         popover: {
           DEFAULT: 'hsl(var(--popover))',

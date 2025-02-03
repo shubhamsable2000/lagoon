@@ -6,54 +6,54 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 252 80% 74%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 36 34% 68%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5.9% 10%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 252 30% 54%;
-    --accent-foreground: 0 0% 98%;
+    --secondary: 60 20% 87%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 60 20% 87%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 36 34% 68%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 252 80% 74%;
+    --border: 60 20% 87%;
+    --input: 60 20% 87%;
+    --ring: 36 34% 68%;
     --radius: 0.5rem;
   }
 }
 
 @layer base {
   * {
-    @apply border-border selection:bg-chat-primary/20 selection:text-white;
+    @apply border-border selection:bg-classic-primary/20 selection:text-black;
   }
   body {
-    @apply bg-chat-background text-chat-foreground antialiased;
+    @apply bg-white text-foreground antialiased;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
   }
 }
 
 @layer utilities {
   .glass-morphism {
-    @apply backdrop-blur-xl bg-white/5 border border-white/10 shadow-[0_4px_12px_-2px_rgba(0,0,0,0.3)];
+    @apply backdrop-blur-xl bg-white/90 border border-classic-secondary shadow-[0_4px_12px_-2px_rgba(0,0,0,0.1)];
   }
   
   .neo-blur {
-    @apply backdrop-blur-2xl bg-black/40 border border-white/10;
+    @apply backdrop-blur-2xl bg-white/80 border border-classic-secondary;
   }
   
   .text-gradient {
-    @apply bg-gradient-to-r from-chat-primary via-purple-400 to-chat-accent bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-classic-primary via-classic-secondary to-white bg-clip-text text-transparent;
   }
   
   .bg-gradient-glow {
-    @apply bg-gradient-radial from-chat-primary/20 via-transparent to-transparent;
+    @apply bg-gradient-radial from-classic-primary/20 via-transparent to-transparent;
   }
   
   .floating-element {
