@@ -97,7 +97,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
       </h1>
       
       <div className="w-full max-w-5xl mx-auto px-4">
-        <form onSubmit={handleSubmit} className="relative glass-morphism rounded-xl p-2 mb-12">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-12">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
