@@ -9,6 +9,7 @@ import {
   Shield,
   Clock,
   Sparkles,
+  Heart,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
@@ -24,77 +25,77 @@ const Index = () => {
 
   const handleGetStarted = () => {
     console.log('Navigating to onboarding...');
-    navigate('/onboarding', { replace: true }); // Added replace: true to ensure clean navigation
+    navigate('/onboarding', { replace: true });
   };
 
   const features = [
     {
-      icon: <Bot className="w-6 h-6 text-chat-primary" />,
-      title: 'Smart Legal Assistant',
+      icon: <Heart className="w-6 h-6 text-chat-primary" />,
+      title: 'Your Friendly Guide',
       description:
-        'Advanced AI technology providing accurate immigration guidance tailored to your specific case',
+        'Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable',
     },
     {
       icon: <Shield className="w-6 h-6 text-chat-primary" />,
-      title: 'Data Protection',
+      title: 'Safe & Secure',
       description:
-        'Bank-level encryption and security measures to keep your information completely confidential',
+        'Your information is protected with the highest level of security, because your trust means everything to us',
     },
     {
       icon: <Sparkles className="w-6 h-6 text-chat-primary" />,
-      title: 'Instant Solutions',
+      title: 'Clear & Simple',
       description:
-        'Get immediate answers to complex immigration questions in simple, clear language',
+        'Get friendly, easy-to-understand answers to your immigration questions, no legal jargon required',
     },
   ];
 
   const trustedBy = [
-    'Fortune 500 Companies',
-    'Leading Universities',
-    'Global Corporations',
-    'Tech Startups',
-    'International Organizations',
-    'Government Agencies',
-    'Fortune 500 Companies',
-    'Leading Universities',
+    'International Students',
+    'Global Professionals',
+    'Skilled Workers',
+    'Tech Innovators',
+    'Healthcare Heroes',
+    'Academic Leaders',
+    'Creative Minds',
+    'Entrepreneurs',
   ];
 
   const benefits = [
     {
       icon: <Clock className="w-12 h-12 text-chat-primary" />,
-      title: 'Always Available',
+      title: 'Here When You Need Me',
       description:
-        'Access expert legal guidance anytime, anywhere - no appointments needed',
+        'Day or night, Donna is ready to help you navigate your immigration journey with care and attention',
     },
     {
       icon: <Lock className="w-12 h-12 text-chat-primary" />,
-      title: 'Secure & Private',
+      title: 'Your Privacy Matters',
       description:
-        'Your personal information is protected with military-grade encryption',
+        'Rest easy knowing your personal information is protected with the highest security standards',
     },
     {
       icon: <MessageSquare className="w-12 h-12 text-chat-primary" />,
-      title: 'Clear Communication',
+      title: 'Simple Conversations',
       description:
-        'Complex legal concepts explained in simple, easy-to-understand terms',
+        'Complex immigration topics explained in a friendly, easy-to-understand way - just like chatting with a friend',
     },
   ];
 
   const faqs = [
     {
-      question: 'How does the AI legal assistant work?',
+      question: 'How can Donna help me with my immigration journey?',
       answer:
-        'Our AI analyzes your specific situation based on the information you provide about your visa status, country of origin, and goals. It then provides personalized guidance using up-to-date immigration laws and regulations.',
+        'Think of me as your friendly immigration guide! I analyze your specific situation and provide personalized guidance using the latest immigration laws. I can help you understand visa requirements, application processes, and keep you updated on important changes that affect your status.',
     },
     {
-      question: 'Is my information secure?',
+      question: 'Is my information safe with Donna?',
       answer:
-        'Absolutely. We use military-grade encryption and strict security protocols to protect your data. Your information is never shared with third parties without your explicit consent.',
+        'Absolutely! Your privacy and security are my top priorities. I use bank-level encryption to protect your personal information, and I never share your data with anyone without your explicit permission.',
     },
     {
-      question: 'How accurate is the legal guidance?',
+      question: 'How accurate is Donna's guidance?',
       answer:
-        'Our AI is continuously updated with the latest immigration laws and regulations. While highly accurate, we recommend using our service as a starting point and consulting with a legal professional for final decisions.',
+        'I stay up-to-date with the latest immigration laws and regulations to provide you with accurate information. While I'm here to help guide you, I always recommend consulting with an immigration attorney for final legal decisions.',
     },
   ];
 
@@ -103,18 +104,14 @@ const Index = () => {
       {/* Header */}
       <header className="border-b border-white/10 backdrop-blur-sm bg-chat-background/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between ">
-            <div className="flex">
-              <div>
-                <img
-                  src="/Lagon.png"
-                  alt="Donna Logo"
-                  className="h-10 w-auto mr-1" // Height of 10 units, width is auto to maintain aspect ratio
-                />
-              </div>
-              <div
-                className="text-2xl font-bold font-sans bg-gradient-to-r text-[#D3D2D3] mt-1 bg-clip-text " //added
-              >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <img
+                src="/Lagon.png"
+                alt="Donna Logo"
+                className="h-10 w-auto"
+              />
+              <div className="text-2xl font-bold bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
                 Donna
               </div>
             </div>
@@ -126,12 +123,7 @@ const Index = () => {
               <Menu className="h-6 w-6" />
             </button>
 
-            {/* Navigation for Desktop */}
-            <nav
-              className={`hidden md:flex space-x-8 ${
-                isMenuOpen ? 'block' : 'hidden'
-              }`}
-            >
+            <nav className="hidden md:flex space-x-8">
               <a
                 href="#features"
                 className="text-white/80 hover:text-white transition-colors"
@@ -192,21 +184,21 @@ const Index = () => {
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
                   <span className="bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent inline-block transform transition-transform hover:scale-105 duration-300">
-                    Your personalized AI legal assistant for your immigration needs
+                    Hi, I'm Donna! Your friendly immigration guide
                   </span>
                 </h1>
               </div>
 
               <p className="text-xl md:text-2xl mb-8 md:mb-10 text-white/80 px-4 leading-relaxed">
-                Personalized immigration assistance tailored to your visa status,
-                country of origin, and more. Get accurate answers instantly, 24/7.
+                Let me help simplify your immigration journey with personalized guidance, 
+                clear explanations, and friendly support - available 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
                   className="group bg-chat-primary hover:bg-chat-accent text-white px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
                 >
-                  Get Started
+                  Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </div>
@@ -218,21 +210,21 @@ const Index = () => {
         <div className="py-12 bg-[#312F35] backdrop-blur-sm border-y border-white/10">
           <div className="text-center mb-8">
             <h3 className="text-lg text-white/60 uppercase tracking-wider">
-              Trusted By Industry Leaders
+              Helping People From All Walks of Life
             </h3>
           </div>
           <div className="relative flex overflow-x-hidden">
             <div className="animate-marquee whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
+              {trustedBy.map((type, index) => (
                 <span key={index} className="mx-8 text-white/40 text-lg">
-                  {company}
+                  {type}
                 </span>
               ))}
             </div>
             <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-              {trustedBy.map((company, index) => (
+              {trustedBy.map((type, index) => (
                 <span key={index} className="mx-8 text-white/40 text-lg">
-                  {company}
+                  {type}
                 </span>
               ))}
             </div>
@@ -244,10 +236,10 @@ const Index = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-                How It Works
+                How I Can Help You
               </h2>
               <p className="text-white/60 max-w-2xl mx-auto">
-                Get started with your immigration journey in three simple steps
+                Let's make your immigration journey smoother, together
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -274,10 +266,10 @@ const Index = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-chat-primary to-chat-accent bg-clip-text text-transparent">
-                Why Choose Lagoon Legal
+                Why Choose Donna
               </h2>
               <p className="text-white/60 max-w-2xl mx-auto">
-                Experience the future of immigration assistance
+                Your friendly guide to immigration success
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -304,10 +296,10 @@ const Index = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
-                Frequently Asked Questions
+                Common Questions
               </h2>
               <p className="text-white/60 max-w-2xl mx-auto">
-                Get answers to common questions about our AI legal assistant
+                Here are some questions I often help with
               </p>
             </div>
             <div className="max-w-3xl mx-auto space-y-6">
@@ -335,8 +327,8 @@ const Index = () => {
                 About Donna
               </h3>
               <p className="text-white/60">
-                Transforming immigration legal assistance with AI-powered
-                technology for a brighter future.
+                Your friendly AI immigration assistant, here to make your journey smoother
+                and more manageable.
               </p>
             </div>
             <div>
@@ -388,7 +380,7 @@ const Index = () => {
           </div>
           <Separator className="my-8 bg-white/10" />
           <div className="text-center text-white/40 text-sm">
-            © {new Date().getFullYear()} Donna Legal. All rights reserved.
+            © {new Date().getFullYear()} Donna. All rights reserved.
           </div>
         </div>
       </footer>
