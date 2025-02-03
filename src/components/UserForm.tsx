@@ -76,6 +76,9 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
     "V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)"
   ];
 
+  const employmentVisas = visaOptions.slice(0, 12);
+  const familyVisas = visaOptions.slice(12);
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto p-6 bg-chat-secondary rounded-lg shadow-xl">
       <div className="space-y-2">
@@ -131,7 +134,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
             sideOffset={5}
           >
             <div className="p-2 text-sm font-semibold text-chat-muted-foreground">Employment-based Visas</div>
-            {visaOptions.slice(0, 12).map((visa) => (
+            {employmentVisas.map((visa) => (
               <SelectItem 
                 key={visa} 
                 value={visa}
@@ -143,7 +146,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
             <div className="p-2 text-sm font-semibold text-chat-muted-foreground border-t border-chat-border">
               Family-based Visas
             </div>
-            {visaOptions.slice(12).map((visa) => (
+            {familyVisas.map((visa) => (
               <SelectItem 
                 key={visa} 
                 value={visa}
