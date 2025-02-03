@@ -91,7 +91,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto bg-gradient-to-b from-[#1A1621] to-[#0C0A12]">
+    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <h1 className="text-2xl sm:text-3xl md:text-4xl font-medium text-white mb-8 sm:mb-12 animate-fade-in px-4 text-center">
         Hi, I'm Donna! Need immigration help?
       </h1>
