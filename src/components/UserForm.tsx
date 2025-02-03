@@ -122,19 +122,29 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
           onValueChange={(value) => setFormData({ ...formData, visa_status: value })}
           required
         >
-          <SelectTrigger className="bg-chat-background text-chat-foreground">
+          <SelectTrigger id="visa_status" className="bg-chat-background text-chat-foreground">
             <SelectValue placeholder="Select your visa status" />
           </SelectTrigger>
-          <SelectContent className="max-h-[300px] overflow-y-auto">
+          <SelectContent className="max-h-[300px] overflow-y-auto bg-chat-background border border-chat-border">
             <div className="p-2 text-sm font-semibold text-chat-muted-foreground">Employment-based Visas</div>
             {visaOptions.slice(0, 12).map((visa) => (
-              <SelectItem key={visa} value={visa}>
+              <SelectItem 
+                key={visa} 
+                value={visa}
+                className="text-chat-foreground hover:bg-chat-accent/50"
+              >
                 {visa}
               </SelectItem>
             ))}
-            <div className="p-2 text-sm font-semibold text-chat-muted-foreground border-t">Family-based Visas</div>
+            <div className="p-2 text-sm font-semibold text-chat-muted-foreground border-t border-chat-border">
+              Family-based Visas
+            </div>
             {visaOptions.slice(12).map((visa) => (
-              <SelectItem key={visa} value={visa}>
+              <SelectItem 
+                key={visa} 
+                value={visa}
+                className="text-chat-foreground hover:bg-chat-accent/50"
+              >
                 {visa}
               </SelectItem>
             ))}
