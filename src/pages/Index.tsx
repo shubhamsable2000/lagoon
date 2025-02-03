@@ -159,7 +159,7 @@ const Index = () => {
               }`}
             >
               <div className="overflow-hidden">
-                <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up bg-gradient-to-r from-white via-purple-100 to-white bg-clip-text text-transparent">
+                <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up text-white">
                   <span className="inline-block transform transition-transform hover:scale-105 duration-300">
                     Hi, I'm Donna! Your AI Immigration Assistant
                   </span>
