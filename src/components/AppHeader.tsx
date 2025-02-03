@@ -70,17 +70,10 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           <div
-            className="flex items-center space-x-1 cursor-pointer"
+            className="flex items-center space-x-2 cursor-pointer"
             onClick={() => navigate('/')}
           >
-            <div>
-              <img
-                src="/Lagon.png"
-                alt="Donna Logo"
-                className="h-10 w-auto"
-              />
-            </div>
-            <span className="text-lg font-bold font-sans text-[#D3D2D3]">
+            <span className="text-2xl font-normal text-white font-caslon">
               Donna
             </span>
           </div>
