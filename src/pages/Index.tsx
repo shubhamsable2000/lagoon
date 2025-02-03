@@ -29,19 +29,19 @@ const Index = () => {
 
   const features = [
     {
-      icon: <Heart className="w-6 h-6 text-classic-primary" />,
+      icon: <Heart className="w-6 h-6 text-purple-300" />,
       title: "Your Guide",
       description:
         "Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable",
     },
     {
-      icon: <Shield className="w-6 h-6 text-classic-primary" />,
+      icon: <Shield className="w-6 h-6 text-purple-300" />,
       title: "Safe & Secure",
       description:
         "Your information is protected with the highest level of security, because your trust means everything to us",
     },
     {
-      icon: <Sparkles className="w-6 h-6 text-classic-primary" />,
+      icon: <Sparkles className="w-6 h-6 text-purple-300" />,
       title: "Clear & Simple",
       description:
         "Get friendly, easy-to-understand answers to your immigration questions, no legal jargon required",
@@ -61,19 +61,19 @@ const Index = () => {
 
   const benefits = [
     {
-      icon: <Clock className="w-12 h-12 text-classic-primary" />,
+      icon: <Clock className="w-12 h-12 text-purple-300" />,
       title: "Here When You Need Me",
       description:
         "Day or night, Donna is ready to help you navigate your immigration journey with care and attention",
     },
     {
-      icon: <Lock className="w-12 h-12 text-classic-primary" />,
+      icon: <Lock className="w-12 h-12 text-purple-300" />,
       title: "Your Privacy Matters",
       description:
         "Rest easy knowing your personal information is protected with the highest security standards",
     },
     {
-      icon: <MessageSquare className="w-12 h-12 text-classic-primary" />,
+      icon: <MessageSquare className="w-12 h-12 text-purple-300" />,
       title: "Simple Conversations",
       description:
         "Complex immigration topics explained in a friendly, easy-to-understand way - just like chatting with a friend",
@@ -161,7 +161,7 @@ const Index = () => {
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up bg-gradient-to-r from-white via-purple-100 to-white bg-clip-text text-transparent">
                   <span className="inline-block transform transition-transform hover:scale-105 duration-300">
-                    Hi, I'm Donna! Your immigration guide
+                    Hi, I'm Donna! Your AI Immigration Assistant
                   </span>
                 </h1>
               </div>
@@ -226,7 +226,7 @@ const Index = () => {
                   key={index}
                   className="bg-gradient-to-br from-black/40 to-purple-900/20 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-purple-300/30 group hover:shadow-lg hover:shadow-purple-500/10"
                 >
-                  <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300 text-purple-300">
+                  <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
                   <h3 className="text-xl font-semibold mb-3 text-white">
@@ -239,29 +239,29 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Benefits Section */}
-        <section id="benefits" className="py-20 bg-classic-secondary/10">
+        {/* Benefits Section with Updated Gradient */}
+        <section id="benefits" className="py-20 bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C]">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-to-r from-white via-purple-100 to-white bg-clip-text text-transparent">
                 Why Choose Donna
               </h2>
-              <p className="text-classic-secondary max-w-2xl mx-auto">
+              <p className="text-purple-200/80 max-w-2xl mx-auto">
                 Your guide to immigration success
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
               {benefits.map((benefit, index) => (
                 <div key={index} className="relative group overflow-hidden">
-                  <div className="absolute inset-0 bg-classic-secondary/10 transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
-                  <div className="relative bg-white/5 p-8 rounded-lg backdrop-blur-sm border border-classic-secondary/30 group-hover:border-classic-secondary transition-all duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
+                  <div className="relative bg-black/20 p-8 rounded-lg backdrop-blur-sm border border-purple-300/20 group-hover:border-purple-300/30 transition-all duration-300">
                     <div className="mb-6 transform group-hover:scale-110 transition-transform duration-300">
                       {benefit.icon}
                     </div>
                     <h3 className="text-xl font-semibold mb-4 text-white">
                       {benefit.title}
                     </h3>
-                    <p className="text-classic-secondary">{benefit.description}</p>
+                    <p className="text-purple-200/80">{benefit.description}</p>
                   </div>
                 </div>
               ))}
