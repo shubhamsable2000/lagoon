@@ -1,206 +1,107 @@
-import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
+import { Bot, User, ExternalLink, Search, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import ReactMarkdown from "react-markdown";
+import { useState, useEffect } from "react";
+import { BrowserPreview } from "./BrowserPreview";
+import { useMediaQuery } from "@/hooks/use-mobile";
 
 interface ChatMessageProps {
   message: string;
   isUser: boolean;
   onGetDetailedAnswer?: () => void;
-  messageId?: string;
-  isWelcomeMessage?: boolean;
-  sources?: { title: string; url: string }[];
   onRewrite?: () => void;
+  isWelcomeMessage?: boolean;
+  messageId?: string;
 }
 
-export const ChatMessage = ({ 
-  message, 
-  isUser, 
-  onGetDetailedAnswer, 
-  messageId,
+export const ChatMessage = ({
+  message,
+  isUser,
+  onGetDetailedAnswer,
+  onRewrite,
   isWelcomeMessage,
-  sources,
-  onRewrite
+  messageId,
 }: ChatMessageProps) => {
-  const [liked, setLiked] = useState<boolean | null>(null);
-  const { toast } = useToast();
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
-  // Function to convert URLs to clickable links
-  const renderMessageWithLinks = (text: string) => {
-    const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    const parts = text.split(markdownLinkRegex);
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const url = e.currentTarget.href;
     
-    return parts.map((part, index) => {
-      if (index % 3 === 0) {
-        return part;
-      } else if (index % 3 === 1) {
-        const url = parts[index + 1];
-        return (
-          <a
-            key={index}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-chat-primary hover:text-chat-primary/80 underline"
-          >
-            {part}
-          </a>
-        );
-      }
-      return null;
-    });
-  };
-
-  const handleShare = async () => {
-    try {
-      const shareUrl = `${window.location.origin}/shared-response/${messageId}`;
-      await navigator.clipboard.writeText(shareUrl);
-      toast({
-        title: "Link copied!",
-        description: "Share this link with others to show them this response.",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to copy share link.",
-        variant: "destructive",
-      });
+    if (isDesktop) {
+      setPreviewUrl(url);
+    } else {
+      window.open(url, '_blank');
     }
-  };
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      toast({
-        title: "Copied!",
-        description: "Response copied to clipboard.",
-      });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to copy response.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleLike = () => {
-    setLiked(true);
-    toast({
-      title: "Thanks for your feedback!",
-      description: "We're glad this response was helpful.",
-    });
-  };
-
-  const handleDislike = () => {
-    setLiked(false);
-    toast({
-      title: "Thanks for your feedback!",
-      description: "We'll work on improving our responses.",
-    });
   };
 
   return (
-    <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
-      <div
-        className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
-          isUser ? "bg-chat-primary" : "bg-chat-secondary"
-        }`}
-      >
-        {isUser ? (
-          <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-        ) : (
-          <span className="text-white font-bold text-sm sm:text-base">D</span>
-        )}
-      </div>
-      <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
-        <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
-            isUser
-              ? "bg-chat-primary text-white"
-              : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
-          }`}
-        >
-          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
-            {renderMessageWithLinks(message)}
-          </div>
-          {!isUser && (
-            <>
-              {!isWelcomeMessage && onGetDetailedAnswer && (
-                <div className="mt-4 border-t border-gray-700 pt-3">
-                  <Button 
-                    variant="link" 
-                    onClick={onGetDetailedAnswer}
-                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
+    <>
+      <div className="flex items-start space-x-3">
+        <div className="w-6 h-6 mt-1">
+          {isUser ? (
+            <User className="w-full h-full text-chat-primary" />
+          ) : (
+            <Bot className="w-full h-full text-chat-primary" />
+          )}
+        </div>
+        <div className={`flex-1 overflow-hidden ${isUser ? "" : "space-y-4"}`}>
+          <div
+            className={`bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 shadow-lg border ${
+              isUser ? "border-chat-primary/50" : "border-gray-800/50"
+            }`}
+          >
+            <ReactMarkdown
+              components={{
+                a: ({ node, ...props }) => (
+                  <a
+                    {...props}
+                    className="text-chat-primary hover:underline inline-flex items-center gap-1"
+                    onClick={handleLinkClick}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    Get Detailed Answer
-                  </Button>
-                </div>
+                    {props.children}
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ),
+              }}
+            >
+              {message}
+            </ReactMarkdown>
+          </div>
+          {!isUser && !isWelcomeMessage && (
+            <div className="flex items-center gap-2">
+              {onGetDetailedAnswer && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onGetDetailedAnswer}
+                  className="text-xs text-gray-400 hover:text-white"
+                >
+                  <Search className="w-3.5 h-3.5 mr-1" />
+                  Get Detailed Answer
+                </Button>
               )}
-              <div className="mt-4 border-t border-gray-700 pt-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleShare}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Share"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Share</span>
-                    </Button>
-                    {onRewrite && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onRewrite}
-                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                        title="Rewrite"
-                      >
-                        <RefreshCw className="w-4 h-4" />
-                        <span className="hidden sm:inline ml-1">Rewrite</span>
-                      </Button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
-                      title="Like"
-                    >
-                      <ThumbsUp className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Like</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleDislike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
-                      title="Dislike"
-                    >
-                      <ThumbsDown className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Dislike</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleCopy}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Copy"
-                    >
-                      <Copy className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Copy</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </>
+              {onRewrite && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onRewrite}
+                  className="text-xs text-gray-400 hover:text-white"
+                >
+                  <RefreshCcw className="w-3.5 h-3.5 mr-1" />
+                  Rewrite Response
+                </Button>
+              )}
+            </div>
           )}
         </div>
       </div>
-    </div>
+      {previewUrl && (
+        <BrowserPreview url={previewUrl} onClose={() => setPreviewUrl(null)} />
+      )}
+    </>
   );
 };
