@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,7 @@ import {
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,6 +29,60 @@ const Login = () => {
   const [countryOfOrigin, setCountryOfOrigin] = useState("");
   const [organization, setOrganization] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  // Check for email confirmation token on component mount
+  useState(() => {
+    const token = searchParams.get("confirmation_token");
+    if (token) {
+      handleEmailConfirmation(token);
+    }
+  });
+
+  const handleEmailConfirmation = async (token: string) => {
+    try {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: token,
+        type: 'signup'
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Email confirmed!",
+        description: "Your email has been confirmed. You can now log in.",
+      });
+
+      navigate("/chat");
+    } catch (error: any) {
+      console.error("Email confirmation error:", error);
+      toast({
+        title: "Confirmation Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const sendConfirmationEmail = async (email: string, name: string) => {
+    try {
+      const confirmationUrl = `${window.location.origin}/login?confirmation_token=`;
+      
+      const { data, error } = await supabase.functions.invoke('send-confirmation', {
+        body: {
+          email,
+          name,
+          confirmationUrl,
+        },
+      });
+
+      if (error) throw error;
+
+      console.log('Confirmation email sent:', data);
+    } catch (error: any) {
+      console.error('Error sending confirmation email:', error);
+      throw error;
+    }
+  };
 
   const visaOptions = [
     "H-1B",
@@ -65,19 +120,13 @@ const Login = () => {
 
         if (signUpError) throw signUpError;
 
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (signInError) throw signInError;
+        await sendConfirmationEmail(email, name);
 
         toast({
-          title: "Account created successfully!",
-          description: "Redirecting to chat...",
+          title: "Account created!",
+          description: "Please check your email to verify your account.",
+          duration: 5000,
         });
-        
-        navigate("/chat");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,

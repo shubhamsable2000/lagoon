@@ -2,3 +2,6 @@ project_id = "brpbznbsynumringaeik"
 
 [functions.fetch-immigration-news]
 verify_jwt = true
+
+[functions.send-confirmation]
+verify_jwt = false
