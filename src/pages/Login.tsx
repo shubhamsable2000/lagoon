@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,12 +31,12 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   // Check for email confirmation token on component mount
-  useState(() => {
+  useEffect(() => {
     const token = searchParams.get("confirmation_token");
     if (token) {
       handleEmailConfirmation(token);
     }
-  });
+  }, [searchParams]);
 
   const handleEmailConfirmation = async (token: string) => {
     try {
@@ -66,6 +66,8 @@ const Login = () => {
   const sendConfirmationEmail = async (email: string, name: string) => {
     try {
       const confirmationUrl = `${window.location.origin}/login?confirmation_token=`;
+      
+      console.log('Sending confirmation email with URL:', confirmationUrl);
       
       const { data, error } = await supabase.functions.invoke('send-confirmation', {
         body: {
@@ -119,6 +121,10 @@ const Login = () => {
         });
 
         if (signUpError) throw signUpError;
+
+        if (!signUpData.user) {
+          throw new Error("No user data returned after signup");
+        }
 
         await sendConfirmationEmail(email, name);
 
