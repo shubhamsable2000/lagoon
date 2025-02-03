@@ -1,6 +1,6 @@
 import { X, ArrowLeft, ArrowRight, RefreshCw, ExternalLink } from "lucide-react";
 import { Button } from "./ui/button";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface BrowserPreviewProps {
   url: string;
@@ -8,14 +8,22 @@ interface BrowserPreviewProps {
 }
 
 export const BrowserPreview = ({ url, onClose }: BrowserPreviewProps) => {
-  const [iframeError, setIframeError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    setIframeError(false);
-  }, [url]);
-
-  const handleIframeError = () => {
-    setIframeError(true);
+  const handleRefresh = () => {
+    setIsLoading(true);
+    window.open(url, 'preview-window', `
+      width=${window.innerWidth / 2},
+      height=${window.innerHeight},
+      left=${window.innerWidth / 2},
+      top=0,
+      toolbar=yes,
+      location=yes,
+      status=yes,
+      menubar=yes,
+      scrollbars=yes
+    `);
+    setIsLoading(false);
   };
 
   return (
@@ -29,8 +37,13 @@ export const BrowserPreview = ({ url, onClose }: BrowserPreviewProps) => {
             <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
               <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-              <RefreshCw className="h-4 w-4" />
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-gray-400 hover:text-white"
+              onClick={handleRefresh}
+            >
+              <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <div className="flex-1 mx-4">
@@ -47,29 +60,22 @@ export const BrowserPreview = ({ url, onClose }: BrowserPreviewProps) => {
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex-1 w-full bg-white">
-          {iframeError ? (
-            <div className="flex flex-col items-center justify-center h-full bg-gray-100 text-gray-800 p-8">
-              <p className="text-lg mb-4 text-center">
-                This website cannot be displayed in the preview window due to security restrictions.
-              </p>
-              <Button
-                onClick={() => window.open(url, '_blank')}
-                className="bg-chat-primary hover:bg-chat-primary/90 text-white"
-              >
-                <ExternalLink className="h-4 w-4 mr-2" />
-                Open in New Tab
-              </Button>
-            </div>
-          ) : (
-            <iframe
-              src={url}
-              className="w-full h-full border-none"
-              sandbox="allow-scripts allow-same-origin allow-forms"
-              title="Website Preview"
-              onError={handleIframeError}
-            />
-          )}
+        <div className="flex-1 w-full bg-gray-100 flex items-center justify-center">
+          <div className="text-center p-8">
+            <h3 className="text-xl font-semibold mb-4 text-gray-800">
+              Website Preview
+            </h3>
+            <p className="text-gray-600 mb-6">
+              Click the button below to open this website in a side window while keeping your chat visible.
+            </p>
+            <Button
+              onClick={handleRefresh}
+              className="bg-chat-primary hover:bg-chat-primary/90 text-white"
+            >
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open Preview Window
+            </Button>
+          </div>
         </div>
       </div>
     </div>
