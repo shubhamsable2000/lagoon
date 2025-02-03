@@ -167,7 +167,7 @@ const Index = () => {
               </div>
 
               <p className="text-xl md:text-2xl mb-8 md:mb-10 text-purple-100/90 px-4 leading-relaxed font-caslon">
-                Let me help simplify your immigration journey with reliable sources, 
+                Simplify your immigration journey with reliable sources, 
                 clear explanations, and 24/7 support.
               </p>
               <div className="flex justify-center items-center">
