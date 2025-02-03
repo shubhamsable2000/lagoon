@@ -69,15 +69,6 @@ export default {
           foreground: 'hsl(var(--card-foreground))',
         },
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-pattern': 'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
-        'dark-purple': 'linear-gradient(to bottom right, #1a1625, #2d1f3f)',
-        'purple-accent': 'linear-gradient(135deg, rgba(74, 47, 189, 0.05) 0%, rgba(130, 89, 219, 0.05) 100%)',
-        'card-gradient': 'linear-gradient(to bottom right, rgba(41, 31, 63, 0.5), rgba(74, 47, 189, 0.1))',
-        'header-gradient': 'linear-gradient(to bottom, rgba(26, 22, 37, 0.95), rgba(45, 31, 63, 0.95))',
-        'footer-gradient': 'linear-gradient(to top, rgba(26, 22, 37, 1), rgba(45, 31, 63, 0.95))',
-      },
       keyframes: {
         'accordion-down': {
           from: { height: '0' },
@@ -130,6 +121,11 @@ export default {
         glow: 'glow 3s ease-in-out infinite',
         marquee: 'marquee 25s linear infinite',
         'slide-up': 'slide-up 0.8s ease-out',
+      },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'hero-pattern':
+          'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
       },
     },
   },
