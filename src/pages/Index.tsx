@@ -99,7 +99,7 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-classic-primary text-white">
+    <div className="min-h-screen bg-[#2A1A1F] text-white">
       {/* Header */}
       <header className="border-b border-white/10 backdrop-blur-sm bg-classic-primary/80 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
