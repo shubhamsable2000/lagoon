@@ -30,7 +30,6 @@ const Login = () => {
   const [organization, setOrganization] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  // Check for email confirmation token on component mount
   useEffect(() => {
     const token = searchParams.get("confirmation_token");
     if (token) {
@@ -64,18 +63,7 @@ const Login = () => {
   };
 
   const visaOptions = [
-    "H-1B",
-    "O-1",
-    "O-2",
-    "H-4",
-    "F-1",
-    "F-2",
-    "J-1",
-    "J-2",
-    "M-1",
-    "M-2",
-    "TN",
-    "Green Card"
+    "H-1B", "O-1", "O-2", "H-4", "F-1", "F-2", "J-1", "J-2", "M-1", "M-2", "TN", "Green Card"
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -84,7 +72,6 @@ const Login = () => {
     
     try {
       if (isSignUp) {
-        // For signup, we'll use Supabase's built-in email confirmation
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -99,9 +86,22 @@ const Login = () => {
           },
         });
 
-        if (signUpError) throw signUpError;
+        if (signUpError) {
+          // Handle the specific case of existing user
+          if (signUpError.message === "User already registered") {
+            toast({
+              title: "Account Already Exists",
+              description: "This email is already registered. Please try logging in instead.",
+              variant: "destructive",
+              duration: 6000,
+            });
+            setIsSignUp(false); // Switch to login mode
+            return;
+          }
+          throw signUpError;
+        }
 
-        console.log("Signup response:", signUpData); // Debug log
+        console.log("Signup response:", signUpData);
 
         toast({
           title: "Check your email",
