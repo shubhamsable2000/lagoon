@@ -35,16 +35,37 @@ const Login = () => {
     if (token) {
       handleEmailConfirmation(token);
     }
+
+    // Check current session on mount
+    checkSession();
   }, [searchParams]);
+
+  const checkSession = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      console.log("Current session:", session);
+      
+      if (session?.user) {
+        console.log("User is already logged in, redirecting to chat");
+        navigate("/chat");
+      }
+    } catch (error) {
+      console.error("Session check error:", error);
+    }
+  };
 
   const handleEmailConfirmation = async (token: string) => {
     try {
+      console.log("Handling email confirmation with token:", token);
       const { error } = await supabase.auth.verifyOtp({
         token_hash: token,
         type: 'signup'
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error("Email confirmation error:", error);
+        throw error;
+      }
 
       toast({
         title: "Email confirmed!",
@@ -72,6 +93,7 @@ const Login = () => {
     
     try {
       if (isSignUp) {
+        console.log("Attempting signup with email:", email);
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -86,7 +108,10 @@ const Login = () => {
           },
         });
 
+        console.log("Signup response:", signUpData);
+
         if (signUpError) {
+          console.error("Signup error:", signUpError);
           // Handle the specific case of existing user
           if (signUpError.message === "User already registered") {
             toast({
@@ -101,21 +126,25 @@ const Login = () => {
           throw signUpError;
         }
 
-        console.log("Signup response:", signUpData);
-
         toast({
           title: "Check your email",
-          description: "We've sent you a confirmation link to complete your registration.",
+          description: "We've sent you a confirmation link to complete your registration. Please check your spam folder if you don't see it.",
           duration: 6000,
         });
 
       } else {
+        console.log("Attempting login with email:", email);
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (error) throw error;
+        console.log("Login response:", data);
+
+        if (error) {
+          console.error("Login error:", error);
+          throw error;
+        }
 
         if (data.user) {
           toast({
@@ -136,6 +165,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  // ... keep existing code (render JSX)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
