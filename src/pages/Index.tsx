@@ -30,7 +30,7 @@ const Index = () => {
   const features = [
     {
       icon: <Heart className="w-6 h-6 text-classic-primary" />,
-      title: "Your Friendly Guide",
+      title: "Your Guide",
       description:
         "Meet Donna, your warm and knowledgeable companion on your immigration journey, making complex processes feel simple and manageable",
     },
@@ -84,7 +84,7 @@ const Index = () => {
     {
       question: "How can Donna help me with my immigration journey?",
       answer:
-        "Think of me as your friendly immigration guide! I analyze your specific situation and provide personalized guidance using the latest immigration laws. I can help you understand visa requirements, application processes, and keep you updated on important changes that affect your status.",
+        "Think of me as your immigration guide! I analyze your specific situation and provide personalized guidance using the latest immigration laws. I can help you understand visa requirements, application processes, and keep you updated on important changes that affect your status.",
     },
     {
       question: "Is my information safe with Donna?",
@@ -176,21 +176,21 @@ const Index = () => {
               }`}
             >
               <div className="overflow-hidden">
-                <h1 className="text-5xl md:text-7xl font-bold mb-6 md:mb-8 leading-tight animate-slide-up">
+                <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up">
                   <span className="text-white inline-block transform transition-transform hover:scale-105 duration-300">
-                    Hi, I'm Donna! Your friendly immigration guide
+                    Hi, I'm Donna! Your immigration guide
                   </span>
                 </h1>
               </div>
 
-              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-classic-secondary px-4 leading-relaxed">
+              <p className="text-xl md:text-2xl mb-8 md:mb-10 text-classic-secondary px-4 leading-relaxed font-caslon">
                 Let me help simplify your immigration journey with personalized guidance, 
-                clear explanations, and friendly support - available 24/7.
+                clear explanations, and support - available 24/7.
               </p>
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105"
+                  className="group bg-classic-secondary hover:bg-white text-classic-primary px-8 py-6 text-lg rounded-lg transition-all duration-300 transform hover:scale-105 font-caslon"
                 >
                   Chat with Donna
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
@@ -263,7 +263,7 @@ const Index = () => {
                 Why Choose Donna
               </h2>
               <p className="text-classic-secondary max-w-2xl mx-auto">
-                Your friendly guide to immigration success
+                Your guide to immigration success
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -321,7 +321,7 @@ const Index = () => {
                 About Donna
               </h3>
               <p className="text-classic-secondary">
-                Your friendly AI immigration assistant, here to make your journey smoother
+                Your AI immigration assistant, here to make your journey smoother
                 and more manageable.
               </p>
             </div>
