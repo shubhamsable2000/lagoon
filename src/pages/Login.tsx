@@ -115,7 +115,7 @@ const Login = () => {
             <h1 className="text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-200 to-white font-caslon animate-slide-up">
               {isSignUp ? "Create Account" : "Welcome Back"}
             </h1>
-            <p className="mt-2 text-lg text-purple-200/80 font-caslon">
+            <p className="mt-2 text-lg text-purple-200/80">
               {isSignUp 
                 ? "Sign up to start your immigration journey" 
                 : "Sign in to continue your immigration journey"}
