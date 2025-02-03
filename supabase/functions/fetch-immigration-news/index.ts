@@ -17,7 +17,6 @@ serve(async (req) => {
   }
 
   try {
-    // Validate request method
     if (req.method !== 'POST') {
       throw new Error('Method not allowed');
     }
@@ -37,7 +36,7 @@ serve(async (req) => {
 
     console.log('Fetching news for visa status:', visa_status);
 
-    const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. For each news item, provide a title (max 100 characters), a brief description (max 200 characters), a URL to the source, and a relevant image URL. Format the response as a JSON array with exactly 3 items, each containing title, description, url, and image_url fields.`;
+    const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 3 items, each containing title (max 100 chars), description (max 200 chars), url, and image_url fields.`;
 
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
     if (!perplexityApiKey) {
@@ -55,7 +54,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources with relevant images. Format responses as structured JSON data with exactly 3 news items.'
+            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources. Format responses as a clean JSON array with exactly 3 news items.'
           },
           {
             role: 'user',
@@ -87,10 +86,14 @@ serve(async (req) => {
       throw new Error('Invalid response format from Perplexity API');
     }
 
+    // Clean and parse the JSON content
     let newsItems;
     try {
+      // Remove any markdown code block syntax and clean the string
       if (typeof newsContent === 'string') {
-        newsContent = newsContent.replace(/```json\n?|\n?```/g, '');
+        newsContent = newsContent.replace(/```json\n?|\n?```/g, '').trim();
+        // Remove any trailing commas before closing brackets/braces
+        newsContent = newsContent.replace(/,(\s*[\]}])/g, '$1');
         newsItems = JSON.parse(newsContent);
       } else {
         newsItems = newsContent;
@@ -100,6 +103,7 @@ serve(async (req) => {
         throw new Error('News items must be an array');
       }
 
+      // Format and validate each news item
       const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
         title: String(item.title || 'Immigration Update').slice(0, 100),
         description: String(item.description || 'Latest immigration news update').slice(0, 200),
@@ -117,7 +121,8 @@ serve(async (req) => {
         },
       );
     } catch (error) {
-      console.error('Error parsing news items:', error);
+      console.error('Error parsing news content:', newsContent);
+      console.error('Parse error:', error);
       throw new Error(`Failed to parse news data: ${error.message}`);
     }
   } catch (error) {
