@@ -1,3 +1,4 @@
+```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -159,6 +160,7 @@ const Chat = () => {
       setMessages([]);
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
+      setShowRelatedQuestions(false);
     }
   };
 
@@ -222,21 +224,13 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         text: welcomeMessage,
         isUser: false
       }]);
-      
-      const { data: chatHistory } = await supabase
-        .from('chat_messages')
-        .select('id')
-        .eq('user_id', profile.id)
-        .limit(1);
-
-      loadChatHistory(profile.id);
     } catch (error) {
       console.error("Error checking session:", error);
       navigate("/onboarding");
     }
   };
 
-  const loadChatHistory = async (param?: string) => {
+  const loadChatHistory = async (conversationId: string) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       console.error("No session found");
@@ -244,35 +238,27 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     }
 
     try {
-      let query = supabase
+      const { data: chatMessages, error } = await supabase
         .from('chat_messages')
         .select('*')
         .eq('user_id', session.user.id)
+        .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true });
-
-      if (param && param.includes('-')) {
-        query = query.eq('conversation_id', param);
-      }
-
-      const { data: chatMessages, error } = await query;
 
       if (error) throw error;
 
       if (chatMessages && chatMessages.length > 0) {
-        const formattedMessages = chatMessages.map(msg => {
-          const sources = msg.sources as { title: string; url: string }[] | null;
-          return {
-            text: msg.message,
-            isUser: msg.is_user_message,
-            id: msg.id,
-            sources: sources || undefined,
-            conversationId: msg.conversation_id,
-            conversationTitle: msg.conversation_title
-          };
-        });
+        const formattedMessages = chatMessages.map(msg => ({
+          text: msg.message,
+          isUser: msg.is_user_message,
+          id: msg.id,
+          sources: msg.sources || undefined,
+          conversationId: msg.conversation_id,
+          conversationTitle: msg.conversation_title
+        }));
 
         setMessages(formattedMessages);
-        setCurrentConversationId(formattedMessages[0].conversationId);
+        setCurrentConversationId(conversationId);
         setShowWelcome(false);
       }
     } catch (error) {
@@ -390,7 +376,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         conversationTitle
       }]);
 
-      loadChatHistory();
+      loadChatHistory(newMessage.conversationId);
 
     } catch (error) {
       console.error('Error in chat interaction:', error);
@@ -641,3 +627,4 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 };
 
 export default Chat;
+```
