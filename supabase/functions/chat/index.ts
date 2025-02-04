@@ -1,4 +1,4 @@
-
+```typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -107,9 +107,7 @@ Tailor your responses to address specific implications and requirements for ${us
 
     // Add current message only if it maintains alternation
     const lastMessage = messages[messages.length - 1];
-    const canAddUserMessage = lastMessage.role === 'system' || lastMessage.role === 'assistant';
-    
-    if (canAddUserMessage) {
+    if (!lastMessage || lastMessage.role === 'system' || lastMessage.role === 'assistant') {
       messages.push({
         role: 'user',
         content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
@@ -271,3 +269,4 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
+```
