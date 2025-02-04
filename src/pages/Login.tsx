@@ -39,7 +39,7 @@ const Login = () => {
 
         if (profileError) {
           console.error('Profile check error:', profileError);
-          navigate('/profile-completion');
+          navigate('/profile-completion', { replace: true });
           return;
         }
 
@@ -59,52 +59,18 @@ const Login = () => {
     try {
       setLoading(true);
       
-      const { data, error: signInError } = await supabase.auth.signInWithOAuth({
+      const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
           },
-          redirectTo: `${window.location.origin}/chat`,
+          redirectTo: `${window.location.origin}/profile-completion`,
         },
       });
 
       if (signInError) throw signInError;
-
-      // After successful OAuth, check if user exists and has complete profile
-      const authListener = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session?.user) {
-          try {
-            const { data: profile, error: profileError } = await supabase
-              .from('profiles')
-              .select('visa_status, country_of_origin')
-              .eq('id', session.user.id)
-              .single();
-
-            if (profileError) {
-              console.error('Profile check error:', profileError);
-              navigate('/profile-completion', { replace: true });
-              return;
-            }
-
-            // If profile exists and is complete, redirect to chat
-            if (profile?.visa_status && profile?.country_of_origin) {
-              navigate('/chat', { replace: true });
-            } else {
-              navigate('/profile-completion', { replace: true });
-            }
-          } catch (error) {
-            console.error('Profile check error:', error);
-            navigate('/profile-completion', { replace: true });
-          }
-        }
-      });
-
-      // Cleanup listener
-      return () => {
-        authListener.data.subscription.unsubscribe();
-      };
 
     } catch (error: any) {
       console.error('Google sign in error:', error);
@@ -149,7 +115,7 @@ const Login = () => {
           throw signUpError;
         }
 
-        navigate('/profile-completion');
+        navigate('/profile-completion', { replace: true });
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
@@ -167,9 +133,9 @@ const Login = () => {
             .single();
 
           if (profile?.visa_status && profile?.country_of_origin) {
-            navigate('/chat');
+            navigate('/chat', { replace: true });
           } else {
-            navigate('/profile-completion');
+            navigate('/profile-completion', { replace: true });
           }
         }
       }
