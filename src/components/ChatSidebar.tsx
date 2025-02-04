@@ -1,4 +1,3 @@
-
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -20,13 +19,16 @@ interface SavedChat {
   conversation_id: string;
 }
 
-export function ChatSidebar({ 
-  onNewChat, 
-  onChatSelect 
-}: { 
+interface ChatSidebarProps { 
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
-}) {
+}
+
+// Changed from 'export function' to 'const' with explicit export
+const ChatSidebar = ({ 
+  onNewChat, 
+  onChatSelect 
+}: ChatSidebarProps) => {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
@@ -176,4 +178,7 @@ export function ChatSidebar({
       />
     </>
   );
-}
+};
+
+// Add explicit export at the end
+export { ChatSidebar };
