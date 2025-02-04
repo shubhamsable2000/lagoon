@@ -1,3 +1,4 @@
+```typescript
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -55,11 +56,13 @@ export function ChatSidebar({
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // Get unique conversation IDs and their titles
       const { data: chats, error } = await supabase
         .from('chat_messages')
-        .select('conversation_title, conversation_id')
+        .select('conversation_id, conversation_title')
         .eq('user_id', session.user.id)
         .not('conversation_title', 'is', null)
+        .not('conversation_id', 'is', null)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -67,9 +70,13 @@ export function ChatSidebar({
         return;
       }
 
+      // Filter to get unique conversations
       const uniqueChats = Array.from(
         new Map(
-          chats?.map(chat => [chat.conversation_id, chat])
+          chats?.map(chat => [chat.conversation_id, {
+            conversation_id: chat.conversation_id,
+            conversation_title: chat.conversation_title
+          }])
         ).values()
       );
 
@@ -87,7 +94,6 @@ export function ChatSidebar({
             variant="ghost"
             onClick={() => {
               onNewChat();
-              setTimeout(loadSavedChats, 500);
             }}
             className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
           >
@@ -172,3 +178,4 @@ export function ChatSidebar({
     </>
   );
 }
+```
