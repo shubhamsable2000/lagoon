@@ -1,33 +1,92 @@
-
+```typescript
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
-import { useLoadingMessages } from "./chat/useLoadingMessages";
-import { useSession } from "./chat/useSession";
 
 const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice. Donna is your friendly immigration assistant, but for official legal advice, please consult with a qualified immigration attorney. ****";
 
+const loadingMessages = [
+  "Donna is diving into immigration laws to help you... 🤿",
+  "Donna is connecting the legal dots for you... 🔄",
+  "Donna is crafting a personalized response... ✨",
+  "Almost there! Donna is double-checking everything... 🔍",
+  "Donna is making sure to give you the most accurate info... ⭐"
+];
+
 export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [userInfo, setUserInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
   const [currentConversationId, setCurrentConversationId] = useState<string>();
   const [showWelcome, setShowWelcome] = useState(true);
-  const { toast } = useToast();
   const navigate = useNavigate();
-  const { loadingMessages, loadingMessageIndex } = useLoadingMessages(isLoading);
-  const { userInfo, checkSession, handleLogout } = useSession();
+  const { toast } = useToast();
 
-  const startNewChat = () => {
-    if (userInfo) {
-      checkSession();
-      setCurrentConversationId(undefined);
-      setLastUserQuestion("");
-      setShowRelatedQuestions(false);
-      setShowWelcome(true);
+  useEffect(() => {
+    checkSession();
+  }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isLoading) {
+      interval = setInterval(() => {
+        setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+      }, 2000);
+    }
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
+  const checkSession = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (!session) {
+      navigate("/onboarding");
+      return;
+    }
+
+    try {
+      console.log("Fetching profile for user:", session.user.id);
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profileError) {
+        console.error("Error fetching profile:", profileError);
+        navigate("/onboarding");
+        return;
+      }
+
+      if (!profile) {
+        console.error("No profile found for user");
+        navigate("/onboarding");
+        return;
+      }
+
+      console.log("Retrieved profile:", profile);
+      setUserInfo(profile);
+      
+      if (showWelcome) {
+        const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
+
+I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
+
+As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
+        
+        setMessages([{
+          text: welcomeMessage,
+          isUser: false
+        }]);
+      }
+    } catch (error) {
+      console.error("Error checking session:", error);
+      navigate("/onboarding");
     }
   };
 
@@ -75,7 +134,7 @@ export const useChat = () => {
         setShowWelcome(false);
       } else {
         console.log("No messages found for conversation:", conversationId);
-        await checkSession();
+        await checkSession(); // Reset to welcome message if no messages found
       }
     } catch (error) {
       console.error('Error loading chat history:', error);
@@ -84,9 +143,38 @@ export const useChat = () => {
         description: "Failed to load chat history. Please try again.",
         variant: "destructive",
       });
-      await checkSession();
+      await checkSession(); // Reset to welcome message on error
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const startNewChat = () => {
+    if (userInfo) {
+      checkSession(); // This will reset to the welcome message
+      setCurrentConversationId(undefined);
+      setLastUserQuestion("");
+      setShowRelatedQuestions(false);
+      setShowWelcome(true);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast({
+        title: "Success",
+        description: "Logged out successfully",
+      });
+      navigate("/");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "An error occurred during logout",
+        variant: "destructive",
+      });
     }
   };
 
@@ -137,18 +225,18 @@ export const useChat = () => {
         sources
       }]);
 
-      await supabase
+      const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
           {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            sources,
-            conversation_id: currentConversationId
+            sources
           }
         ]);
 
+      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error getting detailed answer:', error);
       toast({
@@ -209,18 +297,18 @@ export const useChat = () => {
         sources
       }]);
 
-      await supabase
+      const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
           {
             user_id: userInfo.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            sources,
-            conversation_id: currentConversationId
+            sources
           }
         ]);
 
+      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error rewriting response:', error);
       toast({
@@ -272,7 +360,7 @@ export const useChat = () => {
     setCurrentConversationId(newMessage.conversationId);
 
     try {
-      await supabase
+      const { error: userMessageError } = await supabase
         .from('chat_messages')
         .insert({
           user_id: session.user.id,
@@ -281,6 +369,8 @@ export const useChat = () => {
           conversation_id: newMessage.conversationId,
           conversation_title: conversationTitle
         });
+
+      if (userMessageError) throw userMessageError;
 
       const response = await supabase.functions.invoke('chat', {
         body: { 
@@ -295,6 +385,8 @@ export const useChat = () => {
       if (response.error) throw response.error;
 
       const { answer, sources } = response.data;
+      console.log("Received AI response:", answer);
+
       const formattedResponse = answer
         .split('\n')
         .map(line => line.trim())
@@ -309,7 +401,7 @@ export const useChat = () => {
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
-      await supabase
+      const { error: aiMessageError } = await supabase
         .from('chat_messages')
         .insert({
           user_id: session.user.id,
@@ -319,6 +411,8 @@ export const useChat = () => {
           conversation_id: newMessage.conversationId,
           conversation_title: conversationTitle
         });
+
+      if (aiMessageError) throw aiMessageError;
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
@@ -340,10 +434,6 @@ export const useChat = () => {
     }
   };
 
-  useEffect(() => {
-    checkSession();
-  }, []);
-
   return {
     messages,
     isLoading,
@@ -361,3 +451,4 @@ export const useChat = () => {
     handleRewrite
   };
 };
+```

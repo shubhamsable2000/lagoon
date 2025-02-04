@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -44,7 +43,6 @@ serve(async (req) => {
       throw new Error('PERPLEXITY_API_KEY is not set');
     }
 
-    console.log('Making request to Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -69,17 +67,12 @@ serve(async (req) => {
     });
 
     if (!perplexityResponse.ok) {
-      const errorText = await perplexityResponse.text();
-      console.error('Perplexity API error:', {
-        status: perplexityResponse.status,
-        statusText: perplexityResponse.statusText,
-        error: errorText
-      });
-      throw new Error(`Perplexity API error: ${perplexityResponse.status} - ${errorText}`);
+      console.error('Perplexity API error:', await perplexityResponse.text());
+      throw new Error('Failed to fetch news from Perplexity API');
     }
 
     const perplexityData = await perplexityResponse.json();
-    console.log('Received Perplexity response');
+    console.log('Received Perplexity response:', perplexityData);
 
     // Sample images for fallback
     const sampleImages = [

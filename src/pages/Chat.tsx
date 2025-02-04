@@ -6,7 +6,7 @@ import { ChatWelcome } from "@/components/ChatWelcome";
 import { Bot } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { RelatedQuestions } from "@/components/RelatedQuestions";
-import ChatSidebar from "@/components/ChatSidebar";
+import { ChatSidebar } from "@/components/ChatSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ScrollButtons } from "@/components/chat/ScrollButtons";
 import { HeaderActions } from "@/components/chat/HeaderActions";
