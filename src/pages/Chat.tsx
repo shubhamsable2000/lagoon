@@ -1,4 +1,3 @@
-```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -128,7 +127,6 @@ const Chat = () => {
     const messagesContainer = messagesContainerRef.current;
     if (messagesContainer) {
       messagesContainer.addEventListener('scroll', handleScroll);
-      // Trigger initial check
       handleScroll();
     }
 
@@ -311,13 +309,11 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     const isFirstMessage = messages.length === 1;
     let conversationTitle = '';
     
-    // Create a conversation title from the first user message
     if (isFirstMessage) {
       conversationTitle = message.length > 50 
         ? message.substring(0, 47) + '...'
         : message;
     } else {
-      // Use existing conversation title if available
       conversationTitle = messages[0]?.conversationTitle || '';
     }
 
@@ -394,7 +390,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         conversationTitle
       }]);
 
-      // Reload the saved chats after adding new messages
       loadChatHistory();
 
     } catch (error) {
@@ -646,4 +641,3 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 };
 
 export default Chat;
-```
