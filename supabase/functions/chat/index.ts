@@ -1,4 +1,4 @@
-```typescript
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -31,7 +31,6 @@ serve(async (req) => {
       isDetailedResponse
     });
 
-    // Create a personalized system prompt based on user profile, feedback, and whether detailed response is requested
     const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
@@ -186,4 +185,3 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
-```
