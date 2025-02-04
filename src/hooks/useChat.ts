@@ -1,8 +1,9 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 import { useLoadingMessages } from "./chat/useLoadingMessages";
 import { useSession } from "./chat/useSession";
 
@@ -16,6 +17,7 @@ export const useChat = () => {
   const [currentConversationId, setCurrentConversationId] = useState<string>();
   const [showWelcome, setShowWelcome] = useState(true);
   const { toast } = useToast();
+  const navigate = useNavigate();
   const { loadingMessages, loadingMessageIndex } = useLoadingMessages(isLoading);
   const { userInfo, checkSession, handleLogout } = useSession();
 
