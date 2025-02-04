@@ -173,10 +173,13 @@ const Index = () => {
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group bg-gradient-to-r from-purple-900 to-black hover:from-black hover:to-purple-900 text-white px-8 py-6 text-lg rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/20"
+                  className="group relative bg-gradient-to-r from-purple-600 to-purple-900 hover:from-purple-700 hover:to-purple-900 text-white px-12 py-6 text-xl rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/50 animate-pulse hover:animate-none"
                 >
-                  Ask Donna
-                  <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 to-purple-600 rounded-lg blur opacity-30 group-hover:opacity-100 transition duration-500"></div>
+                  <div className="relative flex items-center">
+                    Ask Donna
+                    <ArrowRight className="ml-3 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 </Button>
               </div>
             </div>
