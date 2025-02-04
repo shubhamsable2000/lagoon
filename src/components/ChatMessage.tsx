@@ -1,5 +1,4 @@
-
-import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy, Bot } from "lucide-react";
+import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -26,78 +25,7 @@ export const ChatMessage = ({
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
 
-  const renderList = (text: string) => {
-    const lines = text.split('\n').filter(line => line.trim() !== '');
-    const processed: { type: 'text' | 'list'; content: string[] }[] = [];
-    let currentBlock: { type: 'text' | 'list'; content: string[] } = { type: 'text', content: [] };
-
-    lines.forEach(line => {
-      const numberMatch = line.match(/^(\d+)\.\s(.+)/);
-      
-      if (numberMatch) {
-        if (currentBlock.type === 'text' && currentBlock.content.length > 0) {
-          processed.push(currentBlock);
-          currentBlock = { type: 'list', content: [] };
-        }
-        if (currentBlock.type !== 'list') {
-          currentBlock = { type: 'list', content: [] };
-        }
-        currentBlock.content.push(line);
-      } else {
-        if (currentBlock.type === 'list' && currentBlock.content.length > 0) {
-          processed.push(currentBlock);
-          currentBlock = { type: 'text', content: [] };
-        }
-        if (currentBlock.type !== 'text') {
-          currentBlock = { type: 'text', content: [] };
-        }
-        currentBlock.content.push(line);
-      }
-    });
-
-    if (currentBlock.content.length > 0) {
-      processed.push(currentBlock);
-    }
-
-    return processed.map((block, blockIndex) => {
-      if (block.type === 'list') {
-        return (
-          <div key={`block-${blockIndex}`} className="space-y-4 my-4">
-            {block.content.map((line, lineIndex) => {
-              const numberMatch = line.match(/^(\d+)\.\s(.+)/);
-              if (!numberMatch) return null;
-              
-              const number = parseInt(numberMatch[1]);
-              const content = numberMatch[2];
-              
-              return (
-                <div key={`${blockIndex}-${lineIndex}`} className="flex items-start gap-4">
-                  <div className="flex-shrink-0">
-                    <span className="flex items-center justify-center w-8 h-8 rounded-full bg-chat-primary/10 text-chat-primary font-medium">
-                      {number}
-                    </span>
-                  </div>
-                  <div className="flex-1 pt-1">
-                    {renderMessageWithLinks(content)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        );
-      } else {
-        return block.content.map((paragraph, paraIndex) => (
-          <div 
-            key={`${blockIndex}-${paraIndex}`}
-            className="my-4 text-chat-foreground leading-relaxed"
-          >
-            {renderMessageWithLinks(paragraph)}
-          </div>
-        ));
-      }
-    });
-  };
-
+  // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
     const parts = text.split(markdownLinkRegex);
@@ -113,7 +41,7 @@ export const ChatMessage = ({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-chat-primary hover:text-chat-primary/80 underline font-medium"
+            className="text-chat-primary hover:text-chat-primary/80 underline"
           >
             {part}
           </a>
@@ -129,13 +57,13 @@ export const ChatMessage = ({
       await navigator.clipboard.writeText(shareUrl);
       toast({
         title: "Link copied!",
-        description: "Share this link with others to show them this response."
+        description: "Share this link with others to show them this response.",
       });
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to copy share link.",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
@@ -145,13 +73,13 @@ export const ChatMessage = ({
       await navigator.clipboard.writeText(message);
       toast({
         title: "Copied!",
-        description: "Response copied to clipboard."
+        description: "Response copied to clipboard.",
       });
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to copy response.",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
@@ -160,7 +88,7 @@ export const ChatMessage = ({
     setLiked(true);
     toast({
       title: "Thanks for your feedback!",
-      description: "We're glad this response was helpful."
+      description: "We're glad this response was helpful.",
     });
   };
 
@@ -168,124 +96,103 @@ export const ChatMessage = ({
     setLiked(false);
     toast({
       title: "Thanks for your feedback!",
-      description: "We'll work on improving our responses."
+      description: "We'll work on improving our responses.",
     });
   };
 
   return (
-    <div className={`flex items-start gap-3 sm:gap-4 px-2 sm:px-6 w-full ${isUser ? "flex-row-reverse" : ""}`}>
+    <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
       <div
-        className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full shrink-0 ${
+        className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
           isUser ? "bg-chat-primary" : "bg-chat-secondary"
         }`}
       >
         {isUser ? (
           <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
         ) : (
-          <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+          <span className="text-white font-bold text-sm sm:text-base">D</span>
         )}
       </div>
-      <div className="flex flex-col gap-2 w-full max-w-[85%] sm:max-w-[80%]">
+      <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
         <div
-          className={`rounded-2xl px-4 py-3 sm:px-6 sm:py-4 text-sm sm:text-base break-words text-left ${
+          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
             isUser
               ? "bg-chat-primary text-white"
               : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
           }`}
         >
-          <div className="prose prose-invert max-w-none">
-            {renderList(message)}
+          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
+            {renderMessageWithLinks(message)}
           </div>
           {!isUser && (
             <>
-              {sources && sources.length > 0 && (
-                <div className="mt-6 pt-4 border-t border-white/10">
-                  <h4 className="font-medium mb-2">Sources:</h4>
-                  <div className="space-y-2">
-                    {sources.map((source, index) => (
-                      <a
-                        key={index}
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 text-chat-primary hover:text-chat-primary/80 text-sm"
-                      >
-                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-chat-primary/10 text-xs">
-                          {index + 1}
-                        </span>
-                        {source.title}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
               {!isWelcomeMessage && onGetDetailedAnswer && (
-                <div className="mt-6 pt-4 border-t border-white/10">
+                <div className="mt-4 border-t border-gray-700 pt-3">
                   <Button 
                     variant="link" 
                     onClick={onGetDetailedAnswer}
-                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left font-medium"
+                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
                   >
                     Get Detailed Answer
                   </Button>
                 </div>
               )}
-              <div className="mt-4 pt-4 border-t border-white/10">
+              <div className="mt-4 border-t border-gray-700 pt-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleShare}
-                      className="h-8 px-2 sm:px-3 text-gray-400 hover:text-white hover:bg-white/10"
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                       title="Share"
                     >
                       <Share2 className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-2">Share</span>
+                      <span className="hidden sm:inline ml-1">Share</span>
                     </Button>
                     {onRewrite && (
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={onRewrite}
-                        className="h-8 px-2 sm:px-3 text-gray-400 hover:text-white hover:bg-white/10"
+                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                         title="Rewrite"
                       >
                         <RefreshCw className="w-4 h-4" />
-                        <span className="hidden sm:inline ml-2">Rewrite</span>
+                        <span className="hidden sm:inline ml-1">Rewrite</span>
                       </Button>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleLike}
-                      className={`h-8 px-2 sm:px-3 text-gray-400 hover:text-white hover:bg-white/10 ${liked === true ? 'text-green-500' : ''}`}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
                       title="Like"
                     >
                       <ThumbsUp className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-2">Like</span>
+                      <span className="hidden sm:inline ml-1">Like</span>
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleDislike}
-                      className={`h-8 px-2 sm:px-3 text-gray-400 hover:text-white hover:bg-white/10 ${liked === false ? 'text-red-500' : ''}`}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
                       title="Dislike"
                     >
                       <ThumbsDown className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-2">Dislike</span>
+                      <span className="hidden sm:inline ml-1">Dislike</span>
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleCopy}
-                      className="h-8 px-2 sm:px-3 text-gray-400 hover:text-white hover:bg-white/10"
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                       title="Copy"
                     >
                       <Copy className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-2">Copy</span>
+                      <span className="hidden sm:inline ml-1">Copy</span>
                     </Button>
                   </div>
                 </div>
