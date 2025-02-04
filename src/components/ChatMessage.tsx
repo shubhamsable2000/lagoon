@@ -1,7 +1,9 @@
+
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ChatMessageProps {
   message: string;
@@ -25,7 +27,6 @@ export const ChatMessage = ({
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
 
-  // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
     const parts = text.split(markdownLinkRegex);
@@ -84,20 +85,70 @@ export const ChatMessage = ({
     }
   };
 
-  const handleLike = () => {
-    setLiked(true);
-    toast({
-      title: "Thanks for your feedback!",
-      description: "We're glad this response was helpful.",
-    });
+  const handleLike = async () => {
+    if (!messageId) return;
+    
+    try {
+      const { error } = await supabase
+        .from('chat_messages')
+        .update({
+          was_helpful: true,
+          rating: 5,
+          feedback: {
+            action: 'like',
+            timestamp: new Date().toISOString()
+          }
+        })
+        .eq('id', messageId);
+
+      if (error) throw error;
+
+      setLiked(true);
+      toast({
+        title: "Thanks for your feedback!",
+        description: "We're glad this response was helpful.",
+      });
+    } catch (error) {
+      console.error('Error updating feedback:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save feedback.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleDislike = () => {
-    setLiked(false);
-    toast({
-      title: "Thanks for your feedback!",
-      description: "We'll work on improving our responses.",
-    });
+  const handleDislike = async () => {
+    if (!messageId) return;
+    
+    try {
+      const { error } = await supabase
+        .from('chat_messages')
+        .update({
+          was_helpful: false,
+          rating: 1,
+          feedback: {
+            action: 'dislike',
+            timestamp: new Date().toISOString()
+          }
+        })
+        .eq('id', messageId);
+
+      if (error) throw error;
+
+      setLiked(false);
+      toast({
+        title: "Thanks for your feedback!",
+        description: "We'll work on improving our responses.",
+      });
+    } catch (error) {
+      console.error('Error updating feedback:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save feedback.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -204,3 +255,4 @@ export const ChatMessage = ({
     </div>
   );
 };
+

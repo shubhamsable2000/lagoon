@@ -1,3 +1,4 @@
+```typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -30,7 +31,7 @@ serve(async (req) => {
       isDetailedResponse
     });
 
-    // Create a personalized system prompt based on user profile and whether detailed response is requested
+    // Create a personalized system prompt based on user profile, feedback, and whether detailed response is requested
     const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
@@ -46,7 +47,12 @@ serve(async (req) => {
     
     Format your response with proper spacing and paragraphs.
     Include a "Learn More" section at the end with the most relevant links.
-    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
+    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.
+    
+    Additional context:
+    - User's occupation: ${userProfile.occupation || 'Not specified'}
+    - First interaction: ${isFirstMessage ? 'Yes' : 'No'}
+    - Detailed response requested: ${isDetailedResponse ? 'Yes' : 'No'}`;
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
@@ -180,3 +186,4 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
+```

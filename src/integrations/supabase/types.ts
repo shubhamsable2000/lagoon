@@ -14,31 +14,43 @@ export type Database = {
           conversation_id: string | null
           conversation_title: string | null
           created_at: string
+          feedback: Json | null
+          feedback_text: string | null
           id: string
           is_user_message: boolean
           message: string
+          rating: number | null
           sources: Json | null
           user_id: string
+          was_helpful: boolean | null
         }
         Insert: {
           conversation_id?: string | null
           conversation_title?: string | null
           created_at?: string
+          feedback?: Json | null
+          feedback_text?: string | null
           id?: string
           is_user_message: boolean
           message: string
+          rating?: number | null
           sources?: Json | null
           user_id: string
+          was_helpful?: boolean | null
         }
         Update: {
           conversation_id?: string | null
           conversation_title?: string | null
           created_at?: string
+          feedback?: Json | null
+          feedback_text?: string | null
           id?: string
           is_user_message?: boolean
           message?: string
+          rating?: number | null
           sources?: Json | null
           user_id?: string
+          was_helpful?: boolean | null
         }
         Relationships: [
           {
