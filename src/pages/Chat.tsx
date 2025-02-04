@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -214,11 +214,13 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
-
-I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
-
-As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
+      const welcomeMessage = [
+        `Hi ${profile.name || 'there'}! 👋`,
+        "",
+        "I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!",
+        "",
+        `As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`
+      ].join("\n");
       
       setMessages([{
         text: welcomeMessage,
@@ -644,4 +646,3 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 };
 
 export default Chat;
-```
