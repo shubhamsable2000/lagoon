@@ -1,4 +1,3 @@
-```typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -69,52 +68,21 @@ Tailor your responses to address specific implications and requirements for ${us
     if (conversationHistory && conversationHistory.length > 0) {
       // Keep only the last 4 messages for context
       const recentHistory = conversationHistory.slice(-4);
-      const formattedMessages = [];
       
-      // Process each message ensuring alternation
-      recentHistory.forEach((msg: { text: string; isUser: boolean }, index: number) => {
-        // For first message after system, ensure it's a user message
-        if (index === 0 && !msg.isUser) return;
-        
-        // For subsequent messages, ensure alternation with previous message
-        if (index > 0) {
-          const prevMsg = formattedMessages[formattedMessages.length - 1];
-          if (prevMsg.role === 'user' && !msg.isUser) {
-            formattedMessages.push({
-              role: 'assistant',
-              content: msg.text
-            });
-          } else if (prevMsg.role === 'assistant' && msg.isUser) {
-            formattedMessages.push({
-              role: 'user',
-              content: msg.text
-            });
-          }
-        } else {
-          // First message should be from user
-          if (msg.isUser) {
-            formattedMessages.push({
-              role: 'user',
-              content: msg.text
-            });
-          }
-        }
+      // Add each message from conversation history
+      recentHistory.forEach((msg: { text: string; isUser: boolean }) => {
+        messages.push({
+          role: msg.isUser ? 'user' : 'assistant',
+          content: msg.text
+        });
       });
-
-      // Add valid messages to the final messages array
-      messages.push(...formattedMessages);
     }
 
-    // Add current message only if it maintains alternation
-    const lastMessage = messages[messages.length - 1];
-    if (!lastMessage || lastMessage.role === 'system' || lastMessage.role === 'assistant') {
-      messages.push({
-        role: 'user',
-        content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-      });
-    } else {
-      console.log('Skipping current message to maintain role alternation');
-    }
+    // Add current message
+    messages.push({
+      role: 'user',
+      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+    });
 
     console.log('Final messages array:', messages);
 
@@ -269,4 +237,3 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
-```
