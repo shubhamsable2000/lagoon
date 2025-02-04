@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -13,7 +14,7 @@ serve(async (req) => {
   }
 
   try {
-    const { message, userProfile, isFirstMessage, isDetailedResponse } = await req.json();
+    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationHistory } = await req.json();
     
     if (!message || !userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
@@ -27,7 +28,8 @@ serve(async (req) => {
         country_of_origin: userProfile.country_of_origin
       },
       isFirstMessage,
-      isDetailedResponse
+      isDetailedResponse,
+      conversationHistoryLength: conversationHistory?.length || 0
     });
 
     // Create a personalized system prompt based on user profile and whether detailed response is requested
@@ -48,6 +50,30 @@ serve(async (req) => {
     Include a "Learn More" section at the end with the most relevant links.
     Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
+    // Build messages array including conversation history if available
+    const messages = [
+      {
+        role: 'system',
+        content: systemPrompt
+      }
+    ];
+
+    // Add conversation history if available
+    if (conversationHistory && conversationHistory.length > 0) {
+      conversationHistory.forEach((msg: { text: string; isUser: boolean }) => {
+        messages.push({
+          role: msg.isUser ? 'user' : 'assistant',
+          content: msg.text
+        });
+      });
+    }
+
+    // Add current message
+    messages.push({
+      role: 'user',
+      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+    });
+
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
@@ -58,16 +84,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt
-          },
-          {
-            role: 'user',
-            content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-          }
-        ],
+        messages: messages,
         temperature: 0.2,
         max_tokens: isDetailedResponse ? 2000 : 1000,
       }),

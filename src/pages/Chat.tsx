@@ -339,13 +339,17 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
       if (userMessageError) throw userMessageError;
 
+      // Get relevant conversation history (excluding the latest message)
+      const conversationHistory = messages.slice(1); // Skip the welcome message
+
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
           userProfile: userInfo,
           isFirstMessage,
           isDetailedResponse: false,
-          conversationId: newMessage.conversationId
+          conversationId: newMessage.conversationId,
+          conversationHistory
         },
       });
 
