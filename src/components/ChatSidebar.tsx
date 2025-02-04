@@ -1,4 +1,4 @@
-```typescript
+
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -6,8 +6,8 @@ import {
   SidebarContent,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuButton,
   SidebarFooter,
 } from "./ui/sidebar";
 import { useEffect, useState } from "react";
@@ -92,9 +92,7 @@ export function ChatSidebar({
         <SidebarHeader className="p-4">
           <Button
             variant="ghost"
-            onClick={() => {
-              onNewChat();
-            }}
+            onClick={onNewChat}
             className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
           >
             <MessageSquarePlus className="h-4 w-4" />
@@ -178,4 +176,3 @@ export function ChatSidebar({
     </>
   );
 }
-```
