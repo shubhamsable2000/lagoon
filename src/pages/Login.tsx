@@ -52,14 +52,40 @@ const Login = () => {
     try {
       setLoading(true);
       
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/profile-completion`,
-        },
-      });
+      // First, check if the user already exists and has a complete profile
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('visa_status, country_of_origin')
+          .eq('id', user.id)
+          .single();
 
-      if (error) throw error;
+        // If user has a complete profile, redirect to chat, otherwise to profile completion
+        const redirectPath = profile?.visa_status && profile?.country_of_origin 
+          ? '/chat' 
+          : '/profile-completion';
+
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}${redirectPath}`,
+          },
+        });
+
+        if (error) throw error;
+      } else {
+        // New user, redirect to profile completion
+        const { data, error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/profile-completion`,
+          },
+        });
+
+        if (error) throw error;
+      }
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
