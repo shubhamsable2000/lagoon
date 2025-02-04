@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -19,41 +18,26 @@ interface NewsItem {
 
 const getFAQsByVisaStatus = (visaStatus: string): string[] => {
   const commonQuestions = [
-    "What are the requirements for extending my current visa status?",
-    "Can I work while being on my current visa status?",
-    "What are the travel restrictions for my visa status?",
-    "How can I change my visa status?",
-    "What documents do I need to maintain my visa status?"
+    "How to extend my visa?",
+    "Can I work on my visa?"
   ];
 
   const visaSpecificQuestions: Record<string, string[]> = {
     'H1B': [
-      "What is the H1B cap and lottery process?",
-      "How long can I stay in the US on an H1B visa?",
-      "Can my spouse work on an H4 visa?",
-      "What happens to my H1B if I change jobs?",
-      "How can I transition from H1B to green card?"
+      "How long can I stay in the US?",
+      "Can my spouse work on H4?"
     ],
     'F1': [
-      "What are the OPT requirements and deadlines?",
-      "How many hours can I work on F1 visa?",
-      "Can I take online classes on F1 visa?",
-      "What is the grace period after graduation?",
-      "How can I maintain my F1 status?"
+      "OPT requirements?",
+      "Work hours limit?"
     ],
     'B1': [
-      "What business activities are allowed on B1 visa?",
-      "Can I get paid while on B1 visa?",
-      "How long can I stay in the US on B1 visa?",
-      "Can I extend my B1 visa stay?",
-      "What's the difference between B1 and B2 visa?"
+      "Allowed business activities?",
+      "Payment restrictions?"
     ],
     'B2': [
-      "What activities are allowed on B2 visa?",
-      "Can I study while on B2 visa?",
-      "How long can I stay in the US on B2 visa?",
-      "Can I extend my B2 visa stay?",
-      "Can I convert B2 to another visa status?"
+      "Tourist visa duration?",
+      "Can I study on B2?"
     ]
   };
 
@@ -146,8 +130,8 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         Hi, I'm Donna! How can I help?
       </h1>
       
-      <div className="w-full max-w-5xl mx-auto px-4">
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-6">
+      <div className="w-full max-w-3xl mx-auto px-4">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-8">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
@@ -176,33 +160,35 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </form>
 
-        {userProfile?.visa_status && faqs.length > 0 && (
-          <div className="mb-8 animate-fade-in">
-            <h2 className="text-lg text-white/90 mb-4">Frequently Asked Questions for {userProfile.visa_status} Visa Holders:</h2>
-            <div className="space-y-2">
-              {faqs.map((question, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleFAQClick(question)}
-                  className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm sm:text-base backdrop-blur-sm border border-white/10"
-                >
-                  {question}
-                </button>
-              ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {userProfile?.visa_status && faqs.length > 0 && (
+            <div className="animate-fade-in">
+              <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
+              <div className="space-y-3">
+                {faqs.map((question, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleFAQClick(question)}
+                    className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm backdrop-blur-sm border border-white/10"
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {userProfile?.visa_status && (
-          <div className="animate-fade-in">
-            <ImmigrationNewsGrid
-              news={news}
-              visaStatus={userProfile.visa_status}
-              onAskQuestion={onSendMessage}
-              isLoading={isLoading}
-            />
-          </div>
-        )}
+          {userProfile?.visa_status && (
+            <div className="animate-fade-in">
+              <ImmigrationNewsGrid
+                news={news}
+                visaStatus={userProfile.visa_status}
+                onAskQuestion={onSendMessage}
+                isLoading={isLoading}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
