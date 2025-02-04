@@ -27,37 +27,69 @@ export const ChatMessage = ({
   const { toast } = useToast();
 
   const renderList = (text: string) => {
-    // Split the text into lines
-    const lines = text.split('\n');
+    // Split the text into lines and filter out empty lines
+    const lines = text.split('\n').filter(line => line.trim() !== '');
     let inList = false;
     let listNumber = 0;
+    let sections: { type: 'list' | 'text'; content: string }[] = [];
+    let currentSection: string[] = [];
 
-    return lines.map((line, index) => {
-      // Check if line starts with a number followed by a dot
+    // Process lines into sections
+    lines.forEach(line => {
       const numberMatch = line.match(/^(\d+)\.\s(.+)/);
       
       if (numberMatch) {
+        if (!inList && currentSection.length > 0) {
+          sections.push({ type: 'text', content: currentSection.join('\n\n') });
+          currentSection = [];
+        }
         inList = true;
-        listNumber = parseInt(numberMatch[1]);
-        return (
-          <div key={index} className="flex items-start gap-4 mb-4">
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-chat-primary/10 text-chat-primary font-medium">
-              {listNumber}
-            </span>
-            <div className="flex-1">
-              {renderMessageWithLinks(numberMatch[2])}
-            </div>
-          </div>
-        );
-      } else if (line.trim() === '') {
-        inList = false;
-        return <div key={index} className="h-4" />;
+        currentSection.push(line);
       } else {
-        return (
-          <div key={index} className={`${inList ? 'ml-12' : ''} mb-4`}>
-            {renderMessageWithLinks(line)}
+        if (inList) {
+          sections.push({ type: 'list', content: currentSection.join('\n') });
+          currentSection = [];
+          inList = false;
+        }
+        currentSection.push(line);
+      }
+    });
+
+    // Add remaining section
+    if (currentSection.length > 0) {
+      sections.push({ 
+        type: inList ? 'list' : 'text', 
+        content: currentSection.join(inList ? '\n' : '\n\n')
+      });
+    }
+
+    return sections.map((section, sectionIndex) => {
+      if (section.type === 'list') {
+        return section.content.split('\n').map((line, lineIndex) => {
+          const numberMatch = line.match(/^(\d+)\.\s(.+)/);
+          if (!numberMatch) return null;
+          
+          listNumber = parseInt(numberMatch[1]);
+          return (
+            <div key={`${sectionIndex}-${lineIndex}`} className="flex items-start gap-4 mb-4">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-chat-primary/10 text-chat-primary font-medium">
+                {listNumber}
+              </span>
+              <div className="flex-1">
+                {renderMessageWithLinks(numberMatch[2])}
+              </div>
+            </div>
+          );
+        });
+      } else {
+        return section.content.split('\n\n').map((paragraph, paraIndex) => (
+          <div 
+            key={`${sectionIndex}-${paraIndex}`} 
+            className="mb-4 text-chat-foreground leading-relaxed"
+          >
+            {renderMessageWithLinks(paragraph)}
           </div>
-        );
+        ));
       }
     });
   };
@@ -158,7 +190,7 @@ export const ChatMessage = ({
               : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
           }`}
         >
-          <div className="prose prose-invert max-w-none space-y-2">
+          <div className="prose prose-invert max-w-none">
             {renderList(message)}
           </div>
           {!isUser && (
@@ -262,3 +294,4 @@ export const ChatMessage = ({
     </div>
   );
 };
+
