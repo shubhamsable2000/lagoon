@@ -1,3 +1,4 @@
+```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -154,15 +155,14 @@ const Chat = () => {
     }
   };
 
-  const startNewChat = () => {
+  const startNewChat = async () => {
     if (userInfo) {
-      setShowWelcome(true);
       setMessages([]);
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
       setShowRelatedQuestions(false);
+      setShowWelcome(true);
 
-      // Add the welcome message with the user's profile information
       const welcomeMessage = [
         `Hi ${userInfo.name || 'there'}! 👋`,
         "",
@@ -663,3 +663,4 @@ const Chat = () => {
 };
 
 export default Chat;
+```
