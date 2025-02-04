@@ -1,4 +1,4 @@
-```typescript
+
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -376,8 +376,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         conversationTitle
       }]);
 
-      loadChatHistory(newMessage.conversationId);
-
     } catch (error) {
       console.error('Error in chat interaction:', error);
       toast({
@@ -627,4 +625,3 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 };
 
 export default Chat;
-```
