@@ -52,45 +52,14 @@ const Login = () => {
     try {
       setLoading(true);
       
-      const { data, error: signInError } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
+          redirectTo: `${window.location.origin}/profile-completion`,
         },
       });
 
-      if (signInError) throw signInError;
-
-      // After successful OAuth, check if user exists and has complete profile
-      supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session?.user) {
-          try {
-            const { data: profile, error: profileError } = await supabase
-              .from('profiles')
-              .select('visa_status, country_of_origin')
-              .eq('id', session.user.id)
-              .single();
-
-            if (profileError) throw profileError;
-
-            // If profile exists and is complete, redirect to chat
-            // Otherwise, redirect to profile completion
-            if (profile?.visa_status && profile?.country_of_origin) {
-              navigate('/chat');
-            } else {
-              navigate('/profile-completion');
-            }
-          } catch (error) {
-            console.error('Profile check error:', error);
-            // If there's any error checking profile, assume we need to complete it
-            navigate('/profile-completion');
-          }
-        }
-      });
-
+      if (error) throw error;
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -169,6 +138,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  // ... keep existing code (JSX for the login form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
