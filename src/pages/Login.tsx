@@ -16,7 +16,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(true); // Changed to true to show sign-up first
+  const [isSignUp, setIsSignUp] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -30,13 +30,20 @@ const Login = () => {
       } = await supabase.auth.getSession();
       
       if (session?.user) {
-        // Check if profile is complete
-        const { data: profile } = await supabase
+        // Check if profile exists and is complete
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('visa_status, country_of_origin')
           .eq('id', session.user.id)
           .single();
 
+        if (profileError) {
+          console.error('Profile check error:', profileError);
+          navigate('/profile-completion');
+          return;
+        }
+
+        // If profile exists and is complete, redirect to chat
         if (profile?.visa_status && profile?.country_of_origin) {
           navigate('/chat');
         } else {
@@ -59,6 +66,7 @@ const Login = () => {
             access_type: 'offline',
             prompt: 'consent',
           },
+          redirectTo: `${window.location.origin}/chat`,
         },
       });
 
@@ -74,10 +82,13 @@ const Login = () => {
               .eq('id', session.user.id)
               .single();
 
-            if (profileError) throw profileError;
+            if (profileError) {
+              console.error('Profile check error:', profileError);
+              navigate('/profile-completion');
+              return;
+            }
 
             // If profile exists and is complete, redirect to chat
-            // Otherwise, redirect to profile completion
             if (profile?.visa_status && profile?.country_of_origin) {
               navigate('/chat');
             } else {
@@ -85,7 +96,6 @@ const Login = () => {
             }
           } catch (error) {
             console.error('Profile check error:', error);
-            // If there's any error checking profile, assume we need to complete it
             navigate('/profile-completion');
           }
         }
