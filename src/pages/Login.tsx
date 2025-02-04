@@ -50,31 +50,6 @@ const Login = () => {
     }
   };
 
-  const checkProfileAndRedirect = async (userId: string) => {
-    try {
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('visa_status, country_of_origin')
-        .eq('id', userId)
-        .single();
-
-      if (profileError) {
-        console.error('Profile check error:', profileError);
-        throw profileError;
-      }
-
-      // If profile is complete, redirect to chat
-      if (profile?.visa_status && profile?.country_of_origin) {
-        navigate('/chat');
-      } else {
-        navigate('/profile-completion');
-      }
-    } catch (error) {
-      console.error('Profile check error:', error);
-      navigate('/profile-completion');
-    }
-  };
-
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
@@ -82,7 +57,7 @@ const Login = () => {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/profile-completion`,
+          redirectTo: `${window.location.origin}/chat`,
         },
       });
 
@@ -105,6 +80,7 @@ const Login = () => {
 
     try {
       if (isSignUp) {
+        // Handle Sign Up
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -133,6 +109,7 @@ const Login = () => {
           navigate('/profile-completion');
         }
       } else {
+        // Handle Sign In
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -141,7 +118,25 @@ const Login = () => {
         if (error) throw error;
 
         if (data.user) {
-          await checkProfileAndRedirect(data.user.id);
+          // Check if profile exists and is complete
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('visa_status, country_of_origin')
+            .eq('id', data.user.id)
+            .single();
+
+          if (profileError) {
+            console.error('Profile check error:', profileError);
+            navigate('/profile-completion');
+            return;
+          }
+
+          // If profile exists and is complete, redirect to chat
+          if (profile?.visa_status && profile?.country_of_origin) {
+            navigate('/chat');
+          } else {
+            navigate('/profile-completion');
+          }
         }
       }
     } catch (error: any) {
