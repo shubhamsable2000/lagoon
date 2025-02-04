@@ -64,33 +64,33 @@ Tailor your responses to address specific implications and requirements for ${us
       }
     ];
 
-    // Process conversation history
+    // Process conversation history to ensure proper alternation
     if (conversationHistory && conversationHistory.length > 0) {
       // Keep only the last 4 messages for context
       const recentHistory = conversationHistory.slice(-4);
-      
+      let lastRole = 'system'; // Start after system message
+
       for (const msg of recentHistory) {
-        // Add user message
-        if (msg.isUser) {
-          messages.push({
-            role: 'user',
-            content: msg.text
-          });
-        } else {
-          // Add assistant message
-          messages.push({
-            role: 'assistant',
-            content: msg.text
-          });
+        // Skip messages that would break alternation
+        if ((msg.isUser && lastRole === 'user') || (!msg.isUser && lastRole === 'assistant')) {
+          continue;
         }
+
+        messages.push({
+          role: msg.isUser ? 'user' : 'assistant',
+          content: msg.text
+        });
+        lastRole = msg.isUser ? 'user' : 'assistant';
       }
     }
 
-    // Add current message
-    messages.push({
-      role: 'user',
-      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-    });
+    // Add current message only if it maintains alternation
+    if (messages[messages.length - 1].role !== 'user') {
+      messages.push({
+        role: 'user',
+        content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+      });
+    }
 
     console.log('Sending messages to Perplexity:', messages);
 
