@@ -23,13 +23,16 @@ const Login = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
         try {
-          const { data: profile } = await supabase
+          const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('visa_status, country_of_origin')
             .eq('id', session.user.id)
             .single();
 
-          if (profile?.visa_status && profile?.country_of_origin) {
+          if (profileError) throw profileError;
+
+          // Check if profile exists and is complete
+          if (profile && profile.visa_status && profile.country_of_origin) {
             navigate('/chat', { replace: true });
           } else {
             navigate('/profile-completion', { replace: true });
@@ -49,7 +52,7 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
-      const { error: signInError } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           queryParams: {
@@ -59,7 +62,7 @@ const Login = () => {
         },
       });
 
-      if (signInError) throw signInError;
+      if (error) throw error;
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -102,12 +105,12 @@ const Login = () => {
           throw signUpError;
         }
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (error) throw error;
+        if (signInError) throw signInError;
       }
     } catch (error: any) {
       console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
