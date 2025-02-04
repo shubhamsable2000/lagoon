@@ -26,6 +26,42 @@ export const ChatMessage = ({
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
 
+  const renderList = (text: string) => {
+    // Split the text into lines
+    const lines = text.split('\n');
+    let inList = false;
+    let listNumber = 0;
+
+    return lines.map((line, index) => {
+      // Check if line starts with a number followed by a dot
+      const numberMatch = line.match(/^(\d+)\.\s(.+)/);
+      
+      if (numberMatch) {
+        inList = true;
+        listNumber = parseInt(numberMatch[1]);
+        return (
+          <div key={index} className="flex items-start gap-4 mb-4">
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-chat-primary/10 text-chat-primary font-medium">
+              {listNumber}
+            </span>
+            <div className="flex-1">
+              {renderMessageWithLinks(numberMatch[2])}
+            </div>
+          </div>
+        );
+      } else if (line.trim() === '') {
+        inList = false;
+        return <div key={index} className="h-4" />;
+      } else {
+        return (
+          <div key={index} className={`${inList ? 'ml-12' : ''} mb-4`}>
+            {renderMessageWithLinks(line)}
+          </div>
+        );
+      }
+    });
+  };
+
   // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
@@ -122,11 +158,32 @@ export const ChatMessage = ({
               : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
           }`}
         >
-          <div className="prose prose-invert max-w-none space-y-4">
-            {renderMessageWithLinks(message)}
+          <div className="prose prose-invert max-w-none space-y-2">
+            {renderList(message)}
           </div>
           {!isUser && (
             <>
+              {sources && sources.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-white/10">
+                  <h4 className="font-medium mb-2">Sources:</h4>
+                  <div className="space-y-2">
+                    {sources.map((source, index) => (
+                      <a
+                        key={index}
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-chat-primary hover:text-chat-primary/80 text-sm"
+                      >
+                        <span className="flex items-center justify-center w-5 h-5 rounded-full bg-chat-primary/10 text-xs">
+                          {index + 1}
+                        </span>
+                        {source.title}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
               {!isWelcomeMessage && onGetDetailedAnswer && (
                 <div className="mt-6 pt-4 border-t border-white/10">
                   <Button 
@@ -205,4 +262,3 @@ export const ChatMessage = ({
     </div>
   );
 };
-
