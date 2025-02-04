@@ -155,14 +155,15 @@ const Chat = () => {
     }
   };
 
-  const startNewChat = async () => {
+  const startNewChat = () => {
     if (userInfo) {
+      setShowWelcome(true);
       setMessages([]);
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
       setShowRelatedQuestions(false);
-      setShowWelcome(true);
 
+      // Add the welcome message with the user's profile information
       const welcomeMessage = [
         `Hi ${userInfo.name || 'there'}! 👋`,
         "",
