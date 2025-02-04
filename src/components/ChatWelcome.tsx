@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -16,12 +17,56 @@ interface NewsItem {
   imageUrl?: string;
 }
 
+const getFAQsByVisaStatus = (visaStatus: string): string[] => {
+  const commonQuestions = [
+    "What are the requirements for extending my current visa status?",
+    "Can I work while being on my current visa status?",
+    "What are the travel restrictions for my visa status?",
+    "How can I change my visa status?",
+    "What documents do I need to maintain my visa status?"
+  ];
+
+  const visaSpecificQuestions: Record<string, string[]> = {
+    'H1B': [
+      "What is the H1B cap and lottery process?",
+      "How long can I stay in the US on an H1B visa?",
+      "Can my spouse work on an H4 visa?",
+      "What happens to my H1B if I change jobs?",
+      "How can I transition from H1B to green card?"
+    ],
+    'F1': [
+      "What are the OPT requirements and deadlines?",
+      "How many hours can I work on F1 visa?",
+      "Can I take online classes on F1 visa?",
+      "What is the grace period after graduation?",
+      "How can I maintain my F1 status?"
+    ],
+    'B1': [
+      "What business activities are allowed on B1 visa?",
+      "Can I get paid while on B1 visa?",
+      "How long can I stay in the US on B1 visa?",
+      "Can I extend my B1 visa stay?",
+      "What's the difference between B1 and B2 visa?"
+    ],
+    'B2': [
+      "What activities are allowed on B2 visa?",
+      "Can I study while on B2 visa?",
+      "How long can I stay in the US on B2 visa?",
+      "Can I extend my B2 visa stay?",
+      "Can I convert B2 to another visa status?"
+    ]
+  };
+
+  return visaSpecificQuestions[visaStatus] || commonQuestions;
+};
+
 export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
   const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const [faqs, setFaqs] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchUserProfileAndNews = async () => {
@@ -48,6 +93,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         if (profile) {
           console.log('Retrieved profile:', profile);
           setUserProfile(profile);
+          setFaqs(getFAQsByVisaStatus(profile.visa_status));
           
           const { data: newsData, error: newsError } = await supabase.functions.invoke('fetch-immigration-news', {
             body: { visa_status: profile.visa_status }
@@ -90,6 +136,10 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     }
   };
 
+  const handleFAQClick = (question: string) => {
+    onSendMessage(question);
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-8 sm:mb-12 animate-fade-in px-4 text-center font-caslon">
@@ -97,7 +147,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
       </h1>
       
       <div className="w-full max-w-5xl mx-auto px-4">
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-12">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-6">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
@@ -125,6 +175,23 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             </Button>
           </div>
         </form>
+
+        {userProfile?.visa_status && faqs.length > 0 && (
+          <div className="mb-8 animate-fade-in">
+            <h2 className="text-lg text-white/90 mb-4">Frequently Asked Questions for {userProfile.visa_status} Visa Holders:</h2>
+            <div className="space-y-2">
+              {faqs.map((question, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleFAQClick(question)}
+                  className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm sm:text-base backdrop-blur-sm border border-white/10"
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {userProfile?.visa_status && (
           <div className="animate-fade-in">
