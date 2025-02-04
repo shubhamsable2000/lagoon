@@ -56,43 +56,46 @@ Format your response with proper spacing and paragraphs.
 Include a "Learn More" section at the end with the most relevant links.
 Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
-    // Initialize messages array with system message
-    const messages = [
-      {
-        role: 'system',
-        content: systemPrompt
-      }
-    ];
+    // Prepare messages array with system message
+    const messages = [{
+      role: 'system',
+      content: systemPrompt
+    }];
 
-    // Process conversation history to ensure proper alternation
+    // Process conversation history ensuring proper alternation
     if (conversationHistory && conversationHistory.length > 0) {
-      // Keep only the last 4 messages for context
-      const recentHistory = conversationHistory.slice(-4);
-      let lastRole = 'system'; // Start after system message
+      const processedHistory = [];
+      let currentRole = 'system'; // Start after system message
 
-      for (const msg of recentHistory) {
-        // Skip messages that would break alternation
-        if ((msg.isUser && lastRole === 'user') || (!msg.isUser && lastRole === 'assistant')) {
-          continue;
+      for (const msg of conversationHistory) {
+        const role = msg.isUser ? 'user' : 'assistant';
+        
+        // Only add message if it follows the correct alternation pattern
+        if ((currentRole === 'system' && role === 'user') ||
+            (currentRole === 'user' && role === 'assistant') ||
+            (currentRole === 'assistant' && role === 'user')) {
+          processedHistory.push({
+            role,
+            content: msg.text
+          });
+          currentRole = role;
         }
-
-        messages.push({
-          role: msg.isUser ? 'user' : 'assistant',
-          content: msg.text
-        });
-        lastRole = msg.isUser ? 'user' : 'assistant';
       }
+
+      // Add only the last 4 processed messages
+      messages.push(...processedHistory.slice(-4));
     }
 
-    // Add current message only if it maintains alternation
-    if (messages[messages.length - 1].role !== 'user') {
+    // Add current user message if it maintains alternation
+    const lastRole = messages[messages.length - 1].role;
+    if (lastRole === 'system' || lastRole === 'assistant') {
       messages.push({
         role: 'user',
         content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
       });
     }
 
-    console.log('Sending messages to Perplexity:', messages);
+    console.log('Sending messages to Perplexity:', JSON.stringify(messages, null, 2));
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
@@ -161,7 +164,7 @@ Tailor your responses to address specific implications and requirements for ${us
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4',
         messages: [
           {
             role: 'system',
