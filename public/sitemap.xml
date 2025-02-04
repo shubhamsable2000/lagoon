@@ -13,12 +13,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ask-donna.com/onboarding</loc>
-    <lastmod>2024-03-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://ask-donna.com/chat</loc>
     <lastmod>2024-03-19</lastmod>
     <changefreq>daily</changefreq>
