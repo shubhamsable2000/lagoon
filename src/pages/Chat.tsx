@@ -11,6 +11,7 @@ import { ScrollButtons } from '@/components/chat/ScrollButtons';
 import { HeaderActions } from '@/components/chat/HeaderActions';
 import { useChat } from '@/hooks/useChat';
 
+//added new thins
 const Chat = () => {
   const {
     messages,
