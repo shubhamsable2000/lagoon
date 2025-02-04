@@ -1,4 +1,4 @@
-
+```typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -40,7 +40,7 @@ serve(async (req) => {
     }
 
     // Create a personalized system prompt based on user profile and whether detailed response is requested
-    const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
+    const systemPrompt = `You are Donna, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
     ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
     Always provide advice that is specifically relevant to their visa status and situation.
@@ -65,26 +65,26 @@ serve(async (req) => {
       }
     ];
 
-    // Add conversation history if available, ensuring alternating roles
+    // Process conversation history if available
     if (conversationHistory && conversationHistory.length > 0) {
-      let lastRole = 'system'; // Track the last role added
-      
-      conversationHistory.forEach((msg: { text: string; isUser: boolean }) => {
-        const role = msg.isUser ? 'user' : 'assistant';
-        
-        // Skip if this would create two consecutive messages with the same role
-        if (role !== lastRole) {
+      // Keep only the last few messages to maintain context while ensuring proper alternation
+      const recentHistory = conversationHistory.slice(-4); // Keep last 4 messages
+      let isUserNext = true; // Start with user message after system
+
+      recentHistory.forEach((msg: { text: string; isUser: boolean }) => {
+        if (msg.isUser === isUserNext) {
           messages.push({
-            role: role,
+            role: msg.isUser ? 'user' : 'assistant',
             content: msg.text
           });
-          lastRole = role;
+          isUserNext = !isUserNext; // Alternate between user and assistant
         }
       });
     }
 
-    // Add current message, but only if it wouldn't create consecutive user messages
-    if (messages[messages.length - 1].role !== 'user') {
+    // Add current message if it maintains alternating pattern
+    const lastRole = messages[messages.length - 1].role;
+    if (lastRole === 'system' || lastRole === 'assistant') {
       messages.push({
         role: 'user',
         content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
@@ -232,3 +232,4 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
+```
