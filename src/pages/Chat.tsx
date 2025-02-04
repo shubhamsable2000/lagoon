@@ -311,13 +311,11 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     const isFirstMessage = messages.length === 1;
     let conversationTitle = '';
     
-    // Create a conversation title from the first user message
     if (isFirstMessage) {
       conversationTitle = message.length > 50 
         ? message.substring(0, 47) + '...'
         : message;
     } else {
-      // Use existing conversation title if available
       conversationTitle = messages[0]?.conversationTitle || '';
     }
 
