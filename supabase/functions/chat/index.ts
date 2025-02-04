@@ -8,13 +8,12 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { message, userProfile, isFirstMessage, isDetailedResponse } = await req.json();
+    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId } = await req.json();
     
     if (!message || !userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
@@ -28,7 +27,8 @@ serve(async (req) => {
         country_of_origin: userProfile.country_of_origin
       },
       isFirstMessage,
-      isDetailedResponse
+      isDetailedResponse,
+      conversationId
     });
 
     const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
@@ -53,6 +53,25 @@ serve(async (req) => {
     - First interaction: ${isFirstMessage ? 'Yes' : 'No'}
     - Detailed response requested: ${isDetailedResponse ? 'Yes' : 'No'}`;
 
+    // Get previous messages in the conversation
+    const { data: previousMessages, error: dbError } = await supabase
+      .from('chat_messages')
+      .select('message, is_user_message')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: true })
+      .limit(6); // Get last 6 messages for context
+
+    if (dbError) {
+      console.error('Error fetching conversation history:', dbError);
+      throw dbError;
+    }
+
+    // Build conversation history for the AI
+    const conversationHistory = previousMessages ? previousMessages.map(msg => ({
+      role: msg.is_user_message ? 'user' : 'assistant',
+      content: msg.message
+    })) : [];
+
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
@@ -68,6 +87,7 @@ serve(async (req) => {
             role: 'system',
             content: systemPrompt
           },
+          ...conversationHistory, // Include previous conversation context
           {
             role: 'user',
             content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
@@ -87,7 +107,6 @@ serve(async (req) => {
     console.log('Received Perplexity response');
     const detailedAnswer = perplexityData.choices[0].message.content;
     
-    // Extract sources from the detailed answer
     const sources = extractSources(detailedAnswer);
 
     // For detailed responses, use the Perplexity response directly
@@ -123,6 +142,7 @@ serve(async (req) => {
             IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
             Format links as markdown: [Title](URL)`
           },
+          ...conversationHistory, // Include previous conversation context
           {
             role: 'user',
             content: detailedAnswer
