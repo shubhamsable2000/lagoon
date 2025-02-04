@@ -24,19 +24,38 @@ const Login = () => {
   }, []);
 
   const checkSession = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user) {
-      navigate('/chat');
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      console.log('Current session:', session);
+
+      if (session?.user) {
+        // Check if profile is complete
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('visa_status, country_of_origin')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profile?.visa_status && profile?.country_of_origin) {
+          navigate('/chat');
+        } else {
+          navigate('/profile-completion');
+        }
+      }
+    } catch (error) {
+      console.error('Session check error:', error);
     }
   };
 
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/chat`,
+          redirectTo: `${window.location.origin}/profile-completion`,
         },
       });
 
@@ -59,48 +78,53 @@ const Login = () => {
 
     try {
       if (isSignUp) {
-        // Handle Sign Up
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              name,
+        const { data: signUpData, error: signUpError } =
+          await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                name,
+              },
             },
-          },
-        });
-
-        if (signUpError) throw signUpError;
-
-        if (signUpData.user) {
-          navigate('/profile-completion');
-          toast({
-            title: 'Success',
-            description: 'Account created successfully! Please complete your profile.',
           });
+
+        if (signUpError) {
+          if (signUpError.message === 'User already registered') {
+            toast({
+              title: 'Account Already Exists',
+              description: 'Please try logging in instead.',
+              variant: 'destructive',
+              duration: 6000,
+            });
+            setIsSignUp(false);
+            return;
+          }
+          throw signUpError;
         }
+
+        navigate('/profile-completion');
       } else {
-        // Handle Sign In
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
-        if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            toast({
-              title: 'Account Not Found',
-              description: 'Please sign up first to create an account.',
-              variant: 'destructive',
-            });
-            setIsSignUp(true);
-            return;
-          }
-          throw error;
-        }
+        if (error) throw error;
 
         if (data.user) {
-          navigate('/chat');
+          // Check if profile is complete
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('visa_status, country_of_origin')
+            .eq('id', data.user.id)
+            .single();
+
+          if (profile?.visa_status && profile?.country_of_origin) {
+            navigate('/chat');
+          } else {
+            navigate('/profile-completion');
+          }
         }
       }
     } catch (error: any) {
@@ -132,7 +156,11 @@ const Login = () => {
           </div>
 
           <div className="flex justify-center items-center space-x-2 my-6">
-            <span className={`text-sm ${!isSignUp ? 'text-white' : 'text-purple-200/80'}`}>
+            <span
+              className={`text-sm ${
+                !isSignUp ? 'text-white' : 'text-purple-200/80'
+              }`}
+            >
               Sign In
             </span>
             <button
@@ -146,7 +174,11 @@ const Login = () => {
                 <ToggleLeft className="w-8 h-8 text-purple-300" />
               )}
             </button>
-            <span className={`text-sm ${isSignUp ? 'text-white' : 'text-purple-200/80'}`}>
+            <span
+              className={`text-sm ${
+                isSignUp ? 'text-white' : 'text-purple-200/80'
+              }`}
+            >
               Sign Up
             </span>
           </div>
@@ -174,9 +206,7 @@ const Login = () => {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            <span>
-              {loading ? 'Loading...' : `${isSignUp ? 'Sign up' : 'Sign in'} with Google`}
-            </span>
+            <span>{loading ? 'Loading...' : 'Continue with Google'}</span>
           </Button>
 
           <div className="relative">
@@ -238,7 +268,9 @@ const Login = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   className="bg-black/50 border-purple-300/30 text-white pr-10 placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
                   placeholder={
-                    isSignUp ? 'Create a secure password' : 'Enter your password'
+                    isSignUp
+                      ? 'Create a secure password'
+                      : 'Enter your password'
                   }
                 />
                 <button
