@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -146,7 +147,13 @@ Tailor your responses to address specific implications and requirements for ${us
     }
 
     const perplexityData = await perplexityResponse.json();
-    console.log('Received Perplexity response');
+    console.log('Received Perplexity response:', perplexityData);
+
+    if (!perplexityData?.choices?.[0]?.message?.content) {
+      console.error('Invalid Perplexity API response:', perplexityData);
+      throw new Error('Invalid response from Perplexity API');
+    }
+
     const detailedAnswer = perplexityData.choices[0].message.content;
     
     // Extract sources from the detailed answer
@@ -212,7 +219,13 @@ Tailor your responses to address specific implications and requirements for ${us
     }
 
     const openaiData = await openaiResponse.json();
-    console.log('Received OpenAI response');
+    console.log('Received OpenAI response:', openaiData);
+
+    if (!openaiData?.choices?.[0]?.message?.content) {
+      console.error('Invalid OpenAI API response:', openaiData);
+      throw new Error('Invalid response from OpenAI API');
+    }
+
     let summary = openaiData.choices[0].message.content;
 
     // Ensure the response always starts with the visa status context
