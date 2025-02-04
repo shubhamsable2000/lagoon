@@ -281,7 +281,6 @@ const Login = () => {
       <AppFooter />
     </div>
   );
-
 };
 
 export default Login;

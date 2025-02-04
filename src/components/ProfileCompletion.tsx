@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,17 @@ export const ProfileCompletion = () => {
     country_of_origin: "",
     occupation: "",
   });
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        navigate('/login');
+      }
+    };
+    checkAuth();
+  }, [navigate]);
 
   const visaOptions = [
     'H-1B', 'O-1', 'O-2', 'H-4', 'F-1', 'F-2', 'J-1', 'J-2', 'M-1', 'M-2', 'TN',
@@ -63,6 +74,7 @@ export const ProfileCompletion = () => {
         duration: 3000,
       });
 
+      // After successful profile completion, navigate to chat
       navigate('/chat');
     } catch (error: any) {
       console.error('Profile completion error:', error);
