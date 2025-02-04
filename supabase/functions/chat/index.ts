@@ -1,3 +1,4 @@
+```typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -38,8 +39,7 @@ serve(async (req) => {
       throw new Error('PERPLEXITY_API_KEY is not set');
     }
 
-    const systemPrompt = 
-`You are Donna, a legal assistant specializing in immigration law. 
+    const systemPrompt = `You are Donna, a legal assistant specializing in immigration law. 
 You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
 ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
 Always provide advice that is specifically relevant to their visa status and situation.
@@ -84,7 +84,7 @@ Tailor your responses to address specific implications and requirements for ${us
       content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
     });
 
-    console.log('Final messages array:', messages);
+    console.log('Sending messages to Perplexity:', messages);
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
@@ -153,7 +153,7 @@ Tailor your responses to address specific implications and requirements for ${us
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -237,3 +237,4 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
+```
