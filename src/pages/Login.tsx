@@ -16,7 +16,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true); // Changed to true to show sign-up first
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -28,8 +28,7 @@ const Login = () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
-      console.log('Current session:', session);
-
+      
       if (session?.user) {
         // Check if profile is complete
         const { data: profile } = await supabase
@@ -53,14 +52,10 @@ const Login = () => {
     try {
       setLoading(true);
       
-      // For new sign ups (when isSignUp is true), redirect to profile completion
-      // For regular sign ins, redirect to chat
-      const redirectPath = isSignUp ? '/profile-completion' : '/chat';
-      
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}${redirectPath}`,
+          redirectTo: `${window.location.origin}/profile-completion`,
         },
       });
 
@@ -144,6 +139,8 @@ const Login = () => {
     }
   };
 
+  // ... keep existing code (JSX for the login form)
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
       <AppHeader showLogout={false} />
@@ -211,7 +208,7 @@ const Login = () => {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            <span>{loading ? 'Loading...' : 'Continue with Google'}</span>
+            <span>{loading ? 'Loading...' : `${isSignUp ? 'Sign up' : 'Sign in'} with Google`}</span>
           </Button>
 
           <div className="relative">
@@ -302,7 +299,6 @@ const Login = () => {
                 : 'Sign In'}
             </Button>
           </form>
-
         </div>
       </div>
       <AppFooter />
