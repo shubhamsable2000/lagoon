@@ -1,4 +1,3 @@
-```typescript
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -72,18 +71,16 @@ export const useChat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      if (showWelcome) {
-        const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
+      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
 
 I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
 
 As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
-        
-        setMessages([{
-          text: welcomeMessage,
-          isUser: false
-        }]);
-      }
+      
+      setMessages([{
+        text: welcomeMessage,
+        isUser: false
+      }]);
     } catch (error) {
       console.error("Error checking session:", error);
       navigate("/onboarding");
@@ -91,11 +88,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
   };
 
   const loadChatHistory = async (conversationId: string) => {
-    if (!conversationId) {
-      console.error("No conversation ID provided");
-      return;
-    }
-
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       console.error("No session found");
@@ -103,9 +95,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     }
 
     try {
-      setIsLoading(true);
-      console.log("Loading chat history for conversation:", conversationId);
-
       const { data: chatMessages, error } = await supabase
         .from('chat_messages')
         .select('*')
@@ -113,13 +102,9 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true });
 
-      if (error) {
-        console.error('Error loading chat history:', error);
-        throw error;
-      }
+      if (error) throw error;
 
       if (chatMessages && chatMessages.length > 0) {
-        console.log("Retrieved chat messages:", chatMessages.length);
         const formattedMessages = chatMessages.map(msg => ({
           text: msg.message,
           isUser: msg.is_user_message,
@@ -132,20 +117,14 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         setMessages(formattedMessages);
         setCurrentConversationId(conversationId);
         setShowWelcome(false);
-      } else {
-        console.log("No messages found for conversation:", conversationId);
-        await checkSession(); // Reset to welcome message if no messages found
       }
     } catch (error) {
       console.error('Error loading chat history:', error);
       toast({
         title: "Error",
-        description: "Failed to load chat history. Please try again.",
+        description: "Failed to load chat history",
         variant: "destructive",
       });
-      await checkSession(); // Reset to welcome message on error
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -451,4 +430,3 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     handleRewrite
   };
 };
-```
