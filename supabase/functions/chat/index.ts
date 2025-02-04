@@ -57,7 +57,7 @@ serve(async (req) => {
     Include a "Learn More" section at the end with the most relevant links.
     Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`;
 
-    // Build messages array including conversation history if available
+    // Initialize messages array with system message
     const messages = [
       {
         role: 'system',
@@ -65,21 +65,33 @@ serve(async (req) => {
       }
     ];
 
-    // Add conversation history if available
+    // Add conversation history if available, ensuring alternating roles
     if (conversationHistory && conversationHistory.length > 0) {
+      let lastRole = 'system'; // Track the last role added
+      
       conversationHistory.forEach((msg: { text: string; isUser: boolean }) => {
-        messages.push({
-          role: msg.isUser ? 'user' : 'assistant',
-          content: msg.text
-        });
+        const role = msg.isUser ? 'user' : 'assistant';
+        
+        // Skip if this would create two consecutive messages with the same role
+        if (role !== lastRole) {
+          messages.push({
+            role: role,
+            content: msg.text
+          });
+          lastRole = role;
+        }
       });
     }
 
-    // Add current message
-    messages.push({
-      role: 'user',
-      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-    });
+    // Add current message, but only if it wouldn't create consecutive user messages
+    if (messages[messages.length - 1].role !== 'user') {
+      messages.push({
+        role: 'user',
+        content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+      });
+    }
+
+    console.log('Sending messages to Perplexity:', messages);
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
