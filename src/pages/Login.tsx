@@ -31,8 +31,20 @@ const Login = () => {
       console.log('Current session:', session);
 
       if (session?.user) {
-        console.log('User is already logged in, redirecting to chat');
-        navigate('/chat');
+        // Check if profile exists for the user
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profileError || !profile) {
+          console.log('No profile found, redirecting to profile completion');
+          navigate('/profile-completion');
+        } else {
+          console.log('Profile exists, redirecting to chat');
+          navigate('/chat');
+        }
       }
     } catch (error) {
       console.error('Session check error:', error);
@@ -161,34 +173,6 @@ const Login = () => {
                 ? 'Sign up to start your immigration journey'
                 : 'Sign in to continue your immigration journey'}
             </p>
-          </div>
-
-          <div className="flex justify-center items-center space-x-2 my-6">
-            <span
-              className={`text-sm ${
-                !isSignUp ? 'text-white' : 'text-purple-200/80'
-              }`}
-            >
-              Sign In
-            </span>
-            <button
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="p-2 hover:bg-purple-500/10 rounded-lg transition-all duration-300"
-              aria-label="Toggle sign up mode"
-            >
-              {isSignUp ? (
-                <ToggleRight className="w-8 h-8 text-purple-300" />
-              ) : (
-                <ToggleLeft className="w-8 h-8 text-purple-300" />
-              )}
-            </button>
-            <span
-              className={`text-sm ${
-                isSignUp ? 'text-white' : 'text-purple-200/80'
-              }`}
-            >
-              Sign Up
-            </span>
           </div>
 
           <Button
