@@ -62,18 +62,8 @@ const Login = () => {
 
   const handleGoogleSignIn = async () => {
     try {
+      setLoading(true);
       console.log('Starting Google sign in process...');
-      
-      // First check if the email already exists in profiles
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user?.email) {
-        const profile = await checkUserProfile(user.email);
-        if (profile) {
-          console.log('Existing profile found, redirecting to chat');
-          navigate('/chat');
-          return;
-        }
-      }
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -82,13 +72,33 @@ const Login = () => {
             access_type: 'offline',
             prompt: 'consent',
           },
-          redirectTo: `${window.location.origin}/profile-completion`,
         },
       });
 
       if (error) {
         console.error('Google sign in error:', error);
         throw error;
+      }
+
+      // Get the user's email after successful sign-in
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email) {
+        const profile = await checkUserProfile(user.email);
+        if (profile) {
+          console.log('Existing profile found, redirecting to chat');
+          toast({
+            title: 'Success!',
+            description: 'Logged in successfully. Redirecting to chat...',
+          });
+          navigate('/chat');
+        } else {
+          console.log('No profile found, redirecting to profile completion');
+          toast({
+            title: 'Welcome!',
+            description: 'Please complete your profile to continue.',
+          });
+          navigate('/profile-completion');
+        }
       }
 
       console.log('Google sign in response:', data);
@@ -99,6 +109,8 @@ const Login = () => {
         description: error.message,
         variant: 'destructive',
       });
+    } finally {
+      setLoading(false);
     }
   };
 
