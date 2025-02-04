@@ -52,10 +52,15 @@ const Login = () => {
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
+      
+      // For new sign ups (when isSignUp is true), redirect to profile completion
+      // For regular sign ins, redirect to chat
+      const redirectPath = isSignUp ? '/profile-completion' : '/chat';
+      
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/chat`,
+          redirectTo: `${window.location.origin}${redirectPath}`,
         },
       });
 
@@ -297,6 +302,7 @@ const Login = () => {
                 : 'Sign In'}
             </Button>
           </form>
+
         </div>
       </div>
       <AppFooter />
