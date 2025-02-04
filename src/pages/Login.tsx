@@ -26,22 +26,20 @@ const Login = () => {
           // Check if user has a complete profile
           const { data: profile, error: profileError } = await supabase
             .from('profiles')
-            .select('visa_status, country_of_origin')
+            .select('*')
             .eq('id', session.user.id)
             .single();
 
           if (profileError) {
             console.error('Profile check error:', profileError);
-            // If there's an error checking profile, assume it's incomplete
             navigate('/profile-completion', { replace: true });
             return;
           }
 
-          // For existing users with complete profiles, go to chat
+          // Check if profile exists and is complete
           if (profile && profile.visa_status && profile.country_of_origin) {
             navigate('/chat', { replace: true });
           } else {
-            // For new users or incomplete profiles, go to profile completion
             navigate('/profile-completion', { replace: true });
           }
         } catch (error) {
@@ -70,7 +68,6 @@ const Login = () => {
       });
 
       if (error) throw error;
-      // The auth state change listener will handle the redirection
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -114,7 +111,7 @@ const Login = () => {
           throw signUpError;
         }
       } else {
-        // For sign in, authenticate and let the auth state change listener handle redirection
+        // For sign in, authenticate existing user
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
