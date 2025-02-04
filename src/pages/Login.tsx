@@ -29,19 +29,13 @@ const Login = () => {
       console.log('Current session:', session);
 
       if (session?.user) {
-        // Check if user has a profile
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-
-        if (profileError || !profile) {
-          console.log('No profile found, redirecting to profile completion');
-          navigate('/profile-completion');
-        } else {
+        const profile = await checkUserProfile(session.user.email || '');
+        if (profile) {
           console.log('Profile found, redirecting to chat');
           navigate('/chat');
+        } else {
+          console.log('No profile found, redirecting to profile completion');
+          navigate('/profile-completion');
         }
       }
     } catch (error) {
@@ -50,6 +44,7 @@ const Login = () => {
   };
 
   const checkUserProfile = async (email: string) => {
+    console.log('Checking profile for email:', email);
     const { data: profile, error } = await supabase
       .from('profiles')
       .select('*')
@@ -61,12 +56,25 @@ const Login = () => {
       return null;
     }
 
+    console.log('Profile found:', profile);
     return profile;
   };
 
   const handleGoogleSignIn = async () => {
     try {
       console.log('Starting Google sign in process...');
+      
+      // First check if the email already exists in profiles
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email) {
+        const profile = await checkUserProfile(user.email);
+        if (profile) {
+          console.log('Existing profile found, redirecting to chat');
+          navigate('/chat');
+          return;
+        }
+      }
+
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -83,8 +91,6 @@ const Login = () => {
         throw error;
       }
 
-      // The actual redirect will be handled by the OAuth flow
-      // and the checkSession function on component mount
       console.log('Google sign in response:', data);
     } catch (error: any) {
       console.error('Google sign in error:', error);
