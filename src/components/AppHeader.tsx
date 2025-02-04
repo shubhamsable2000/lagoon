@@ -39,11 +39,13 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       if (error) {
         console.error('Session error:', error);
+        navigate('/login');
         return;
       }
 
       if (!session) {
         console.log('No active session found');
+        navigate('/login');
         return;
       }
 
@@ -52,12 +54,14 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       if (userError || !user) {
         console.error('User verification error:', userError);
+        navigate('/login');
         return;
       }
 
       setIsAuthenticated(true);
     } catch (error) {
       console.error('Error checking auth status:', error);
+      navigate('/login');
     }
   };
 
