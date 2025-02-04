@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -131,11 +130,11 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
   const startNewChat = () => {
     if (userInfo) {
-      setShowWelcome(true);
-      setMessages([]);
+      checkSession(); // This will reset to the welcome message
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
       setShowRelatedQuestions(false);
+      setShowWelcome(true);
     }
   };
 
