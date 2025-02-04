@@ -48,7 +48,9 @@ const Login = () => {
             access_type: 'offline',
             prompt: 'consent',
           },
-          redirectTo: `${window.location.origin}/chat`
+          redirectTo: isSignUp 
+            ? `${window.location.origin}/profile-completion`
+            : `${window.location.origin}/chat`
         },
       });
 
@@ -97,7 +99,7 @@ const Login = () => {
           throw signUpError;
         }
 
-        navigate('/chat');
+        navigate('/profile-completion');
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
