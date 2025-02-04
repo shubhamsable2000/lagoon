@@ -52,40 +52,45 @@ const Login = () => {
     try {
       setLoading(true);
       
-      // First, check if the user already exists and has a complete profile
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('visa_status, country_of_origin')
-          .eq('id', user.id)
-          .single();
-
-        // If user has a complete profile, redirect to chat, otherwise to profile completion
-        const redirectPath = profile?.visa_status && profile?.country_of_origin 
-          ? '/chat' 
-          : '/profile-completion';
-
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}${redirectPath}`,
+      const { data, error: signInError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
           },
-        });
+        },
+      });
 
-        if (error) throw error;
-      } else {
-        // New user, redirect to profile completion
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/profile-completion`,
-          },
-        });
+      if (signInError) throw signInError;
 
-        if (error) throw error;
-      }
+      // After successful OAuth, check if user exists and has complete profile
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+          try {
+            const { data: profile, error: profileError } = await supabase
+              .from('profiles')
+              .select('visa_status, country_of_origin')
+              .eq('id', session.user.id)
+              .single();
+
+            if (profileError) throw profileError;
+
+            // If profile exists and is complete, redirect to chat
+            // Otherwise, redirect to profile completion
+            if (profile?.visa_status && profile?.country_of_origin) {
+              navigate('/chat');
+            } else {
+              navigate('/profile-completion');
+            }
+          } catch (error) {
+            console.error('Profile check error:', error);
+            // If there's any error checking profile, assume we need to complete it
+            navigate('/profile-completion');
+          }
+        }
+      });
+
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -164,8 +169,6 @@ const Login = () => {
       setLoading(false);
     }
   };
-
-  // ... keep existing code (JSX for the login form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
