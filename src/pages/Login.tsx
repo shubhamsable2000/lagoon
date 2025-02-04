@@ -25,14 +25,24 @@ const Login = () => {
 
   const checkSession = async () => {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       console.log('Current session:', session);
 
       if (session?.user) {
-        console.log('User is already logged in, redirecting to chat');
-        navigate('/chat');
+        // Check if user has a profile
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profileError || !profile) {
+          console.log('No profile found, redirecting to profile completion');
+          navigate('/profile-completion');
+        } else {
+          console.log('Profile found, redirecting to chat');
+          navigate('/chat');
+        }
       }
     } catch (error) {
       console.error('Session check error:', error);
@@ -59,6 +69,9 @@ const Login = () => {
       }
 
       console.log('Google sign in response:', data);
+      
+      // The actual redirect will be handled by the OAuth flow
+      // and the checkSession function on component mount
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -128,11 +141,26 @@ const Login = () => {
         }
 
         if (data.user) {
-          toast({
-            title: 'Success!',
-            description: 'Logged in successfully. Redirecting to chat...',
-          });
-          navigate('/chat');
+          // Check if user has a profile
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', data.user.id)
+            .single();
+
+          if (profileError || !profile) {
+            toast({
+              title: 'Welcome!',
+              description: 'Please complete your profile to continue.',
+            });
+            navigate('/profile-completion');
+          } else {
+            toast({
+              title: 'Success!',
+              description: 'Logged in successfully. Redirecting to chat...',
+            });
+            navigate('/chat');
+          }
         }
       }
     } catch (error: any) {
