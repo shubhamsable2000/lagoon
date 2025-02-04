@@ -32,14 +32,16 @@ const Login = () => {
 
           if (profileError) {
             console.error('Profile check error:', profileError);
+            // If there's an error checking profile, assume it's incomplete
             navigate('/profile-completion', { replace: true });
             return;
           }
 
-          // If profile exists and is complete, redirect to chat
+          // For existing users with complete profiles, go to chat
           if (profile && profile.visa_status && profile.country_of_origin) {
             navigate('/chat', { replace: true });
           } else {
+            // For new users or incomplete profiles, go to profile completion
             navigate('/profile-completion', { replace: true });
           }
         } catch (error) {
@@ -68,6 +70,7 @@ const Login = () => {
       });
 
       if (error) throw error;
+      // The auth state change listener will handle the redirection
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -86,6 +89,7 @@ const Login = () => {
 
     try {
       if (isSignUp) {
+        // For sign up, create new account
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -110,14 +114,13 @@ const Login = () => {
           throw signUpError;
         }
       } else {
-        // For sign in, we just need to authenticate
+        // For sign in, authenticate and let the auth state change listener handle redirection
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (signInError) throw signInError;
-        // The onAuthStateChange listener will handle the redirection
       }
     } catch (error: any) {
       console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
@@ -283,7 +286,6 @@ const Login = () => {
                 : 'Sign In'}
             </Button>
           </form>
-
         </div>
       </div>
       <AppFooter />
