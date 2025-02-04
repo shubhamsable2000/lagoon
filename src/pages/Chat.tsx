@@ -1,3 +1,4 @@
+```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -8,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AppHeader } from "@/components/AppHeader";
-import { SuggestedQuestions } from "@/components/SuggestedQuestions";
 import { RelatedQuestions } from "@/components/RelatedQuestions";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -89,7 +89,6 @@ const Chat = () => {
   const [userInfo, setUserInfo] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const [showScrollUp, setShowScrollUp] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
@@ -231,8 +230,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         .eq('user_id', profile.id)
         .limit(1);
 
-      setShowSuggestions(!chatHistory || chatHistory.length === 0);
-      
       loadChatHistory(profile.id);
     } catch (error) {
       console.error("Error checking session:", error);
@@ -408,11 +405,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     handleSendMessage(question);
   };
 
-  const handleSuggestedQuestion = (question: string) => {
-    handleSendMessage(question);
-    setShowSuggestions(false);
-  };
-
   const handleGetDetailedAnswer = async (originalResponse: string) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -579,12 +571,6 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
                   ref={messagesContainerRef} 
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
                 >
-                  {showSuggestions && (
-                    <SuggestedQuestions
-                      onQuestionSelect={handleSuggestedQuestion}
-                      onDismiss={() => setShowSuggestions(false)}
-                    />
-                  )}
                   {messages.map((message, index) => (
                     <div key={index} className="space-y-4 animate-fade-in">
                       <ChatMessage 
@@ -652,3 +638,4 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 };
 
 export default Chat;
+```
