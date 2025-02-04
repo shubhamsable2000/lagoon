@@ -26,20 +26,8 @@ const Login = () => {
   const checkSession = async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      
       if (session?.user) {
-        // Check if user has completed profile
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('visa_status, country_of_origin')
-          .eq('id', session.user.id)
-          .single();
-
-        if (!profile?.visa_status || !profile?.country_of_origin) {
-          navigate('/profile-completion');
-        } else {
-          navigate('/chat');
-        }
+        navigate('/chat');
       }
     } catch (error) {
       console.error('Session check error:', error);
@@ -53,7 +41,9 @@ const Login = () => {
       const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/profile-completion`
+          redirectTo: isSignUp 
+            ? `${window.location.origin}/profile-completion`
+            : `${window.location.origin}/chat`
         },
       });
 
@@ -113,18 +103,7 @@ const Login = () => {
         if (error) throw error;
 
         if (data.user) {
-          // Check if user has completed profile
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('visa_status, country_of_origin')
-            .eq('id', data.user.id)
-            .single();
-
-          if (!profile?.visa_status || !profile?.country_of_origin) {
-            navigate('/profile-completion');
-          } else {
-            navigate('/chat');
-          }
+          navigate('/chat');
         }
       }
     } catch (error: any) {
@@ -302,6 +281,7 @@ const Login = () => {
       <AppFooter />
     </div>
   );
+
 };
 
 export default Login;
