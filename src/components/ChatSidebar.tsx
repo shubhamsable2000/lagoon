@@ -56,13 +56,12 @@ export function ChatSidebar({
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // Get unique conversation IDs and their titles
+      // Get the first message of each conversation to use as title
       const { data: chats, error } = await supabase
         .from('chat_messages')
-        .select('conversation_id, conversation_title')
+        .select('conversation_id, message, is_user_message')
         .eq('user_id', session.user.id)
-        .not('conversation_title', 'is', null)
-        .not('conversation_id', 'is', null)
+        .eq('is_user_message', true)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -70,12 +69,14 @@ export function ChatSidebar({
         return;
       }
 
-      // Filter to get unique conversations
+      // Filter to get unique conversations and use the first user message as title
       const uniqueChats = Array.from(
         new Map(
           chats?.map(chat => [chat.conversation_id, {
             conversation_id: chat.conversation_id,
-            conversation_title: chat.conversation_title
+            conversation_title: chat.message?.length > 30 
+              ? chat.message.substring(0, 30) + '...'
+              : chat.message
           }])
         ).values()
       );
@@ -118,7 +119,7 @@ export function ChatSidebar({
                     onClick={() => onChatSelect(chat.conversation_id)}
                     className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                   >
-                    {chat.conversation_title}
+                    {chat.conversation_title || 'New Chat'}
                   </Button>
                 ))}
               </div>
