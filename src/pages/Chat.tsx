@@ -1,3 +1,4 @@
+```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -663,3 +664,4 @@ const Chat = () => {
 };
 
 export default Chat;
+```
