@@ -23,8 +23,8 @@ const Index = () => {
   }, []);
 
   const handleGetStarted = () => {
-    console.log('Navigating to login page from Index...');
-    navigate('/login');
+    console.log('Navigating to onboarding...');
+    navigate('/onboarding', { replace: true });
   };
 
   const features = [
