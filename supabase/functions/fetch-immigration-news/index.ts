@@ -44,6 +44,7 @@ serve(async (req) => {
       throw new Error('PERPLEXITY_API_KEY is not set');
     }
 
+    console.log('Making request to Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -68,12 +69,17 @@ serve(async (req) => {
     });
 
     if (!perplexityResponse.ok) {
-      console.error('Perplexity API error:', await perplexityResponse.text());
-      throw new Error('Failed to fetch news from Perplexity API');
+      const errorText = await perplexityResponse.text();
+      console.error('Perplexity API error:', {
+        status: perplexityResponse.status,
+        statusText: perplexityResponse.statusText,
+        error: errorText
+      });
+      throw new Error(`Perplexity API error: ${perplexityResponse.status} - ${errorText}`);
     }
 
     const perplexityData = await perplexityResponse.json();
-    console.log('Received Perplexity response:', perplexityData);
+    console.log('Received Perplexity response');
 
     // Sample images for fallback
     const sampleImages = [
