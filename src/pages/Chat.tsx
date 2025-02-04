@@ -1,4 +1,4 @@
-
+```typescript
 import { useState, useEffect, useRef } from "react";
 import { ChatMessage } from "@/components/ChatMessage";
 import { ChatInput } from "@/components/ChatInput";
@@ -161,6 +161,23 @@ const Chat = () => {
       setMessages([]);
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
+      setShowRelatedQuestions(false);
+
+      // Add the welcome message with the user's profile information
+      const welcomeMessage = [
+        `Hi ${userInfo.name || 'there'}! 👋`,
+        "",
+        "I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!",
+        "",
+        `As someone on a ${userInfo.visa_status} visa from ${userInfo.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`
+      ].join("\n");
+      
+      setMessages([{
+        text: welcomeMessage,
+        isUser: false,
+        conversationId: undefined,
+        conversationTitle: undefined
+      }]);
     }
   };
 
@@ -290,6 +307,7 @@ const Chat = () => {
   };
 
   const handleChatSelect = async (conversationId: string) => {
+    setShowWelcome(false); // Make sure to hide welcome screen when selecting a chat
     await loadChatHistory(conversationId);
   };
 
@@ -646,3 +664,4 @@ const Chat = () => {
 };
 
 export default Chat;
+```
