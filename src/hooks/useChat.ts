@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -177,7 +178,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
           message: lastUserQuestion,
           userProfile: userInfo,
           isFirstMessage: false,
-          isDetailedResponse: true
+          isDetailedResponse: true,
+          conversationId: currentConversationId
         },
       });
 
@@ -201,17 +203,21 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
-        sources
+        sources,
+        conversationId: currentConversationId,
+        conversationTitle: messages[0]?.conversationTitle
       }]);
 
       const { error: insertError } = await supabase
         .from('chat_messages')
         .insert([
           {
-            user_id: userInfo.id,
+            user_id: session.user.id,
             message: responseWithDisclaimer,
             is_user_message: false,
-            sources
+            sources,
+            conversation_id: currentConversationId,
+            conversation_title: messages[0]?.conversationTitle
           }
         ]);
 
