@@ -16,7 +16,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(true); // Changed to true to show sign-up first
+  const [isSignUp, setIsSignUp] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -30,18 +30,7 @@ const Login = () => {
       } = await supabase.auth.getSession();
       
       if (session?.user) {
-        // Check if profile is complete
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('visa_status, country_of_origin')
-          .eq('id', session.user.id)
-          .single();
-
-        if (profile?.visa_status && profile?.country_of_origin) {
-          navigate('/chat');
-        } else {
-          navigate('/profile-completion');
-        }
+        navigate('/chat');
       }
     } catch (error) {
       console.error('Session check error:', error);
@@ -52,44 +41,18 @@ const Login = () => {
     try {
       setLoading(true);
       
-      const { data, error: signInError } = await supabase.auth.signInWithOAuth({
+      const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
           },
+          redirectTo: `${window.location.origin}/chat`
         },
       });
 
       if (signInError) throw signInError;
-
-      // After successful OAuth, check if user exists and has complete profile
-      supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session?.user) {
-          try {
-            const { data: profile, error: profileError } = await supabase
-              .from('profiles')
-              .select('visa_status, country_of_origin')
-              .eq('id', session.user.id)
-              .single();
-
-            if (profileError) throw profileError;
-
-            // If profile exists and is complete, redirect to chat
-            // Otherwise, redirect to profile completion
-            if (profile?.visa_status && profile?.country_of_origin) {
-              navigate('/chat');
-            } else {
-              navigate('/profile-completion');
-            }
-          } catch (error) {
-            console.error('Profile check error:', error);
-            // If there's any error checking profile, assume we need to complete it
-            navigate('/profile-completion');
-          }
-        }
-      });
 
     } catch (error: any) {
       console.error('Google sign in error:', error);
@@ -134,7 +97,7 @@ const Login = () => {
           throw signUpError;
         }
 
-        navigate('/profile-completion');
+        navigate('/chat');
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
@@ -144,18 +107,7 @@ const Login = () => {
         if (error) throw error;
 
         if (data.user) {
-          // Check if profile is complete
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('visa_status, country_of_origin')
-            .eq('id', data.user.id)
-            .single();
-
-          if (profile?.visa_status && profile?.country_of_origin) {
-            navigate('/chat');
-          } else {
-            navigate('/profile-completion');
-          }
+          navigate('/chat');
         }
       }
     } catch (error: any) {
