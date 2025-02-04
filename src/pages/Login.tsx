@@ -16,7 +16,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(true);
+  const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -24,37 +24,16 @@ const Login = () => {
   }, []);
 
   const checkSession = async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (session?.user) {
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('visa_status, country_of_origin')
-          .eq('id', session.user.id)
-          .single();
-
-        if (profileError) {
-          console.error('Profile check error:', profileError);
-          return;
-        }
-
-        if (profile?.visa_status && profile?.country_of_origin) {
-          navigate('/chat');
-        } else {
-          navigate('/profile-completion');
-        }
-      }
-    } catch (error) {
-      console.error('Session check error:', error);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      navigate('/chat');
     }
   };
 
   const handleGoogleSignIn = async () => {
     try {
       setLoading(true);
-      
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/chat`,
@@ -91,22 +70,14 @@ const Login = () => {
           },
         });
 
-        if (signUpError) {
-          if (signUpError.message === 'User already registered') {
-            toast({
-              title: 'Account Already Exists',
-              description: 'Please try logging in instead.',
-              variant: 'destructive',
-              duration: 6000,
-            });
-            setIsSignUp(false);
-            return;
-          }
-          throw signUpError;
-        }
+        if (signUpError) throw signUpError;
 
         if (signUpData.user) {
           navigate('/profile-completion');
+          toast({
+            title: 'Success',
+            description: 'Account created successfully! Please complete your profile.',
+          });
         }
       } else {
         // Handle Sign In
@@ -115,28 +86,21 @@ const Login = () => {
           password,
         });
 
-        if (error) throw error;
-
-        if (data.user) {
-          // Check if profile exists and is complete
-          const { data: profile, error: profileError } = await supabase
-            .from('profiles')
-            .select('visa_status, country_of_origin')
-            .eq('id', data.user.id)
-            .single();
-
-          if (profileError) {
-            console.error('Profile check error:', profileError);
-            navigate('/profile-completion');
+        if (error) {
+          if (error.message.includes('Invalid login credentials')) {
+            toast({
+              title: 'Account Not Found',
+              description: 'Please sign up first to create an account.',
+              variant: 'destructive',
+            });
+            setIsSignUp(true);
             return;
           }
+          throw error;
+        }
 
-          // If profile exists and is complete, redirect to chat
-          if (profile?.visa_status && profile?.country_of_origin) {
-            navigate('/chat');
-          } else {
-            navigate('/profile-completion');
-          }
+        if (data.user) {
+          navigate('/chat');
         }
       }
     } catch (error: any) {
@@ -150,8 +114,6 @@ const Login = () => {
       setLoading(false);
     }
   };
-
-  // ... keep existing code (JSX for the login form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
