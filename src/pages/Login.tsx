@@ -59,18 +59,57 @@ const Login = () => {
     try {
       setLoading(true);
       
-      const { error: signInError } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
-          redirectTo: `${window.location.origin}/profile-completion`,
-        },
-      });
+      // First, check if the user already exists and has a complete profile
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('visa_status, country_of_origin')
+          .eq('id', user.id)
+          .single();
 
-      if (signInError) throw signInError;
+        // If profile exists and is complete, redirect to chat
+        if (profile?.visa_status && profile?.country_of_origin) {
+          const { error: signInError } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              queryParams: {
+                access_type: 'offline',
+                prompt: 'consent',
+              },
+              redirectTo: `${window.location.origin}/chat`,
+            },
+          });
+          if (signInError) throw signInError;
+        } else {
+          // If profile is incomplete, redirect to profile completion
+          const { error: signInError } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              queryParams: {
+                access_type: 'offline',
+                prompt: 'consent',
+              },
+              redirectTo: `${window.location.origin}/profile-completion`,
+            },
+          });
+          if (signInError) throw signInError;
+        }
+      } else {
+        // New user, redirect to profile completion
+        const { error: signInError } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'consent',
+            },
+            redirectTo: `${window.location.origin}/profile-completion`,
+          },
+        });
+        if (signInError) throw signInError;
+      }
 
     } catch (error: any) {
       console.error('Google sign in error:', error);
