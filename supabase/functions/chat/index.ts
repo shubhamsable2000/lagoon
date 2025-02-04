@@ -78,11 +78,30 @@ serve(async (req) => {
       throw dbError;
     }
 
-    // Build conversation history for the AI
-    const conversationHistory = previousMessages ? previousMessages.map(msg => ({
-      role: msg.is_user_message ? 'user' : 'assistant',
-      content: msg.message
-    })) : [];
+    // Build conversation history for the AI, ensuring alternating roles
+    let formattedMessages = [];
+    
+    // First, add the system message
+    formattedMessages.push({
+      role: 'system',
+      content: systemPrompt
+    });
+
+    // Then add the conversation history with alternating roles
+    if (previousMessages && previousMessages.length > 0) {
+      previousMessages.forEach((msg, index) => {
+        formattedMessages.push({
+          role: msg.is_user_message ? 'user' : 'assistant',
+          content: msg.message
+        });
+      });
+    }
+
+    // Add the current user message
+    formattedMessages.push({
+      role: 'user',
+      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+    });
 
     // First, get detailed answer and sources using Perplexity
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
@@ -91,7 +110,7 @@ serve(async (req) => {
       throw new Error('PERPLEXITY_API_KEY is not configured');
     }
 
-    console.log('Calling Perplexity API...');
+    console.log('Calling Perplexity API with messages:', formattedMessages);
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -100,17 +119,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt
-          },
-          ...conversationHistory, // Include previous conversation context
-          {
-            role: 'user',
-            content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-          }
-        ],
+        messages: formattedMessages,
         temperature: 0.2,
         max_tokens: isDetailedResponse ? 2000 : 1000,
       }),
@@ -153,6 +162,7 @@ serve(async (req) => {
       throw new Error('OPENAI_API_KEY is not configured');
     }
 
+    // Use the same message format for OpenAI
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -171,7 +181,6 @@ serve(async (req) => {
             IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
             Format links as markdown: [Title](URL)`
           },
-          ...conversationHistory, // Include previous conversation context
           {
             role: 'user',
             content: detailedAnswer
