@@ -85,11 +85,17 @@ serve(async (req) => {
     })) : [];
 
     // First, get detailed answer and sources using Perplexity
+    const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
+    if (!perplexityApiKey) {
+      console.error('PERPLEXITY_API_KEY is not set');
+      throw new Error('PERPLEXITY_API_KEY is not configured');
+    }
+
     console.log('Calling Perplexity API...');
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('PERPLEXITY_API_KEY')}`,
+        'Authorization': `Bearer ${perplexityApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -111,8 +117,13 @@ serve(async (req) => {
     });
 
     if (!perplexityResponse.ok) {
-      console.error('Perplexity API error:', await perplexityResponse.text());
-      throw new Error('Failed to get response from Perplexity API');
+      const errorText = await perplexityResponse.text();
+      console.error('Perplexity API error:', {
+        status: perplexityResponse.status,
+        statusText: perplexityResponse.statusText,
+        error: errorText
+      });
+      throw new Error(`Perplexity API error: ${perplexityResponse.status} - ${errorText}`);
     }
 
     const perplexityData = await perplexityResponse.json();
@@ -136,10 +147,16 @@ serve(async (req) => {
 
     // For regular responses, use OpenAI to create a concise summary
     console.log('Calling OpenAI API for concise summary...');
+    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openaiApiKey) {
+      console.error('OPENAI_API_KEY is not set');
+      throw new Error('OPENAI_API_KEY is not configured');
+    }
+
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openaiApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -166,8 +183,13 @@ serve(async (req) => {
     });
 
     if (!openaiResponse.ok) {
-      console.error('OpenAI API error:', await openaiResponse.text());
-      throw new Error('Failed to get response from OpenAI API');
+      const errorText = await openaiResponse.text();
+      console.error('OpenAI API error:', {
+        status: openaiResponse.status,
+        statusText: openaiResponse.statusText,
+        error: errorText
+      });
+      throw new Error(`OpenAI API error: ${openaiResponse.status} - ${errorText}`);
     }
 
     const openaiData = await openaiResponse.json();
