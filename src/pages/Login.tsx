@@ -45,9 +45,9 @@ const Login = () => {
 
         // If profile exists and is complete, redirect to chat
         if (profile?.visa_status && profile?.country_of_origin) {
-          navigate('/chat');
+          navigate('/chat', { replace: true });
         } else {
-          navigate('/profile-completion');
+          navigate('/profile-completion', { replace: true });
         }
       }
     } catch (error) {
@@ -73,7 +73,7 @@ const Login = () => {
       if (signInError) throw signInError;
 
       // After successful OAuth, check if user exists and has complete profile
-      supabase.auth.onAuthStateChange(async (event, session) => {
+      const authListener = supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN' && session?.user) {
           try {
             const { data: profile, error: profileError } = await supabase
@@ -84,22 +84,27 @@ const Login = () => {
 
             if (profileError) {
               console.error('Profile check error:', profileError);
-              navigate('/profile-completion');
+              navigate('/profile-completion', { replace: true });
               return;
             }
 
             // If profile exists and is complete, redirect to chat
             if (profile?.visa_status && profile?.country_of_origin) {
-              navigate('/chat');
+              navigate('/chat', { replace: true });
             } else {
-              navigate('/profile-completion');
+              navigate('/profile-completion', { replace: true });
             }
           } catch (error) {
             console.error('Profile check error:', error);
-            navigate('/profile-completion');
+            navigate('/profile-completion', { replace: true });
           }
         }
       });
+
+      // Cleanup listener
+      return () => {
+        authListener.data.subscription.unsubscribe();
+      };
 
     } catch (error: any) {
       console.error('Google sign in error:', error);
