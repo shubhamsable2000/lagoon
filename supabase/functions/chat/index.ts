@@ -1,4 +1,4 @@
-```typescript
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -64,18 +64,26 @@ Tailor your responses to address specific implications and requirements for ${us
       }
     ];
 
-    // Process conversation history to ensure alternating roles
+    // Process conversation history
     if (conversationHistory && conversationHistory.length > 0) {
       // Keep only the last 4 messages for context
       const recentHistory = conversationHistory.slice(-4);
       
-      // Add each message from conversation history
-      recentHistory.forEach((msg: { text: string; isUser: boolean }) => {
-        messages.push({
-          role: msg.isUser ? 'user' : 'assistant',
-          content: msg.text
-        });
-      });
+      for (const msg of recentHistory) {
+        // Add user message
+        if (msg.isUser) {
+          messages.push({
+            role: 'user',
+            content: msg.text
+          });
+        } else {
+          // Add assistant message
+          messages.push({
+            role: 'assistant',
+            content: msg.text
+          });
+        }
+      }
     }
 
     // Add current message
@@ -237,4 +245,3 @@ function extractSources(text: string): { title: string; url: string }[] {
 
   return sources;
 }
-```
