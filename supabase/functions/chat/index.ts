@@ -65,33 +65,60 @@ serve(async (req) => {
       }
     ];
 
-    // Process conversation history if available
+    // Process conversation history to ensure alternating roles
     if (conversationHistory && conversationHistory.length > 0) {
-      // Keep only the last few messages to maintain context while ensuring proper alternation
-      const recentHistory = conversationHistory.slice(-4); // Keep last 4 messages
-      let isUserNext = true; // Start with user message after system
-
-      recentHistory.forEach((msg: { text: string; isUser: boolean }) => {
-        if (msg.isUser === isUserNext) {
-          messages.push({
-            role: msg.isUser ? 'user' : 'assistant',
-            content: msg.text
-          });
-          isUserNext = !isUserNext; // Alternate between user and assistant
+      // Keep only the last 4 messages for context
+      const recentHistory = conversationHistory.slice(-4);
+      const formattedMessages = [];
+      
+      // Process each message ensuring alternation
+      recentHistory.forEach((msg: { text: string; isUser: boolean }, index: number) => {
+        // For first message after system, ensure it's a user message
+        if (index === 0 && !msg.isUser) return;
+        
+        // For subsequent messages, ensure alternation with previous message
+        if (index > 0) {
+          const prevMsg = formattedMessages[formattedMessages.length - 1];
+          if (prevMsg.role === 'user' && !msg.isUser) {
+            formattedMessages.push({
+              role: 'assistant',
+              content: msg.text
+            });
+          } else if (prevMsg.role === 'assistant' && msg.isUser) {
+            formattedMessages.push({
+              role: 'user',
+              content: msg.text
+            });
+          }
+        } else {
+          // First message should be from user
+          if (msg.isUser) {
+            formattedMessages.push({
+              role: 'user',
+              content: msg.text
+            });
+          }
         }
       });
+
+      // Add valid messages to the final messages array
+      messages.push(...formattedMessages);
     }
 
-    // Add current message if it maintains alternating pattern
-    const lastRole = messages[messages.length - 1].role;
-    if (lastRole === 'system' || lastRole === 'assistant') {
+    // Add current message only if it maintains alternation
+    const lastMessage = messages[messages.length - 1];
+    const canAddUserMessage = lastMessage.role === 'system' || lastMessage.role === 'assistant';
+    
+    if (canAddUserMessage) {
       messages.push({
         role: 'user',
         content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
       });
+    } else {
+      console.log('Skipping current message to maintain role alternation');
     }
 
-    console.log('Sending messages to Perplexity:', messages);
+    console.log('Final messages array:', messages);
 
     // First, get detailed answer and sources using Perplexity
     console.log('Calling Perplexity API...');
