@@ -1,11 +1,23 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// Initialize Supabase client
+const supabaseClient = createClient(
+  Deno.env.get('SUPABASE_URL') ?? '',
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  { 
+    auth: {
+      persistSession: false
+    }
+  }
+);
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -54,7 +66,7 @@ serve(async (req) => {
     - Detailed response requested: ${isDetailedResponse ? 'Yes' : 'No'}`;
 
     // Get previous messages in the conversation
-    const { data: previousMessages, error: dbError } = await supabase
+    const { data: previousMessages, error: dbError } = await supabaseClient
       .from('chat_messages')
       .select('message, is_user_message')
       .eq('conversation_id', conversationId)
