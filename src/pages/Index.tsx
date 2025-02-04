@@ -23,7 +23,7 @@ const Index = () => {
   }, []);
 
   const handleGetStarted = () => {
-    console.log('Navigating to login page...');
+    console.log('Navigating to login page from Index...');
     navigate('/login');
   };
 

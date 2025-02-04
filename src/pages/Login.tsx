@@ -41,6 +41,7 @@ const Login = () => {
 
   const handleGoogleSignIn = async () => {
     try {
+      console.log('Starting Google sign in process...');
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -52,7 +53,11 @@ const Login = () => {
         },
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Google sign in error:', error);
+        throw error;
+      }
+
       console.log('Google sign in response:', data);
     } catch (error: any) {
       console.error('Google sign in error:', error);
