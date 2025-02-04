@@ -23,15 +23,20 @@ const Login = () => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
         try {
+          // Check if user has a complete profile
           const { data: profile, error: profileError } = await supabase
             .from('profiles')
             .select('visa_status, country_of_origin')
             .eq('id', session.user.id)
             .single();
 
-          if (profileError) throw profileError;
+          if (profileError) {
+            console.error('Profile check error:', profileError);
+            navigate('/profile-completion', { replace: true });
+            return;
+          }
 
-          // Check if profile exists and is complete
+          // If profile exists and is complete, redirect to chat
           if (profile && profile.visa_status && profile.country_of_origin) {
             navigate('/chat', { replace: true });
           } else {
@@ -105,12 +110,14 @@ const Login = () => {
           throw signUpError;
         }
       } else {
+        // For sign in, we just need to authenticate
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (signInError) throw signInError;
+        // The onAuthStateChange listener will handle the redirection
       }
     } catch (error: any) {
       console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
@@ -276,6 +283,7 @@ const Login = () => {
                 : 'Sign In'}
             </Button>
           </form>
+
         </div>
       </div>
       <AppFooter />
