@@ -25,12 +25,21 @@ const Login = () => {
 
   const checkSession = async () => {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       
       if (session?.user) {
-        navigate('/chat');
+        // Check if user has completed profile
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('visa_status, country_of_origin')
+          .eq('id', session.user.id)
+          .single();
+
+        if (!profile?.visa_status || !profile?.country_of_origin) {
+          navigate('/profile-completion');
+        } else {
+          navigate('/chat');
+        }
       }
     } catch (error) {
       console.error('Session check error:', error);
@@ -44,11 +53,7 @@ const Login = () => {
       const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
-          redirectTo: `${window.location.origin}/chat`
+          redirectTo: `${window.location.origin}/profile-completion`
         },
       });
 
@@ -80,6 +85,7 @@ const Login = () => {
               data: {
                 name,
               },
+              emailRedirectTo: `${window.location.origin}/profile-completion`
             },
           });
 
@@ -97,7 +103,7 @@ const Login = () => {
           throw signUpError;
         }
 
-        navigate('/chat');
+        navigate('/profile-completion');
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
@@ -107,7 +113,18 @@ const Login = () => {
         if (error) throw error;
 
         if (data.user) {
-          navigate('/chat');
+          // Check if user has completed profile
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('visa_status, country_of_origin')
+            .eq('id', data.user.id)
+            .single();
+
+          if (!profile?.visa_status || !profile?.country_of_origin) {
+            navigate('/profile-completion');
+          } else {
+            navigate('/chat');
+          }
         }
       }
     } catch (error: any) {
