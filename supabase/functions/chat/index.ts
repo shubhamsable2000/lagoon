@@ -78,30 +78,43 @@ serve(async (req) => {
       throw dbError;
     }
 
-    // Build conversation history for the AI, ensuring alternating roles
-    let formattedMessages = [];
-    
-    // First, add the system message
-    formattedMessages.push({
+    // Ensure messages alternate between user and assistant
+    let formattedMessages = [{
       role: 'system',
       content: systemPrompt
-    });
+    }];
 
-    // Then add the conversation history with alternating roles
+    // Process previous messages to ensure alternating roles
     if (previousMessages && previousMessages.length > 0) {
-      previousMessages.forEach((msg, index) => {
+      let lastRole = null;
+      for (const msg of previousMessages) {
+        const currentRole = msg.is_user_message ? 'user' : 'assistant';
+        
+        // Skip if this would create two messages with the same role in sequence
+        if (lastRole === currentRole) {
+          console.log(`Skipping message to maintain alternation, role: ${currentRole}`);
+          continue;
+        }
+
         formattedMessages.push({
-          role: msg.is_user_message ? 'user' : 'assistant',
+          role: currentRole,
           content: msg.message
         });
-      });
+        
+        lastRole = currentRole;
+      }
     }
 
     // Add the current user message
-    formattedMessages.push({
-      role: 'user',
-      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-    });
+    // Only add if the last message wasn't from the user
+    if (formattedMessages.length === 1 || formattedMessages[formattedMessages.length - 1].role !== 'user') {
+      formattedMessages.push({
+        role: 'user',
+        content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+      });
+    }
+
+    console.log('Final formatted messages for API:', formattedMessages);
 
     // First, get detailed answer and sources using Perplexity
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
@@ -110,7 +123,6 @@ serve(async (req) => {
       throw new Error('PERPLEXITY_API_KEY is not configured');
     }
 
-    console.log('Calling Perplexity API with messages:', formattedMessages);
     const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
@@ -162,7 +174,6 @@ serve(async (req) => {
       throw new Error('OPENAI_API_KEY is not configured');
     }
 
-    // Use the same message format for OpenAI
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
