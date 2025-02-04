@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -126,9 +127,14 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
-      <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-8 sm:mb-12 animate-fade-in px-4 text-center font-caslon">
-        Hi, I'm Donna! How can I help?
-      </h1>
+      <div className="text-center mb-8 sm:mb-12 animate-fade-in">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-3 px-4 font-caslon">
+          Hi, I'm Donna! How can I help?
+        </h1>
+        <p className="text-white/70 text-sm sm:text-base">
+          Ask me anything about immigration, visas, or legal requirements
+        </p>
+      </div>
       
       <div className="w-full max-w-3xl mx-auto px-4">
         <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-8">
@@ -180,6 +186,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
 
           {userProfile?.visa_status && (
             <div className="animate-fade-in">
+              <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
               <ImmigrationNewsGrid
                 news={news}
                 visaStatus={userProfile.visa_status}
@@ -193,3 +200,4 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     </div>
   );
 };
+
