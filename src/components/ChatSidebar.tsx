@@ -1,4 +1,4 @@
-
+```typescript
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -56,6 +56,7 @@ export function ChatSidebar({
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // Get unique conversation IDs and their titles
       const { data: chats, error } = await supabase
         .from('chat_messages')
         .select('conversation_id, conversation_title')
@@ -69,6 +70,7 @@ export function ChatSidebar({
         return;
       }
 
+      // Filter to get unique conversations
       const uniqueChats = Array.from(
         new Map(
           chats?.map(chat => [chat.conversation_id, {
@@ -90,7 +92,9 @@ export function ChatSidebar({
         <SidebarHeader className="p-4">
           <Button
             variant="ghost"
-            onClick={onNewChat}
+            onClick={() => {
+              onNewChat();
+            }}
             className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
           >
             <MessageSquarePlus className="h-4 w-4" />
@@ -174,3 +178,4 @@ export function ChatSidebar({
     </>
   );
 }
+```

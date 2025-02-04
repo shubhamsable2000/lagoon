@@ -161,23 +161,6 @@ const Chat = () => {
       setMessages([]);
       setCurrentConversationId(undefined);
       setLastUserQuestion("");
-      setShowRelatedQuestions(false);
-
-      // Add the welcome message with the user's profile information
-      const welcomeMessage = [
-        `Hi ${userInfo.name || 'there'}! 👋`,
-        "",
-        "I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!",
-        "",
-        `As someone on a ${userInfo.visa_status} visa from ${userInfo.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`
-      ].join("\n");
-      
-      setMessages([{
-        text: welcomeMessage,
-        isUser: false,
-        conversationId: undefined,
-        conversationTitle: undefined
-      }]);
     }
   };
 
@@ -231,13 +214,11 @@ const Chat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = [
-        `Hi ${profile.name || 'there'}! 👋`,
-        "",
-        "I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!",
-        "",
-        `As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`
-      ].join("\n");
+      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
+
+I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
+
+As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
       
       setMessages([{
         text: welcomeMessage,
@@ -307,7 +288,6 @@ const Chat = () => {
   };
 
   const handleChatSelect = async (conversationId: string) => {
-    setShowWelcome(false); // Make sure to hide welcome screen when selecting a chat
     await loadChatHistory(conversationId);
   };
 
@@ -331,11 +311,13 @@ const Chat = () => {
     const isFirstMessage = messages.length === 1;
     let conversationTitle = '';
     
+    // Create a conversation title from the first user message
     if (isFirstMessage) {
       conversationTitle = message.length > 50 
         ? message.substring(0, 47) + '...'
         : message;
     } else {
+      // Use existing conversation title if available
       conversationTitle = messages[0]?.conversationTitle || '';
     }
 
