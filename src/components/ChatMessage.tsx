@@ -1,4 +1,4 @@
-```typescript
+
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -35,23 +35,19 @@ export const ChatMessage = ({
       const numberMatch = line.match(/^(\d+)\.\s(.+)/);
       
       if (numberMatch) {
-        // If we were collecting text and find a number, start a new list block
         if (currentBlock.type === 'text' && currentBlock.content.length > 0) {
           processed.push(currentBlock);
           currentBlock = { type: 'list', content: [] };
         }
-        // If we weren't already in a list, start one
         if (currentBlock.type !== 'list') {
           currentBlock = { type: 'list', content: [] };
         }
         currentBlock.content.push(line);
       } else {
-        // If we were in a list and find text, start a new text block
         if (currentBlock.type === 'list' && currentBlock.content.length > 0) {
           processed.push(currentBlock);
           currentBlock = { type: 'text', content: [] };
         }
-        // If we weren't already in text, start one
         if (currentBlock.type !== 'text') {
           currentBlock = { type: 'text', content: [] };
         }
@@ -59,7 +55,6 @@ export const ChatMessage = ({
       }
     });
 
-    // Don't forget the last block
     if (currentBlock.content.length > 0) {
       processed.push(currentBlock);
     }
@@ -103,7 +98,6 @@ export const ChatMessage = ({
     });
   };
 
-  // Function to convert URLs to clickable links
   const renderMessageWithLinks = (text: string) => {
     const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
     const parts = text.split(markdownLinkRegex);
@@ -135,13 +129,13 @@ export const ChatMessage = ({
       await navigator.clipboard.writeText(shareUrl);
       toast({
         title: "Link copied!",
-        description: "Share this link with others to show them this response.",
+        description: "Share this link with others to show them this response."
       });
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to copy share link.",
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   };
@@ -151,13 +145,13 @@ export const ChatMessage = ({
       await navigator.clipboard.writeText(message);
       toast({
         title: "Copied!",
-        description: "Response copied to clipboard.",
+        description: "Response copied to clipboard."
       });
     } catch (error) {
       toast({
         title: "Error",
         description: "Failed to copy response.",
-        variant: "destructive",
+        variant: "destructive"
       });
     }
   };
@@ -166,7 +160,7 @@ export const ChatMessage = ({
     setLiked(true);
     toast({
       title: "Thanks for your feedback!",
-      description: "We're glad this response was helpful.",
+      description: "We're glad this response was helpful."
     });
   };
 
@@ -174,7 +168,7 @@ export const ChatMessage = ({
     setLiked(false);
     toast({
       title: "Thanks for your feedback!",
-      description: "We'll work on improving our responses.",
+      description: "We'll work on improving our responses."
     });
   };
 
@@ -303,4 +297,3 @@ export const ChatMessage = ({
     </div>
   );
 };
-```
