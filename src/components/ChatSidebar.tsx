@@ -19,12 +19,11 @@ interface SavedChat {
   conversation_id: string;
 }
 
-interface ChatSidebarProps { 
+interface ChatSidebarProps {
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
 }
 
-// Changed from 'export function' to 'const' with explicit export
 const ChatSidebar = ({ 
   onNewChat, 
   onChatSelect 
@@ -180,5 +179,4 @@ const ChatSidebar = ({
   );
 };
 
-// Add explicit export at the end
-export { ChatSidebar };
+export default ChatSidebar;
