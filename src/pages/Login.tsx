@@ -23,7 +23,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(true); // Changed to true to show sign-up first
   const [name, setName] = useState('');
   const [visaStatus, setVisaStatus] = useState('');
   const [countryOfOrigin, setCountryOfOrigin] = useState('');
@@ -166,8 +166,6 @@ const Login = () => {
       setLoading(false);
     }
   };
-
-  // ... keep existing code (render JSX for the form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
