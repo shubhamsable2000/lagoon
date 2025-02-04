@@ -49,6 +49,21 @@ const Login = () => {
     }
   };
 
+  const checkUserProfile = async (email: string) => {
+    const { data: profile, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('email', email)
+      .single();
+
+    if (error) {
+      console.log('Error checking profile:', error);
+      return null;
+    }
+
+    return profile;
+  };
+
   const handleGoogleSignIn = async () => {
     try {
       console.log('Starting Google sign in process...');
@@ -68,10 +83,9 @@ const Login = () => {
         throw error;
       }
 
-      console.log('Google sign in response:', data);
-      
       // The actual redirect will be handled by the OAuth flow
       // and the checkSession function on component mount
+      console.log('Google sign in response:', data);
     } catch (error: any) {
       console.error('Google sign in error:', error);
       toast({
@@ -142,13 +156,9 @@ const Login = () => {
 
         if (data.user) {
           // Check if user has a profile
-          const { data: profile, error: profileError } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', data.user.id)
-            .single();
+          const profile = await checkUserProfile(email);
 
-          if (profileError || !profile) {
+          if (!profile) {
             toast({
               title: 'Welcome!',
               description: 'Please complete your profile to continue.',
@@ -174,6 +184,8 @@ const Login = () => {
       setLoading(false);
     }
   };
+
+  // ... keep existing code (JSX for the login form)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
