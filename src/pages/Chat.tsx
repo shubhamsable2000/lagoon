@@ -39,6 +39,7 @@ const Chat = () => {
 
   const checkUser = async () => {
     try {
+      // First check if user is authenticated
       const { data: { session }, error } = await supabase.auth.getSession();
       
       if (error) {
@@ -57,12 +58,12 @@ const Chat = () => {
         return;
       }
 
-      // Check if user profile is complete
+      // Then check if user has a complete profile
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('is_onboarded')
+        .select('id, is_onboarded, visa_status, country_of_origin')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
       if (profileError) {
         console.error("Profile check error:", profileError);
@@ -71,10 +72,12 @@ const Chat = () => {
           description: "Could not verify profile status.",
           variant: "destructive",
         });
+        navigate('/login');
         return;
       }
 
-      if (!profile?.is_onboarded) {
+      // If no profile exists or profile is incomplete, redirect to onboarding
+      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
         toast({
           title: "Profile Incomplete",
           description: "Please complete your profile to continue.",
