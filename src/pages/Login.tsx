@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -37,26 +38,35 @@ const Login = () => {
 
   const checkSession = async () => {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
+      console.log("Session check:", { session });
       
       if (session?.user) {
         // Check if user needs onboarding
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('is_onboarded')
+          .select('is_onboarded, visa_status, country_of_origin')
           .eq('id', session.user.id)
           .single();
 
         console.log("Profile check:", { profile, profileError });
 
-        if (profile && !profile.is_onboarded) {
+        if (profileError) {
+          console.error("Profile check error:", profileError);
+          setIsCheckingSession(false);
+          return;
+        }
+
+        // If profile doesn't exist or is not onboarded, redirect to onboarding
+        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+          console.log("Redirecting to onboarding - incomplete profile");
           navigate('/onboarding');
           return;
         }
 
-        if (profile?.is_onboarded) {
+        // If profile is complete, redirect to chat
+        if (profile.is_onboarded && profile.visa_status && profile.country_of_origin) {
+          console.log("Redirecting to chat - complete profile");
           navigate('/chat');
           return;
         }
@@ -121,6 +131,7 @@ const Login = () => {
           throw signUpError;
         }
 
+        // After successful signup, sign in automatically
         const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -138,14 +149,14 @@ const Login = () => {
 
         if (error) throw error;
 
-        // Check if user needs onboarding
+        // After login, check profile status
         const { data: profile } = await supabase
           .from('profiles')
-          .select('is_onboarded')
+          .select('is_onboarded, visa_status, country_of_origin')
           .eq('id', data.user.id)
           .single();
 
-        if (profile && !profile.is_onboarded) {
+        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
           navigate('/onboarding');
           return;
         }
