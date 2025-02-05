@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -151,7 +152,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Ask anything..."
+              placeholder="Ask Donna about visa extensions, work permits, or immigration updates..."
               className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base"
               rows={1}
               onKeyDown={(e) => {
