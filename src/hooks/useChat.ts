@@ -43,58 +43,40 @@ export const useChat = () => {
 
   const checkSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    const guestId = localStorage.getItem('guest_id');
     
-    if (!session && !guestId) {
-      setShowWelcome(true);
+    if (!session) {
+      navigate("/onboarding");
       return;
     }
 
     try {
-      if (session) {
-        console.log("Fetching profile for user:", session.user.id);
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
+      console.log("Fetching profile for user:", session.user.id);
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single();
 
-        if (profileError) {
-          console.error("Error fetching profile:", profileError);
-          navigate("/onboarding");
-          return;
-        }
-
-        if (!profile) {
-          console.error("No profile found for user");
-          navigate("/onboarding");
-          return;
-        }
-
-        console.log("Retrieved profile:", profile);
-        setUserInfo(profile);
-      } else if (guestId) {
-        const { data: guestProfile, error: guestError } = await supabase
-          .from('guest_profiles')
-          .select('*')
-          .eq('id', guestId)
-          .single();
-
-        if (guestError || !guestProfile) {
-          console.error("Error fetching guest profile:", guestError);
-          localStorage.removeItem('guest_id');
-          setShowWelcome(true);
-          return;
-        }
-
-        setUserInfo({ ...guestProfile, isGuest: true });
+      if (profileError) {
+        console.error("Error fetching profile:", profileError);
+        navigate("/onboarding");
+        return;
       }
+
+      if (!profile) {
+        console.error("No profile found for user");
+        navigate("/onboarding");
+        return;
+      }
+
+      console.log("Retrieved profile:", profile);
+      setUserInfo(profile);
       
-      const welcomeMessage = `Hi ${userInfo?.name || 'there'}! 👋 
+      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
 
 I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
 
-As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
+As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
       
       setMessages([{
         text: welcomeMessage,
@@ -102,9 +84,7 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
       }]);
     } catch (error) {
       console.error("Error checking session:", error);
-      if (!userInfo?.isGuest) {
-        navigate("/onboarding");
-      }
+      navigate("/onboarding");
     }
   };
 
@@ -159,16 +139,34 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
     }
   };
 
-  const handleGetDetailedAnswer = async (originalResponse: string) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const guestId = localStorage.getItem('guest_id');
-    
-    if (!session && !guestId) {
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      toast({
+        title: "Success",
+        description: "Logged out successfully",
+      });
+      navigate("/");
+    } catch (error: any) {
       toast({
         title: "Error",
-        description: "Unable to process request. Please try again.",
+        description: error.message || "An error occurred during logout",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleGetDetailedAnswer = async (originalResponse: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "Your session has expired. Please log in again.",
+        variant: "destructive",
+      });
+      navigate("/onboarding");
       return;
     }
 
@@ -210,22 +208,20 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
         conversationTitle: messages[0]?.conversationTitle
       }]);
 
-      if (!userInfo?.isGuest) {
-        const { error: insertError } = await supabase
-          .from('chat_messages')
-          .insert([
-            {
-              user_id: session?.user.id,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources,
-              conversation_id: currentConversationId,
-              conversation_title: messages[0]?.conversationTitle
-            }
-          ]);
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: session.user.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            conversation_id: currentConversationId,
+            conversation_title: messages[0]?.conversationTitle
+          }
+        ]);
 
-        if (insertError) throw insertError;
-      }
+      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error getting detailed answer:', error);
       toast({
@@ -240,14 +236,13 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
 
   const handleRewrite = async (originalResponse: string) => {
     const { data: { session } } = await supabase.auth.getSession();
-    const guestId = localStorage.getItem('guest_id');
-    
-    if (!session && !guestId) {
+    if (!session) {
       toast({
         title: "Error",
-        description: "Unable to process request. Please try again.",
+        description: "Your session has expired. Please log in again.",
         variant: "destructive",
       });
+      navigate("/onboarding");
       return;
     }
 
@@ -287,20 +282,18 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
         sources
       }]);
 
-      if (!userInfo?.isGuest) {
-        const { error: insertError } = await supabase
-          .from('chat_messages')
-          .insert([
-            {
-              user_id: session?.user.id,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources
-            }
-          ]);
+      const { error: insertError } = await supabase
+        .from('chat_messages')
+        .insert([
+          {
+            user_id: userInfo.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          }
+        ]);
 
-        if (insertError) throw insertError;
-      }
+      if (insertError) throw insertError;
     } catch (error) {
       console.error('Error rewriting response:', error);
       toast({
@@ -316,14 +309,13 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
   const handleSendMessage = async (message: string) => {
     setShowWelcome(false);
     const { data: { session } } = await supabase.auth.getSession();
-    const guestId = localStorage.getItem('guest_id');
-    
-    if (!session && !guestId) {
+    if (!session) {
       toast({
         title: "Error",
-        description: "Unable to send message. Please try again.",
+        description: "Your session has expired. Please log in again.",
         variant: "destructive",
       });
+      navigate("/onboarding");
       return;
     }
 
@@ -353,19 +345,17 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
     setCurrentConversationId(newMessage.conversationId);
 
     try {
-      if (!userInfo?.isGuest) {
-        const { error: userMessageError } = await supabase
-          .from('chat_messages')
-          .insert({
-            user_id: session?.user.id,
-            message: message,
-            is_user_message: true,
-            conversation_id: newMessage.conversationId,
-            conversation_title: conversationTitle
-          });
+      const { error: userMessageError } = await supabase
+        .from('chat_messages')
+        .insert({
+          user_id: session.user.id,
+          message: message,
+          is_user_message: true,
+          conversation_id: newMessage.conversationId,
+          conversation_title: conversationTitle
+        });
 
-        if (userMessageError) throw userMessageError;
-      }
+      if (userMessageError) throw userMessageError;
 
       const response = await supabase.functions.invoke('chat', {
         body: { 
@@ -396,20 +386,18 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
-      if (!userInfo?.isGuest) {
-        const { error: aiMessageError } = await supabase
-          .from('chat_messages')
-          .insert({
-            user_id: session?.user.id,
-            message: responseWithDisclaimer,
-            is_user_message: false,
-            sources,
-            conversation_id: newMessage.conversationId,
-            conversation_title: conversationTitle
-          });
+      const { error: aiMessageError } = await supabase
+        .from('chat_messages')
+        .insert({
+          user_id: session.user.id,
+          message: responseWithDisclaimer,
+          is_user_message: false,
+          sources,
+          conversation_id: newMessage.conversationId,
+          conversation_title: conversationTitle
+        });
 
-        if (aiMessageError) throw aiMessageError;
-      }
+      if (aiMessageError) throw aiMessageError;
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
@@ -441,6 +429,7 @@ As someone on a ${userInfo?.visa_status} visa from ${userInfo?.country_of_origin
     lastUserQuestion,
     showRelatedQuestions,
     startNewChat,
+    handleLogout,
     loadChatHistory,
     handleSendMessage,
     handleGetDetailedAnswer,

@@ -11,8 +11,6 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { ScrollButtons } from '@/components/chat/ScrollButtons';
 import { HeaderActions } from '@/components/chat/HeaderActions';
 import { useChat } from '@/hooks/useChat';
-import { GuestChatForm } from '@/components/GuestChatForm';
-import { supabase } from '@/integrations/supabase/client';
 
 const Chat = () => {
   const {
@@ -32,30 +30,16 @@ const Chat = () => {
 
   const [showScrollUp, setShowScrollUp] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    checkSession();
-    
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const checkSession = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    setIsAuthenticated(!!session);
-  };
 
   useEffect(() => {
     const handleScroll = () => {
       if (!messagesContainerRef.current) return;
 
-      const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-      const isAtBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
+      const { scrollTop, scrollHeight, clientHeight } =
+        messagesContainerRef.current;
+      const isAtBottom =
+        Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
       const isAtTop = scrollTop < 100;
 
       setShowScrollUp(!isAtTop);
@@ -95,56 +79,23 @@ const Chat = () => {
     handleSendMessage(question);
   };
 
-  const handleGuestStart = async (data: { visa_status: string; country_of_origin: string; occupation?: string }) => {
-    try {
-      const { data: guestProfile, error } = await supabase
-        .from('guest_profiles')
-        .insert([data])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      // Store guest ID in local storage
-      localStorage.setItem('guest_id', guestProfile.id);
-      startNewChat();
-    } catch (error) {
-      console.error('Error creating guest profile:', error);
-    }
-  };
-
-  // Show loading state while checking authentication
-  if (isAuthenticated === null) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-gradient-to-b from-chat-background to-chat-secondary">
-        <Bot className="w-8 h-8 animate-spin text-chat-primary" />
-      </div>
-    );
-  }
-
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {isAuthenticated && (
-          <div className="hidden md:block">
-            <ChatSidebar
-              onNewChat={startNewChat}
-              onChatSelect={loadChatHistory}
-            />
-          </div>
-        )}
+        <div className="hidden md:block">
+          <ChatSidebar
+            onNewChat={startNewChat}
+            onChatSelect={loadChatHistory}
+          />
+        </div>
         <div className="flex-1 flex flex-col">
           <div className="flex items-center justify-between px-4">
             <AppHeader />
-            {isAuthenticated && <HeaderActions onNewChat={startNewChat} />}
+            <HeaderActions onNewChat={startNewChat} />
           </div>
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
-              {!isAuthenticated && showWelcome ? (
-                <div className="w-full flex items-center justify-center">
-                  <GuestChatForm onSubmit={handleGuestStart} />
-                </div>
-              ) : showWelcome ? (
+              {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendMessage} />
               ) : (
                 <div
@@ -210,7 +161,7 @@ const Chat = () => {
               )}
             </div>
 
-            {(!showWelcome || !isAuthenticated) && (
+            {!showWelcome && (
               <>
                 <ScrollButtons
                   showScrollUp={showScrollUp}

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -24,7 +23,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(true);
+  const [isSignUp, setIsSignUp] = useState(true); // Changed to true to show sign-up first
   const [name, setName] = useState('');
   const [visaStatus, setVisaStatus] = useState('');
   const [countryOfOrigin, setCountryOfOrigin] = useState('');
@@ -48,42 +47,6 @@ const Login = () => {
       }
     } catch (error) {
       console.error('Session check error:', error);
-    }
-  };
-
-  const handleStartAsGuest = async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('guest_profiles')
-        .insert([
-          {
-            visa_status: 'Not Specified',
-            country_of_origin: 'Not Specified',
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      if (data) {
-        localStorage.setItem('guest_id', data.id);
-        toast({
-          title: 'Welcome!',
-          description: 'You can now use the chat as a guest.',
-        });
-        navigate('/chat');
-      }
-    } catch (error: any) {
-      console.error('Guest mode error:', error);
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -385,19 +348,6 @@ const Login = () => {
                 : 'Sign In'}
             </Button>
           </form>
-
-          <div className="text-center">
-            <p className="text-purple-200/80 mb-4">- OR -</p>
-            <Button
-              type="button"
-              variant="outline"
-              className="bg-transparent border-purple-300/30 text-purple-100 hover:bg-purple-500/10 transition-all duration-300"
-              onClick={handleStartAsGuest}
-              disabled={loading}
-            >
-              Try as Guest
-            </Button>
-          </div>
         </div>
       </div>
       <AppFooter />
