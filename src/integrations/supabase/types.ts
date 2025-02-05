@@ -16,7 +16,9 @@ export type Database = {
           created_at: string
           feedback: Json | null
           feedback_text: string | null
+          guest_id: string | null
           id: string
+          is_guest: boolean | null
           is_user_message: boolean
           message: string
           rating: number | null
@@ -30,7 +32,9 @@ export type Database = {
           created_at?: string
           feedback?: Json | null
           feedback_text?: string | null
+          guest_id?: string | null
           id?: string
+          is_guest?: boolean | null
           is_user_message: boolean
           message: string
           rating?: number | null
@@ -44,7 +48,9 @@ export type Database = {
           created_at?: string
           feedback?: Json | null
           feedback_text?: string | null
+          guest_id?: string | null
           id?: string
+          is_guest?: boolean | null
           is_user_message?: boolean
           message?: string
           rating?: number | null
@@ -54,13 +60,37 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "chat_messages_user_id_fkey"
-            columns: ["user_id"]
+            foreignKeyName: "chat_messages_guest_id_fkey"
+            columns: ["guest_id"]
             isOneToOne: false
-            referencedRelation: "profiles"
+            referencedRelation: "guest_profiles"
             referencedColumns: ["id"]
           },
         ]
+      }
+      guest_profiles: {
+        Row: {
+          country_of_origin: string
+          created_at: string
+          id: string
+          occupation: string | null
+          visa_status: string
+        }
+        Insert: {
+          country_of_origin: string
+          created_at?: string
+          id?: string
+          occupation?: string | null
+          visa_status: string
+        }
+        Update: {
+          country_of_origin?: string
+          created_at?: string
+          id?: string
+          occupation?: string | null
+          visa_status?: string
+        }
+        Relationships: []
       }
       immigration_news: {
         Row: {
