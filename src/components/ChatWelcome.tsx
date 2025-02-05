@@ -52,6 +52,21 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const [faqs, setFaqs] = useState<string[]>([]);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+
+  const placeholders = [
+    "Ask Donna about visa extensions...",
+    "Ask Donna about work permits...",
+    "Ask Donna about immigration updates..."
+  ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPlaceholderIndex((current) => (current + 1) % placeholders.length);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const fetchUserProfileAndNews = async () => {
@@ -152,8 +167,8 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Ask Donna about visa extensions, work permits, or immigration updates..."
-              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base"
+              placeholder={placeholders[placeholderIndex]}
+              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base placeholder:animate-typing"
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {

@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
 
@@ -72,6 +73,11 @@
   .animate-fade-in {
     animation: fadeIn 0.5s ease-out forwards;
   }
+
+  .animate-typing {
+    animation: typing 0.5s ease-in-out infinite;
+    transition: opacity 0.3s ease-in-out;
+  }
 }
 
 @keyframes fadeIn {
@@ -100,5 +106,14 @@
   }
   100% {
     transform: translateX(0%);
+  }
+}
+
+@keyframes typing {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
   }
 }
