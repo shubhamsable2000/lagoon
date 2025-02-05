@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -200,6 +201,24 @@ const Login = () => {
                 ? 'Sign up to start your immigration journey'
                 : 'Sign in to continue your immigration journey'}
             </p>
+
+            {/* Add Toggle Button */}
+            <button
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="mt-4 flex items-center justify-center space-x-2 mx-auto text-purple-200 hover:text-white transition-colors"
+            >
+              {isSignUp ? (
+                <>
+                  <ToggleRight className="w-6 h-6" />
+                  <span>Switch to Sign In</span>
+                </>
+              ) : (
+                <>
+                  <ToggleLeft className="w-6 h-6" />
+                  <span>Switch to Sign Up</span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Add Google Sign In Button */}
