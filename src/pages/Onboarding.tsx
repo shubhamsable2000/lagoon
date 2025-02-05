@@ -19,6 +19,7 @@ const Onboarding = () => {
   const checkUser = async () => {
     try {
       const { data: { session }, error } = await supabase.auth.getSession();
+      console.log("Session check:", { session, error });
       
       if (error) {
         console.error("Session check error:", error);
@@ -41,7 +42,9 @@ const Onboarding = () => {
         .from('profiles')
         .select('is_onboarded, visa_status, country_of_origin')
         .eq('id', session.user.id)
-        .maybeSingle();
+        .single();
+
+      console.log("Profile check:", { profile, profileError });
 
       if (profileError) {
         console.error("Profile check error:", profileError);
@@ -75,39 +78,43 @@ const Onboarding = () => {
     try {
       setIsLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
+      console.log("Submit - Current session:", session);
       
       if (!session?.user) {
         throw new Error("No authenticated user found");
       }
 
-      const { error: updateError } = await supabase
+      console.log("Updating profile with data:", formData);
+
+      const { data, error: updateError } = await supabase
         .from('profiles')
         .update({
           visa_status: formData.visa_status,
           country_of_origin: formData.country_of_origin,
-          occupation: formData.occupation,
+          occupation: formData.occupation || null,
           is_onboarded: true
         })
-        .eq('id', session.user.id);
+        .eq('id', session.user.id)
+        .select();
+
+      console.log("Profile update result:", { data, updateError });
 
       if (updateError) throw updateError;
 
       toast({
         title: "Profile Completed",
         description: "Your profile has been completed successfully.",
-        duration: 5000,
       });
 
       navigate('/chat');
     } catch (error: any) {
       console.error("Profile update error:", error);
+      setIsLoading(false);
       toast({
         title: "Error",
         description: error.message || "An error occurred while updating your profile. Please try again.",
         variant: "destructive",
       });
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -120,7 +127,7 @@ const Onboarding = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
+    <div className="min-h-screen bg-[#030711] text-white">
       <AppHeader showLogout={false} />
       <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
         <div className="w-full max-w-md space-y-8">
@@ -128,12 +135,12 @@ const Onboarding = () => {
             <h1 className="text-4xl font-bold tracking-tight text-white font-caslon animate-slide-up">
               Complete Your Profile
             </h1>
-            <p className="mt-2 text-lg text-purple-200/80">
+            <p className="mt-2 text-lg text-gray-400">
               Please provide your immigration details
             </p>
           </div>
 
-          <div className="backdrop-blur-xl bg-black/40 p-8 rounded-xl border border-purple-300/20 shadow-[0_8px_32px_0_rgba(155,135,245,0.1)]">
+          <div className="backdrop-blur-xl bg-[#030711] p-8 rounded-xl border border-[#1a1c1e] shadow-2xl">
             <UserForm onSubmit={handleSubmit} />
           </div>
         </div>
