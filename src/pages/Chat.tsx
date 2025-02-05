@@ -1,17 +1,17 @@
+import { useRef, useEffect, useState } from 'react';
+import { ChatMessage } from '@/components/ChatMessage';
+import { ChatInput } from '@/components/ChatInput';
+import { ChatWelcome } from '@/components/ChatWelcome';
+import { Bot } from 'lucide-react';
+import { AppHeader } from '@/components/AppHeader';
+import { RelatedQuestions } from '@/components/RelatedQuestions';
+import { ChatSidebar } from '@/components/ChatSidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { ScrollButtons } from '@/components/chat/ScrollButtons';
+import { HeaderActions } from '@/components/chat/HeaderActions';
+import { useChat } from '@/hooks/useChat';
 
-import { useRef, useEffect, useState } from "react";
-import { ChatMessage } from "@/components/ChatMessage";
-import { ChatInput } from "@/components/ChatInput";
-import { ChatWelcome } from "@/components/ChatWelcome";
-import { Bot } from "lucide-react";
-import { AppHeader } from "@/components/AppHeader";
-import { RelatedQuestions } from "@/components/RelatedQuestions";
-import { ChatSidebar } from "@/components/ChatSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { ScrollButtons } from "@/components/chat/ScrollButtons";
-import { HeaderActions } from "@/components/chat/HeaderActions";
-import { useChat } from "@/hooks/useChat";
-
+//added new thins
 const Chat = () => {
   const {
     messages,
@@ -25,7 +25,7 @@ const Chat = () => {
     loadChatHistory,
     handleSendMessage,
     handleGetDetailedAnswer,
-    handleRewrite
+    handleRewrite,
   } = useChat();
 
   const [showScrollUp, setShowScrollUp] = useState(false);
@@ -35,11 +35,13 @@ const Chat = () => {
   useEffect(() => {
     const handleScroll = () => {
       if (!messagesContainerRef.current) return;
-      
-      const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-      const isAtBottom = Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
+
+      const { scrollTop, scrollHeight, clientHeight } =
+        messagesContainerRef.current;
+      const isAtBottom =
+        Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
       const isAtTop = scrollTop < 100;
-      
+
       setShowScrollUp(!isAtTop);
       setShowScrollDown(!isAtBottom);
     };
@@ -60,7 +62,7 @@ const Chat = () => {
   const scrollToTop = () => {
     messagesContainerRef.current?.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     });
   };
 
@@ -68,7 +70,7 @@ const Chat = () => {
     if (messagesContainerRef.current) {
       messagesContainerRef.current.scrollTo({
         top: messagesContainerRef.current.scrollHeight,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
   };
@@ -81,8 +83,8 @@ const Chat = () => {
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
         <div className="hidden md:block">
-          <ChatSidebar 
-            onNewChat={startNewChat} 
+          <ChatSidebar
+            onNewChat={startNewChat}
             onChatSelect={loadChatHistory}
           />
         </div>
@@ -96,34 +98,36 @@ const Chat = () => {
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendMessage} />
               ) : (
-                <div 
-                  ref={messagesContainerRef} 
+                <div
+                  ref={messagesContainerRef}
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
                 >
                   {messages.map((message, index) => (
                     <div key={index} className="space-y-4 animate-fade-in">
-                      <ChatMessage 
-                        message={message.text} 
+                      <ChatMessage
+                        message={message.text}
                         isUser={message.isUser}
                         onGetDetailedAnswer={
-                          !message.isUser ? 
-                          () => handleGetDetailedAnswer(message.text) : 
-                          undefined
+                          !message.isUser
+                            ? () => handleGetDetailedAnswer(message.text)
+                            : undefined
                         }
                         onRewrite={
-                          !message.isUser && index !== 0 ? 
-                          () => handleRewrite(message.text) : 
-                          undefined
+                          !message.isUser && index !== 0
+                            ? () => handleRewrite(message.text)
+                            : undefined
                         }
                         isWelcomeMessage={index === 0}
                         messageId={message.id}
                       />
-                      {!message.isUser && index === messages.length - 1 && index !== 0 && (
-                        <RelatedQuestions
-                          currentQuestion={lastUserQuestion}
-                          onQuestionSelect={handleRelatedQuestionSelect}
-                        />
-                      )}
+                      {!message.isUser &&
+                        index === messages.length - 1 &&
+                        index !== 0 && (
+                          <RelatedQuestions
+                            currentQuestion={lastUserQuestion}
+                            onQuestionSelect={handleRelatedQuestionSelect}
+                          />
+                        )}
                     </div>
                   ))}
                   {isLoading && (
@@ -137,9 +141,18 @@ const Chat = () => {
                           </span>
                         </div>
                         <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                          <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                          <div
+                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
+                            style={{ animationDelay: '0ms' }}
+                          ></div>
+                          <div
+                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
+                            style={{ animationDelay: '150ms' }}
+                          ></div>
+                          <div
+                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
+                            style={{ animationDelay: '300ms' }}
+                          ></div>
                         </div>
                       </div>
                     </div>
@@ -150,13 +163,16 @@ const Chat = () => {
 
             {!showWelcome && (
               <>
-                <ScrollButtons 
+                <ScrollButtons
                   showScrollUp={showScrollUp}
                   showScrollDown={showScrollDown}
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <ChatInput onSendMessage={handleSendMessage} disabled={isLoading} />
+                <ChatInput
+                  onSendMessage={handleSendMessage}
+                  disabled={isLoading}
+                />
               </>
             )}
           </div>
