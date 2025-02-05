@@ -167,18 +167,18 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto pt-12">
-      <div className="text-center mb-8 sm:mb-12 animate-fade-in">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-3 px-4 font-caslon">
+    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
+      <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
           Hi, I'm Donna! How can I help?
         </h1>
-        <p className="text-white/70 text-sm sm:text-base">
+        <p className="text-white/70 text-sm sm:text-base px-4">
           Ask me anything about immigration, visas, or legal requirements
         </p>
       </div>
-      
+
       <div className="w-full max-w-3xl mx-auto px-4">
-        <div className="flex items-center justify-center space-x-2 text-white/80 mb-4">
+        <div className="flex items-center justify-center space-x-2 text-white/80 mb-6">
           <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
           <span className="text-sm">
             Talk with top lawyers{" "}
@@ -188,7 +188,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-2">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-3 mb-6">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
@@ -242,7 +242,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 sm:mt-8">
           {userProfile?.visa_status && faqs.length > 0 && (
             <div className="animate-fade-in hidden md:block">
               <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
@@ -261,7 +261,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           )}
 
           {userProfile?.visa_status && (
-            <div className="animate-fade-in">
+            <div className="animate-fade-in px-2 sm:px-0">
               <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
               <ImmigrationNewsGrid
                 news={news}
