@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -30,6 +29,7 @@ const Login = () => {
   const [countryOfOrigin, setCountryOfOrigin] = useState('');
   const [organization, setOrganization] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
 
   useEffect(() => {
     checkSession();
@@ -43,21 +43,28 @@ const Login = () => {
       
       if (session?.user) {
         // Check if user needs onboarding
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('is_onboarded')
           .eq('id', session.user.id)
           .single();
 
+        console.log("Profile check:", { profile, profileError });
+
         if (profile && !profile.is_onboarded) {
           navigate('/onboarding');
           return;
         }
-        
-        navigate('/chat');
+
+        if (profile?.is_onboarded) {
+          navigate('/chat');
+          return;
+        }
       }
     } catch (error) {
       console.error('Session check error:', error);
+    } finally {
+      setIsCheckingSession(false);
     }
   };
 
@@ -187,6 +194,15 @@ const Login = () => {
     'V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)',
   ];
 
+  // Don't render anything while checking session
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-300"></div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
       <AppHeader showLogout={false} />
@@ -202,7 +218,6 @@ const Login = () => {
                 : 'Sign in to continue your immigration journey'}
             </p>
 
-            {/* Add Toggle Button */}
             <button
               onClick={() => setIsSignUp(!isSignUp)}
               className="mt-4 flex items-center justify-center space-x-2 mx-auto text-purple-200 hover:text-white transition-colors"
