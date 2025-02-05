@@ -41,7 +41,12 @@ const Login = () => {
       const { data: { session } } = await supabase.auth.getSession();
       console.log("Session check:", { session });
       
-      if (session?.user) {
+      if (!session?.user) {
+        setIsCheckingSession(false);
+        return;
+      }
+
+      try {
         // Check if user needs onboarding
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
@@ -53,6 +58,7 @@ const Login = () => {
 
         if (profileError) {
           console.error("Profile check error:", profileError);
+          // If there's a profile error, let the user stay on login
           setIsCheckingSession(false);
           return;
         }
@@ -65,15 +71,14 @@ const Login = () => {
         }
 
         // If profile is complete, redirect to chat
-        if (profile.is_onboarded && profile.visa_status && profile.country_of_origin) {
-          console.log("Redirecting to chat - complete profile");
-          navigate('/chat');
-          return;
-        }
+        console.log("Redirecting to chat - complete profile");
+        navigate('/chat');
+      } catch (error) {
+        console.error("Error checking profile:", error);
+        setIsCheckingSession(false);
       }
     } catch (error) {
       console.error('Session check error:', error);
-    } finally {
       setIsCheckingSession(false);
     }
   };
@@ -132,16 +137,17 @@ const Login = () => {
         }
 
         // After successful signup, sign in automatically
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+        const { error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (signInError) throw signInError;
 
-        // Redirect to onboarding for new users
+        // Always redirect new users to onboarding
         navigate('/onboarding');
       } else {
+        // Login flow
         const { data, error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -149,23 +155,42 @@ const Login = () => {
 
         if (error) throw error;
 
-        // After login, check profile status
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('is_onboarded, visa_status, country_of_origin')
-          .eq('id', data.user.id)
-          .single();
+        try {
+          // After login, check profile status
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('is_onboarded, visa_status, country_of_origin')
+            .eq('id', data.user.id)
+            .single();
 
-        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-          navigate('/onboarding');
-          return;
+          if (profileError) {
+            console.error("Profile fetch error:", profileError);
+            toast({
+              title: 'Error',
+              description: 'Could not verify profile status. Please try again.',
+              variant: 'destructive',
+            });
+            return;
+          }
+
+          if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+            navigate('/onboarding');
+            return;
+          }
+
+          toast({
+            title: 'Success!',
+            description: 'Logged in successfully. Redirecting to chat...',
+          });
+          navigate('/chat');
+        } catch (profileError) {
+          console.error("Profile check error:", profileError);
+          toast({
+            title: 'Error',
+            description: 'Could not verify profile status. Please try again.',
+            variant: 'destructive',
+          });
         }
-
-        toast({
-          title: 'Success!',
-          description: 'Logged in successfully. Redirecting to chat...',
-        });
-        navigate('/chat');
       }
     } catch (error: any) {
       console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
