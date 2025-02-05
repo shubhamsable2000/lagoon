@@ -19,6 +19,28 @@ const supabaseClient = createClient(
   }
 );
 
+// Greeting detection helper
+const isGreeting = (message: string): boolean => {
+  const greetings = [
+    'hi', 'hello', 'hey', 'good morning', 'good afternoon', 
+    'good evening', 'hi there', 'hello there', 'howdy', 
+    'greetings', 'hola', 'bonjour', 'sup'
+  ];
+  const lowercaseMessage = message.toLowerCase().trim();
+  return greetings.some(greeting => lowercaseMessage.startsWith(greeting));
+};
+
+// Generate greeting response
+const generateGreetingResponse = (userProfile: any): string => {
+  const greetings = [
+    `Hi there! I'm here to help with any immigration questions you have about your ${userProfile.visa_status} visa.`,
+    `Hello! How can I assist you with your ${userProfile.visa_status} visa today?`,
+    `Hey! I'm ready to help answer your immigration questions.`,
+    `Welcome! I'm here to provide information about your ${userProfile.visa_status} visa status.`
+  ];
+  return greetings[Math.floor(Math.random() * greetings.length)];
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -42,6 +64,20 @@ serve(async (req) => {
       isDetailedResponse,
       conversationId
     });
+
+    // Check if the message is a greeting
+    if (isGreeting(message)) {
+      const greetingResponse = generateGreetingResponse(userProfile);
+      return new Response(
+        JSON.stringify({
+          answer: greetingResponse,
+          sources: []
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      );
+    }
 
     const systemPrompt = `You are Tasha, a legal assistant specializing in immigration law. 
     You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
@@ -71,7 +107,7 @@ serve(async (req) => {
       .select('message, is_user_message')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
-      .limit(6); // Get last 6 messages for context
+      .limit(6);
 
     if (dbError) {
       console.error('Error fetching conversation history:', dbError);
