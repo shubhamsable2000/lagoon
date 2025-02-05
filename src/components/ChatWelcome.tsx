@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -52,18 +51,34 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const [faqs, setFaqs] = useState<string[]>([]);
-  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
+  const [isTyping, setIsTyping] = useState(true);
 
-  const placeholders = [
+  const messages = [
     "Ask Donna about visa extensions...",
     "Ask Donna about work permits...",
     "Ask Donna about immigration updates..."
   ];
 
   useEffect(() => {
+    let currentIndex = 0;
+    
+    const startNewTyping = () => {
+      setIsTyping(true);
+      setPlaceholderMessage(messages[currentIndex]);
+      currentIndex = (currentIndex + 1) % messages.length;
+      
+      // Wait for typing animation to complete before starting fade out
+      setTimeout(() => {
+        setIsTyping(false);
+      }, 3000);
+    };
+
     const interval = setInterval(() => {
-      setPlaceholderIndex((current) => (current + 1) % placeholders.length);
-    }, 3000);
+      startNewTyping();
+    }, 4000); // Total cycle time (3s typing + 1s pause)
+
+    startNewTyping(); // Start first typing animation immediately
 
     return () => clearInterval(interval);
   }, []);
@@ -167,8 +182,8 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder={placeholders[placeholderIndex]}
-              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base placeholder:animate-typing"
+              placeholder={placeholderMessage}
+              className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`}
               rows={1}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {

@@ -75,8 +75,11 @@
   }
 
   .animate-typing {
-    animation: typing 0.5s ease-in-out infinite;
-    transition: opacity 0.3s ease-in-out;
+    animation: typing-text 3s steps(40) forwards;
+    white-space: nowrap;
+    overflow: hidden;
+    width: 0;
+    display: inline-block;
   }
 }
 
@@ -109,11 +112,11 @@
   }
 }
 
-@keyframes typing {
-  0%, 100% {
-    opacity: 1;
+@keyframes typing-text {
+  from {
+    width: 0;
   }
-  50% {
-    opacity: 0.5;
+  to {
+    width: 100%;
   }
 }
