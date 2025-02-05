@@ -4,7 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
-import { Bot } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
+import { AppFooter } from "@/components/AppFooter";
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -112,31 +113,32 @@ const Onboarding = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
+      <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-300"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <div className="mx-auto h-12 w-12 relative">
-            <Bot className="w-12 h-12 text-chat-primary" />
+    <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
+      <AppHeader showLogout={false} />
+      <div className="flex flex-col items-center justify-center min-h-screen p-4 pt-16 pb-20">
+        <div className="w-full max-w-md space-y-8">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-white font-caslon animate-slide-up">
+              Complete Your Profile
+            </h1>
+            <p className="mt-2 text-lg text-purple-200/80">
+              Please provide your immigration details
+            </p>
           </div>
-          <h2 className="mt-6 text-3xl font-bold tracking-tight text-white">
-            Complete Your Profile
-          </h2>
-          <p className="mt-2 text-sm text-gray-400">
-            Please provide the following information to continue
-          </p>
-        </div>
 
-        <div className="glass-morphism rounded-lg p-8">
-          <UserForm onSubmit={handleSubmit} />
+          <div className="backdrop-blur-xl bg-black/40 p-8 rounded-xl border border-purple-300/20 shadow-[0_8px_32px_0_rgba(155,135,245,0.1)]">
+            <UserForm onSubmit={handleSubmit} />
+          </div>
         </div>
       </div>
+      <AppFooter />
     </div>
   );
 };

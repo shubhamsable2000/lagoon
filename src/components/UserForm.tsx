@@ -61,42 +61,42 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   const familyVisas = visaOptions.slice(12);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="visa_status">Current Visa Status</Label>
+        <Label htmlFor="visa_status" className="text-purple-100">Current Visa Status</Label>
         <Select
           value={formData.visa_status}
           onValueChange={(value) => setFormData({ ...formData, visa_status: value })}
           required
         >
-          <SelectTrigger id="visa_status" className="bg-chat-background text-chat-foreground">
+          <SelectTrigger id="visa_status" className="bg-black/50 border-purple-300/30 text-white">
             <SelectValue placeholder="Select your visa status" />
           </SelectTrigger>
           <SelectContent 
-            className="bg-chat-background border border-chat-border"
+            className="bg-[#221F26] border-purple-300/30"
             position="popper"
             sideOffset={5}
             align="start"
             style={{ maxHeight: "300px", overflowY: "auto", zIndex: 50 }}
           >
-            <div className="p-2 text-sm font-semibold text-chat-muted-foreground">Employment-based Visas</div>
+            <div className="p-2 text-sm font-semibold text-purple-200/80">Employment-based Visas</div>
             {employmentVisas.map((visa) => (
               <SelectItem 
                 key={visa} 
                 value={visa}
-                className="text-chat-foreground hover:bg-chat-accent/50"
+                className="text-white hover:bg-purple-500/20"
               >
                 {visa}
               </SelectItem>
             ))}
-            <div className="p-2 text-sm font-semibold text-chat-muted-foreground border-t border-chat-border">
+            <div className="p-2 text-sm font-semibold text-purple-200/80 border-t border-purple-300/20">
               Family-based Visas
             </div>
             {familyVisas.map((visa) => (
               <SelectItem 
                 key={visa} 
                 value={visa}
-                className="text-chat-foreground hover:bg-chat-accent/50"
+                className="text-white hover:bg-purple-500/20"
               >
                 {visa}
               </SelectItem>
@@ -106,27 +106,32 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="country_of_origin">Country of Origin</Label>
+        <Label htmlFor="country_of_origin" className="text-purple-100">Country of Origin</Label>
         <Input
           id="country_of_origin"
           required
           value={formData.country_of_origin}
           onChange={(e) => setFormData({ ...formData, country_of_origin: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
+          className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
+          placeholder="Enter your country of origin"
         />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="occupation">Occupation (Optional)</Label>
+        <Label htmlFor="occupation" className="text-purple-100">Occupation (Optional)</Label>
         <Input
           id="occupation"
           value={formData.occupation}
           onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
+          className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
+          placeholder="Enter your occupation"
         />
       </div>
 
-      <Button type="submit" className="w-full bg-chat-primary hover:bg-chat-accent">
+      <Button 
+        type="submit" 
+        className="w-full bg-gradient-to-r from-purple-900 to-black hover:from-black hover:to-purple-900 text-white transition-all duration-300 transform hover:scale-105 hover:shadow-purple-500/20 font-caslon"
+      >
         Complete Profile
       </Button>
     </form>
