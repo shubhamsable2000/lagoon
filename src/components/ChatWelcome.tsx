@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -125,6 +124,16 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     onSendMessage(question);
   };
 
+  const exampleQuestions = [
+    "How can I extend my visa?",
+    "What are the requirements for a work permit?",
+    "Can my spouse work on my visa?",
+  ];
+
+  const handleQuestionClick = (question: string) => {
+    onSendMessage(question);
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto pt-12">
       <div className="text-center mb-8 sm:mb-12 animate-fade-in">
@@ -137,17 +146,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
       </div>
       
       <div className="w-full max-w-3xl mx-auto px-4">
-        <div className="flex items-center justify-center space-x-2 text-white/80 mb-4">
-          <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
-          <span className="text-sm">
-            Talk with top lawyers{" "}
-            <span className="inline-flex bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
-              Coming Soon
-            </span>
-          </span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-8">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-2">
           <div className="flex items-center gap-2">
             <textarea
               value={message}
@@ -175,6 +174,41 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             </Button>
           </div>
         </form>
+
+        <div className="relative w-full overflow-hidden h-8 mb-8">
+          <div className="absolute whitespace-nowrap animate-marquee">
+            {exampleQuestions.map((question, index) => (
+              <button
+                key={`first-${index}`}
+                onClick={() => handleQuestionClick(question)}
+                className="inline-block mx-4 text-chat-primary/80 hover:text-chat-primary transition-colors cursor-pointer"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+          <div className="absolute whitespace-nowrap animate-marquee2" style={{ left: '100%' }}>
+            {exampleQuestions.map((question, index) => (
+              <button
+                key={`second-${index}`}
+                onClick={() => handleQuestionClick(question)}
+                className="inline-block mx-4 text-chat-primary/80 hover:text-chat-primary transition-colors cursor-pointer"
+              >
+                {question}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center space-x-2 text-white/80 mb-4">
+          <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
+          <span className="text-sm">
+            Talk with top lawyers{" "}
+            <span className="inline-flex bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
+              Coming Soon
+            </span>
+          </span>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {userProfile?.visa_status && faqs.length > 0 && (
