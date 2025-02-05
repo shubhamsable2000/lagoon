@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -41,9 +40,14 @@ const Login = () => {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       console.log("Session check:", { session, sessionError });
       
-      if (sessionError) throw sessionError;
+      if (sessionError) {
+        console.error('Session error:', sessionError);
+        setIsCheckingSession(false);
+        return;
+      }
       
       if (!session?.user) {
+        console.log('No active session');
         setIsCheckingSession(false);
         return;
       }
@@ -51,21 +55,21 @@ const Login = () => {
       // Check if user needs onboarding
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('is_onboarded, visa_status, country_of_origin')
+        .select('*')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
       console.log("Profile check:", { profile, profileError });
 
       if (profileError) {
         console.error("Profile check error:", profileError);
+        await supabase.auth.signOut();
+        setIsCheckingSession(false);
         toast({
           title: "Error",
           description: "Could not verify profile status. Please try signing in again.",
           variant: "destructive",
         });
-        await supabase.auth.signOut();
-        setIsCheckingSession(false);
         return;
       }
 
@@ -77,17 +81,16 @@ const Login = () => {
       }
 
       // If profile is complete, redirect to chat
-      console.log("Redirecting to chat - complete profile");
+      console.log("Profile complete, redirecting to chat");
       navigate('/chat');
     } catch (error) {
       console.error('Session check error:', error);
+      setIsCheckingSession(false);
       toast({
         title: "Error",
-        description: "An error occurred while checking your session. Please try signing in again.",
+        description: "An error occurred while checking your session.",
         variant: "destructive",
       });
-      await supabase.auth.signOut();
-      setIsCheckingSession(false);
     }
   };
 
@@ -117,6 +120,7 @@ const Login = () => {
 
     try {
       if (isSignUp) {
+        // Sign up flow
         const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -139,60 +143,53 @@ const Login = () => {
               duration: 6000,
             });
             setIsSignUp(false);
+            setLoading(false);
             return;
           }
           throw signUpError;
         }
 
-        // After successful signup, sign in automatically
-        const { error: signInError } = await supabase.auth.signInWithPassword({
+        // After successful signup, redirect to onboarding
+        navigate('/onboarding');
+      } else {
+        // Login flow
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
 
         if (signInError) throw signInError;
 
-        // Always redirect new users to onboarding
-        navigate('/onboarding');
-      } else {
-        // Login flow
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        if (!data.user) {
+          throw new Error('No user data returned after login');
+        }
 
-        if (error) throw error;
-
-        // After login, check profile status
+        // Check profile status after successful login
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
-          .select('is_onboarded, visa_status, country_of_origin')
+          .select('*')
           .eq('id', data.user.id)
-          .single();
+          .maybeSingle();
 
         console.log("Login profile check:", { profile, profileError });
 
         if (profileError) {
           console.error("Profile fetch error:", profileError);
-          toast({
-            title: 'Error',
-            description: 'Could not verify profile status. Please try again.',
-            variant: 'destructive',
-          });
-          return;
+          throw new Error('Could not verify profile status');
         }
 
-        // Check if profile is complete
+        // Check if profile exists and is complete
         if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
           console.log("Profile incomplete, redirecting to onboarding");
           navigate('/onboarding');
           return;
         }
 
-        console.log("Profile complete, redirecting to chat");
+        // If profile is complete, redirect to chat
+        console.log("Login successful, redirecting to chat");
         toast({
           title: 'Success!',
-          description: 'Logged in successfully. Redirecting to chat...',
+          description: 'Logged in successfully.',
         });
         navigate('/chat');
       }
@@ -234,7 +231,6 @@ const Login = () => {
     'V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)',
   ];
 
-  // Don't render anything while checking session
   if (isCheckingSession) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] flex items-center justify-center">
