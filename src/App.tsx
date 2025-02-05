@@ -14,6 +14,12 @@ import ProfileCompletion from "./pages/ProfileCompletion";
 const queryClient = new QueryClient();
 
 const App = () => {
+  // Check if user has completed profile
+  const hasCompletedProfile = () => {
+    const userProfile = sessionStorage.getItem('userProfile');
+    return !!userProfile;
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -24,7 +30,16 @@ const App = () => {
             <Route path="/" element={<Index />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/chat" element={<Chat />} />
+            <Route 
+              path="/chat" 
+              element={
+                hasCompletedProfile() ? (
+                  <Chat />
+                ) : (
+                  <Navigate to="/profile-completion" replace />
+                )
+              } 
+            />
             <Route path="/profile-completion" element={<ProfileCompletion />} />
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<Navigate to="/404" />} />
@@ -36,3 +51,4 @@ const App = () => {
 };
 
 export default App;
+
