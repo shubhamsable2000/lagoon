@@ -23,8 +23,8 @@ const Index = () => {
   }, []);
 
   const handleGetStarted = () => {
-    console.log('Navigating to profile completion...');
-    navigate('/profile-completion');
+    console.log('Navigating to onboarding...');
+    navigate('/onboarding', { replace: true });
   };
 
   const features = [

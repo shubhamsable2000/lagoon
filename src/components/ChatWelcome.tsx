@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
+import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 interface ChatWelcomeProps {
@@ -61,17 +62,6 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   ];
 
   useEffect(() => {
-    // Get user profile from sessionStorage
-    const storedProfile = sessionStorage.getItem('userProfile');
-    if (storedProfile) {
-      const profile = JSON.parse(storedProfile);
-      setUserProfile(profile);
-      setFaqs(getFAQsByVisaStatus(profile.visa_status));
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
     let currentIndex = 0;
     
     const startNewTyping = () => {
@@ -79,6 +69,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
       setPlaceholderMessage(messages[currentIndex]);
       currentIndex = (currentIndex + 1) % messages.length;
       
+      // Wait for typing animation to complete before starting fade out
       setTimeout(() => {
         setIsTyping(false);
       }, 3000);
@@ -86,12 +77,72 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
 
     const interval = setInterval(() => {
       startNewTyping();
-    }, 4000);
+    }, 4000); // Total cycle time (3s typing + 1s pause)
 
-    startNewTyping();
+    startNewTyping(); // Start first typing animation immediately
 
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    const fetchUserProfileAndNews = async () => {
+      try {
+        setIsLoading(true);
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (!session) {
+          console.error('No session found');
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profileError) {
+          console.error('Error fetching profile:', profileError);
+          throw profileError;
+        }
+
+        if (profile) {
+          console.log('Retrieved profile:', profile);
+          setUserProfile(profile);
+          setFaqs(getFAQsByVisaStatus(profile.visa_status));
+          
+          const { data: newsData, error: newsError } = await supabase.functions.invoke('fetch-immigration-news', {
+            body: { visa_status: profile.visa_status }
+          });
+
+          if (newsError) {
+            console.error('Error fetching news:', newsError);
+            throw newsError;
+          }
+
+          if (newsData?.news) {
+            setNews(newsData.news.map((item: any) => ({
+              title: item.title,
+              description: item.description,
+              url: item.url,
+              imageUrl: item.image_url
+            })));
+          }
+        }
+      } catch (error: any) {
+        console.error('Error fetching data:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load immigration news. Please try again later.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserProfileAndNews();
+  }, [toast]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,8 +169,9 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
-          Hi, I'm Donna! How can I help?
+        <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
+          <span className="block font-bold sm:font-medium">Hi, I'm Donna!</span>
+          <span className="block mt-2 font-bold sm:font-medium">How can I help?</span>
         </h1>
         <p className="text-white/70 text-sm sm:text-base px-4">
           Ask me anything about immigration, visas, or legal requirements
@@ -225,3 +277,4 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     </div>
   );
 };
+
