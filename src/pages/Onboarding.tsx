@@ -27,15 +27,29 @@ const Onboarding = () => {
           description: "Please try signing in again.",
           variant: "destructive",
         });
+        navigate('/login');
         return;
       }
 
-      if (session?.user) {
-        navigate("/chat");
+      if (!session?.user) {
+        navigate('/login');
+        return;
+      }
+
+      // Check if user is already onboarded
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('is_onboarded')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profile?.is_onboarded) {
+        navigate('/chat');
         return;
       }
     } catch (error) {
       console.error("Session check error:", error);
+      navigate('/login');
     } finally {
       setIsLoading(false);
     }
@@ -51,49 +65,37 @@ const Onboarding = () => {
   }) => {
     try {
       setIsLoading(true);
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          data: {
-            name: formData.name,
-            visa_status: formData.visa_status,
-            country_of_origin: formData.country_of_origin,
-            occupation: formData.occupation,
-          },
-        },
-      });
-
-      if (authError) {
-        if (authError.message === "User already registered") {
-          toast({
-            title: "Account Already Exists",
-            description: "An account with this email already exists. Please login or use a different email.",
-            variant: "destructive",
-            duration: 5000,
-          });
-          return;
-        }
-        throw authError;
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session?.user) {
+        throw new Error("No authenticated user found");
       }
 
-      if (!authData.user) {
-        throw new Error("No user data returned after signup");
-      }
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({
+          name: formData.name,
+          visa_status: formData.visa_status,
+          country_of_origin: formData.country_of_origin,
+          occupation: formData.occupation,
+          is_onboarded: true
+        })
+        .eq('id', session.user.id);
+
+      if (updateError) throw updateError;
 
       toast({
-        title: "Account Created",
-        description: "Please check your email to verify your account before logging in.",
+        title: "Profile Updated",
+        description: "Your profile has been completed successfully.",
         duration: 5000,
       });
 
-      // Navigate to login page after successful signup
-      navigate("/login");
+      navigate('/chat');
     } catch (error: any) {
-      console.error("Signup error:", error);
+      console.error("Profile update error:", error);
       toast({
         title: "Error",
-        description: error.message || "An error occurred during signup. Please try again.",
+        description: error.message || "An error occurred while updating your profile. Please try again.",
         variant: "destructive",
       });
     } finally {

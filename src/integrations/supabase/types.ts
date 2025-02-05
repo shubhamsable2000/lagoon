@@ -131,6 +131,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          is_onboarded: boolean | null
           name: string
           occupation: string | null
           visa_status: string
@@ -140,6 +141,7 @@ export type Database = {
           created_at?: string
           email: string
           id: string
+          is_onboarded?: boolean | null
           name: string
           occupation?: string | null
           visa_status: string
@@ -149,6 +151,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          is_onboarded?: boolean | null
           name?: string
           occupation?: string | null
           visa_status?: string
