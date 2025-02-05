@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -177,6 +178,16 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
       </div>
       
       <div className="w-full max-w-3xl mx-auto px-4">
+        <div className="flex items-center justify-center space-x-2 text-white/80 mb-4">
+          <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
+          <span className="text-sm">
+            Talk with top lawyers{" "}
+            <span className="inline-flex bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
+              Coming Soon
+            </span>
+          </span>
+        </div>
+
         <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-2 mb-2">
           <div className="flex items-center gap-2">
             <textarea
@@ -229,16 +240,6 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="flex items-center justify-center space-x-2 text-white/80 mb-4">
-          <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
-          <span className="text-sm">
-            Talk with top lawyers{" "}
-            <span className="inline-flex bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
-              Coming Soon
-            </span>
-          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
