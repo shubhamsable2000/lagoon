@@ -11,11 +11,16 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { ScrollButtons } from '@/components/chat/ScrollButtons';
 import { HeaderActions } from '@/components/chat/HeaderActions';
 import { useChat } from '@/hooks/useChat';
+import { supabase } from '@/integrations/supabase/client';
+import { useNavigate } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 const Chat = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
   const {
     messages,
-    isLoading,
     loadingMessages,
     loadingMessageIndex,
     showWelcome,
@@ -27,6 +32,64 @@ const Chat = () => {
     handleGetDetailedAnswer,
     handleRewrite,
   } = useChat();
+
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  const checkUser = async () => {
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.error("Session check error:", error);
+        toast({
+          title: "Authentication Error",
+          description: "Please sign in to continue.",
+          variant: "destructive",
+        });
+        navigate('/login');
+        return;
+      }
+
+      if (!session?.user) {
+        navigate('/login');
+        return;
+      }
+
+      // Check if user profile is complete
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('is_onboarded')
+        .eq('id', session.user.id)
+        .single();
+
+      if (profileError) {
+        console.error("Profile check error:", profileError);
+        toast({
+          title: "Error",
+          description: "Could not verify profile status.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      if (!profile?.is_onboarded) {
+        toast({
+          title: "Profile Incomplete",
+          description: "Please complete your profile to continue.",
+          duration: 5000,
+        });
+        navigate('/onboarding');
+        return;
+      }
+      
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Profile check error:", error);
+      navigate('/login');
+    }
+  };
 
   const [showScrollUp, setShowScrollUp] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
@@ -78,6 +141,14 @@ const Chat = () => {
   const handleRelatedQuestionSelect = (question: string) => {
     handleSendMessage(question);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
