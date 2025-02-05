@@ -162,6 +162,22 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     }
   };
 
+  // Add missing functions
+  const loadChatHistory = () => {
+    // For now, this is a no-op since we're not using authentication
+    console.log("Chat history loading is disabled");
+  };
+
+  const handleGetDetailedAnswer = (message: string) => {
+    // For now, this is a no-op
+    console.log("Detailed answer feature is disabled");
+  };
+
+  const handleRewrite = (message: string) => {
+    // For now, this is a no-op
+    console.log("Rewrite feature is disabled");
+  };
+
   return {
     messages,
     isLoading,
@@ -172,6 +188,9 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     lastUserQuestion,
     showRelatedQuestions,
     startNewChat,
-    handleSendMessage
+    handleSendMessage,
+    loadChatHistory,
+    handleGetDetailedAnswer,
+    handleRewrite
   };
 };

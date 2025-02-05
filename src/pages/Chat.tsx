@@ -22,10 +22,7 @@ const Chat = () => {
     lastUserQuestion,
     showRelatedQuestions,
     startNewChat,
-    loadChatHistory,
-    handleSendMessage,
-    handleGetDetailedAnswer,
-    handleRewrite,
+    handleSendMessage
   } = useChat();
 
   const [showScrollUp, setShowScrollUp] = useState(false);
@@ -85,7 +82,7 @@ const Chat = () => {
         <div className="hidden md:block">
           <ChatSidebar
             onNewChat={startNewChat}
-            onChatSelect={loadChatHistory}
+            onChatSelect={() => {}}
           />
         </div>
         <div className="flex-1 flex flex-col">
@@ -107,16 +104,6 @@ const Chat = () => {
                       <ChatMessage
                         message={message.text}
                         isUser={message.isUser}
-                        onGetDetailedAnswer={
-                          !message.isUser
-                            ? () => handleGetDetailedAnswer(message.text)
-                            : undefined
-                        }
-                        onRewrite={
-                          !message.isUser && index !== 0
-                            ? () => handleRewrite(message.text)
-                            : undefined
-                        }
                         isWelcomeMessage={index === 0}
                         messageId={message.id}
                       />
