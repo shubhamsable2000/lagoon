@@ -223,7 +223,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
               <button
                 key={`first-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-chat-primary/80 hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -234,7 +234,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
               <button
                 key={`second-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-chat-primary/80 hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -244,7 +244,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {userProfile?.visa_status && faqs.length > 0 && (
-            <div className="animate-fade-in">
+            <div className="animate-fade-in hidden md:block">
               <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
               <div className="space-y-3">
                 {faqs.map((question, index) => (
