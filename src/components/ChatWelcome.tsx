@@ -1,6 +1,6 @@
 
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
+import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
@@ -166,6 +166,20 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
           </div>
         </form>
 
+        <div className="bg-black/40 backdrop-blur-sm border border-white/10 py-3 rounded-lg mb-8">
+          <div className="max-w-[100%] mx-auto px-4">
+            <div className="flex items-center justify-center space-x-2 text-white/80">
+              <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
+              <span className="text-sm">
+                Talk with top lawyers{" "}
+                <span className="bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium">
+                  Coming Soon
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {userProfile?.visa_status && faqs.length > 0 && (
             <div className="animate-fade-in">
@@ -200,4 +214,3 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     </div>
   );
 };
-
