@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +10,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
 
 interface UserFormProps {
   onSubmit: (userInfo: {
-    name: string;
-    email: string;
-    password: string;
     visa_status: string;
     country_of_origin: string;
     occupation?: string;
@@ -23,11 +20,7 @@ interface UserFormProps {
 }
 
 export const UserForm = ({ onSubmit }: UserFormProps) => {
-  const { toast } = useToast();
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
     visa_status: "",
     country_of_origin: "",
     occupation: "",
@@ -35,18 +28,6 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Validate password length
-    if (formData.password.length < 6) {
-      toast({
-        title: "Invalid Password",
-        description: "Password must be at least 6 characters long.",
-        variant: "destructive",
-        duration: 3000,
-      });
-      return;
-    }
-
     onSubmit(formData);
   };
 
@@ -80,44 +61,7 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
   const familyVisas = visaOptions.slice(12);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto p-6 bg-chat-secondary rounded-lg shadow-xl">
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          required
-          value={formData.name}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
-        <Input
-          id="email"
-          type="email"
-          required
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
-          id="password"
-          type="password"
-          required
-          minLength={6}
-          value={formData.password}
-          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-          className="bg-chat-background text-chat-foreground"
-        />
-        <p className="text-xs text-chat-muted-foreground">Password must be at least 6 characters long</p>
-      </div>
-
+    <form onSubmit={handleSubmit} className="space-y-6 w-full max-w-md mx-auto">
       <div className="space-y-2">
         <Label htmlFor="visa_status">Current Visa Status</Label>
         <Select
@@ -183,15 +127,8 @@ export const UserForm = ({ onSubmit }: UserFormProps) => {
       </div>
 
       <Button type="submit" className="w-full bg-chat-primary hover:bg-chat-accent">
-        Create Account
+        Complete Profile
       </Button>
-
-      <p className="text-center text-sm">
-        Already have an account?{" "}
-        <a href="/login" className="text-chat-primary hover:underline">
-          Login
-        </a>
-      </p>
     </form>
   );
 };
