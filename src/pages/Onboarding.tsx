@@ -1,3 +1,4 @@
+
 import { UserForm } from "@/components/UserForm";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -36,22 +37,34 @@ const Onboarding = () => {
         return;
       }
 
-      // Check if user is already onboarded
-      const { data: profile } = await supabase
+      // Check if user already has a complete profile
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('is_onboarded')
+        .select('is_onboarded, visa_status, country_of_origin')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
-      if (profile?.is_onboarded) {
+      if (profileError) {
+        console.error("Profile check error:", profileError);
+        toast({
+          title: "Error",
+          description: "Could not verify profile status.",
+          variant: "destructive",
+        });
+        navigate('/login');
+        return;
+      }
+
+      // Only redirect to chat if profile is complete with all required fields
+      if (profile?.is_onboarded && profile?.visa_status && profile?.country_of_origin) {
         navigate('/chat');
         return;
       }
+
+      setIsLoading(false);
     } catch (error) {
       console.error("Session check error:", error);
       navigate('/login');
-    } finally {
-      setIsLoading(false);
     }
   };
 
