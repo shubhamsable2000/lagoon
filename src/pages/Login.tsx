@@ -38,47 +38,55 @@ const Login = () => {
 
   const checkSession = async () => {
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      console.log("Session check:", { session });
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      console.log("Session check:", { session, sessionError });
+      
+      if (sessionError) throw sessionError;
       
       if (!session?.user) {
         setIsCheckingSession(false);
         return;
       }
 
-      try {
-        // Check if user needs onboarding
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('is_onboarded, visa_status, country_of_origin')
-          .eq('id', session.user.id)
-          .single();
+      // Check if user needs onboarding
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('is_onboarded, visa_status, country_of_origin')
+        .eq('id', session.user.id)
+        .single();
 
-        console.log("Profile check:", { profile, profileError });
+      console.log("Profile check:", { profile, profileError });
 
-        if (profileError) {
-          console.error("Profile check error:", profileError);
-          // If there's a profile error, let the user stay on login
-          setIsCheckingSession(false);
-          return;
-        }
-
-        // If profile doesn't exist or is not onboarded, redirect to onboarding
-        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-          console.log("Redirecting to onboarding - incomplete profile");
-          navigate('/onboarding');
-          return;
-        }
-
-        // If profile is complete, redirect to chat
-        console.log("Redirecting to chat - complete profile");
-        navigate('/chat');
-      } catch (error) {
-        console.error("Error checking profile:", error);
+      if (profileError) {
+        console.error("Profile check error:", profileError);
+        toast({
+          title: "Error",
+          description: "Could not verify profile status. Please try signing in again.",
+          variant: "destructive",
+        });
+        await supabase.auth.signOut();
         setIsCheckingSession(false);
+        return;
       }
+
+      // If profile doesn't exist or is incomplete, redirect to onboarding
+      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+        console.log("Redirecting to onboarding - incomplete profile");
+        navigate('/onboarding');
+        return;
+      }
+
+      // If profile is complete, redirect to chat
+      console.log("Redirecting to chat - complete profile");
+      navigate('/chat');
     } catch (error) {
       console.error('Session check error:', error);
+      toast({
+        title: "Error",
+        description: "An error occurred while checking your session. Please try signing in again.",
+        variant: "destructive",
+      });
+      await supabase.auth.signOut();
       setIsCheckingSession(false);
     }
   };
@@ -155,42 +163,38 @@ const Login = () => {
 
         if (error) throw error;
 
-        try {
-          // After login, check profile status
-          const { data: profile, error: profileError } = await supabase
-            .from('profiles')
-            .select('is_onboarded, visa_status, country_of_origin')
-            .eq('id', data.user.id)
-            .single();
+        // After login, check profile status
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('is_onboarded, visa_status, country_of_origin')
+          .eq('id', data.user.id)
+          .single();
 
-          if (profileError) {
-            console.error("Profile fetch error:", profileError);
-            toast({
-              title: 'Error',
-              description: 'Could not verify profile status. Please try again.',
-              variant: 'destructive',
-            });
-            return;
-          }
+        console.log("Login profile check:", { profile, profileError });
 
-          if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-            navigate('/onboarding');
-            return;
-          }
-
-          toast({
-            title: 'Success!',
-            description: 'Logged in successfully. Redirecting to chat...',
-          });
-          navigate('/chat');
-        } catch (profileError) {
-          console.error("Profile check error:", profileError);
+        if (profileError) {
+          console.error("Profile fetch error:", profileError);
           toast({
             title: 'Error',
             description: 'Could not verify profile status. Please try again.',
             variant: 'destructive',
           });
+          return;
         }
+
+        // Check if profile is complete
+        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+          console.log("Profile incomplete, redirecting to onboarding");
+          navigate('/onboarding');
+          return;
+        }
+
+        console.log("Profile complete, redirecting to chat");
+        toast({
+          title: 'Success!',
+          description: 'Logged in successfully. Redirecting to chat...',
+        });
+        navigate('/chat');
       }
     } catch (error: any) {
       console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
