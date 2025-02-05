@@ -169,7 +169,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
+        <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
           Hi, I'm Donna! How can I help?
         </h1>
         <p className="text-white/70 text-sm sm:text-base px-4">
