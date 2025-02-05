@@ -3,7 +3,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, Scale } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
@@ -174,19 +174,6 @@ const Chat = () => {
                     onSendMessage={handleSendMessage}
                     disabled={isLoading}
                   />
-                  <div className="bg-black/80 backdrop-blur-sm border-t border-white/10 py-3">
-                    <div className="max-w-[100%] mx-auto px-4">
-                      <div className="flex items-center justify-center space-x-2 text-white/80">
-                        <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
-                        <span className="text-sm">
-                          Talk with top lawyers{" "}
-                          <span className="bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium">
-                            Coming Soon
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </>
             )}
