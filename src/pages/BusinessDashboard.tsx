@@ -2,8 +2,13 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppHeader } from '@/components/AppHeader';
 import { BusinessSidebar } from '@/components/BusinessSidebar';
+import { TeamInbox } from '@/components/TeamInbox';
+import { useLocation } from 'react-router-dom';
 
 const BusinessDashboard = () => {
+  const location = useLocation();
+  const isInbox = location.pathname.includes('/inbox');
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-black">
@@ -16,10 +21,14 @@ const BusinessDashboard = () => {
           </div>
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
-              <div className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full bg-gradient-to-b from-[#403E43] to-[#221F26]">
-                <h1 className="text-4xl font-bold text-white">Welcome to Business Dashboard</h1>
-                <p className="text-gray-300">This is your business administration panel.</p>
-              </div>
+              {isInbox ? (
+                <TeamInbox />
+              ) : (
+                <div className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full bg-gradient-to-b from-[#403E43] to-[#221F26]">
+                  <h1 className="text-4xl font-bold text-white">Welcome to Business Dashboard</h1>
+                  <p className="text-gray-300">This is your business administration panel.</p>
+                </div>
+              )}
             </div>
           </div>
         </div>
