@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -127,6 +128,12 @@ const Index = () => {
                   {item}
                 </a>
               ))}
+              <a
+                href="/business"
+                className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
+              >
+                Business Portal
+              </a>
             </nav>
           </div>
 
@@ -141,6 +148,12 @@ const Index = () => {
                   {item}
                 </a>
               ))}
+              <a
+                href="/business"
+                className="block text-white/80 hover:text-white transition-colors"
+              >
+                Business Portal
+              </a>
             </nav>
           )}
         </div>
