@@ -29,8 +29,8 @@ const items = [
     icon: LayoutDashboard,
   },
   {
-    title: "Users",
-    url: "#",
+    title: "Clients",
+    url: "/business/dashboard?tab=clients",
     icon: Users,
   },
   {
