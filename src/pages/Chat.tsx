@@ -31,6 +31,7 @@ const Chat = () => {
     handleSendMessage,
     handleGetDetailedAnswer,
     handleRewrite,
+    isLoadingResponse,
   } = useChat();
 
   useEffect(() => {
@@ -204,7 +205,7 @@ const Chat = () => {
                         )}
                     </div>
                   ))}
-                  {isLoading && (
+                  {isLoadingResponse && (
                     <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
                       <Bot className="w-6 h-6 mt-1 animate-bounce" />
                       <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
@@ -246,7 +247,7 @@ const Chat = () => {
                 <div className="fixed bottom-0 left-0 right-0 md:left-72">
                   <ChatInput
                     onSendMessage={handleSendMessage}
-                    disabled={isLoading}
+                    disabled={isLoadingResponse}
                   />
                 </div>
               </>

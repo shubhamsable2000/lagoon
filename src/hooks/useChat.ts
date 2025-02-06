@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,7 +17,7 @@ const loadingMessages = [
 export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
@@ -33,13 +32,13 @@ export const useChat = () => {
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (isLoading) {
+    if (isLoadingResponse) {
       interval = setInterval(() => {
         setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
       }, 2000);
     }
     return () => clearInterval(interval);
-  }, [isLoading]);
+  }, [isLoadingResponse]);
 
   const checkSession = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -170,7 +169,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       return;
     }
 
-    setIsLoading(true);
+    setIsLoadingResponse(true);
 
     try {
       const response = await supabase.functions.invoke('chat', {
@@ -230,7 +229,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      setIsLoadingResponse(false);
     }
   };
 
@@ -246,7 +245,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       return;
     }
 
-    setIsLoading(true);
+    setIsLoadingResponse(true);
 
     try {
       const response = await supabase.functions.invoke('chat', {
@@ -302,7 +301,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      setIsLoadingResponse(false);
     }
   };
 
@@ -321,7 +320,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
     setLastUserQuestion(message);
     setShowRelatedQuestions(true);
-    setIsLoading(true);
+    setIsLoadingResponse(true);
 
     const isFirstMessage = messages.length === 1;
     let conversationTitle = '';
@@ -415,13 +414,13 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         variant: "destructive",
       });
     } finally {
-      setIsLoading(false);
+      setIsLoadingResponse(false);
     }
   };
 
   return {
     messages,
-    isLoading,
+    isLoadingResponse,
     loadingMessages,
     loadingMessageIndex,
     showWelcome,
