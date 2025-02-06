@@ -49,9 +49,9 @@ export function BusinessCalendar() {
   };
 
   return (
-    <div className="grid grid-cols-[300px_1fr_300px] h-screen max-h-screen bg-[#1A1F2C]">
+    <div className="grid grid-cols-[250px_1fr_250px] h-screen max-h-screen bg-[#1A1F2C]">
       {/* Left Sidebar - Team Members */}
-      <div className="border-r border-white/10 p-8 overflow-hidden flex flex-col">
+      <div className="border-r border-white/10 p-6 overflow-hidden flex flex-col">
         <div className="flex items-center gap-2 mb-4">
           <Users className="h-5 w-5 text-white/80" />
           <h2 className="text-white/80 font-medium">Team Members</h2>
@@ -81,8 +81,8 @@ export function BusinessCalendar() {
       </div>
 
       {/* Calendar Area */}
-      <div className="flex flex-col px-20 py-10 overflow-hidden">
-        <div className="flex items-center justify-between mb-10">
+      <div className="flex flex-col px-6 py-8 overflow-hidden">
+        <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <Calendar className="h-6 w-6 text-white/80" />
             <h1 className="text-2xl font-semibold text-white">Calendar</h1>
@@ -102,10 +102,10 @@ export function BusinessCalendar() {
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 mx-10">
+        <div className="flex-1 min-h-0">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
-            <div className="grid grid-cols-[80px_repeat(7,1fr)] border-b border-white/10">
+            <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-white/10">
               <div className="p-4 text-white/40 text-xs font-medium">GMT+09</div>
               {WEEK_DAYS.map((day, i) => (
                 <div
@@ -123,14 +123,14 @@ export function BusinessCalendar() {
 
             {/* Time Grid */}
             <ScrollArea className="h-[calc(100vh-14rem)]">
-              <div className="relative grid grid-cols-[80px_repeat(7,1fr)]">
+              <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="grid grid-cols-[80px_repeat(7,1fr)] col-span-8 border-b border-white/10">
-                    <div className="text-xs text-white/40 py-8 px-4 font-medium">
+                  <div key={hour} className="grid grid-cols-[100px_repeat(7,1fr)] col-span-8 border-b border-white/10">
+                    <div className="text-xs text-white/40 py-10 px-4 font-medium">
                       {hour.toString().padStart(2, '0')}:00
                     </div>
                     {Array(7).fill(null).map((_, i) => (
-                      <div key={i} className="border-l border-white/10 py-8" />
+                      <div key={i} className="border-l border-white/10 py-10" />
                     ))}
                   </div>
                 ))}
@@ -140,15 +140,15 @@ export function BusinessCalendar() {
                   <div
                     key={event.id}
                     className={cn(
-                      "absolute rounded-lg p-2",
+                      "absolute rounded-lg p-3",
                       event.color,
                       "opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                     )}
                     style={{
-                      left: `calc(80px + ${event.start.getDay() * 100}% / 7)`,
-                      top: `${(event.start.getHours() - 8) * 96 + (event.start.getMinutes() / 60) * 96}px`,
-                      width: 'calc(100% / 7 - 4px)',
-                      height: `${(event.end.getHours() - event.start.getHours() + (event.end.getMinutes() - event.start.getMinutes()) / 60) * 96}px`,
+                      left: `calc(100px + ${event.start.getDay() * 100}% / 7)`,
+                      top: `${(event.start.getHours() - 8) * 120 + (event.start.getMinutes() / 60) * 120}px`,
+                      width: 'calc(100% / 7 - 8px)',
+                      height: `${(event.end.getHours() - event.start.getHours() + (event.end.getMinutes() - event.start.getMinutes()) / 60) * 120}px`,
                     }}
                   >
                     <div className="text-white text-sm font-medium truncate">{event.title}</div>
@@ -171,7 +171,7 @@ export function BusinessCalendar() {
       </div>
 
       {/* Right Sidebar */}
-      <div className="border-l border-white/10 p-8 overflow-hidden flex flex-col">
+      <div className="border-l border-white/10 p-6 overflow-hidden flex flex-col">
         <ScrollArea className="flex-1">
           <div className="space-y-5 pr-2">
             {/* Statistics Section */}
