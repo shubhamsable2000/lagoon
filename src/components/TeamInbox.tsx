@@ -20,50 +20,50 @@ export function TeamInbox() {
   const messages = [
     {
       id: 1,
-      sender: 'Dennis Callis',
-      message: 'Amet nunc eget dignissim suscipit aliquam.',
-      time: '7:32 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "Dennis Callis",
+      message: "Amet nunc eget dignissim suscipit aliquam.",
+      time: "7:32 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: true
     },
     {
       id: 2,
-      sender: 'Sean Shahriar',
-      message: 'Posuere a in sit sed vel velit vitae, aliquam arcu.',
-      time: '7:30 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "Sean Shahriar",
+      message: "Posuere a in sit sed vel velit vitae, aliquam arcu.",
+      time: "7:30 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: true
     },
     {
       id: 3,
-      sender: 'Maria Rodriguez',
-      message: 'Just shared the latest design mockups for review.',
-      time: '6:45 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "Maria Rodriguez",
+      message: "Just shared the latest design mockups for review.",
+      time: "6:45 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: false
     },
     {
       id: 4,
-      sender: 'Alex Chen',
-      message: 'Here's the updated project timeline for next sprint.',
-      time: '5:20 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "Alex Chen",
+      message: "Here's the updated project timeline for next sprint.",
+      time: "5:20 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: true
     },
     {
       id: 5,
-      sender: 'Sarah Wilson',
-      message: 'Can we schedule a quick call to discuss the requirements?',
-      time: '4:15 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "Sarah Wilson",
+      message: "Can we schedule a quick call to discuss the requirements?",
+      time: "4:15 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: false
     },
     {
       id: 6,
-      sender: 'James Thompson',
-      message: 'I've pushed the latest code changes to the repository.',
-      time: '3:50 PM',
-      avatar: '/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png',
+      sender: "James Thompson",
+      message: "I've pushed the latest code changes to the repository.",
+      time: "3:50 PM",
+      avatar: "/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png",
       isOnline: true
     }
   ];
