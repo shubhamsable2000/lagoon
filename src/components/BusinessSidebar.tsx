@@ -10,11 +10,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { Link } from 'react-router-dom';
 
 const items = [
   {
     title: "Inbox",
-    url: "/business/inbox",
+    url: "/business/dashboard?tab=inbox",
     icon: Inbox,
   },
   {
@@ -47,10 +48,10 @@ export function BusinessSidebar() {
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
