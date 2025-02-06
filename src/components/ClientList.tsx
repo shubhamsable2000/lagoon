@@ -96,13 +96,13 @@ export function ClientList() {
                   <Checkbox />
                 </th>
                 <th className="p-4 text-sm font-medium text-gray-400">Client</th>
-                <th className="p-4 text-sm font-medium text-gray-400">Pending Balance</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Opened at</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Last Activity</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Status</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Attorney Assigned</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Type of Case</th>
                 <th className="p-4 text-sm font-medium text-gray-400 text-right">Amount</th>
+                <th className="p-4 text-sm font-medium text-gray-400 text-right">Pending Balance</th>
               </tr>
             </thead>
             <tbody>
@@ -122,7 +122,6 @@ export function ClientList() {
                       </div>
                     </div>
                   </td>
-                  <td className="p-4 text-white">${client.pendingBalance.toFixed(2)}</td>
                   <td className="p-4 text-white">{client.openedAt}</td>
                   <td className="p-4 text-white">{client.lastActivity}</td>
                   <td className="p-4 text-white">{client.status}</td>
@@ -145,6 +144,7 @@ export function ClientList() {
                     </div>
                   </td>
                   <td className="p-4 text-right text-white">${client.amount.toFixed(2)}</td>
+                  <td className="p-4 text-right text-white">${client.pendingBalance.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
