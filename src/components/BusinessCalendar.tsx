@@ -49,9 +49,9 @@ export function BusinessCalendar() {
   };
 
   return (
-    <div className="grid grid-cols-[250px_1fr_250px] h-screen max-h-screen bg-[#1A1F2C]">
+    <div className="grid grid-cols-[280px_1fr_280px] h-screen max-h-screen bg-[#1A1F2C]">
       {/* Left Sidebar - Team Members */}
-      <div className="border-r border-white/10 p-4 overflow-hidden flex flex-col">
+      <div className="border-r border-white/10 p-6 overflow-hidden flex flex-col">
         <div className="flex items-center gap-2 mb-4">
           <Users className="h-5 w-5 text-white/80" />
           <h2 className="text-white/80 font-medium">Team Members</h2>
@@ -81,8 +81,8 @@ export function BusinessCalendar() {
       </div>
 
       {/* Calendar Area */}
-      <div className="flex flex-col px-10 py-8 overflow-hidden">
-        <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col px-16 py-10 overflow-hidden">
+        <div className="flex items-center justify-between mb-10">
           <div className="flex items-center gap-4">
             <Calendar className="h-6 w-6 text-white/80" />
             <h1 className="text-2xl font-semibold text-white">Calendar</h1>
@@ -102,7 +102,7 @@ export function BusinessCalendar() {
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 mx-4">
+        <div className="flex-1 min-h-0 mx-8">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
             <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-white/10">
@@ -171,7 +171,7 @@ export function BusinessCalendar() {
       </div>
 
       {/* Right Sidebar */}
-      <div className="border-l border-white/10 p-4 overflow-hidden flex flex-col">
+      <div className="border-l border-white/10 p-6 overflow-hidden flex flex-col">
         <ScrollArea className="flex-1">
           <div className="space-y-5 pr-2">
             {/* Statistics Section */}
