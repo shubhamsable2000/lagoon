@@ -69,10 +69,10 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] overflow-hidden bg-white">
+    <div className="flex h-screen w-full overflow-hidden bg-white">
       {/* Left side - Messages list */}
-      <div className="w-80 min-w-[320px] border-r border-gray-200 bg-white">
-        <div className="p-4 border-b border-gray-200">
+      <div className="w-80 min-w-[320px] border-r border-gray-200 bg-white flex flex-col h-full">
+        <div className="p-4 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-2xl font-semibold text-[#222222]">Messages</h1>
             <div className="flex items-center space-x-2">
@@ -122,7 +122,7 @@ export function TeamInbox() {
           </Tabs>
         </div>
 
-        <div className="overflow-y-auto h-[calc(100vh-12rem)]">
+        <div className="flex-1 overflow-y-auto">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -149,8 +149,8 @@ export function TeamInbox() {
       </div>
 
       {/* Right side - Chat view */}
-      <div className="flex-1 flex flex-col bg-white">
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white">
+      <div className="flex-1 flex flex-col h-full">
+        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center">
             <div className="relative">
               <Avatar className="h-10 w-10 mr-3 border-2 border-[#9b87f5]">
@@ -202,7 +202,7 @@ export function TeamInbox() {
           </div>
         </div>
 
-        <div className="p-4 border-t border-gray-200 bg-white">
+        <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center bg-[#F1F1F1] rounded-lg p-3">
             <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
               <Plus className="h-5 w-5 text-[#7E69AB]" />
