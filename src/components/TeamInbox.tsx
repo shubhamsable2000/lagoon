@@ -69,11 +69,11 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-12rem)] w-full overflow-hidden bg-gray-100 py-4 px-4 rounded-lg">
+    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-gray-100 rounded-lg">
       {/* Left side - Messages list */}
       <div className="w-64 min-w-[256px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
-        <div className="p-3 border-b border-gray-200 flex-shrink-0">
-          <div className="flex items-center justify-between mb-3">
+        <div className="p-2 border-b border-gray-200 flex-shrink-0">
+          <div className="flex items-center justify-between mb-2">
             <h1 className="text-lg font-semibold text-[#222222]">Messages</h1>
             <div className="flex items-center space-x-1">
               <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
@@ -91,8 +91,8 @@ export function TeamInbox() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between mb-3">
-            <Button className="w-full bg-[#6E59A5] hover:bg-[#8B5CF6] text-white rounded-full text-xs py-1.5">
+          <div className="flex items-center justify-between mb-2">
+            <Button className="w-full bg-[#6E59A5] hover:bg-[#8B5CF6] text-white rounded-full text-xs py-1">
               <Plus className="h-3 w-3 mr-1" />
               New Conversation
             </Button>
@@ -150,7 +150,7 @@ export function TeamInbox() {
 
       {/* Right side - Chat view */}
       <div className="flex-1 flex flex-col h-full bg-white rounded-r-lg">
-        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-white flex-shrink-0">
+        <div className="flex items-center justify-between p-2 border-b border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center">
             <div className="relative">
               <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
@@ -202,7 +202,7 @@ export function TeamInbox() {
           </div>
         </div>
 
-        <div className="p-3 border-t border-gray-200 bg-white flex-shrink-0">
+        <div className="p-2 border-t border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center bg-[#F1F1F1] rounded-lg p-2">
             <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
               <Plus className="h-4 w-4 text-[#7E69AB]" />
