@@ -81,30 +81,30 @@
     display: inline-block;
   }
 
-  @keyframes slide-to-right {
+  @keyframes slide-to-bottom {
     from {
-      width: 280px;
+      height: 300px;
     }
     to {
-      width: 0;
+      height: 0;
     }
   }
 
-  @keyframes slide-from-right {
+  @keyframes slide-from-bottom {
     from {
-      width: 0;
+      height: 0;
     }
     to {
-      width: 280px;
+      height: 300px;
     }
   }
 
-  .animate-slide-to-right {
-    animation: slide-to-right 0.2s ease-out;
+  .animate-slide-to-bottom {
+    animation: slide-to-bottom 0.2s ease-out;
   }
 
-  .animate-slide-from-right {
-    animation: slide-from-right 0.2s ease-out;
+  .animate-slide-from-bottom {
+    animation: slide-from-bottom 0.2s ease-out;
   }
 }
 

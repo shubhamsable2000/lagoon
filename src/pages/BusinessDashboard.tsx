@@ -9,7 +9,7 @@ import { ContractGenerator } from '@/components/ContractGenerator';
 import { ChatWithDonna } from '@/components/ChatWithDonna';
 import { useSearchParams } from 'react-router-dom';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 
 const BusinessDashboard = () => {
@@ -23,12 +23,12 @@ const BusinessDashboard = () => {
         <div className="hidden md:block">
           <BusinessSidebar />
         </div>
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 relative">
           <div className="flex items-center justify-between px-4">
             <AppHeader />
           </div>
-          <div className="flex flex-1 mt-16 relative min-w-0">
-            <div className="flex-1 overflow-y-auto min-w-0">
+          <div className="flex-1 mt-16 relative min-w-0 overflow-hidden">
+            <div className="flex-1 overflow-y-auto min-w-0 pb-[300px]">
               {currentTab === 'inbox' ? (
                 <TeamInbox />
               ) : currentTab === 'calendar' ? (
@@ -44,11 +44,21 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="relative">
-              <CollapsibleTrigger className="absolute left-0 top-1/2 -translate-x-full -translate-y-1/2 bg-gray-800 hover:bg-gray-700 text-white p-1 rounded-l">
-                {isOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 left-0 right-0">
+              <CollapsibleTrigger className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
+                {isOpen ? (
+                  <>
+                    <ChevronDown className="h-4 w-4" />
+                    <span>Close Chat</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronUp className="h-4 w-4" />
+                    <span>Open Chat</span>
+                  </>
+                )}
               </CollapsibleTrigger>
-              <CollapsibleContent forceMount className="w-[280px] border-l border-gray-800 bg-black/30 overflow-hidden data-[state=closed]:animate-slide-to-right data-[state=open]:animate-slide-from-right">
+              <CollapsibleContent forceMount className="h-[300px] bg-black/30 backdrop-blur-xl border-t border-gray-800 data-[state=closed]:animate-slide-to-bottom data-[state=open]:animate-slide-from-bottom">
                 <ChatWithDonna />
               </CollapsibleContent>
             </Collapsible>
