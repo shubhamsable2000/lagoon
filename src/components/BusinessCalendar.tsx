@@ -81,8 +81,8 @@ export function BusinessCalendar() {
       </div>
 
       {/* Calendar Area */}
-      <div className="flex flex-col p-6 overflow-hidden">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col px-10 py-8 overflow-hidden">
+        <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <Calendar className="h-6 w-6 text-white/80" />
             <h1 className="text-2xl font-semibold text-white">Calendar</h1>
@@ -102,7 +102,7 @@ export function BusinessCalendar() {
           </div>
         </div>
 
-        <div className="flex-1 min-h-0 mx-1">
+        <div className="flex-1 min-h-0 mx-4">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
             <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-white/10">
