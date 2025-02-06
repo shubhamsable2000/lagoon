@@ -69,9 +69,9 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-white">
+    <div className="flex h-screen w-full overflow-hidden bg-gray-100 py-4">
       {/* Left side - Messages list */}
-      <div className="w-80 min-w-[320px] border-r border-gray-200 bg-white flex flex-col h-full">
+      <div className="w-80 min-w-[320px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
         <div className="p-4 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-2xl font-semibold text-[#222222]">Messages</h1>
@@ -149,7 +149,7 @@ export function TeamInbox() {
       </div>
 
       {/* Right side - Chat view */}
-      <div className="flex-1 flex flex-col h-full">
+      <div className="flex-1 flex flex-col h-full bg-white rounded-r-lg">
         <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center">
             <div className="relative">
