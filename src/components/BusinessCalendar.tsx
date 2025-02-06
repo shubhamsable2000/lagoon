@@ -49,62 +49,39 @@ export function BusinessCalendar() {
   };
 
   return (
-    <div className="grid grid-cols-[280px_1fr] h-screen max-h-screen bg-[#1A1F2C]">
-      {/* Left Sidebar - Team Members & Stats */}
-      <div className="border-r border-white/10 overflow-hidden flex flex-col">
+    <div className="grid grid-cols-[250px_1fr_250px] h-screen max-h-screen bg-[#1A1F2C]">
+      {/* Left Sidebar - Team Members */}
+      <div className="border-r border-white/10 p-6 overflow-hidden flex flex-col">
+        <div className="flex items-center gap-2 mb-4">
+          <Users className="h-5 w-5 text-white/80" />
+          <h2 className="text-white/80 font-medium">Team Members</h2>
+        </div>
         <ScrollArea className="flex-1">
-          <div className="p-6 space-y-8">
-            {/* Team Members Section */}
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <Users className="h-5 w-5 text-white/80" />
-                <h2 className="text-white/80 font-medium">Team Members</h2>
-              </div>
-              <div className="space-y-2">
-                {team.map((member) => (
-                  <button
-                    key={member.id}
-                    onClick={() => toggleTeamMember(member.id)}
-                    className={cn(
-                      "w-full flex items-center gap-2 p-2 rounded-lg transition-colors",
-                      member.selected ? "bg-[#9b87f5]/10 border border-[#9b87f5]/20" : "hover:bg-white/5"
-                    )}
-                  >
-                    <Avatar className="h-7 w-7">
-                      <img src={member.avatar} alt={member.name} className="object-cover" />
-                    </Avatar>
-                    <span className="text-white/80 text-sm font-medium truncate">{member.name}</span>
-                    {member.selected && (
-                      <Check className="h-4 w-4 text-[#9b87f5] ml-auto flex-shrink-0" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Statistics Section */}
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <BarChart2 className="h-5 w-5 text-white/80" />
-                <h2 className="text-white/80 font-medium">Statistics</h2>
-              </div>
-              <div className="space-y-2">
-                <div className="bg-[#242833] rounded-lg p-2.5">
-                  <div className="text-white/60 text-sm mb-1">Total Meetings</div>
-                  <div className="text-white text-lg font-semibold">24</div>
-                </div>
-                <div className="bg-[#242833] rounded-lg p-2.5">
-                  <div className="text-white/60 text-sm mb-1">Hours Scheduled</div>
-                  <div className="text-white text-lg font-semibold">36.5h</div>
-                </div>
-              </div>
-            </div>
+          <div className="space-y-2 pr-2">
+            {team.map((member) => (
+              <button
+                key={member.id}
+                onClick={() => toggleTeamMember(member.id)}
+                className={cn(
+                  "w-full flex items-center gap-2 p-2 rounded-lg transition-colors",
+                  member.selected ? "bg-[#9b87f5]/10 border border-[#9b87f5]/20" : "hover:bg-white/5"
+                )}
+              >
+                <Avatar className="h-7 w-7">
+                  <img src={member.avatar} alt={member.name} className="object-cover" />
+                </Avatar>
+                <span className="text-white/80 text-sm font-medium truncate">{member.name}</span>
+                {member.selected && (
+                  <Check className="h-4 w-4 text-[#9b87f5] ml-auto flex-shrink-0" />
+                )}
+              </button>
+            ))}
           </div>
         </ScrollArea>
       </div>
 
       {/* Calendar Area */}
-      <div className="flex flex-col px-8 py-6 overflow-hidden">
+      <div className="flex flex-col px-6 py-8 overflow-hidden">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <Calendar className="h-6 w-6 text-white/80" />
@@ -128,7 +105,7 @@ export function BusinessCalendar() {
         <div className="flex-1 min-h-0">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
-            <div className="grid grid-cols-[80px_repeat(7,1fr)] border-b border-white/10">
+            <div className="grid grid-cols-[100px_repeat(7,1fr)] border-b border-white/10">
               <div className="p-4 text-white/40 text-xs font-medium">GMT+09</div>
               {WEEK_DAYS.map((day, i) => (
                 <div
@@ -146,14 +123,14 @@ export function BusinessCalendar() {
 
             {/* Time Grid */}
             <ScrollArea className="h-[calc(100vh-14rem)]">
-              <div className="relative grid grid-cols-[80px_repeat(7,1fr)]">
+              <div className="relative grid grid-cols-[100px_repeat(7,1fr)]">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="grid grid-cols-[80px_repeat(7,1fr)] col-span-8 border-b border-white/10">
-                    <div className="text-xs text-white/40 py-12 px-4 font-medium">
+                  <div key={hour} className="grid grid-cols-[100px_repeat(7,1fr)] col-span-8 border-b border-white/10">
+                    <div className="text-xs text-white/40 py-10 px-4 font-medium">
                       {hour.toString().padStart(2, '0')}:00
                     </div>
                     {Array(7).fill(null).map((_, i) => (
-                      <div key={i} className="border-l border-white/10 py-12" />
+                      <div key={i} className="border-l border-white/10 py-10" />
                     ))}
                   </div>
                 ))}
@@ -168,10 +145,10 @@ export function BusinessCalendar() {
                       "opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                     )}
                     style={{
-                      left: `calc(80px + ${event.start.getDay() * 100}% / 7)`,
-                      top: `${(event.start.getHours() - 8) * 144 + (event.start.getMinutes() / 60) * 144}px`,
-                      width: 'calc(100% / 7 - 6px)',
-                      height: `${(event.end.getHours() - event.start.getHours() + (event.end.getMinutes() - event.start.getMinutes()) / 60) * 144}px`,
+                      left: `calc(100px + ${event.start.getDay() * 100}% / 7)`,
+                      top: `${(event.start.getHours() - 8) * 120 + (event.start.getMinutes() / 60) * 120}px`,
+                      width: 'calc(100% / 7 - 8px)',
+                      height: `${(event.end.getHours() - event.start.getHours() + (event.end.getMinutes() - event.start.getMinutes()) / 60) * 120}px`,
                     }}
                   >
                     <div className="text-white text-sm font-medium truncate">{event.title}</div>
@@ -191,6 +168,58 @@ export function BusinessCalendar() {
             </ScrollArea>
           </div>
         </div>
+      </div>
+
+      {/* Right Sidebar */}
+      <div className="border-l border-white/10 p-6 overflow-hidden flex flex-col">
+        <ScrollArea className="flex-1">
+          <div className="space-y-5 pr-2">
+            {/* Statistics Section */}
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <BarChart2 className="h-5 w-5 text-white/80" />
+                <h2 className="text-white/80 font-medium">Statistics</h2>
+              </div>
+              <div className="space-y-2">
+                <div className="bg-[#242833] rounded-lg p-2.5">
+                  <div className="text-white/60 text-sm mb-1">Total Meetings</div>
+                  <div className="text-white text-lg font-semibold">24</div>
+                </div>
+                <div className="bg-[#242833] rounded-lg p-2.5">
+                  <div className="text-white/60 text-sm mb-1">Hours Scheduled</div>
+                  <div className="text-white text-lg font-semibold">36.5h</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Upcoming Events */}
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <Clock className="h-5 w-5 text-white/80" />
+                <h2 className="text-white/80 font-medium">Upcoming</h2>
+              </div>
+              <div className="space-y-2">
+                {MOCK_EVENTS.map((event) => (
+                  <div key={event.id} className="bg-[#242833] rounded-lg p-2.5">
+                    <div className="text-white font-medium text-sm">{event.title}</div>
+                    <div className="text-white/60 text-xs mt-1">
+                      {event.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </div>
+                    <div className="flex items-center gap-1 mt-2">
+                      <div className="flex -space-x-2">
+                        {event.attendees.map((attendee, i) => (
+                          <Avatar key={i} className="h-5 w-5 border border-white/20">
+                            <img src={attendee.avatar} alt={attendee.name} className="object-cover" />
+                          </Avatar>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );
