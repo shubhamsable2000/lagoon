@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
 
@@ -83,7 +84,7 @@
 
   @keyframes slide-to-bottom {
     from {
-      height: 300px;
+      height: 50vh;
     }
     to {
       height: 0;
@@ -95,7 +96,7 @@
       height: 0;
     }
     to {
-      height: 300px;
+      height: 50vh;
     }
   }
 

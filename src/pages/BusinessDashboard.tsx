@@ -28,7 +28,7 @@ const BusinessDashboard = () => {
             <AppHeader />
           </div>
           <div className="flex-1 mt-16 relative min-w-0 overflow-hidden">
-            <div className="flex-1 overflow-y-auto min-w-0 pb-[300px]">
+            <div className="flex-1 overflow-y-auto min-w-0 pb-[50vh]">
               {currentTab === 'inbox' ? (
                 <TeamInbox />
               ) : currentTab === 'calendar' ? (
@@ -44,7 +44,7 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 right-8 w-[35%] min-w-[400px]">
+            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 right-8 w-[30%] min-w-[400px]">
               <CollapsibleTrigger className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
                 {isOpen ? (
                   <>
@@ -58,7 +58,7 @@ const BusinessDashboard = () => {
                   </>
                 )}
               </CollapsibleTrigger>
-              <CollapsibleContent forceMount className="h-[300px] bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg data-[state=closed]:animate-slide-to-bottom data-[state=open]:animate-slide-from-bottom">
+              <CollapsibleContent forceMount className="h-[50vh] bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg data-[state=closed]:animate-slide-to-bottom data-[state=open]:animate-slide-from-bottom">
                 <ChatWithDonna />
               </CollapsibleContent>
             </Collapsible>
