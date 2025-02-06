@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, Sparkles, FileSearch, FileText } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, Sparkles, FileSearch, FileText, MessageSquare } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -42,9 +42,9 @@ const adminItems = [
 
 const aiItems = [
   {
-    title: "AI Contract",
-    url: "/business/dashboard?tab=ai-contract",
-    icon: Sparkles,
+    title: "Contract Generator",
+    url: "/business/dashboard?tab=document-generator",
+    icon: FileText,
   },
   {
     title: "Spell Checker",
@@ -57,9 +57,9 @@ const aiItems = [
     icon: FileSearch,
   },
   {
-    title: "Document Generator",
-    url: "/business/dashboard?tab=document-generator",
-    icon: FileText,
+    title: "Talk with Donna",
+    url: "/business/dashboard?tab=chat-with-donna",
+    icon: MessageSquare,
   },
 ];
 
