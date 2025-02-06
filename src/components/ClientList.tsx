@@ -1,3 +1,4 @@
+
 import { Search, FileUp, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Avatar } from './ui/avatar';
@@ -7,6 +8,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { useState } from 'react';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
+
+type Activity = {
+  id: string;
+  description: string;
+  date: string;
+  type: 'document' | 'meeting' | 'update' | 'filing';
+};
 
 type Client = {
   id: string;
@@ -33,6 +41,7 @@ type Client = {
     date: string;
     sender: string;
   }>;
+  activities?: Activity[];
 };
 
 const clients: Client[] = [
@@ -57,6 +66,13 @@ const clients: Client[] = [
     messages: [
       { id: '1', content: 'Documents received, thank you.', date: '2024-03-15', sender: 'John Smith' },
       { id: '2', content: 'Hearing date confirmed.', date: '2024-03-10', sender: 'System' }
+    ],
+    activities: [
+      { id: '1', description: 'Filed Motion to Reopen', date: '2024-03-15', type: 'filing' },
+      { id: '2', description: 'Client Meeting - Case Strategy Discussion', date: '2024-03-10', type: 'meeting' },
+      { id: '3', description: 'Updated Case Documentation', date: '2024-03-05', type: 'update' },
+      { id: '4', description: 'Submitted Evidence Package', date: '2024-02-28', type: 'document' },
+      { id: '5', description: 'Initial Consultation', date: '2024-02-15', type: 'meeting' }
     ]
   },
   {
@@ -107,6 +123,21 @@ const clients: Client[] = [
 
 export function ClientList() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
+  const getActivityBadgeColor = (type: Activity['type']) => {
+    switch (type) {
+      case 'document':
+        return 'bg-blue-500/10 text-blue-500';
+      case 'meeting':
+        return 'bg-green-500/10 text-green-500';
+      case 'update':
+        return 'bg-yellow-500/10 text-yellow-500';
+      case 'filing':
+        return 'bg-purple-500/10 text-purple-500';
+      default:
+        return 'bg-gray-500/10 text-gray-500';
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto p-8 bg-gradient-to-br from-[#403E43] to-[#221F26]">
@@ -296,6 +327,32 @@ export function ClientList() {
                         <p className="text-gray-400">Attorney</p>
                         <p className="text-white">{selectedClient.attorneyAssigned}</p>
                       </div>
+                    </div>
+                  </div>
+
+                  <Separator className="bg-white/10" />
+
+                  <div>
+                    <h3 className="text-lg font-medium text-[#9b87f5] mb-4">Activity Timeline</h3>
+                    <div className="space-y-4">
+                      {selectedClient.activities?.map((activity) => (
+                        <div key={activity.id} className="flex items-start gap-3">
+                          <div className="w-24 flex-shrink-0">
+                            <p className="text-sm text-gray-400">{activity.date}</p>
+                          </div>
+                          <div className="flex-1 bg-white/5 p-3 rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <Badge
+                                variant="outline"
+                                className={getActivityBadgeColor(activity.type)}
+                              >
+                                {activity.type}
+                              </Badge>
+                              <p className="text-white">{activity.description}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
