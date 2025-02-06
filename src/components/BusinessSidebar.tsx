@@ -42,8 +42,13 @@ const adminItems = [
 
 const aiItems = [
   {
-    title: "Contract Generator",
+    title: "Document Generator",
     url: "/business/dashboard?tab=document-generator",
+    icon: FileText,
+  },
+  {
+    title: "Contract Generator",
+    url: "/business/dashboard?tab=contract-generator",
     icon: FileText,
   },
   {
