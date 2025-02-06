@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSearch, FileText, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSearch, FileText } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -60,11 +60,6 @@ const aiItems = [
     title: "Citation Checker",
     url: "/business/dashboard?tab=citation-checker",
     icon: FileSearch,
-  },
-  {
-    title: "Talk to Donna",
-    url: "/business/dashboard?tab=chat-with-donna",
-    icon: MessageSquare,
   },
 ];
 

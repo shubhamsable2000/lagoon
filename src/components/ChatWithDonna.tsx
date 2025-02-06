@@ -14,7 +14,7 @@ interface Message {
 export function ChatWithDonna() {
   const [messages, setMessages] = useState<Message[]>([
     {
-      content: "Hi! I'm Donna, your AI legal assistant. How can I help you today?",
+      content: "Hi! I'm Donna, your AI assistant. I can help you with:\n\n• Finding case numbers\n• Checking application status\n• Understanding dashboard data\n• Answering general questions\n\nHow can I assist you today?",
       isUser: false,
       timestamp: new Date(),
     },
@@ -37,7 +37,7 @@ export function ChatWithDonna() {
     // Simulate AI response
     setTimeout(() => {
       const aiResponse: Message = {
-        content: "I understand your question. Let me help you with that. As your legal assistant, I aim to provide accurate and helpful information about contracts and legal matters.",
+        content: "I understand your question. Let me help you with that. As your assistant, I aim to provide accurate and helpful information about your dashboard and business operations.",
         isUser: false,
         timestamp: new Date(),
       }
@@ -46,54 +46,55 @@ export function ChatWithDonna() {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-6 w-full bg-gradient-to-b from-[#403E43] to-[#221F26]">
-      <div className="max-w-4xl mx-auto pt-8">
-        <div className="flex items-center gap-3 mb-8">
-          <MessageSquare className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold text-white">Talk with Donna</h1>
+    <div className="flex flex-col h-full">
+      <div className="p-4 border-b border-gray-800">
+        <div className="flex items-center gap-3">
+          <MessageSquare className="h-6 w-6 text-primary" />
+          <h2 className="text-lg font-semibold text-white">Ask Donna</h2>
         </div>
+        <p className="text-sm text-gray-400 mt-2">Your AI assistant for dashboard queries</p>
+      </div>
 
-        <div className="glass-morphism rounded-lg p-6 space-y-6 min-h-[600px] flex flex-col">
-          <ScrollArea className="flex-1 pr-4">
-            <div className="space-y-4">
-              {messages.map((message, index) => (
-                <div
-                  key={index}
-                  className={`flex ${
-                    message.isUser ? "justify-end" : "justify-start"
-                  }`}
-                >
-                  <div
-                    className={`max-w-[80%] rounded-lg p-4 ${
-                      message.isUser
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-black/30 text-white"
-                    }`}
-                  >
-                    <p className="text-sm">{message.content}</p>
-                    <span className="text-xs opacity-70 mt-2 block">
-                      {message.timestamp.toLocaleTimeString()}
-                    </span>
-                  </div>
-                </div>
-              ))}
+      <ScrollArea className="flex-1 p-4">
+        <div className="space-y-4">
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={`flex ${
+                message.isUser ? "justify-end" : "justify-start"
+              }`}
+            >
+              <div
+                className={`max-w-[85%] rounded-lg p-3 ${
+                  message.isUser
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-gray-800 text-white"
+                }`}
+              >
+                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                <span className="text-xs opacity-70 mt-2 block">
+                  {message.timestamp.toLocaleTimeString()}
+                </span>
+              </div>
             </div>
-          </ScrollArea>
+          ))}
+        </div>
+      </ScrollArea>
 
-          <div className="flex gap-2">
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyPress={(e) => {
-                if (e.key === "Enter") handleSendMessage()
-              }}
-              placeholder="Type your message..."
-              className="bg-black/30 border-white/10 text-white placeholder:text-gray-400"
-            />
-            <Button onClick={handleSendMessage} className="bg-primary hover:bg-primary/90">
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
+      <div className="p-4 border-t border-gray-800">
+        <div className="flex gap-2">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === "Enter") handleSendMessage()
+            }}
+            placeholder="Ask anything..."
+            className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
+          />
+          <Button onClick={handleSendMessage} size="icon" className="bg-primary hover:bg-primary/90">
+            <Send className="h-4 w-4" />
+          </Button>
         </div>
       </div>
     </div>

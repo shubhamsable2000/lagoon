@@ -23,8 +23,8 @@ const BusinessDashboard = () => {
           <div className="flex items-center justify-between px-4">
             <AppHeader />
           </div>
-          <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-            <div className="flex flex-1 overflow-hidden">
+          <div className="flex flex-1 mt-16 relative">
+            <div className="flex-1 overflow-y-auto">
               {currentTab === 'inbox' ? (
                 <TeamInbox />
               ) : currentTab === 'calendar' ? (
@@ -33,14 +33,15 @@ const BusinessDashboard = () => {
                 <ClientList />
               ) : currentTab === 'document-generator' ? (
                 <ContractGenerator />
-              ) : currentTab === 'chat-with-donna' ? (
-                <ChatWithDonna />
               ) : (
                 <div className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full bg-gradient-to-b from-[#403E43] to-[#221F26]">
                   <h1 className="text-4xl font-bold text-white">Welcome to Business Dashboard</h1>
                   <p className="text-gray-300">This is your business administration panel.</p>
                 </div>
               )}
+            </div>
+            <div className="w-[350px] border-l border-gray-800 bg-black/30 overflow-hidden">
+              <ChatWithDonna />
             </div>
           </div>
         </div>
