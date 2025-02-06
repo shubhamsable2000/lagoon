@@ -8,10 +8,14 @@ import { ClientList } from '@/components/ClientList';
 import { ContractGenerator } from '@/components/ContractGenerator';
 import { ChatWithDonna } from '@/components/ChatWithDonna';
 import { useSearchParams } from 'react-router-dom';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 
 const BusinessDashboard = () => {
   const [searchParams] = useSearchParams();
   const currentTab = searchParams.get('tab');
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <SidebarProvider>
@@ -19,12 +23,12 @@ const BusinessDashboard = () => {
         <div className="hidden md:block">
           <BusinessSidebar />
         </div>
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           <div className="flex items-center justify-between px-4">
             <AppHeader />
           </div>
-          <div className="flex flex-1 mt-16 relative">
-            <div className="flex-1 overflow-y-auto">
+          <div className="flex flex-1 mt-16 relative min-w-0">
+            <div className="flex-1 overflow-y-auto min-w-0">
               {currentTab === 'inbox' ? (
                 <TeamInbox />
               ) : currentTab === 'calendar' ? (
@@ -40,9 +44,14 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <div className="w-[350px] border-l border-gray-800 bg-black/30 overflow-hidden">
-              <ChatWithDonna />
-            </div>
+            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="relative">
+              <CollapsibleTrigger className="absolute left-0 top-1/2 -translate-x-full -translate-y-1/2 bg-gray-800 hover:bg-gray-700 text-white p-1 rounded-l">
+                {isOpen ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              </CollapsibleTrigger>
+              <CollapsibleContent forceMount className="w-[280px] border-l border-gray-800 bg-black/30 overflow-hidden data-[state=closed]:animate-slide-to-right data-[state=open]:animate-slide-from-right">
+                <ChatWithDonna />
+              </CollapsibleContent>
+            </Collapsible>
           </div>
         </div>
       </div>
