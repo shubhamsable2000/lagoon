@@ -1,6 +1,7 @@
+
 import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
@@ -9,29 +10,35 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const location = useLocation();
+
+  // Skip auth check for business routes
+  const isBusinessRoute = location.pathname.startsWith('/business');
 
   useEffect(() => {
-    checkUser();
-    
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_IN') {
-        setIsAuthenticated(true);
-      } else if (event === 'SIGNED_OUT') {
-        setIsAuthenticated(false);
-        navigate('/login');
-      } else if (event === 'TOKEN_REFRESHED') {
-        setIsAuthenticated(true);
-      } else if (event === 'USER_UPDATED') {
-        setIsAuthenticated(true);
-      }
-    });
+    if (!isBusinessRoute) {
+      checkUser();
+      
+      // Set up auth state listener
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN') {
+          setIsAuthenticated(true);
+        } else if (event === 'SIGNED_OUT') {
+          setIsAuthenticated(false);
+          navigate('/login');
+        } else if (event === 'TOKEN_REFRESHED') {
+          setIsAuthenticated(true);
+        } else if (event === 'USER_UPDATED') {
+          setIsAuthenticated(true);
+        }
+      });
 
-    // Cleanup subscription
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, [navigate]);
+      // Cleanup subscription
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
+  }, [navigate, isBusinessRoute]);
 
   const checkUser = async () => {
     try {
@@ -100,7 +107,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
               Donna
             </span>
           </div>
-          {showLogout && isAuthenticated && (
+          {showLogout && isAuthenticated && !isBusinessRoute && (
             <Button
               variant="ghost"
               size="sm"
