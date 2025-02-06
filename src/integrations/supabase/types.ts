@@ -158,33 +158,6 @@ export type Database = {
         }
         Relationships: []
       }
-      team_messages: {
-        Row: {
-          attachments: Json | null
-          content: string
-          created_at: string
-          id: string
-          sender_id: string
-          tagged_users: string[] | null
-        }
-        Insert: {
-          attachments?: Json | null
-          content: string
-          created_at?: string
-          id?: string
-          sender_id: string
-          tagged_users?: string[] | null
-        }
-        Update: {
-          attachments?: Json | null
-          content?: string
-          created_at?: string
-          id?: string
-          sender_id?: string
-          tagged_users?: string[] | null
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
