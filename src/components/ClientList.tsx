@@ -1,5 +1,5 @@
 
-import { Search, Export, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Search, FileUp, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Avatar } from './ui/avatar';
 import { Badge } from './ui/badge';
@@ -45,7 +45,7 @@ export function ClientList() {
           </div>
           <div className="flex gap-3">
             <Button variant="outline" className="bg-white/5 text-white hover:bg-white/10">
-              <Export className="h-4 w-4 mr-2" />
+              <FileUp className="h-4 w-4 mr-2" />
               Export
             </Button>
             <Button className="bg-[#9b87f5] hover:bg-[#8b77e5] text-white">
