@@ -1,9 +1,12 @@
-
 import { Search, FileUp, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Avatar } from './ui/avatar';
 import { Badge } from './ui/badge';
 import { Checkbox } from './ui/checkbox';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
+import { useState } from 'react';
+import { ScrollArea } from './ui/scroll-area';
+import { Separator } from './ui/separator';
 
 type Client = {
   id: string;
@@ -15,6 +18,21 @@ type Client = {
   status: string;
   attorneyAssigned: string;
   caseType: string[];
+  address?: string;
+  aNumber?: string;
+  docketNumber?: string;
+  nextHearingDate?: string;
+  documents?: Array<{
+    id: string;
+    name: string;
+    date: string;
+  }>;
+  messages?: Array<{
+    id: string;
+    content: string;
+    date: string;
+    sender: string;
+  }>;
 };
 
 const clients: Client[] = [
@@ -28,6 +46,18 @@ const clients: Client[] = [
     status: 'Active',
     attorneyAssigned: 'John Smith',
     caseType: ['Immigration', 'Family', 'Employment'],
+    address: '123 Main St, New York, NY 10001',
+    aNumber: 'A123456789',
+    docketNumber: 'DOC-2024-001',
+    nextHearingDate: '2024-04-15',
+    documents: [
+      { id: '1', name: 'Initial Filing.pdf', date: '2022-10-22' },
+      { id: '2', name: 'Evidence Package.pdf', date: '2023-05-15' }
+    ],
+    messages: [
+      { id: '1', content: 'Documents received, thank you.', date: '2024-03-15', sender: 'John Smith' },
+      { id: '2', content: 'Hearing date confirmed.', date: '2024-03-10', sender: 'System' }
+    ]
   },
   {
     id: '2',
@@ -76,6 +106,8 @@ const clients: Client[] = [
 ];
 
 export function ClientList() {
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
   return (
     <div className="flex-1 overflow-y-auto p-8 bg-gradient-to-br from-[#403E43] to-[#221F26]">
       <div className="max-w-[1400px] mx-auto">
@@ -153,12 +185,15 @@ export function ClientList() {
                     <Checkbox />
                   </td>
                   <td className="p-4">
-                    <div className="flex items-center gap-3">
+                    <div 
+                      className="flex items-center gap-3 cursor-pointer"
+                      onClick={() => setSelectedClient(client)}
+                    >
                       <Avatar className="h-10 w-10">
                         <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt={client.name} />
                       </Avatar>
                       <div>
-                        <div className="font-medium text-white">{client.name}</div>
+                        <div className="font-medium text-white hover:text-[#9b87f5]">{client.name}</div>
                         <div className="text-sm text-gray-400">{client.phone}</div>
                       </div>
                     </div>
@@ -209,6 +244,96 @@ export function ClientList() {
             </Button>
           </div>
         </div>
+
+        <Dialog open={!!selectedClient} onOpenChange={() => setSelectedClient(null)}>
+          <DialogContent className="sm:max-w-[600px] bg-[#2A2731] border-[#3F3F46] text-white">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-semibold">Client Information</DialogTitle>
+            </DialogHeader>
+            <ScrollArea className="max-h-[80vh] pr-4">
+              {selectedClient && (
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-lg font-medium text-[#9b87f5] mb-4">Personal Information</h3>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-gray-400">Name</p>
+                        <p className="text-white">{selectedClient.name}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">Phone</p>
+                        <p className="text-white">{selectedClient.phone}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">Address</p>
+                        <p className="text-white">{selectedClient.address}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">A-Number</p>
+                        <p className="text-white">{selectedClient.aNumber}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator className="bg-white/10" />
+
+                  <div>
+                    <h3 className="text-lg font-medium text-[#9b87f5] mb-4">Case Information</h3>
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <p className="text-gray-400">Docket Number</p>
+                        <p className="text-white">{selectedClient.docketNumber}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">Next Hearing Date</p>
+                        <p className="text-white">{selectedClient.nextHearingDate}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">Status</p>
+                        <p className="text-white">{selectedClient.status}</p>
+                      </div>
+                      <div>
+                        <p className="text-gray-400">Attorney</p>
+                        <p className="text-white">{selectedClient.attorneyAssigned}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <Separator className="bg-white/10" />
+
+                  <div>
+                    <h3 className="text-lg font-medium text-[#9b87f5] mb-4">Documents</h3>
+                    <div className="space-y-2">
+                      {selectedClient.documents?.map((doc) => (
+                        <div key={doc.id} className="flex justify-between items-center p-2 bg-white/5 rounded-lg">
+                          <span className="text-white">{doc.name}</span>
+                          <span className="text-sm text-gray-400">{doc.date}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Separator className="bg-white/10" />
+
+                  <div>
+                    <h3 className="text-lg font-medium text-[#9b87f5] mb-4">Inbox</h3>
+                    <div className="space-y-3">
+                      {selectedClient.messages?.map((message) => (
+                        <div key={message.id} className="bg-white/5 p-3 rounded-lg">
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-sm font-medium text-[#9b87f5]">{message.sender}</span>
+                            <span className="text-xs text-gray-400">{message.date}</span>
+                          </div>
+                          <p className="text-sm text-white">{message.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </ScrollArea>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
