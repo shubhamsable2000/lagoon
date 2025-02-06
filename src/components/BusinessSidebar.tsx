@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings } from 'lucide-react';
+import { Inbox, Users, Settings } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -13,9 +13,9 @@ import {
 
 const items = [
   {
-    title: "Dashboard",
+    title: "Inbox",
     url: "/business/dashboard",
-    icon: LayoutDashboard,
+    icon: Inbox,
   },
   {
     title: "Users",
