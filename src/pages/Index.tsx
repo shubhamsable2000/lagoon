@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -185,7 +186,7 @@ const Index = () => {
               <div className="flex justify-center items-center">
                 <Button
                   onClick={handleGetStarted}
-                  className="group relative bg-gradient-to-r from-purple-600 to-purple-900 hover:from-purple-700 hover:to-purple-900 text-white px-12 py-6 text-xl rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/50 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none"
+                  className="group relative bg-gradient-to-r from-purple-600 to-purple-900 hover:from-purple-700 hover:to-purple-900 text-white px-12 py-6 text-xl rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/50 animate-[pulse_5s_ease-in-out_infinite] hover:animate-none"
                 >
                   <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 to-purple-600 rounded-lg blur opacity-30 group-hover:opacity-100 transition duration-500"></div>
                   <div className="relative flex items-center">
@@ -383,3 +384,4 @@ const Index = () => {
 };
 
 export default Index;
+
