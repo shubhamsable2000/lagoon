@@ -69,30 +69,30 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] w-full overflow-hidden bg-gray-100 py-2 px-2 rounded-lg">
+    <div className="flex h-[calc(100vh-12rem)] w-full overflow-hidden bg-gray-100 py-4 px-4 rounded-lg">
       {/* Left side - Messages list */}
-      <div className="w-72 min-w-[280px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
+      <div className="w-64 min-w-[256px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
         <div className="p-3 border-b border-gray-200 flex-shrink-0">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-semibold text-[#222222]">Messages</h1>
+          <div className="flex items-center justify-between mb-3">
+            <h1 className="text-lg font-semibold text-[#222222]">Messages</h1>
             <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
                 <Settings className="h-4 w-4 text-[#7E69AB]" />
               </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
                 <Bell className="h-4 w-4 text-[#7E69AB]" />
               </Button>
-              <Avatar className="h-7 w-7 border-2 border-[#9b87f5]">
+              <Avatar className="h-6 w-6 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="User" />
               </Avatar>
-              <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
                 <ChevronDown className="h-3 w-3 text-[#7E69AB]" />
               </Button>
             </div>
           </div>
 
           <div className="flex items-center justify-between mb-3">
-            <Button className="w-full bg-[#6E59A5] hover:bg-[#8B5CF6] text-white rounded-full text-sm py-1">
+            <Button className="w-full bg-[#6E59A5] hover:bg-[#8B5CF6] text-white rounded-full text-xs py-1.5">
               <Plus className="h-3 w-3 mr-1" />
               New Conversation
             </Button>
@@ -102,19 +102,19 @@ export function TeamInbox() {
             <TabsList className="w-full justify-start bg-transparent space-x-3 border-b border-gray-200">
               <TabsTrigger 
                 value="all" 
-                className="text-sm data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
               >
                 All Messages (112)
               </TabsTrigger>
               <TabsTrigger 
                 value="unread"
-                className="text-sm data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
               >
                 Unread (23)
               </TabsTrigger>
               <TabsTrigger 
                 value="draft"
-                className="text-sm data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
               >
                 Draft (10)
               </TabsTrigger>
@@ -129,7 +129,7 @@ export function TeamInbox() {
               className="flex items-start p-2 hover:bg-[#E5DEFF] cursor-pointer transition-colors duration-200"
             >
               <div className="relative">
-                <Avatar className="h-8 w-8 mr-2 border-2 border-[#9b87f5]">
+                <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
                   <img src={message.avatar} alt={message.sender} />
                 </Avatar>
                 {message.isOnline && (
@@ -153,7 +153,7 @@ export function TeamInbox() {
         <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center">
             <div className="relative">
-              <Avatar className="h-8 w-8 mr-2 border-2 border-[#9b87f5]">
+              <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="Sean Shahriar" />
               </Avatar>
               <div className="absolute bottom-0 right-1 h-2 w-2 rounded-full bg-green-500 border-2 border-white" />
@@ -164,13 +164,13 @@ export function TeamInbox() {
             </div>
           </div>
           <div className="flex items-center space-x-1">
-            <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
               <Video className="h-4 w-4 text-[#7E69AB]" />
             </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
               <Phone className="h-4 w-4 text-[#7E69AB]" />
             </Button>
-            <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
               <MoreHorizontal className="h-4 w-4 text-[#7E69AB]" />
             </Button>
           </div>
@@ -179,7 +179,7 @@ export function TeamInbox() {
         <div className="flex-1 overflow-y-auto p-3 bg-[#F8F8F8]">
           <div className="bg-white p-3 rounded-lg shadow-sm mb-3">
             <div className="flex items-start space-x-2">
-              <Avatar className="h-8 w-8 border-2 border-[#9b87f5]">
+              <Avatar className="h-7 w-7 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="Sean" />
               </Avatar>
               <div className="flex-1">
@@ -202,9 +202,9 @@ export function TeamInbox() {
           </div>
         </div>
 
-        <div className="p-3 border-t border-gray-200 bg-white flex-shrink-0 mb-2">
+        <div className="p-3 border-t border-gray-200 bg-white flex-shrink-0">
           <div className="flex items-center bg-[#F1F1F1] rounded-lg p-2">
-            <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
               <Plus className="h-4 w-4 text-[#7E69AB]" />
             </Button>
             <input
@@ -213,13 +213,13 @@ export function TeamInbox() {
               className="flex-1 bg-transparent border-none focus:outline-none px-2 text-sm text-[#222222] placeholder-gray-500"
             />
             <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
                 <Mic className="h-4 w-4 text-[#7E69AB]" />
               </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
                 <Smile className="h-4 w-4 text-[#7E69AB]" />
               </Button>
-              <Button className="rounded-full px-3 py-1 bg-[#9b87f5] hover:bg-[#8B5CF6] text-white text-sm">
+              <Button className="rounded-full px-3 py-1.5 bg-[#9b87f5] hover:bg-[#8B5CF6] text-white text-xs">
                 <Send className="h-3 w-3 mr-1" />
                 Send
               </Button>
