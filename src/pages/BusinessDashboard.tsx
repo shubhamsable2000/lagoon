@@ -44,9 +44,15 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 right-8 w-[30%] min-w-[400px]">
+            <Collapsible 
+              open={isOpen} 
+              onOpenChange={setIsOpen} 
+              className="absolute bottom-0 right-8 w-[30%] min-w-[400px]"
+            >
               <CollapsibleTrigger asChild>
-                <button className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
+                <button 
+                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2"
+                >
                   {isOpen ? (
                     <>
                       <ChevronDown className="h-4 w-4" />
@@ -60,8 +66,12 @@ const BusinessDashboard = () => {
                   )}
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="overflow-hidden">
-                <div className={`h-[50vh] bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg transition-all duration-300 ${isOpen ? 'translate-y-0' : 'translate-y-full'}`}>
+              <CollapsibleContent className="h-[50vh] overflow-hidden">
+                <div 
+                  className={`h-full bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg transition-transform duration-300 ${
+                    isOpen ? 'translate-y-0' : 'translate-y-full'
+                  }`}
+                >
                   <ChatWithDonna />
                 </div>
               </CollapsibleContent>
