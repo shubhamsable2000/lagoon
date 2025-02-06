@@ -1,236 +1,49 @@
 
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
 import { AppHeader } from '@/components/AppHeader';
 import { AppFooter } from '@/components/AppFooter';
-import { ToggleLeft, ToggleRight, Eye, EyeOff } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { ToggleLeft, ToggleRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AuthForm } from '@/components/AuthForm';
+import { useAuth } from '@/hooks/useAuth';
 
 const Login = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const [searchParams] = useSearchParams();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(true);
-  const [name, setName] = useState('');
-  const [visaStatus, setVisaStatus] = useState('');
-  const [countryOfOrigin, setCountryOfOrigin] = useState('');
-  const [organization, setOrganization] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
+  const { loading, signIn, signUp, signInWithGoogle, checkSession } = useAuth();
 
   useEffect(() => {
-    checkSession();
+    const checkInitialSession = async () => {
+      const hasSession = await checkSession();
+      if (!hasSession) {
+        setIsCheckingSession(false);
+      }
+    };
+    checkInitialSession();
   }, []);
 
-  const checkSession = async () => {
-    try {
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      console.log("Session check:", { session, sessionError });
-      
-      if (sessionError) {
-        console.error('Session error:', sessionError);
-        setIsCheckingSession(false);
-        return;
-      }
-      
-      if (!session?.user) {
-        console.log('No active session');
-        setIsCheckingSession(false);
-        return;
-      }
-
-      // Check if user needs onboarding
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .maybeSingle();
-
-      console.log("Profile check:", { profile, profileError });
-
-      if (profileError) {
-        console.error("Profile check error:", profileError);
-        await supabase.auth.signOut();
-        setIsCheckingSession(false);
-        toast({
-          title: "Error",
-          description: "Could not verify profile status. Please try signing in again.",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // If profile doesn't exist or is incomplete, redirect to onboarding
-      if (!profile || !profile.is_onboarded) {
-        console.log("Redirecting to onboarding - incomplete profile");
-        navigate('/onboarding');
-        return;
-      }
-
-      // If profile is complete, redirect to chat
-      console.log("Profile complete, redirecting to chat");
-      navigate('/chat');
-    } catch (error) {
-      console.error('Session check error:', error);
-      setIsCheckingSession(false);
-      toast({
-        title: "Error",
-        description: "An error occurred while checking your session.",
-        variant: "destructive",
+  const handleSubmit = async (formData: {
+    email: string;
+    password: string;
+    name?: string;
+    visa_status?: string;
+    country_of_origin?: string;
+    organization?: string;
+  }) => {
+    if (isSignUp) {
+      const { isExistingUser } = await signUp(formData.email, formData.password, {
+        name: formData.name,
+        visa_status: formData.visa_status,
+        country_of_origin: formData.country_of_origin,
+        occupation: formData.organization,
       });
+      if (isExistingUser) {
+        setIsSignUp(false);
+      }
+    } else {
+      await signIn(formData.email, formData.password);
     }
   };
-
-  const handleGoogleSignIn = async () => {
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/onboarding`,
-        },
-      });
-
-      if (error) throw error;
-    } catch (error: any) {
-      console.error('Google sign in error:', error);
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      if (isSignUp) {
-        // Sign up flow
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              name,
-              visa_status: visaStatus,
-              country_of_origin: countryOfOrigin,
-              occupation: organization,
-            },
-          },
-        });
-
-        if (signUpError) {
-          if (signUpError.message === 'User already registered') {
-            toast({
-              title: 'Account Already Exists',
-              description: 'Please try logging in instead.',
-              variant: 'destructive',
-              duration: 6000,
-            });
-            setIsSignUp(false);
-            setLoading(false);
-            return;
-          }
-          throw signUpError;
-        }
-
-        // After successful signup, redirect to onboarding
-        navigate('/onboarding');
-      } else {
-        // Login flow
-        const { data, error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (signInError) throw signInError;
-
-        if (!data.user) {
-          throw new Error('No user data returned after login');
-        }
-
-        // Check profile status after successful login
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', data.user.id)
-          .maybeSingle();
-
-        console.log("Login profile check:", { profile, profileError });
-
-        if (profileError) {
-          console.error("Profile fetch error:", profileError);
-          throw new Error('Could not verify profile status');
-        }
-
-        // Check if profile exists and is complete
-        if (!profile || !profile.is_onboarded) {
-          console.log("Profile incomplete, redirecting to onboarding");
-          navigate('/onboarding');
-          return;
-        }
-
-        // If profile is complete, redirect to chat
-        console.log("Login successful, redirecting to chat");
-        toast({
-          title: 'Success!',
-          description: 'Logged in successfully.',
-        });
-        navigate('/chat');
-      }
-    } catch (error: any) {
-      console.error(isSignUp ? 'Signup error:' : 'Login error:', error);
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const visaOptions = [
-    'H-1B',
-    'O-1',
-    'O-2',
-    'H-4',
-    'B-1 (Temporary Business Visitor)',
-    'B-2 (Visitor Visa) ',
-    'F-1',
-    'F-2',
-    'J-1',
-    'J-2',
-    'M-1',
-    'M-2',
-    'TN',
-    'Green Card',
-    'F1 (Unmarried Sons and Daughters of U.S. Citizens)',
-    'F2A (Spouses and Children of Lawful Permanent Residents)',
-    'F2B (Unmarried Sons and Daughters 21 years and older)',
-    'F3 (Married Sons and Daughters of U.S. Citizens)',
-    'F4 (Brothers and Sisters of U.S. Citizens)',
-    'K-1 (Fiancé(e) Visa)',
-    'K-3 (Spouse of a U.S. Citizen)',
-    'V-1 (Spouse of a Lawful Permanent Resident)',
-    'V-2 (Unmarried Children Under 21 of a Lawful Permanent Resident)',
-  ];
 
   if (isCheckingSession) {
     return (
@@ -273,10 +86,9 @@ const Login = () => {
             </button>
           </div>
 
-          {/* Add Google Sign In Button */}
           <Button
             type="button"
-            onClick={handleGoogleSignIn}
+            onClick={signInWithGoogle}
             className="w-full bg-white text-gray-900 hover:bg-gray-100 flex items-center justify-center gap-2"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -305,147 +117,13 @@ const Login = () => {
               <span className="w-full border-t border-purple-300/20" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-[#1A1F2C] px-2 text-purple-200/80">Or continue with email</span>
+              <span className="bg-[#1A1F2C] px-2 text-purple-200/80">
+                Or continue with email
+              </span>
             </div>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-6 backdrop-blur-xl bg-black/40 p-8 rounded-xl border border-purple-300/20 shadow-[0_8px_32px_0_rgba(155,135,245,0.1)]"
-          >
-            {isSignUp && (
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-purple-100">
-                  Name
-                </Label>
-                <Input
-                  id="name"
-                  required={isSignUp}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                  placeholder="Enter your name"
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-purple-100">
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                placeholder="Enter your email"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-purple-100">
-                {isSignUp ? 'Create password' : 'Password'}
-              </Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="bg-black/50 border-purple-300/30 text-white pr-10 placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                  placeholder={
-                    isSignUp
-                      ? 'Create a secure password'
-                      : 'Enter your password'
-                  }
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-300 hover:text-white transition-colors"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-
-            {isSignUp && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="visa_status" className="text-purple-100">
-                    Current Visa Status
-                  </Label>
-                  <Select
-                    value={visaStatus}
-                    onValueChange={setVisaStatus}
-                    required
-                  >
-                    <SelectTrigger className="bg-black/50 border-purple-300/30 text-white">
-                      <SelectValue placeholder="Select your visa status" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#221F26] border-purple-300/30">
-                      {visaOptions.map((visa) => (
-                        <SelectItem
-                          key={visa}
-                          value={visa}
-                          className="text-white hover:bg-purple-500/20"
-                        >
-                          {visa}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="country_of_origin"
-                    className="text-purple-100"
-                  >
-                    Country of Origin
-                  </Label>
-                  <Input
-                    id="country_of_origin"
-                    required={isSignUp}
-                    value={countryOfOrigin}
-                    onChange={(e) => setCountryOfOrigin(e.target.value)}
-                    className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                    placeholder="Enter your country of origin"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="organization" className="text-purple-100">
-                    University/Company Name (Optional)
-                  </Label>
-                  <Input
-                    id="organization"
-                    value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                    className="bg-black/50 border-purple-300/30 text-white placeholder:text-purple-200/50 focus:border-purple-300 transition-all duration-300"
-                    placeholder="Enter your university or company name"
-                  />
-                </div>
-              </>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full bg-gradient-to-r from-purple-900 to-black hover:from-black hover:to-purple-900 text-white transition-all duration-300 transform hover:scale-105 hover:shadow-purple-500/20 font-caslon"
-              disabled={loading}
-            >
-              {loading
-                ? isSignUp
-                  ? 'Creating account...'
-                  : 'Signing in...'
-                : isSignUp
-                ? 'Create Account'
-                : 'Sign In'}
-            </Button>
-          </form>
+          <AuthForm isSignUp={isSignUp} onSubmit={handleSubmit} loading={loading} />
         </div>
       </div>
       <AppFooter />
