@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -74,7 +75,7 @@ const Login = () => {
       }
 
       // If profile doesn't exist or is incomplete, redirect to onboarding
-      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+      if (!profile || !profile.is_onboarded) {
         console.log("Redirecting to onboarding - incomplete profile");
         navigate('/onboarding');
         return;
@@ -179,7 +180,7 @@ const Login = () => {
         }
 
         // Check if profile exists and is complete
-        if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+        if (!profile || !profile.is_onboarded) {
           console.log("Profile incomplete, redirecting to onboarding");
           navigate('/onboarding');
           return;
