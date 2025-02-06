@@ -32,7 +32,7 @@ const items = [
 export function BusinessSidebar() {
   return (
     <Sidebar>
-      <SidebarContent>
+      <SidebarContent className="pt-16 text-white">
         <SidebarGroup>
           <SidebarGroupLabel>Business Portal</SidebarGroupLabel>
           <SidebarGroupContent>
