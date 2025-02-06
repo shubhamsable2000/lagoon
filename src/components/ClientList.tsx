@@ -30,8 +30,7 @@ const clients: Client[] = [
     serviceProvider: 'CC/DGM',
     services: ['Salvage', 'S&R', 'Hire', 'VD'],
     amount: 230.00
-  },
-  // ... Add more mock clients following the same pattern
+  }
 ];
 
 export function ClientList() {
