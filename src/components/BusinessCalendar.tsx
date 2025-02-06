@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Plus, Users, Check, BarChart2, Clock } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
@@ -50,9 +49,9 @@ export function BusinessCalendar() {
   };
 
   return (
-    <div className="grid grid-cols-[220px_1fr_220px] h-screen max-h-screen bg-[#1A1F2C] overflow-hidden">
+    <div className="grid grid-cols-[250px_1fr_250px] h-screen max-h-screen bg-[#1A1F2C]">
       {/* Left Sidebar - Team Members */}
-      <div className="border-r border-white/10 p-3 overflow-hidden flex flex-col">
+      <div className="border-r border-white/10 p-4 overflow-hidden flex flex-col">
         <div className="flex items-center gap-2 mb-4">
           <Users className="h-5 w-5 text-white/80" />
           <h2 className="text-white/80 font-medium">Team Members</h2>
@@ -82,37 +81,37 @@ export function BusinessCalendar() {
       </div>
 
       {/* Calendar Area */}
-      <div className="flex flex-col p-3 overflow-hidden">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <Calendar className="h-5 w-5 text-white/80" />
-            <h1 className="text-xl font-semibold text-white">Calendar</h1>
+      <div className="flex flex-col p-6 overflow-hidden">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <Calendar className="h-6 w-6 text-white/80" />
+            <h1 className="text-2xl font-semibold text-white">Calendar</h1>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/5">
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </Button>
-            <span className="text-white/80 font-medium px-2">April 2024</span>
+            <span className="text-white/80 font-medium px-3">April 2024</span>
             <Button variant="ghost" size="icon" className="text-white/80 hover:bg-white/5">
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </Button>
-            <Button className="ml-3 bg-[#9b87f5] hover:bg-[#8b77e5]">
-              <Plus className="h-4 w-4 mr-1.5" />
+            <Button className="ml-4 bg-[#9b87f5] hover:bg-[#8b77e5]">
+              <Plus className="h-4 w-4 mr-2" />
               New Event
             </Button>
           </div>
         </div>
 
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0 mx-1">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
-            <div className="grid grid-cols-[50px_repeat(7,1fr)] border-b border-white/10">
-              <div className="p-2 text-white/40 text-xs font-medium">GMT+09</div>
+            <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-white/10">
+              <div className="p-3 text-white/40 text-xs font-medium">GMT+09</div>
               {WEEK_DAYS.map((day, i) => (
                 <div
                   key={day}
                   className={cn(
-                    "p-2 text-center border-l border-white/10",
+                    "p-3 text-center border-l border-white/10",
                     currentDate.getDay() === i ? "text-white" : "text-white/40"
                   )}
                 >
@@ -124,14 +123,14 @@ export function BusinessCalendar() {
 
             {/* Time Grid */}
             <ScrollArea className="h-[calc(100vh-14rem)]">
-              <div className="relative grid grid-cols-[50px_repeat(7,1fr)]">
+              <div className="relative grid grid-cols-[60px_repeat(7,1fr)]">
                 {HOURS.map((hour) => (
-                  <div key={hour} className="grid grid-cols-[50px_repeat(7,1fr)] col-span-8 border-b border-white/10">
-                    <div className="text-xs text-white/40 py-5 px-2 font-medium">
+                  <div key={hour} className="grid grid-cols-[60px_repeat(7,1fr)] col-span-8 border-b border-white/10">
+                    <div className="text-xs text-white/40 py-6 px-3 font-medium">
                       {hour.toString().padStart(2, '0')}:00
                     </div>
                     {Array(7).fill(null).map((_, i) => (
-                      <div key={i} className="border-l border-white/10 py-5" />
+                      <div key={i} className="border-l border-white/10 py-6" />
                     ))}
                   </div>
                 ))}
@@ -146,7 +145,7 @@ export function BusinessCalendar() {
                       "opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
                     )}
                     style={{
-                      left: `calc(50px + ${event.start.getDay() * 100}% / 7)`,
+                      left: `calc(60px + ${event.start.getDay() * 100}% / 7)`,
                       top: `${(event.start.getHours() - 8) * 80 + (event.start.getMinutes() / 60) * 80}px`,
                       width: 'calc(100% / 7 - 4px)',
                       height: `${(event.end.getHours() - event.start.getHours() + (event.end.getMinutes() - event.start.getMinutes()) / 60) * 80}px`,
@@ -172,7 +171,7 @@ export function BusinessCalendar() {
       </div>
 
       {/* Right Sidebar */}
-      <div className="border-l border-white/10 p-3 overflow-hidden flex flex-col">
+      <div className="border-l border-white/10 p-4 overflow-hidden flex flex-col">
         <ScrollArea className="flex-1">
           <div className="space-y-5 pr-2">
             {/* Statistics Section */}
