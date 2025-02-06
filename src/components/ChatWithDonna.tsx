@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { MessageSquare, Send } from "lucide-react"
 import { useState } from "react"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 interface Message {
   content: string
@@ -56,29 +57,37 @@ export function ChatWithDonna() {
       </div>
 
       <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
+        <Accordion type="single" collapsible className="space-y-4">
           {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex ${
-                message.isUser ? "justify-end" : "justify-start"
-              }`}
+            <AccordionItem 
+              key={index} 
+              value={`message-${index}`}
+              className={`border-none ${message.isUser ? "ml-auto" : ""}`}
             >
-              <div
-                className={`max-w-[85%] rounded-lg p-3 ${
+              <AccordionTrigger 
+                className={`rounded-lg p-3 text-left hover:no-underline ${
                   message.isUser
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground ml-auto"
                     : "bg-gray-800 text-white"
                 }`}
               >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                <span className="text-xs opacity-70 mt-2 block">
-                  {message.timestamp.toLocaleTimeString()}
-                </span>
-              </div>
-            </div>
+                <p className="text-sm line-clamp-1">{message.content}</p>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className={`mt-2 rounded-lg p-3 ${
+                  message.isUser
+                    ? "bg-primary/90 text-primary-foreground"
+                    : "bg-gray-800/90 text-white"
+                }`}>
+                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                  <span className="text-xs opacity-70 mt-2 block">
+                    {message.timestamp.toLocaleTimeString()}
+                  </span>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       </ScrollArea>
 
       <div className="p-4 border-t border-gray-800">
