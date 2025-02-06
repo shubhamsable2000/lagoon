@@ -26,8 +26,11 @@ const App = () => {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/login" element={<Login />} />
             <Route path="/chat" element={<Chat />} />
-            <Route path="/business" element={<BusinessLogin />} />
-            <Route path="/business/dashboard" element={<BusinessDashboard />} />
+            {/* Business routes without auth requirement */}
+            <Route path="/business">
+              <Route index element={<BusinessLogin />} />
+              <Route path="dashboard" element={<BusinessDashboard />} />
+            </Route>
             <Route path="/404" element={<NotFound />} />
             <Route path="*" element={<Navigate to="/404" />} />
           </Routes>
