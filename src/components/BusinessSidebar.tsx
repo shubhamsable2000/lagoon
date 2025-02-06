@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, Sparkles, FileSearch, FileText, MessageSquare } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSearch, FileText, MessageSquare } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -57,7 +57,7 @@ const aiItems = [
     icon: FileSearch,
   },
   {
-    title: "Talk with Donna",
+    title: "Talk to Donna",
     url: "/business/dashboard?tab=chat-with-donna",
     icon: MessageSquare,
   },
@@ -79,7 +79,7 @@ export function BusinessSidebar() {
               {adminItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-white hover:text-primary transition-colors duration-200">
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </Link>
@@ -95,7 +95,7 @@ export function BusinessSidebar() {
               {aiItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-white hover:text-primary transition-colors duration-200">
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </Link>
