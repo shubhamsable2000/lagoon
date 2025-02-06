@@ -45,21 +45,25 @@ const BusinessDashboard = () => {
               )}
             </div>
             <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 right-8 w-[30%] min-w-[400px]">
-              <CollapsibleTrigger className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
-                {isOpen ? (
-                  <>
-                    <ChevronDown className="h-4 w-4" />
-                    <span>Close Chat</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronUp className="h-4 w-4" />
-                    <span>Open Chat</span>
-                  </>
-                )}
+              <CollapsibleTrigger asChild>
+                <button className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
+                  {isOpen ? (
+                    <>
+                      <ChevronDown className="h-4 w-4" />
+                      <span>Close Chat</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronUp className="h-4 w-4" />
+                      <span>Open Chat</span>
+                    </>
+                  )}
+                </button>
               </CollapsibleTrigger>
-              <CollapsibleContent forceMount className="h-[50vh] bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg data-[state=closed]:animate-slide-to-bottom data-[state=open]:animate-slide-from-bottom">
-                <ChatWithDonna />
+              <CollapsibleContent className="overflow-hidden">
+                <div className={`h-[50vh] bg-black/30 backdrop-blur-xl border border-gray-800 rounded-t-lg transition-all duration-300 ${isOpen ? 'translate-y-0' : 'translate-y-full'}`}>
+                  <ChatWithDonna />
+                </div>
               </CollapsibleContent>
             </Collapsible>
           </div>

@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
 
@@ -80,32 +79,6 @@
     overflow: hidden;
     width: 0;
     display: inline-block;
-  }
-
-  @keyframes slide-to-bottom {
-    from {
-      height: 50vh;
-    }
-    to {
-      height: 0;
-    }
-  }
-
-  @keyframes slide-from-bottom {
-    from {
-      height: 0;
-    }
-    to {
-      height: 50vh;
-    }
-  }
-
-  .animate-slide-to-bottom {
-    animation: slide-to-bottom 0.2s ease-out;
-  }
-
-  .animate-slide-from-bottom {
-    animation: slide-from-bottom 0.2s ease-out;
   }
 }
 
