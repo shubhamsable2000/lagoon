@@ -1,5 +1,4 @@
 
-import { useState } from 'react';
 import {
   Settings,
   Bell,
@@ -17,8 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function TeamInbox() {
-  const [selectedTab, setSelectedTab] = useState('all');
-
   const messages = [
     {
       id: 1,
