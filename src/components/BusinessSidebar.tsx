@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings, Inbox, Calendar } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSparkles, FileSearch, FileText } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Link } from 'react-router-dom';
 
-const items = [
+const adminItems = [
   {
     title: "Inbox",
     url: "/business/dashboard?tab=inbox",
@@ -40,6 +40,29 @@ const items = [
   },
 ];
 
+const aiItems = [
+  {
+    title: "AI Contract",
+    url: "/business/dashboard?tab=ai-contract",
+    icon: FileSparkles,
+  },
+  {
+    title: "Spell Checker",
+    url: "/business/dashboard?tab=spell-checker",
+    icon: FileCheck,
+  },
+  {
+    title: "Citation Checker",
+    url: "/business/dashboard?tab=citation-checker",
+    icon: FileSearch,
+  },
+  {
+    title: "Document Generator",
+    url: "/business/dashboard?tab=document-generator",
+    icon: FileText,
+  },
+];
+
 export function BusinessSidebar() {
   return (
     <Sidebar className="bg-black">
@@ -50,7 +73,26 @@ export function BusinessSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              <SidebarGroupLabel className="text-sm font-medium text-gray-400 px-4 mb-2">
+                Admin Features
+              </SidebarGroupLabel>
+              {adminItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
+                      <item.icon className="h-5 w-5" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+
+            <SidebarMenu className="mt-6">
+              <SidebarGroupLabel className="text-sm font-medium text-gray-400 px-4 mb-2">
+                AI Tools
+              </SidebarGroupLabel>
+              {aiItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link to={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
