@@ -30,6 +30,7 @@ export const useAuth = () => {
         return false;
       }
 
+      // Use maybeSingle() instead of single() to handle missing profiles gracefully
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('*')
@@ -38,16 +39,63 @@ export const useAuth = () => {
 
       if (profileError) {
         console.error("Profile check error:", profileError);
-        await supabase.auth.signOut();
-        toast({
-          title: "Error",
-          description: "Could not verify profile status. Please try signing in again.",
-          variant: "destructive",
-        });
-        return false;
+        // Don't sign out immediately, try to create the profile first
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata.name || 'User',
+            visa_status: session.user.user_metadata.visa_status || '',
+            country_of_origin: session.user.user_metadata.country_of_origin || '',
+            occupation: session.user.user_metadata.occupation || null,
+            is_onboarded: false
+          });
+
+        if (insertError) {
+          console.error("Profile creation error:", insertError);
+          await supabase.auth.signOut();
+          toast({
+            title: "Error",
+            description: "Could not create user profile. Please try signing in again.",
+            variant: "destructive",
+          });
+          return false;
+        }
+        navigate('/onboarding');
+        return true;
       }
 
-      if (!profile || !profile.is_onboarded) {
+      // If no profile exists but no error occurred, create one
+      if (!profile) {
+        console.log("No profile found, creating one");
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata.name || 'User',
+            visa_status: session.user.user_metadata.visa_status || '',
+            country_of_origin: session.user.user_metadata.country_of_origin || '',
+            occupation: session.user.user_metadata.occupation || null,
+            is_onboarded: false
+          });
+
+        if (insertError) {
+          console.error("Profile creation error:", insertError);
+          await supabase.auth.signOut();
+          toast({
+            title: "Error",
+            description: "Could not create user profile. Please try signing in again.",
+            variant: "destructive",
+          });
+          return false;
+        }
+        navigate('/onboarding');
+        return true;
+      }
+
+      if (!profile.is_onboarded) {
         console.log("Profile incomplete, redirecting to onboarding");
         navigate('/onboarding');
         return true;
