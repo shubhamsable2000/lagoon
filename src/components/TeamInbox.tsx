@@ -1,3 +1,4 @@
+
 import {
   Settings,
   Bell,
@@ -115,13 +116,13 @@ export function TeamInbox() {
             <TabsList className="w-full justify-start bg-transparent space-x-4 border-b border-white/10">
               <TabsTrigger 
                 value="all" 
-                className="text-sm text-white/60 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-sm text-white/90 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] data-[state=active]:bg-white/5 rounded-none px-2 py-1 transition-colors"
               >
                 All Messages (112)
               </TabsTrigger>
               <TabsTrigger 
                 value="unread"
-                className="text-sm text-white/60 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-sm text-white/90 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] data-[state=active]:bg-white/5 rounded-none px-2 py-1 transition-colors"
               >
                 Unread (23)
               </TabsTrigger>
