@@ -15,21 +15,63 @@ type Client = {
   status: string;
   attorneyAssigned: string;
   caseType: string[];
-  amount: number;
 };
 
 const clients: Client[] = [
   {
     id: '1',
     name: 'Theresa Webb',
-    phone: '01796-329869',
+    phone: '(555) 123-4567',
     pendingBalance: 1500.00,
     openedAt: '22/10/2022',
     lastActivity: '15/03/2024',
     status: 'Active',
     attorneyAssigned: 'John Smith',
     caseType: ['Immigration', 'Family', 'Employment'],
-    amount: 230.00
+  },
+  {
+    id: '2',
+    name: 'Cameron Williamson',
+    phone: '(555) 234-5678',
+    pendingBalance: 2300.00,
+    openedAt: '15/01/2023',
+    lastActivity: '14/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'Sarah Johnson',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '3',
+    name: 'Leslie Alexander',
+    phone: '(555) 345-6789',
+    pendingBalance: 800.00,
+    openedAt: '03/03/2023',
+    lastActivity: '10/03/2024',
+    status: 'Closed',
+    attorneyAssigned: 'Michael Brown',
+    caseType: ['Family'],
+  },
+  {
+    id: '4',
+    name: 'Robert Fox',
+    phone: '(555) 456-7890',
+    pendingBalance: 3200.00,
+    openedAt: '18/06/2023',
+    lastActivity: '12/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'Emily Davis',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '5',
+    name: 'Jane Cooper',
+    phone: '(555) 567-8901',
+    pendingBalance: 1750.00,
+    openedAt: '30/09/2023',
+    lastActivity: '13/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'David Wilson',
+    caseType: ['Family', 'Employment'],
   }
 ];
 
@@ -101,7 +143,6 @@ export function ClientList() {
                 <th className="p-4 text-sm font-medium text-gray-400">Status</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Attorney Assigned</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Type of Case</th>
-                <th className="p-4 text-sm font-medium text-gray-400 text-right">Amount</th>
                 <th className="p-4 text-sm font-medium text-gray-400 text-right">Pending Balance</th>
               </tr>
             </thead>
@@ -143,7 +184,6 @@ export function ClientList() {
                       ))}
                     </div>
                   </td>
-                  <td className="p-4 text-right text-white">${client.amount.toFixed(2)}</td>
                   <td className="p-4 text-right text-white">${client.pendingBalance.toFixed(2)}</td>
                 </tr>
               ))}
