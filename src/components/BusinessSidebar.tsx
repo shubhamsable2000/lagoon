@@ -31,7 +31,7 @@ const items = [
 
 export function BusinessSidebar() {
   return (
-    <Sidebar>
+    <Sidebar className="bg-black">
       <SidebarContent className="pt-16 text-white">
         <SidebarGroup>
           <SidebarGroupLabel className="text-lg font-semibold tracking-wide text-gray-300 px-4 mb-2">
