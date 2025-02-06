@@ -2,8 +2,10 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { MessageSquare, Send } from "lucide-react"
-import { useState } from "react"
+import { MessageSquare, Send, Mic, MicOff } from "lucide-react"
+import { useState, useRef, useEffect } from "react"
+import { supabase } from "@/integrations/supabase/client"
+import { useToast } from "@/hooks/use-toast"
 
 interface Message {
   content: string
@@ -12,6 +14,7 @@ interface Message {
 }
 
 export function ChatWithDonna() {
+  const { toast } = useToast()
   const [messages, setMessages] = useState<Message[]>([
     {
       content: "Hi! I'm Donna, your AI assistant. I can help you with:\n\n• Finding case numbers\n• Checking application status\n• Understanding dashboard data\n• Answering general questions\n\nHow can I assist you today?",
@@ -20,13 +23,21 @@ export function ChatWithDonna() {
     },
   ])
   const [input, setInput] = useState("")
+  const [isRecording, setIsRecording] = useState(false)
+  const [audioContext, setAudioContext] = useState<AudioContext | null>(null)
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
+  const chunksRef = useRef<Blob[]>([])
 
-  const handleSendMessage = () => {
-    if (!input.trim()) return
+  useEffect(() => {
+    setAudioContext(new AudioContext())
+  }, [])
+
+  const handleSendMessage = async (messageText: string) => {
+    if (!messageText.trim()) return
 
     // Add user message
     const userMessage: Message = {
-      content: input,
+      content: messageText,
       isUser: true,
       timestamp: new Date(),
     }
@@ -34,15 +45,126 @@ export function ChatWithDonna() {
     setMessages((prev) => [...prev, userMessage])
     setInput("")
 
-    // Simulate AI response
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.functions.invoke('chat', {
+        body: { 
+          message: messageText,
+          isFirstMessage: false,
+          isDetailedResponse: false
+        },
+      })
+
+      if (error) throw error
+
       const aiResponse: Message = {
-        content: "I understand your question. Let me help you with that. As your assistant, I aim to provide accurate and helpful information about your dashboard and business operations.",
+        content: data.answer,
         isUser: false,
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, aiResponse])
-    }, 1000)
+
+      // Convert response to speech
+      const speechResponse = await supabase.functions.invoke('voice-chat', {
+        body: { text: data.answer },
+      })
+
+      if (speechResponse.error) throw speechResponse.error
+
+      // Play the audio response
+      const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
+      await audio.play()
+
+    } catch (error) {
+      console.error('Error sending message:', error)
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      mediaRecorderRef.current = new MediaRecorder(stream)
+      chunksRef.current = []
+
+      mediaRecorderRef.current.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunksRef.current.push(e.data)
+        }
+      }
+
+      mediaRecorderRef.current.onstop = async () => {
+        const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' })
+        const reader = new FileReader()
+        
+        reader.onloadend = async () => {
+          if (typeof reader.result === 'string') {
+            const base64Audio = reader.result.split(',')[1]
+            try {
+              const { data, error } = await supabase.functions.invoke('voice-chat', {
+                body: { audio: base64Audio },
+              })
+
+              if (error) throw error
+
+              // Add transcribed text as user message
+              setMessages(prev => [...prev, {
+                content: data.text,
+                isUser: true,
+                timestamp: new Date()
+              }])
+
+              // Add AI response
+              setMessages(prev => [...prev, {
+                content: data.answer,
+                isUser: false,
+                timestamp: new Date()
+              }])
+
+              // Play audio response
+              const audio = new Audio(`data:audio/mp3;base64,${data.audio}`)
+              await audio.play()
+
+            } catch (error) {
+              console.error('Error processing voice:', error)
+              toast({
+                title: "Error",
+                description: "Failed to process voice. Please try again.",
+                variant: "destructive",
+              })
+            }
+          }
+        }
+        reader.readAsDataURL(audioBlob)
+      }
+
+      mediaRecorderRef.current.start()
+      setIsRecording(true)
+      
+      toast({
+        title: "Recording started",
+        description: "Listening to your question...",
+      })
+
+    } catch (error) {
+      console.error('Error starting recording:', error)
+      toast({
+        title: "Error",
+        description: "Failed to access microphone. Please check your permissions.",
+        variant: "destructive",
+      })
+    }
+  }
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop()
+      setIsRecording(false)
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop())
+    }
   }
 
   return (
@@ -87,13 +209,29 @@ export function ChatWithDonna() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => {
-              if (e.key === "Enter") handleSendMessage()
+              if (e.key === "Enter") handleSendMessage(input)
             }}
             placeholder="Ask anything..."
             className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
           />
-          <Button onClick={handleSendMessage} size="icon" className="bg-primary hover:bg-primary/90">
+          <Button
+            onClick={() => handleSendMessage(input)}
+            size="icon"
+            className="bg-primary hover:bg-primary/90"
+          >
             <Send className="h-4 w-4" />
+          </Button>
+          <Button
+            onClick={isRecording ? stopRecording : startRecording}
+            size="icon"
+            variant={isRecording ? "destructive" : "secondary"}
+            className="transition-colors duration-200"
+          >
+            {isRecording ? (
+              <MicOff className="h-4 w-4" />
+            ) : (
+              <Mic className="h-4 w-4" />
+            )}
           </Button>
         </div>
       </div>
