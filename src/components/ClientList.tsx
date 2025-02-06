@@ -1,4 +1,3 @@
-
 import { Search, FileUp, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Avatar } from './ui/avatar';
@@ -59,16 +58,13 @@ export function ClientList() {
             All Clients <span className="ml-2 opacity-70">80</span>
           </Badge>
           <Badge variant="outline" className="bg-white/5 text-white hover:bg-white/10 px-4 py-2">
-            Leads <span className="ml-2 opacity-70">40</span>
+            Opened <span className="ml-2 opacity-70">30</span>
           </Badge>
           <Badge variant="outline" className="bg-white/5 text-white hover:bg-white/10 px-4 py-2">
-            Ongoing <span className="ml-2 opacity-70">20</span>
+            Pending <span className="ml-2 opacity-70">35</span>
           </Badge>
           <Badge variant="outline" className="bg-white/5 text-white hover:bg-white/10 px-4 py-2">
-            Payment Back <span className="ml-2 opacity-70">25</span>
-          </Badge>
-          <Badge variant="outline" className="bg-white/5 text-white hover:bg-white/10 px-4 py-2">
-            Closed <span className="ml-2 opacity-70">05</span>
+            Closed <span className="ml-2 opacity-70">15</span>
           </Badge>
         </div>
 
