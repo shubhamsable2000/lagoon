@@ -56,9 +56,9 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Error",
-            description: "Could not create user profile. Please try signing in again.",
-            variant: "destructive",
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
           });
           return false;
         }
@@ -85,9 +85,9 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Error",
-            description: "Could not create user profile. Please try signing in again.",
-            variant: "destructive",
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
           });
           return false;
         }
@@ -97,6 +97,11 @@ export const useAuth = () => {
 
       if (!profile.is_onboarded) {
         console.log("Profile incomplete, redirecting to onboarding");
+        toast({
+          title: "Welcome back!",
+          description: "Please complete your profile to continue.",
+          variant: "default",
+        });
         navigate('/onboarding');
         return true;
       }
