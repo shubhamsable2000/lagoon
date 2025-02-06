@@ -1,0 +1,72 @@
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { FileText, Save, Download } from "lucide-react"
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+
+export function ContractGenerator() {
+  return (
+    <div className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-6 w-full bg-gradient-to-b from-[#403E43] to-[#221F26]">
+      <div className="max-w-4xl mx-auto pt-8">
+        <div className="flex items-center gap-3 mb-8">
+          <FileText className="h-8 w-8 text-primary" />
+          <h1 className="text-3xl font-bold text-white">Contract Generator</h1>
+        </div>
+
+        <div className="glass-morphism rounded-lg p-6 space-y-6">
+          <div className="space-y-4">
+            <FormItem>
+              <FormLabel className="text-white">Contract Title</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="Enter contract title"
+                  className="bg-black/30 border-white/10 text-white placeholder:text-gray-400"
+                />
+              </FormControl>
+            </FormItem>
+
+            <FormItem>
+              <FormLabel className="text-white">Contract Type</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="e.g., Employment, NDA, Service Agreement"
+                  className="bg-black/30 border-white/10 text-white placeholder:text-gray-400"
+                />
+              </FormControl>
+            </FormItem>
+
+            <FormItem>
+              <FormLabel className="text-white">Contract Content</FormLabel>
+              <FormControl>
+                <Textarea 
+                  placeholder="Enter your contract content here..."
+                  className="min-h-[400px] bg-black/30 border-white/10 text-white placeholder:text-gray-400"
+                />
+              </FormControl>
+            </FormItem>
+          </div>
+
+          <div className="flex gap-4 justify-end pt-4">
+            <Button variant="outline" className="text-white border-white/10 hover:bg-white/5">
+              <Save className="w-4 h-4 mr-2" />
+              Save Draft
+            </Button>
+            <Button className="bg-primary hover:bg-primary/90">
+              <Download className="w-4 h-4 mr-2" />
+              Generate Contract
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
