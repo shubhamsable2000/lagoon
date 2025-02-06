@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSparkles, FileSearch, FileText } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, Sparkles, FileSearch, FileText } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -44,7 +44,7 @@ const aiItems = [
   {
     title: "AI Contract",
     url: "/business/dashboard?tab=ai-contract",
-    icon: FileSparkles,
+    icon: Sparkles,
   },
   {
     title: "Spell Checker",
