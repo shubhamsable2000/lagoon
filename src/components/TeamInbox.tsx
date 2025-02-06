@@ -72,66 +72,58 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-gray-100 rounded-lg relative">
+    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-gradient-to-br from-[#403E43] to-[#221F26] rounded-lg relative">
       {/* Mobile menu button */}
       <Button
         variant="ghost"
         size="icon"
-        className="absolute top-2 left-2 md:hidden z-10 h-8 w-8 hover:bg-[#E5DEFF]"
+        className="absolute top-2 left-2 md:hidden z-10 h-8 w-8 text-white/80 hover:bg-white/10"
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
       >
-        <Menu className="h-4 w-4 text-[#7E69AB]" />
+        <Menu className="h-4 w-4" />
       </Button>
 
       {/* Left side - Messages list */}
       <div className={`${
         isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      } absolute md:relative w-full md:w-64 min-w-[256px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg transition-transform duration-200 ease-in-out md:translate-x-0 z-20`}>
-        <div className="p-2 border-b border-gray-200 flex-shrink-0">
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-lg font-semibold text-[#222222]">Messages</h1>
-            <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
-                <Settings className="h-4 w-4 text-[#7E69AB]" />
+      } absolute md:relative w-full md:w-80 min-w-[320px] border-r border-white/10 bg-[#2A282E]/80 backdrop-blur-lg flex flex-col h-full rounded-l-lg transition-transform duration-200 ease-in-out md:translate-x-0 z-20`}>
+        <div className="p-4 border-b border-white/10 flex-shrink-0">
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-lg font-semibold text-white">Messages</h1>
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:bg-white/10">
+                <Settings className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
-                <Bell className="h-4 w-4 text-[#7E69AB]" />
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:bg-white/10">
+                <Bell className="h-4 w-4" />
               </Button>
-              <Avatar className="h-6 w-6 border-2 border-[#9b87f5]">
+              <Avatar className="h-8 w-8 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="User" />
               </Avatar>
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
-                <ChevronDown className="h-3 w-3 text-[#7E69AB]" />
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:bg-white/10">
+                <ChevronDown className="h-4 w-4" />
               </Button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between mb-2">
-            <Button className="w-full bg-[#6E59A5] hover:bg-[#8B5CF6] text-white rounded-full text-xs py-1">
-              <Plus className="h-3 w-3 mr-1" />
-              New Conversation
-            </Button>
-          </div>
+          <Button className="w-full bg-[#9b87f5] hover:bg-[#8b77e5] text-white rounded-lg text-sm py-2 mb-4">
+            <Plus className="h-4 w-4 mr-2" />
+            New Conversation
+          </Button>
 
           <Tabs defaultValue="all" className="w-full">
-            <TabsList className="w-full justify-start bg-transparent space-x-3 border-b border-gray-200">
+            <TabsList className="w-full justify-start bg-transparent space-x-4 border-b border-white/10">
               <TabsTrigger 
                 value="all" 
-                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-sm text-white/60 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
               >
                 All Messages (112)
               </TabsTrigger>
               <TabsTrigger 
                 value="unread"
-                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
+                className="text-sm text-white/60 data-[state=active]:text-white data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
               >
                 Unread (23)
-              </TabsTrigger>
-              <TabsTrigger 
-                value="draft"
-                className="text-xs data-[state=active]:text-[#9b87f5] data-[state=active]:border-b-2 data-[state=active]:border-[#9b87f5] rounded-none px-0"
-              >
-                Draft (10)
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -141,23 +133,23 @@ export function TeamInbox() {
           {messages.map((message) => (
             <div
               key={message.id}
-              className="flex items-start p-2 hover:bg-[#E5DEFF] cursor-pointer transition-colors duration-200"
+              className="flex items-start p-4 hover:bg-white/5 cursor-pointer transition-colors duration-200 border-b border-white/5"
               onClick={() => setIsSidebarOpen(false)}
             >
               <div className="relative">
-                <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
+                <Avatar className="h-10 w-10 mr-3 border-2 border-[#9b87f5]">
                   <img src={message.avatar} alt={message.sender} />
                 </Avatar>
                 {message.isOnline && (
-                  <div className="absolute bottom-0 right-1 h-2 w-2 rounded-full bg-green-500 border-2 border-white" />
+                  <div className="absolute bottom-0 right-2 h-3 w-3 rounded-full bg-green-500 border-2 border-[#2A282E]" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-start">
-                  <h3 className="text-xs font-semibold text-[#222222]">{message.sender}</h3>
-                  <span className="text-[10px] text-[#7E69AB]">{message.time}</span>
+                <div className="flex justify-between items-start mb-1">
+                  <h3 className="text-sm font-semibold text-white">{message.sender}</h3>
+                  <span className="text-xs text-white/60">{message.time}</span>
                 </div>
-                <p className="text-xs text-gray-600 truncate">{message.message}</p>
+                <p className="text-sm text-white/80 truncate">{message.message}</p>
               </div>
             </div>
           ))}
@@ -165,52 +157,52 @@ export function TeamInbox() {
       </div>
 
       {/* Right side - Chat view */}
-      <div className="flex-1 flex flex-col h-full bg-white rounded-r-lg">
-        <div className="flex items-center justify-between p-2 border-b border-gray-200 bg-white flex-shrink-0">
+      <div className="flex-1 flex flex-col h-full bg-[#2A282E]/50 backdrop-blur-md rounded-r-lg">
+        <div className="flex items-center justify-between p-4 border-b border-white/10 bg-[#2A282E]/80 flex-shrink-0">
           <div className="flex items-center">
             <div className="relative">
-              <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
+              <Avatar className="h-10 w-10 mr-3 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="Sean Shahriar" />
               </Avatar>
-              <div className="absolute bottom-0 right-1 h-2 w-2 rounded-full bg-green-500 border-2 border-white" />
+              <div className="absolute bottom-0 right-2 h-3 w-3 rounded-full bg-green-500 border-2 border-[#2A282E]" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#222222]">Sean Shahriar</h2>
-              <p className="text-xs text-[#8B5CF6]">Active Now</p>
+              <h2 className="text-base font-semibold text-white">Sean Shahriar</h2>
+              <p className="text-sm text-[#9b87f5]">Active Now</p>
             </div>
           </div>
-          <div className="flex items-center space-x-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
-              <Video className="h-4 w-4 text-[#7E69AB]" />
+          <div className="flex items-center space-x-2">
+            <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10 hidden sm:inline-flex">
+              <Video className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
-              <Phone className="h-4 w-4 text-[#7E69AB]" />
+            <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10 hidden sm:inline-flex">
+              <Phone className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
-              <MoreHorizontal className="h-4 w-4 text-[#7E69AB]" />
+            <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10">
+              <MoreHorizontal className="h-5 w-5" />
             </Button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 bg-[#F8F8F8]">
-          <div className="bg-white p-3 rounded-lg shadow-sm mb-3">
-            <div className="flex items-start space-x-2">
-              <Avatar className="h-7 w-7 border-2 border-[#9b87f5]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="bg-white/5 p-4 rounded-lg backdrop-blur-sm">
+            <div className="flex items-start space-x-3">
+              <Avatar className="h-10 w-10 border-2 border-[#9b87f5]">
                 <img src="/lovable-uploads/46afce5f-6c71-46ea-96b2-9200c029defb.png" alt="Sean" />
               </Avatar>
               <div className="flex-1">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#222222]">Sean Shahriar</h3>
-                  <span className="text-xs text-gray-500">Just now</span>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold text-white">Sean Shahriar</h3>
+                  <span className="text-xs text-white/60">Just now</span>
                 </div>
-                <div className="mt-2 p-2 bg-gray-100 rounded-lg">
-                  <a href="#" className="text-[#7E69AB] hover:underline flex items-center gap-2 text-xs">
-                    <LinkIcon className="h-3 w-3" />
-                    <span className="truncate">https://www.figma.com/file/p33h0tV4FJL93qCfdgfj674456jjd66thedaszsdf6xF</span>
+                <div className="p-3 bg-white/5 rounded-lg">
+                  <a href="#" className="text-[#9b87f5] hover:text-[#8b77e5] flex items-center gap-2 text-sm">
+                    <LinkIcon className="h-4 w-4" />
+                    <span className="truncate">https://www.figma.com/file/design</span>
                   </a>
-                  <div className="mt-1 border-l-4 border-[#9b87f5] pl-2">
-                    <p className="text-xs font-medium">Dezzlab | Design for the 20th century...</p>
-                    <p className="text-xs text-gray-600">New website layout and interface...</p>
+                  <div className="mt-2 border-l-4 border-[#9b87f5] pl-3">
+                    <p className="text-sm font-medium text-white">Design System Update</p>
+                    <p className="text-sm text-white/80">New components and layouts...</p>
                   </div>
                 </div>
               </div>
@@ -218,25 +210,25 @@ export function TeamInbox() {
           </div>
         </div>
 
-        <div className="p-2 border-t border-gray-200 bg-white flex-shrink-0">
-          <div className="flex items-center bg-[#F1F1F1] rounded-lg p-2">
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
-              <Plus className="h-4 w-4 text-[#7E69AB]" />
+        <div className="p-4 border-t border-white/10 bg-[#2A282E]/80">
+          <div className="flex items-center bg-white/5 rounded-lg p-3">
+            <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10">
+              <Plus className="h-5 w-5" />
             </Button>
             <input
               type="text"
               placeholder="Type your message..."
-              className="flex-1 bg-transparent border-none focus:outline-none px-2 text-sm text-[#222222] placeholder-gray-500"
+              className="flex-1 bg-transparent border-none focus:outline-none px-3 text-sm text-white placeholder-white/60"
             />
-            <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
-                <Mic className="h-4 w-4 text-[#7E69AB]" />
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10 hidden sm:inline-flex">
+                <Mic className="h-5 w-5" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
-                <Smile className="h-4 w-4 text-[#7E69AB]" />
+              <Button variant="ghost" size="icon" className="h-9 w-9 text-white/80 hover:bg-white/10 hidden sm:inline-flex">
+                <Smile className="h-5 w-5" />
               </Button>
-              <Button className="rounded-full px-3 py-1.5 bg-[#9b87f5] hover:bg-[#8B5CF6] text-white text-xs">
-                <Send className="h-3 w-3 mr-1" />
+              <Button className="rounded-lg px-4 py-2 bg-[#9b87f5] hover:bg-[#8b77e5] text-white text-sm">
+                <Send className="h-4 w-4 mr-2" />
                 <span className="hidden sm:inline">Send</span>
               </Button>
             </div>
