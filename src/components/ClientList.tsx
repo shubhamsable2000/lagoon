@@ -1,3 +1,4 @@
+
 import { Search, FileUp, Plus, ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { Avatar } from './ui/avatar';
@@ -8,12 +9,12 @@ type Client = {
   id: string;
   name: string;
   phone: string;
-  caseRef: string;
+  pendingBalance: number;
   openedAt: string;
-  doa: string;
-  source: string;
-  serviceProvider: string;
-  services: string[];
+  lastActivity: string;
+  status: string;
+  attorneyAssigned: string;
+  caseType: string[];
   amount: number;
 };
 
@@ -22,12 +23,12 @@ const clients: Client[] = [
     id: '1',
     name: 'Theresa Webb',
     phone: '01796-329869',
-    caseRef: 'CC/80564',
+    pendingBalance: 1500.00,
     openedAt: '22/10/2022',
-    doa: '22/10/2022',
-    source: 'Google',
-    serviceProvider: 'CC/DGM',
-    services: ['Salvage', 'S&R', 'Hire', 'VD'],
+    lastActivity: '15/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'John Smith',
+    caseType: ['Immigration', 'Family', 'Employment'],
     amount: 230.00
   }
 ];
@@ -95,13 +96,13 @@ export function ClientList() {
                   <Checkbox />
                 </th>
                 <th className="p-4 text-sm font-medium text-gray-400">Client</th>
-                <th className="p-4 text-sm font-medium text-gray-400">Case Ref</th>
+                <th className="p-4 text-sm font-medium text-gray-400">Pending Balance</th>
                 <th className="p-4 text-sm font-medium text-gray-400">Opened at</th>
-                <th className="p-4 text-sm font-medium text-gray-400">DOA</th>
-                <th className="p-4 text-sm font-medium text-gray-400">Source</th>
-                <th className="p-4 text-sm font-medium text-gray-400">Ser. Provider</th>
-                <th className="p-4 text-sm font-medium text-gray-400">Services</th>
-                <th className="p-4 text-sm font-medium text-gray-400 text-right">Case Ref</th>
+                <th className="p-4 text-sm font-medium text-gray-400">Last Activity</th>
+                <th className="p-4 text-sm font-medium text-gray-400">Status</th>
+                <th className="p-4 text-sm font-medium text-gray-400">Attorney Assigned</th>
+                <th className="p-4 text-sm font-medium text-gray-400">Type of Case</th>
+                <th className="p-4 text-sm font-medium text-gray-400 text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -121,25 +122,24 @@ export function ClientList() {
                       </div>
                     </div>
                   </td>
-                  <td className="p-4 text-white">{client.caseRef}</td>
+                  <td className="p-4 text-white">${client.pendingBalance.toFixed(2)}</td>
                   <td className="p-4 text-white">{client.openedAt}</td>
-                  <td className="p-4 text-white">{client.doa}</td>
-                  <td className="p-4 text-white">{client.source}</td>
-                  <td className="p-4 text-white">{client.serviceProvider}</td>
+                  <td className="p-4 text-white">{client.lastActivity}</td>
+                  <td className="p-4 text-white">{client.status}</td>
+                  <td className="p-4 text-white">{client.attorneyAssigned}</td>
                   <td className="p-4">
                     <div className="flex gap-2">
-                      {client.services.map((service) => (
+                      {client.caseType.map((type) => (
                         <Badge
-                          key={service}
+                          key={type}
                           variant="outline"
                           className={`
-                            ${service === 'S&R' ? 'bg-purple-500/10 text-purple-500' : ''}
-                            ${service === 'Hire' ? 'bg-green-500/10 text-green-500' : ''}
-                            ${service === 'VD' ? 'bg-blue-500/10 text-blue-500' : ''}
-                            ${service === 'Salvage' ? 'bg-gray-500/10 text-gray-400' : ''}
+                            ${type === 'Immigration' ? 'bg-purple-500/10 text-purple-500' : ''}
+                            ${type === 'Family' ? 'bg-green-500/10 text-green-500' : ''}
+                            ${type === 'Employment' ? 'bg-blue-500/10 text-blue-500' : ''}
                           `}
                         >
-                          {service}
+                          {type}
                         </Badge>
                       ))}
                     </div>
