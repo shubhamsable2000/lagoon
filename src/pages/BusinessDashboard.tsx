@@ -8,10 +8,14 @@ import { ClientList } from '@/components/ClientList';
 import { ContractGenerator } from '@/components/ContractGenerator';
 import { ChatWithDonna } from '@/components/ChatWithDonna';
 import { useSearchParams } from 'react-router-dom';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 
 const BusinessDashboard = () => {
   const [searchParams] = useSearchParams();
   const currentTab = searchParams.get('tab');
+  const [isDonnaOpen, setIsDonnaOpen] = useState(true);
 
   return (
     <SidebarProvider>
@@ -24,7 +28,7 @@ const BusinessDashboard = () => {
             <AppHeader />
           </div>
           <div className="flex flex-1 mt-16 relative">
-            <div className="flex-1 overflow-y-auto">
+            <div className={`flex-1 overflow-y-auto transition-all duration-300 ${isDonnaOpen ? 'mr-[350px]' : 'mr-0'}`}>
               {currentTab === 'inbox' ? (
                 <TeamInbox />
               ) : currentTab === 'calendar' ? (
@@ -40,9 +44,14 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <div className="w-[350px] border-l border-gray-800 bg-black/30 overflow-hidden">
-              <ChatWithDonna />
-            </div>
+            <Collapsible open={isDonnaOpen} onOpenChange={setIsDonnaOpen} className="fixed right-0 top-16 bottom-0">
+              <CollapsibleTrigger className="absolute -left-8 top-1/2 -translate-y-1/2 bg-black/30 backdrop-blur-lg p-2 rounded-l-lg border border-r-0 border-gray-800 hover:bg-black/40 transition-colors">
+                {isDonnaOpen ? <ChevronRight className="h-4 w-4 text-white" /> : <ChevronLeft className="h-4 w-4 text-white" />}
+              </CollapsibleTrigger>
+              <CollapsibleContent forceMount className="w-[350px] border-l border-gray-800 bg-black/30 h-full overflow-hidden">
+                <ChatWithDonna />
+              </CollapsibleContent>
+            </Collapsible>
           </div>
         </div>
       </div>
