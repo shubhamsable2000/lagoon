@@ -1,4 +1,3 @@
-
 import {
   Settings,
   Bell,
@@ -69,7 +68,7 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-gray-100 py-4">
+    <div className="flex h-screen w-full overflow-hidden bg-gray-100 py-4 px-4">
       {/* Left side - Messages list */}
       <div className="w-80 min-w-[320px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
         <div className="p-4 border-b border-gray-200 flex-shrink-0">
@@ -202,7 +201,7 @@ export function TeamInbox() {
           </div>
         </div>
 
-        <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
+        <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0 mb-4">
           <div className="flex items-center bg-[#F1F1F1] rounded-lg p-3">
             <Button variant="ghost" size="icon" className="hover:bg-[#E5DEFF]">
               <Plus className="h-5 w-5 text-[#7E69AB]" />
