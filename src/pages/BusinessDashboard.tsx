@@ -44,7 +44,7 @@ const BusinessDashboard = () => {
                 </div>
               )}
             </div>
-            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[20%] min-w-[300px]">
+            <Collapsible open={isOpen} onOpenChange={setIsOpen} className="absolute bottom-0 right-8 w-[35%] min-w-[400px]">
               <CollapsibleTrigger className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-gray-800 hover:bg-gray-700 text-white px-4 py-1 rounded-t-lg flex items-center gap-2">
                 {isOpen ? (
                   <>
