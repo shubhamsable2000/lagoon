@@ -50,14 +50,14 @@ export function BusinessCalendar() {
   };
 
   return (
-    <div className="flex h-screen max-h-[calc(100vh-4rem)] bg-[#1A1F2C]">
+    <div className="flex h-screen bg-[#1A1F2C]">
       {/* Team Members Sidebar */}
-      <div className="w-64 border-r border-white/10 p-6">
+      <div className="w-64 min-w-64 border-r border-white/10 p-4">
         <div className="flex items-center gap-2 mb-6">
           <Users className="h-5 w-5 text-white/80" />
           <h2 className="text-white/80 font-medium">Team Members</h2>
         </div>
-        <ScrollArea className="h-[calc(100vh-12rem)]">
+        <ScrollArea className="h-[calc(100vh-8rem)]">
           <div className="space-y-2">
             {team.map((member) => (
               <button
@@ -82,8 +82,8 @@ export function BusinessCalendar() {
       </div>
 
       {/* Calendar Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <div className="flex items-center justify-between p-6">
+      <div className="flex-1 flex flex-col min-w-0 p-4">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
             <Calendar className="h-6 w-6 text-white/80" />
             <h1 className="text-2xl font-semibold text-white">Calendar</h1>
@@ -103,7 +103,7 @@ export function BusinessCalendar() {
           </div>
         </div>
 
-        <div className="flex-1 pb-6 px-6">
+        <div className="flex-1">
           <div className="h-full bg-[#242833] backdrop-blur-lg rounded-xl border border-white/10 overflow-hidden">
             {/* Calendar Header */}
             <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-white/10">
