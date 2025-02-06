@@ -34,14 +34,16 @@ export function BusinessSidebar() {
     <Sidebar>
       <SidebarContent className="pt-16 text-white">
         <SidebarGroup>
-          <SidebarGroupLabel>Business Portal</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-lg font-semibold tracking-wide text-gray-300 px-4 mb-2">
+            Business Portal
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url}>
-                      <item.icon />
+                    <a href={item.url} className="flex items-center gap-3 text-base font-medium hover:text-primary transition-colors duration-200">
+                      <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </a>
                   </SidebarMenuButton>
