@@ -1,4 +1,3 @@
-
 import {
   Settings,
   Bell,
@@ -10,13 +9,17 @@ import {
   Smile,
   Plus,
   Send,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Menu
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useState } from 'react';
 
 export function TeamInbox() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  
   const messages = [
     {
       id: 1,
@@ -69,9 +72,21 @@ export function TeamInbox() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-gray-100 rounded-lg">
+    <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden bg-gray-100 rounded-lg relative">
+      {/* Mobile menu button */}
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-2 left-2 md:hidden z-10 h-8 w-8 hover:bg-[#E5DEFF]"
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+      >
+        <Menu className="h-4 w-4 text-[#7E69AB]" />
+      </Button>
+
       {/* Left side - Messages list */}
-      <div className="w-64 min-w-[256px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg">
+      <div className={`${
+        isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      } absolute md:relative w-full md:w-64 min-w-[256px] border-r border-gray-200 bg-white flex flex-col h-full rounded-l-lg transition-transform duration-200 ease-in-out md:translate-x-0 z-20`}>
         <div className="p-2 border-b border-gray-200 flex-shrink-0">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-lg font-semibold text-[#222222]">Messages</h1>
@@ -127,6 +142,7 @@ export function TeamInbox() {
             <div
               key={message.id}
               className="flex items-start p-2 hover:bg-[#E5DEFF] cursor-pointer transition-colors duration-200"
+              onClick={() => setIsSidebarOpen(false)}
             >
               <div className="relative">
                 <Avatar className="h-7 w-7 mr-2 border-2 border-[#9b87f5]">
@@ -164,10 +180,10 @@ export function TeamInbox() {
             </div>
           </div>
           <div className="flex items-center space-x-1">
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
               <Video className="h-4 w-4 text-[#7E69AB]" />
             </Button>
-            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
+            <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
               <Phone className="h-4 w-4 text-[#7E69AB]" />
             </Button>
             <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
@@ -190,7 +206,7 @@ export function TeamInbox() {
                 <div className="mt-2 p-2 bg-gray-100 rounded-lg">
                   <a href="#" className="text-[#7E69AB] hover:underline flex items-center gap-2 text-xs">
                     <LinkIcon className="h-3 w-3" />
-                    https://www.figma.com/file/p33h0tV4FJL93qCfdgfj674456jjd66thedaszsdf6xF
+                    <span className="truncate">https://www.figma.com/file/p33h0tV4FJL93qCfdgfj674456jjd66thedaszsdf6xF</span>
                   </a>
                   <div className="mt-1 border-l-4 border-[#9b87f5] pl-2">
                     <p className="text-xs font-medium">Dezzlab | Design for the 20th century...</p>
@@ -213,15 +229,15 @@ export function TeamInbox() {
               className="flex-1 bg-transparent border-none focus:outline-none px-2 text-sm text-[#222222] placeholder-gray-500"
             />
             <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
                 <Mic className="h-4 w-4 text-[#7E69AB]" />
               </Button>
-              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF]">
+              <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-[#E5DEFF] hidden sm:inline-flex">
                 <Smile className="h-4 w-4 text-[#7E69AB]" />
               </Button>
               <Button className="rounded-full px-3 py-1.5 bg-[#9b87f5] hover:bg-[#8B5CF6] text-white text-xs">
                 <Send className="h-3 w-3 mr-1" />
-                Send
+                <span className="hidden sm:inline">Send</span>
               </Button>
             </div>
           </div>
