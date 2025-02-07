@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -82,34 +81,28 @@ const clients = [
   }
 ];
 
-// Process base64 in chunks to prevent memory issues
-function processBase64Chunks(base64String: string, chunkSize = 32768) {
-  const chunks: Uint8Array[] = [];
-  let position = 0;
-  
-  while (position < base64String.length) {
-    const chunk = base64String.slice(position, position + chunkSize);
-    const binaryChunk = atob(chunk);
-    const bytes = new Uint8Array(binaryChunk.length);
+// Process base64 in smaller chunks with improved memory handling
+function processBase64Chunks(base64String: string) {
+  try {
+    // Convert base64 to binary in one go, but with error handling
+    const binaryString = atob(base64String);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
     
-    for (let i = 0; i < binaryChunk.length; i++) {
-      bytes[i] = binaryChunk.charCodeAt(i);
+    // Process in smaller chunks when creating Uint8Array
+    const chunkSize = 1024;
+    for (let i = 0; i < len; i += chunkSize) {
+      const chunk = Math.min(chunkSize, len - i);
+      for (let j = 0; j < chunk; j++) {
+        bytes[i + j] = binaryString.charCodeAt(i + j);
+      }
     }
     
-    chunks.push(bytes);
-    position += chunkSize;
+    return bytes;
+  } catch (error) {
+    console.error('Error processing base64:', error);
+    throw new Error('Failed to process audio data: ' + error.message);
   }
-
-  const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
-  const result = new Uint8Array(totalLength);
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-
-  return result;
 }
 
 serve(async (req) => {
@@ -222,8 +215,10 @@ serve(async (req) => {
       console.log('Processing speech-to-text request');
 
       try {
-        // Process audio data in chunks to prevent stack overflow
+        // Process audio data with improved chunking
+        console.log('Processing audio data...');
         const audioData = processBase64Chunks(body.audio);
+        console.log('Audio data processed, size:', audioData.length);
         
         // Convert audio to text using Whisper
         const formData = new FormData();
@@ -297,7 +292,8 @@ serve(async (req) => {
 
         return new Response(
           JSON.stringify({ 
-            text: data.answer,
+            text: userMessage,
+            answer: data.answer,
             audio: base64Audio,
           }),
           {
@@ -326,3 +322,23 @@ serve(async (req) => {
     );
   }
 });
+
+// Helper functions for client queries
+const findClientByName = (name: string, clients: any[]) => {
+  const normalizedName = name.toLowerCase();
+  return clients.find(client => 
+    client.name.toLowerCase().includes(normalizedName)
+  );
+};
+
+const formatClientResponse = (client: any) => {
+  if (!client) {
+    return "I couldn't find a client with that name. Could you please verify the name and try again?";
+  }
+
+  return `I found the case information for ${client.name}. Their case status is ${client.status}. 
+They are assigned to attorney ${client.attorneyAssigned} and their case was opened on ${client.openedAt}. 
+${client.nextHearingDate ? `Their next hearing is scheduled for ${client.nextHearingDate}.` : ''}
+${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
+Would you like to know more specific details about their case?`;
+};
