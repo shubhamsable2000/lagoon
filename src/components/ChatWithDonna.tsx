@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -6,12 +5,77 @@ import { MessageSquare, Send, Mic, MicOff } from "lucide-react"
 import { useState, useRef, useEffect } from "react"
 import { supabase } from "@/integrations/supabase/client"
 import { useToast } from "@/hooks/use-toast"
+import { findClientByName, formatClientResponse } from "@/utils/clientQueries"
+import type { Client } from "@/utils/clientQueries"
 
 interface Message {
-  content: string
-  isUser: boolean
-  timestamp: Date
+  content: string;
+  isUser: boolean;
+  timestamp: Date;
 }
+
+// Sample client data - in a real application, this would come from your database
+const clients: Client[] = [
+  {
+    id: '1',
+    name: 'Theresa Webb',
+    phone: '(555) 123-4567',
+    pendingBalance: 1500.00,
+    openedAt: '22/10/2022',
+    lastActivity: '15/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'John Smith',
+    caseType: ['Immigration', 'Family', 'Employment'],
+    address: '123 Main St, New York, NY 10001',
+    aNumber: 'A123456789',
+    docketNumber: 'DOC-2024-001',
+    nextHearingDate: '2024-04-15',
+  },
+  {
+    id: '2',
+    name: 'Robert Fox',
+    phone: '(555) 456-7890',
+    pendingBalance: 3200.00,
+    openedAt: '18/06/2023',
+    lastActivity: '12/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'Emily Davis',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '3',
+    name: 'Cameron Williamson',
+    phone: '(555) 234-5678',
+    pendingBalance: 2300.00,
+    openedAt: '15/01/2023',
+    lastActivity: '14/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'Sarah Johnson',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '4',
+    name: 'Leslie Alexander',
+    phone: '(555) 345-6789',
+    pendingBalance: 800.00,
+    openedAt: '03/03/2023',
+    lastActivity: '10/03/2024',
+    status: 'Closed',
+    attorneyAssigned: 'Michael Brown',
+    caseType: ['Family'],
+  },
+  {
+    id: '5',
+    name: 'Jane Cooper',
+    phone: '(555) 567-8901',
+    pendingBalance: 1750.00,
+    openedAt: '30/09/2023',
+    lastActivity: '13/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'David Wilson',
+    caseType: ['Family', 'Employment'],
+  }
+];
 
 export function ChatWithDonna() {
   const { toast } = useToast()
@@ -32,8 +96,19 @@ export function ChatWithDonna() {
     setAudioContext(new AudioContext())
   }, [])
 
+  const handleClientQuery = (message: string) => {
+    // Simple pattern matching for client queries
+    const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
+    if (nameMatch) {
+      const clientName = nameMatch[2];
+      const client = findClientByName(clientName, clients);
+      return formatClientResponse(client);
+    }
+    return null;
+  };
+
   const handleSendMessage = async (messageText: string) => {
-    if (!messageText.trim()) return
+    if (!messageText.trim()) return;
 
     // Add user message
     const userMessage: Message = {
@@ -46,6 +121,30 @@ export function ChatWithDonna() {
     setInput("")
 
     try {
+      // Check if it's a client query first
+      const clientResponse = handleClientQuery(messageText);
+      if (clientResponse) {
+        const aiResponse: Message = {
+          content: clientResponse,
+          isUser: false,
+          timestamp: new Date(),
+        }
+        setMessages((prev) => [...prev, aiResponse])
+
+        // Convert response to speech
+        const speechResponse = await supabase.functions.invoke('voice-chat', {
+          body: { text: clientResponse },
+        })
+
+        if (speechResponse.error) throw speechResponse.error
+
+        // Play the audio response
+        const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
+        await audio.play()
+        return;
+      }
+
+      // If not a client query, proceed with general chat
       const { data, error } = await supabase.functions.invoke('chat', {
         body: { 
           message: messageText,

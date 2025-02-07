@@ -8,6 +8,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Initialize Supabase client
 const supabaseClient = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
@@ -38,9 +39,10 @@ serve(async (req) => {
       throw new Error('OpenAI API key is not configured');
     }
 
+    // Parse request body
     const reqBody = await req.text();
     console.log('Raw request body:', reqBody);
-
+    
     let body;
     try {
       body = JSON.parse(reqBody);
@@ -182,8 +184,8 @@ serve(async (req) => {
     console.error('Error in voice-chat function:', error);
     return new Response(
       JSON.stringify({ 
-        error: error.message,
-        details: error.stack
+        error: error.message || 'An unexpected error occurred',
+        details: error.toString()
       }),
       {
         status: 500,
