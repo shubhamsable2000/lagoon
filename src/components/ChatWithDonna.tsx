@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -277,6 +278,28 @@ export function ChatWithDonna() {
       setIsRecording(true)
       setDonnaState("listening")
       
+      // Play the greeting message when recording starts
+      const greeting = "How can I help you today?";
+      setMessages(prev => [...prev, {
+        content: greeting,
+        isUser: false,
+        timestamp: new Date()
+      }]);
+
+      // Convert greeting to speech
+      try {
+        const speechResponse = await supabase.functions.invoke('voice-chat', {
+          body: { text: greeting },
+        });
+
+        if (speechResponse.error) throw speechResponse.error;
+
+        const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`);
+        await audio.play();
+      } catch (error) {
+        console.error('Error playing greeting:', error);
+      }
+
       toast({
         title: "Recording started",
         description: "Listening to your question...",
