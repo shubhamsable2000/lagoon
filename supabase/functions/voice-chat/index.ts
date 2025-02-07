@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -14,8 +13,7 @@ const supabaseClient = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
   { 
     auth: {
-      persistSession: false,
-      autoRefreshToken: false
+      persistSession: false
     }
   }
 );
@@ -97,7 +95,7 @@ function processBase64Chunks(base64String: string): Uint8Array {
     }
 
     // Process in smaller chunks to prevent stack overflow
-    const chunkSize = 256;
+    const chunkSize = 256; // Reduced chunk size
     const chunks: Uint8Array[] = [];
     let offset = 0;
 
@@ -288,40 +286,28 @@ serve(async (req) => {
         const userMessage = transcription.text;
         console.log('Transcribed text:', userMessage);
 
-        // Try simple client query first
-        const clientResponse = handleClientQuery(userMessage, clients);
-        let answer;
-        
-        if (clientResponse) {
-          console.log('Using client query response');
-          answer = clientResponse;
-        } else {
-          // Process transcribed text through chat function if not a client query
-          console.log('Calling chat function...');
-          const chatResponse = await supabaseClient.functions.invoke('chat', {
-            body: { 
-              message: userMessage,
-              userProfile,
-              isFirstMessage: false,
-              isDetailedResponse: false,
-              clients
-            },
-          });
+        // Process transcribed text through chat function
+        const chatResponse = await supabaseClient.functions.invoke('chat', {
+          body: { 
+            message: userMessage,
+            userProfile,
+            isFirstMessage: false,
+            isDetailedResponse: false,
+            clients // Pass the clients data to the chat function
+          },
+        });
 
-          if (chatResponse.error) {
-            console.error('Chat function error:', chatResponse.error);
-            throw new Error(`Chat function error: ${chatResponse.error.message}`);
-          }
-
-          if (!chatResponse.data?.answer) {
-            console.error('Invalid chat response:', chatResponse);
-            throw new Error('Chat function returned invalid response');
-          }
-
-          answer = chatResponse.data.answer;
+        if (chatResponse.error) {
+          console.error('Chat function error:', chatResponse.error);
+          throw new Error(`Chat function error: ${chatResponse.error.message}`);
         }
 
-        console.log('Got answer, converting to speech...');
+        const { data } = chatResponse;
+        if (!data?.answer) {
+          console.error('Chat function error - no answer in response:', chatResponse);
+          throw new Error('Chat function failed to return an answer');
+        }
+
         // Convert response to speech
         const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
           method: 'POST',
@@ -331,7 +317,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             model: 'tts-1',
-            input: answer,
+            input: data.answer,
             voice: 'alloy',
             response_format: 'mp3',
           }),
@@ -349,7 +335,7 @@ serve(async (req) => {
         return new Response(
           JSON.stringify({ 
             text: userMessage,
-            answer,
+            answer: data.answer,
             audio: base64Audio,
           }),
           {
@@ -380,16 +366,6 @@ serve(async (req) => {
 });
 
 // Helper functions for client queries
-const handleClientQuery = (message: string, clients: any[]) => {
-  const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
-  if (nameMatch) {
-    const clientName = nameMatch[2];
-    const client = findClientByName(clientName, clients);
-    return formatClientResponse(client);
-  }
-  return null;
-};
-
 const findClientByName = (name: string, clients: any[]) => {
   const normalizedName = name.toLowerCase();
   return clients.find(client => 
