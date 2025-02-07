@@ -81,23 +81,37 @@ const clients = [
   }
 ];
 
-// Process base64 in smaller chunks with improved memory handling
+// Enhanced audio processing with better memory management
 function processBase64Chunks(base64String: string) {
   try {
-    // Convert base64 to binary in one go, but with error handling
-    const binaryString = atob(base64String);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
+    // Remove any potential data URL prefix
+    const base64Data = base64String.replace(/^data:audio\/\w+;base64,/, '');
     
-    // Process in smaller chunks when creating Uint8Array
-    const chunkSize = 1024;
-    for (let i = 0; i < len; i += chunkSize) {
-      const chunk = Math.min(chunkSize, len - i);
-      for (let j = 0; j < chunk; j++) {
-        bytes[i + j] = binaryString.charCodeAt(i + j);
+    // Calculate binary string length
+    const binLength = Math.floor(base64Data.length * 3 / 4);
+    const bytes = new Uint8Array(binLength);
+    let byteIndex = 0;
+    
+    // Process in small chunks to avoid stack overflow
+    const chunkSize = 1024; // Smaller chunk size for better memory management
+    for (let i = 0; i < base64Data.length; i += 4) {
+      if (byteIndex >= binLength) break;
+      
+      // Process 4 base64 characters at a time (3 bytes)
+      const chunk = base64Data.slice(i, Math.min(i + 4, base64Data.length));
+      const decoded = atob(chunk.padEnd(4, '='));
+      
+      for (let j = 0; j < decoded.length && byteIndex < binLength; j++) {
+        bytes[byteIndex++] = decoded.charCodeAt(j);
+      }
+      
+      // Add small delay every chunkSize bytes to prevent stack overflow
+      if (i % chunkSize === 0) {
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
     
+    console.log('Successfully processed audio data, size:', bytes.length);
     return bytes;
   } catch (error) {
     console.error('Error processing base64:', error);
