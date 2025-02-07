@@ -21,6 +21,7 @@ const supabaseClient = createClient(
 serve(async (req) => {
   console.log('Request received:', {
     method: req.method,
+    url: req.url,
     headers: Object.fromEntries(req.headers.entries()),
   });
 
@@ -30,6 +31,13 @@ serve(async (req) => {
   }
 
   try {
+    // Validate OpenAI API key
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openAIApiKey) {
+      console.error('OPENAI_API_KEY is not set');
+      throw new Error('OpenAI API key is not configured');
+    }
+
     const reqBody = await req.text();
     console.log('Raw request body:', reqBody);
 
@@ -55,7 +63,7 @@ serve(async (req) => {
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+          'Authorization': `Bearer ${openAIApiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -97,7 +105,7 @@ serve(async (req) => {
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+            'Authorization': `Bearer ${openAIApiKey}`,
           },
           body: formData,
         });
@@ -133,7 +141,7 @@ serve(async (req) => {
         const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+            'Authorization': `Bearer ${openAIApiKey}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
