@@ -19,6 +19,69 @@ const supabaseClient = createClient(
   }
 );
 
+// Sample client data - used to train Donna on available client information
+const clients = [
+  {
+    id: '1',
+    name: 'Theresa Webb',
+    phone: '(555) 123-4567',
+    pendingBalance: 1500.00,
+    openedAt: '22/10/2022',
+    lastActivity: '15/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'John Smith',
+    caseType: ['Immigration', 'Family', 'Employment'],
+    address: '123 Main St, New York, NY 10001',
+    aNumber: 'A123456789',
+    docketNumber: 'DOC-2024-001',
+    nextHearingDate: '2024-04-15',
+  },
+  {
+    id: '2',
+    name: 'Robert Fox',
+    phone: '(555) 456-7890',
+    pendingBalance: 3200.00,
+    openedAt: '18/06/2023',
+    lastActivity: '12/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'Emily Davis',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '3',
+    name: 'Cameron Williamson',
+    phone: '(555) 234-5678',
+    pendingBalance: 2300.00,
+    openedAt: '15/01/2023',
+    lastActivity: '14/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'Sarah Johnson',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '4',
+    name: 'Leslie Alexander',
+    phone: '(555) 345-6789',
+    pendingBalance: 800.00,
+    openedAt: '03/03/2023',
+    lastActivity: '10/03/2024',
+    status: 'Closed',
+    attorneyAssigned: 'Michael Brown',
+    caseType: ['Family'],
+  },
+  {
+    id: '5',
+    name: 'Jane Cooper',
+    phone: '(555) 567-8901',
+    pendingBalance: 1750.00,
+    openedAt: '30/09/2023',
+    lastActivity: '13/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'David Wilson',
+    caseType: ['Family', 'Employment'],
+  }
+];
+
 // Process base64 in chunks to prevent memory issues
 function processBase64Chunks(base64String: string, chunkSize = 32768) {
   const chunks: Uint8Array[] = [];
@@ -192,7 +255,8 @@ serve(async (req) => {
             message: userMessage,
             userProfile,
             isFirstMessage: false,
-            isDetailedResponse: false
+            isDetailedResponse: false,
+            clients // Pass the clients data to the chat function
           },
         });
 
