@@ -80,6 +80,39 @@ serve(async (req) => {
       throw new Error('Invalid JSON in request body');
     }
 
+    // Extract user token if present
+    const authHeader = req.headers.get('Authorization');
+    const token = authHeader?.replace('Bearer ', '');
+    
+    // Get user profile if token is present
+    let userProfile = null;
+    if (token) {
+      const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
+      if (authError) {
+        console.error('Auth error:', authError);
+      } else if (user) {
+        const { data: profile, error: profileError } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+          
+        if (profileError) {
+          console.error('Profile fetch error:', profileError);
+        } else {
+          userProfile = profile;
+        }
+      }
+    }
+
+    // Use default profile if not found
+    if (!userProfile) {
+      userProfile = {
+        visa_status: 'Unknown',
+        country_of_origin: 'Unknown'
+      };
+    }
+
     // Validate request body
     if (!body.text && !body.audio) {
       console.error('Missing required parameters');
@@ -157,10 +190,7 @@ serve(async (req) => {
         const chatResponse = await supabaseClient.functions.invoke('chat', {
           body: { 
             message: userMessage,
-            userProfile: {
-              visa_status: 'Unknown',
-              country_of_origin: 'Unknown'
-            },
+            userProfile,
             isFirstMessage: false,
             isDetailedResponse: false
           },
