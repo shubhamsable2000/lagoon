@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client"
 import { useToast } from "@/hooks/use-toast"
 import { findClientByName, formatClientResponse } from "@/utils/clientQueries"
 import type { Client } from "@/utils/clientQueries"
+import { DonnaAvatar } from "./DonnaAvatar"
 
 interface Message {
   content: string;
@@ -91,10 +92,32 @@ export function ChatWithDonna() {
   const [audioContext, setAudioContext] = useState<AudioContext | null>(null)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
+  const [donnaState, setDonnaState] = useState<"idle" | "listening" | "searching" | "speaking">("idle")
+  const [recordingDuration, setRecordingDuration] = useState(0)
+  const recordingTimer = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     setAudioContext(new AudioContext())
   }, [])
+
+  useEffect(() => {
+    if (isRecording) {
+      recordingTimer.current = setInterval(() => {
+        setRecordingDuration(prev => prev + 1)
+      }, 1000)
+    } else {
+      if (recordingTimer.current) {
+        clearInterval(recordingTimer.current)
+      }
+      setRecordingDuration(0)
+    }
+
+    return () => {
+      if (recordingTimer.current) {
+        clearInterval(recordingTimer.current)
+      }
+    }
+  }, [isRecording])
 
   const handleClientQuery = (message: string) => {
     // Simple pattern matching for client queries
@@ -119,6 +142,7 @@ export function ChatWithDonna() {
     
     setMessages((prev) => [...prev, userMessage])
     setInput("")
+    setDonnaState("searching")
 
     try {
       // Check if it's a client query first
@@ -130,6 +154,7 @@ export function ChatWithDonna() {
           timestamp: new Date(),
         }
         setMessages((prev) => [...prev, aiResponse])
+        setDonnaState("speaking")
 
         // Convert response to speech
         const speechResponse = await supabase.functions.invoke('voice-chat', {
@@ -140,6 +165,7 @@ export function ChatWithDonna() {
 
         // Play the audio response
         const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
+        audio.addEventListener('ended', () => setDonnaState("idle"))
         await audio.play()
         return;
       }
@@ -162,6 +188,7 @@ export function ChatWithDonna() {
       }
       setMessages((prev) => [...prev, aiResponse])
 
+      setDonnaState("speaking")
       // Convert response to speech
       const speechResponse = await supabase.functions.invoke('voice-chat', {
         body: { text: data.answer },
@@ -171,10 +198,12 @@ export function ChatWithDonna() {
 
       // Play the audio response
       const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
+      audio.addEventListener('ended', () => setDonnaState("idle"))
       await audio.play()
 
     } catch (error) {
       console.error('Error sending message:', error)
+      setDonnaState("idle")
       toast({
         title: "Error",
         description: "Failed to send message. Please try again.",
@@ -203,6 +232,7 @@ export function ChatWithDonna() {
           if (typeof reader.result === 'string') {
             const base64Audio = reader.result.split(',')[1]
             try {
+              setDonnaState("searching")
               const { data, error } = await supabase.functions.invoke('voice-chat', {
                 body: { audio: base64Audio },
               })
@@ -223,12 +253,15 @@ export function ChatWithDonna() {
                 timestamp: new Date()
               }])
 
+              setDonnaState("speaking")
               // Play audio response
               const audio = new Audio(`data:audio/mp3;base64,${data.audio}`)
+              audio.addEventListener('ended', () => setDonnaState("idle"))
               await audio.play()
 
             } catch (error) {
               console.error('Error processing voice:', error)
+              setDonnaState("idle")
               toast({
                 title: "Error",
                 description: "Failed to process voice. Please try again.",
@@ -242,6 +275,7 @@ export function ChatWithDonna() {
 
       mediaRecorderRef.current.start()
       setIsRecording(true)
+      setDonnaState("listening")
       
       toast({
         title: "Recording started",
@@ -250,6 +284,7 @@ export function ChatWithDonna() {
 
     } catch (error) {
       console.error('Error starting recording:', error)
+      setDonnaState("idle")
       toast({
         title: "Error",
         description: "Failed to access microphone. Please check your permissions.",
@@ -263,17 +298,26 @@ export function ChatWithDonna() {
       mediaRecorderRef.current.stop()
       setIsRecording(false)
       mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop())
+      setDonnaState("searching")
     }
+  }
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 border-b border-gray-800">
         <div className="flex items-center gap-3">
-          <MessageSquare className="h-6 w-6 text-primary" />
-          <h2 className="text-lg font-semibold text-white">Ask Donna</h2>
+          <DonnaAvatar state={donnaState} />
+          <div>
+            <h2 className="text-lg font-semibold text-white">Ask Donna</h2>
+            <p className="text-sm text-gray-400">Your AI assistant for dashboard queries</p>
+          </div>
         </div>
-        <p className="text-sm text-gray-400 mt-2">Your AI assistant for dashboard queries</p>
       </div>
 
       <ScrollArea className="flex-1 p-4">
@@ -320,18 +364,25 @@ export function ChatWithDonna() {
           >
             <Send className="h-4 w-4" />
           </Button>
-          <Button
-            onClick={isRecording ? stopRecording : startRecording}
-            size="icon"
-            variant={isRecording ? "destructive" : "secondary"}
-            className="transition-colors duration-200"
-          >
-            {isRecording ? (
-              <MicOff className="h-4 w-4" />
-            ) : (
-              <Mic className="h-4 w-4" />
+          <div className="relative">
+            <Button
+              onClick={isRecording ? stopRecording : startRecording}
+              size="icon"
+              variant={isRecording ? "destructive" : "secondary"}
+              className="transition-colors duration-200"
+            >
+              {isRecording ? (
+                <MicOff className="h-4 w-4" />
+              ) : (
+                <Mic className="h-4 w-4" />
+              )}
+            </Button>
+            {isRecording && (
+              <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-background border border-border px-2 py-1 rounded text-xs">
+                {formatTime(recordingDuration)}
+              </div>
             )}
-          </Button>
+          </div>
         </div>
       </div>
     </div>
