@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -82,38 +81,38 @@ const clients = [
   }
 ];
 
-// Efficient base64 to binary conversion
+// Optimized base64 to binary conversion with chunking
 async function processBase64Chunks(base64String: string): Promise<Uint8Array> {
   try {
     // Remove data URL prefix if present
     const base64Data = base64String.replace(/^data:audio\/\w+;base64,/, '');
     
-    // Calculate final binary length
-    const binLength = Math.floor(base64Data.length * 0.75);
-    const bytes = new Uint8Array(binLength);
-    let offset = 0;
-    
     // Process in small chunks
-    const chunkSize = 1024; // bytes
+    const chunkSize = 512; // Reduced chunk size
+    const totalLength = Math.floor(base64Data.length * 0.75); // Base64 to binary ratio
+    const result = new Uint8Array(totalLength);
+    let resultIndex = 0;
+    
     for (let i = 0; i < base64Data.length; i += chunkSize) {
-      const chunk = base64Data.slice(i, Math.min(i + chunkSize, base64Data.length));
-      const decodedChunk = atob(chunk);
+      // Process each chunk
+      const chunk = base64Data.slice(i, i + chunkSize);
+      const binaryChunk = atob(chunk);
       
-      for (let j = 0; j < decodedChunk.length; j++) {
-        if (offset < binLength) {
-          bytes[offset] = decodedChunk.charCodeAt(j);
-          offset++;
+      // Convert binary string to Uint8Array
+      for (let j = 0; j < binaryChunk.length; j++) {
+        if (resultIndex < totalLength) {
+          result[resultIndex++] = binaryChunk.charCodeAt(j);
         }
       }
       
-      // Yield to event loop occasionally to prevent blocking
-      if (i % (chunkSize * 8) === 0) {
+      // Yield to event loop every few chunks to prevent blocking
+      if (i % (chunkSize * 4) === 0) {
         await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
-    
-    console.log('Audio processing complete. Size:', bytes.length, 'bytes');
-    return bytes;
+
+    console.log('Audio processing complete. Size:', result.length, 'bytes');
+    return result.slice(0, resultIndex); // Return only the filled portion
   } catch (error) {
     console.error('Error processing audio data:', error);
     throw new Error(`Failed to process audio data: ${error.message}`);
