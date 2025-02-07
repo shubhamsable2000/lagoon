@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -81,41 +82,41 @@ const clients = [
   }
 ];
 
-// Enhanced audio processing with better memory management
-function processBase64Chunks(base64String: string) {
+// Efficient base64 to binary conversion
+async function processBase64Chunks(base64String: string): Promise<Uint8Array> {
   try {
-    // Remove any potential data URL prefix
+    // Remove data URL prefix if present
     const base64Data = base64String.replace(/^data:audio\/\w+;base64,/, '');
     
-    // Calculate binary string length
-    const binLength = Math.floor(base64Data.length * 3 / 4);
+    // Calculate final binary length
+    const binLength = Math.floor(base64Data.length * 0.75);
     const bytes = new Uint8Array(binLength);
-    let byteIndex = 0;
+    let offset = 0;
     
-    // Process in small chunks to avoid stack overflow
-    const chunkSize = 1024; // Smaller chunk size for better memory management
-    for (let i = 0; i < base64Data.length; i += 4) {
-      if (byteIndex >= binLength) break;
+    // Process in small chunks
+    const chunkSize = 1024; // bytes
+    for (let i = 0; i < base64Data.length; i += chunkSize) {
+      const chunk = base64Data.slice(i, Math.min(i + chunkSize, base64Data.length));
+      const decodedChunk = atob(chunk);
       
-      // Process 4 base64 characters at a time (3 bytes)
-      const chunk = base64Data.slice(i, Math.min(i + 4, base64Data.length));
-      const decoded = atob(chunk.padEnd(4, '='));
-      
-      for (let j = 0; j < decoded.length && byteIndex < binLength; j++) {
-        bytes[byteIndex++] = decoded.charCodeAt(j);
+      for (let j = 0; j < decodedChunk.length; j++) {
+        if (offset < binLength) {
+          bytes[offset] = decodedChunk.charCodeAt(j);
+          offset++;
+        }
       }
       
-      // Add small delay every chunkSize bytes to prevent stack overflow
-      if (i % chunkSize === 0) {
+      // Yield to event loop occasionally to prevent blocking
+      if (i % (chunkSize * 8) === 0) {
         await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
     
-    console.log('Successfully processed audio data, size:', bytes.length);
+    console.log('Audio processing complete. Size:', bytes.length, 'bytes');
     return bytes;
   } catch (error) {
-    console.error('Error processing base64:', error);
-    throw new Error('Failed to process audio data: ' + error.message);
+    console.error('Error processing audio data:', error);
+    throw new Error(`Failed to process audio data: ${error.message}`);
   }
 }
 
@@ -231,7 +232,7 @@ serve(async (req) => {
       try {
         // Process audio data with improved chunking
         console.log('Processing audio data...');
-        const audioData = processBase64Chunks(body.audio);
+        const audioData = await processBase64Chunks(body.audio);
         console.log('Audio data processed, size:', audioData.length);
         
         // Convert audio to text using Whisper
