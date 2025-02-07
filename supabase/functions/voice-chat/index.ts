@@ -81,48 +81,56 @@ const clients = [
   }
 ];
 
-// Improved base64 to binary conversion with validation
+// Process base64 data in smaller chunks to prevent stack overflow
 function processBase64Chunks(base64String: string): Uint8Array {
   try {
     if (!base64String) {
       throw new Error('Empty audio data received');
     }
 
-    // Remove data URL prefix if present and validate base64 string
+    // Remove data URL prefix if present
     const base64Data = base64String.replace(/^data:audio\/\w+;base64,/, '');
     if (!base64Data.match(/^[A-Za-z0-9+/]*={0,2}$/)) {
       throw new Error('Invalid base64 format');
     }
-    
-    // Decode base64 to binary string with error handling
-    let binaryString: string;
-    try {
-      binaryString = atob(base64Data);
-      if (!binaryString.length) {
-        throw new Error('Empty binary data after base64 decode');
+
+    // Process in smaller chunks to prevent stack overflow
+    const chunkSize = 256; // Reduced chunk size
+    const chunks: Uint8Array[] = [];
+    let offset = 0;
+
+    while (offset < base64Data.length) {
+      const chunk = base64Data.slice(offset, offset + chunkSize);
+      try {
+        const binaryChunk = atob(chunk);
+        const bytes = new Uint8Array(binaryChunk.length);
+        for (let i = 0; i < binaryChunk.length; i++) {
+          bytes[i] = binaryChunk.charCodeAt(i);
+        }
+        chunks.push(bytes);
+      } catch (error) {
+        console.error('Chunk processing error at offset', offset, ':', error);
+        throw new Error(`Failed to process chunk at offset ${offset}: ${error.message}`);
       }
-    } catch (error) {
-      console.error('Base64 decoding error:', error);
-      throw new Error('Invalid base64 data: ' + error.message);
+      offset += chunkSize;
     }
-    
-    // Convert binary string to Uint8Array with bounds checking
-    const bytes = new Uint8Array(binaryString.length);
-    try {
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-    } catch (error) {
-      console.error('Binary conversion error:', error);
-      throw new Error('Failed to convert binary data: ' + error.message);
+
+    // Combine chunks
+    const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+    const result = new Uint8Array(totalLength);
+    let position = 0;
+
+    for (const chunk of chunks) {
+      result.set(chunk, position);
+      position += chunk.length;
     }
-    
-    if (bytes.length === 0) {
+
+    if (result.length === 0) {
       throw new Error('No audio data produced after processing');
     }
-    
-    console.log('Audio processing complete. Size:', bytes.length, 'bytes');
-    return bytes;
+
+    console.log('Audio processing complete. Size:', result.length, 'bytes');
+    return result;
   } catch (error) {
     console.error('Error processing audio data:', error);
     throw new Error(`Failed to process audio data: ${error.message}`);
@@ -244,9 +252,10 @@ serve(async (req) => {
         if (typeof body.audio !== 'string') {
           throw new Error('Audio data must be a base64 string');
         }
-        
+
+        console.log('Starting audio processing...');
         const audioData = processBase64Chunks(body.audio);
-        console.log('Processed audio size:', audioData.length);
+        console.log('Audio processing successful. Size:', audioData.length, 'bytes');
         
         if (!audioData.length) {
           throw new Error('No valid audio data to process');
@@ -258,6 +267,7 @@ serve(async (req) => {
         formData.append('file', blob, 'audio.webm');
         formData.append('model', 'whisper-1');
 
+        console.log('Sending request to Whisper API...');
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
           method: 'POST',
           headers: {
