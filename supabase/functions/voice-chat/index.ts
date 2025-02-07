@@ -19,17 +19,32 @@ const supabaseClient = createClient(
 );
 
 serve(async (req) => {
+  console.log('Request received:', {
+    method: req.method,
+    headers: Object.fromEntries(req.headers.entries()),
+  });
+
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const body = await req.json();
-    console.log('Received request body:', body);
+    const reqBody = await req.text();
+    console.log('Raw request body:', reqBody);
+
+    let body;
+    try {
+      body = JSON.parse(reqBody);
+      console.log('Parsed request body:', body);
+    } catch (parseError) {
+      console.error('Error parsing request body:', parseError);
+      throw new Error('Invalid JSON in request body');
+    }
 
     // Validate request body
     if (!body.text && !body.audio) {
+      console.error('Missing required parameters');
       throw new Error('Request must include either text or audio parameter');
     }
 
