@@ -122,18 +122,27 @@ serve(async (req) => {
         const userMessage = transcription.text;
         console.log('Transcribed text:', userMessage);
 
-        // Process the transcribed text through chat function
+        // Process transcribed text through chat function
         const chatResponse = await supabaseClient.functions.invoke('chat', {
           body: { 
             message: userMessage,
+            userProfile: {
+              visa_status: 'Unknown',
+              country_of_origin: 'Unknown'
+            },
             isFirstMessage: false,
             isDetailedResponse: false
           },
         });
 
+        if (!chatResponse.data) {
+          console.error('Chat function error - no data in response:', chatResponse);
+          throw new Error('Chat function failed to return data');
+        }
+
         if (chatResponse.error) {
           console.error('Chat function error:', chatResponse.error);
-          throw chatResponse.error;
+          throw new Error(`Chat function error: ${chatResponse.error.message}`);
         }
 
         const { answer } = chatResponse.data;

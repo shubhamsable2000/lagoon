@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -42,14 +41,45 @@ const generateGreetingResponse = (userProfile: any): string => {
 };
 
 serve(async (req) => {
+  console.log('Chat function received request');
+  
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId } = await req.json();
+    const body = await req.json();
+    console.log('Chat function request body:', body);
     
-    if (!message || !userProfile) {
+    if (!body.message) {
+      console.error('Missing message in request body');
+      throw new Error('Message is required');
+    }
+
+    // Check if the message is a client query
+    const clientMatch = body.message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
+    if (clientMatch) {
+      const clientName = clientMatch[2];
+      console.log('Processing client query for:', clientName);
+      
+      // This is a client query, find the client and return their information
+      const client = findClientByName(clientName, clients);
+      const response = formatClientResponse(client);
+      
+      return new Response(
+        JSON.stringify({
+          answer: response,
+          sources: []
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId } = body;
+    
+    if (!userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
       throw new Error('Missing required parameters');
     }
@@ -280,6 +310,88 @@ serve(async (req) => {
     );
   }
 });
+
+// Helper functions for client queries
+const findClientByName = (name: string, clients: any[]) => {
+  const normalizedName = name.toLowerCase();
+  return clients.find(client => 
+    client.name.toLowerCase().includes(normalizedName)
+  );
+};
+
+const formatClientResponse = (client: any) => {
+  if (!client) {
+    return "I couldn't find a client with that name. Could you please verify the name and try again?";
+  }
+
+  return `I found the case information for ${client.name}. Their case status is ${client.status}. 
+They are assigned to attorney ${client.attorneyAssigned} and their case was opened on ${client.openedAt}. 
+${client.nextHearingDate ? `Their next hearing is scheduled for ${client.nextHearingDate}.` : ''}
+${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
+Would you like to know more specific details about their case?`;
+};
+
+const clients = [
+  {
+    id: '1',
+    name: 'Theresa Webb',
+    phone: '(555) 123-4567',
+    pendingBalance: 1500.00,
+    openedAt: '22/10/2022',
+    lastActivity: '15/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'John Smith',
+    caseType: ['Immigration', 'Family', 'Employment'],
+    address: '123 Main St, New York, NY 10001',
+    aNumber: 'A123456789',
+    docketNumber: 'DOC-2024-001',
+    nextHearingDate: '2024-04-15',
+  },
+  {
+    id: '2',
+    name: 'Robert Fox',
+    phone: '(555) 456-7890',
+    pendingBalance: 3200.00,
+    openedAt: '18/06/2023',
+    lastActivity: '12/03/2024',
+    status: 'Active',
+    attorneyAssigned: 'Emily Davis',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '3',
+    name: 'Cameron Williamson',
+    phone: '(555) 234-5678',
+    pendingBalance: 2300.00,
+    openedAt: '15/01/2023',
+    lastActivity: '14/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'Sarah Johnson',
+    caseType: ['Immigration', 'Employment'],
+  },
+  {
+    id: '4',
+    name: 'Leslie Alexander',
+    phone: '(555) 345-6789',
+    pendingBalance: 800.00,
+    openedAt: '03/03/2023',
+    lastActivity: '10/03/2024',
+    status: 'Closed',
+    attorneyAssigned: 'Michael Brown',
+    caseType: ['Family'],
+  },
+  {
+    id: '5',
+    name: 'Jane Cooper',
+    phone: '(555) 567-8901',
+    pendingBalance: 1750.00,
+    openedAt: '30/09/2023',
+    lastActivity: '13/03/2024',
+    status: 'Pending',
+    attorneyAssigned: 'David Wilson',
+    caseType: ['Family', 'Employment'],
+  }
+];
 
 function extractSources(text: string): { title: string; url: string }[] {
   const sources: { title: string; url: string }[] = [];
