@@ -28,6 +28,11 @@ serve(async (req) => {
     const body = await req.json();
     console.log('Received request body:', body);
 
+    // Validate request body
+    if (!body.text && !body.audio) {
+      throw new Error('Request must include either text or audio parameter');
+    }
+
     // Handle text-to-speech request
     if (body.text) {
       console.log('Processing text-to-speech request:', body.text);
@@ -49,7 +54,7 @@ serve(async (req) => {
       if (!speechResponse.ok) {
         const errorText = await speechResponse.text();
         console.error('OpenAI speech API error:', errorText);
-        throw new Error('Failed to generate speech: ' + errorText);
+        throw new Error(`Failed to generate speech: ${errorText}`);
       }
 
       const audioBuffer = await speechResponse.arrayBuffer();
@@ -67,78 +72,85 @@ serve(async (req) => {
     if (body.audio) {
       console.log('Processing speech-to-text request');
 
-      // Convert audio to text using Whisper
-      const formData = new FormData();
-      const blob = new Blob([Uint8Array.from(atob(body.audio), c => c.charCodeAt(0))], { type: 'audio/webm' });
-      formData.append('file', blob, 'audio.webm');
-      formData.append('model', 'whisper-1');
+      try {
+        // Convert audio to text using Whisper
+        const formData = new FormData();
+        const blob = new Blob([Uint8Array.from(atob(body.audio), c => c.charCodeAt(0))], { type: 'audio/webm' });
+        formData.append('file', blob, 'audio.webm');
+        formData.append('model', 'whisper-1');
 
-      const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-        },
-        body: formData,
-      });
+        const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+          },
+          body: formData,
+        });
 
-      if (!transcriptionResponse.ok) {
-        const errorText = await transcriptionResponse.text();
-        console.error('OpenAI transcription API error:', errorText);
-        throw new Error('Failed to transcribe audio: ' + errorText);
-      }
-
-      const transcription = await transcriptionResponse.json();
-      const userMessage = transcription.text;
-
-      // Process the transcribed text through chat function
-      const chatResponse = await supabaseClient.functions.invoke('chat', {
-        body: { 
-          message: userMessage,
-          isFirstMessage: false,
-          isDetailedResponse: false
-        },
-      });
-
-      if (chatResponse.error) {
-        console.error('Chat function error:', chatResponse.error);
-        throw chatResponse.error;
-      }
-
-      const { answer } = chatResponse.data;
-
-      // Convert response to speech
-      const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          input: answer,
-          voice: 'alloy',
-          response_format: 'mp3',
-        }),
-      });
-
-      if (!speechResponse.ok) {
-        const errorText = await speechResponse.text();
-        console.error('OpenAI speech API error:', errorText);
-        throw new Error('Failed to generate speech: ' + errorText);
-      }
-
-      const audioBuffer = await speechResponse.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-      return new Response(
-        JSON.stringify({ 
-          text: answer,
-          audio: base64Audio,
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        if (!transcriptionResponse.ok) {
+          const errorText = await transcriptionResponse.text();
+          console.error('OpenAI transcription API error:', errorText);
+          throw new Error(`Failed to transcribe audio: ${errorText}`);
         }
-      );
+
+        const transcription = await transcriptionResponse.json();
+        const userMessage = transcription.text;
+        console.log('Transcribed text:', userMessage);
+
+        // Process the transcribed text through chat function
+        const chatResponse = await supabaseClient.functions.invoke('chat', {
+          body: { 
+            message: userMessage,
+            isFirstMessage: false,
+            isDetailedResponse: false
+          },
+        });
+
+        if (chatResponse.error) {
+          console.error('Chat function error:', chatResponse.error);
+          throw chatResponse.error;
+        }
+
+        const { answer } = chatResponse.data;
+        console.log('Generated answer:', answer);
+
+        // Convert response to speech
+        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: answer,
+            voice: 'alloy',
+            response_format: 'mp3',
+          }),
+        });
+
+        if (!speechResponse.ok) {
+          const errorText = await speechResponse.text();
+          console.error('OpenAI speech API error:', errorText);
+          throw new Error(`Failed to generate speech: ${errorText}`);
+        }
+
+        const audioBuffer = await speechResponse.arrayBuffer();
+        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+        return new Response(
+          JSON.stringify({ 
+            text: answer,
+            audio: base64Audio,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      } catch (error) {
+        console.error('Error processing audio:', error);
+        throw error;
+      }
     }
 
     throw new Error('Invalid request: missing audio or text parameter');
@@ -146,7 +158,10 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in voice-chat function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        error: error.message,
+        details: error.stack
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
