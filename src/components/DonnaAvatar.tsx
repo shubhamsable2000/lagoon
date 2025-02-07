@@ -1,5 +1,5 @@
 
-import { Bot, Search, Mic, SpeakerWave } from "lucide-react";
+import { Bot, Search, Mic, Volume2 } from "lucide-react";
 
 interface DonnaAvatarProps {
   state: "idle" | "listening" | "searching" | "speaking";
@@ -14,7 +14,7 @@ export const DonnaAvatar = ({ state }: DonnaAvatarProps) => {
         {state === "idle" && <Bot className="w-5 h-5 text-primary-foreground" />}
         {state === "listening" && <Mic className="w-5 h-5 text-primary-foreground animate-bounce" />}
         {state === "searching" && <Search className="w-5 h-5 text-primary-foreground animate-spin" />}
-        {state === "speaking" && <SpeakerWave className="w-5 h-5 text-primary-foreground animate-pulse" />}
+        {state === "speaking" && <Volume2 className="w-5 h-5 text-primary-foreground animate-pulse" />}
       </div>
       {state !== "idle" && (
         <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
