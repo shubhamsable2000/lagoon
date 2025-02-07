@@ -16,34 +16,6 @@ export const useAuth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const checkProfileAndRedirect = async (userId: string) => {
-    try {
-      // Check if user has a profile and its completion status
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Profile check error:", profileError);
-        throw new Error('Could not verify profile status');
-      }
-
-      // If no profile or profile is not completed, redirect to onboarding
-      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-        navigate('/onboarding');
-        return;
-      }
-
-      // If profile is complete, redirect to chat
-      navigate('/chat');
-    } catch (error) {
-      console.error('Profile check error:', error);
-      navigate('/onboarding');
-    }
-  };
-
   const checkSession = async () => {
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -58,7 +30,84 @@ export const useAuth = () => {
         return false;
       }
 
-      await checkProfileAndRedirect(session.user.id);
+      // Use maybeSingle() instead of single() to handle missing profiles gracefully
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile check error:", profileError);
+        // Don't sign out immediately, try to create the profile first
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata.name || 'User',
+            visa_status: session.user.user_metadata.visa_status || '',
+            country_of_origin: session.user.user_metadata.country_of_origin || '',
+            occupation: session.user.user_metadata.occupation || null,
+            is_onboarded: false
+          });
+
+        if (insertError) {
+          console.error("Profile creation error:", insertError);
+          await supabase.auth.signOut();
+          toast({
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
+          });
+          return false;
+        }
+        navigate('/onboarding');
+        return true;
+      }
+
+      // If no profile exists but no error occurred, create one
+      if (!profile) {
+        console.log("No profile found, creating one");
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert({
+            id: session.user.id,
+            email: session.user.email,
+            name: session.user.user_metadata.name || 'User',
+            visa_status: session.user.user_metadata.visa_status || '',
+            country_of_origin: session.user.user_metadata.country_of_origin || '',
+            occupation: session.user.user_metadata.occupation || null,
+            is_onboarded: false
+          });
+
+        if (insertError) {
+          console.error("Profile creation error:", insertError);
+          await supabase.auth.signOut();
+          toast({
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
+          });
+          return false;
+        }
+        navigate('/onboarding');
+        return true;
+      }
+
+      if (!profile.is_onboarded) {
+        console.log("Profile incomplete, redirecting to onboarding");
+        toast({
+          title: "Welcome back!",
+          description: "Please complete your profile to continue.",
+          variant: "default",
+        });
+        navigate('/onboarding');
+        return true;
+      }
+
+      console.log("Profile complete, redirecting to chat");
+      navigate('/chat');
       return true;
     } catch (error) {
       console.error('Session check error:', error);
@@ -85,12 +134,27 @@ export const useAuth = () => {
         throw new Error('No user data returned after login');
       }
 
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile fetch error:", profileError);
+        throw new Error('Could not verify profile status');
+      }
+
+      if (!profile || !profile.is_onboarded) {
+        navigate('/onboarding');
+        return;
+      }
+
       toast({
         title: 'Success!',
         description: 'Logged in successfully.',
       });
-
-      await checkProfileAndRedirect(data.user.id);
+      navigate('/chat');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
@@ -125,10 +189,6 @@ export const useAuth = () => {
           return { isExistingUser: true };
         }
         throw signUpError;
-      }
-
-      if (!signUpData.user) {
-        throw new Error('No user data returned after signup');
       }
 
       navigate('/onboarding');
