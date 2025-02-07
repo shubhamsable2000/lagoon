@@ -81,45 +81,29 @@ const clients = [
   }
 ];
 
-// Optimized base64 to binary conversion
-async function processBase64Chunks(base64String: string): Promise<Uint8Array> {
+// Improved base64 to binary conversion with iterative approach
+function processBase64Chunks(base64String: string): Uint8Array {
   try {
     // Remove data URL prefix if present
     const base64Data = base64String.replace(/^data:audio\/\w+;base64,/, '');
     
-    // Process in smaller chunks to prevent stack overflow
-    const chunkSize = 256; // Reduced chunk size further
-    const chunks: Uint8Array[] = [];
-    
-    for (let i = 0; i < base64Data.length; i += chunkSize) {
-      const chunk = base64Data.slice(i, Math.min(i + chunkSize, base64Data.length));
-      const binaryString = atob(chunk);
-      const chunkArray = new Uint8Array(binaryString.length);
-      
-      for (let j = 0; j < binaryString.length; j++) {
-        chunkArray[j] = binaryString.charCodeAt(j);
-      }
-      
-      chunks.push(chunkArray);
-      
-      // Yield to event loop more frequently
-      if (i % (chunkSize * 2) === 0) {
-        await new Promise(resolve => setTimeout(resolve, 0));
-      }
+    // Decode base64 to binary string
+    let binaryString = '';
+    try {
+      binaryString = atob(base64Data);
+    } catch (error) {
+      console.error('Base64 decoding error:', error);
+      throw new Error('Invalid base64 data');
     }
     
-    // Combine chunks
-    const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-    const result = new Uint8Array(totalLength);
-    let offset = 0;
-    
-    for (const chunk of chunks) {
-      result.set(chunk, offset);
-      offset += chunk.length;
+    // Convert binary string to Uint8Array iteratively
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
     }
-
-    console.log('Audio processing complete. Size:', result.length, 'bytes');
-    return result;
+    
+    console.log('Audio processing complete. Size:', bytes.length, 'bytes');
+    return bytes;
   } catch (error) {
     console.error('Error processing audio data:', error);
     throw new Error(`Failed to process audio data: ${error.message}`);
@@ -234,12 +218,12 @@ serve(async (req) => {
     // Handle speech-to-text request
     if (body.audio) {
       console.log('Processing speech-to-text request');
+      console.log('Audio data length:', body.audio.length);
 
       try {
-        // Process audio data with improved chunking
-        console.log('Processing audio data...');
-        const audioData = await processBase64Chunks(body.audio);
-        console.log('Audio data processed, size:', audioData.length);
+        // Process audio data
+        const audioData = processBase64Chunks(body.audio);
+        console.log('Processed audio size:', audioData.length);
         
         // Convert audio to text using Whisper
         const formData = new FormData();
