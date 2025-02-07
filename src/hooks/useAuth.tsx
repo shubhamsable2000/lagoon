@@ -19,6 +19,7 @@ export const useAuth = () => {
   const checkSession = async () => {
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      console.log("Checking session:", { session, sessionError });
       
       if (sessionError) {
         console.error('Session error:', sessionError);
@@ -36,6 +37,8 @@ export const useAuth = () => {
         .select('*')
         .eq('id', session.user.id)
         .maybeSingle();
+
+      console.log("Profile check result:", { profile, profileError });
 
       if (profileError) {
         console.error("Profile check error:", profileError);
@@ -95,7 +98,8 @@ export const useAuth = () => {
         return true;
       }
 
-      if (!profile.is_onboarded) {
+      // Check if profile is complete with necessary fields
+      if (!profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
         console.log("Profile incomplete, redirecting to onboarding");
         toast({
           title: "Welcome back!",
@@ -134,6 +138,8 @@ export const useAuth = () => {
         throw new Error('No user data returned after login');
       }
 
+      console.log("Sign in successful:", data);
+
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('*')
@@ -145,7 +151,8 @@ export const useAuth = () => {
         throw new Error('Could not verify profile status');
       }
 
-      if (!profile || !profile.is_onboarded) {
+      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+        console.log("Redirecting to onboarding after sign in");
         navigate('/onboarding');
         return;
       }
@@ -191,6 +198,9 @@ export const useAuth = () => {
         throw signUpError;
       }
 
+      console.log("Sign up successful:", signUpData);
+      
+      // After successful signup, redirect to onboarding
       navigate('/onboarding');
       return { isExistingUser: false };
     } catch (error: any) {
