@@ -17,7 +17,6 @@ export const useAuth = () => {
   const { toast } = useToast();
 
   const checkProfileAndRedirect = async (userId: string) => {
-    console.log('Checking profile status for user:', userId);
     try {
       // Check if user has a profile and its completion status
       const { data: profile, error: profileError } = await supabase
@@ -28,35 +27,24 @@ export const useAuth = () => {
 
       if (profileError) {
         console.error("Profile check error:", profileError);
-        navigate('/onboarding');
-        return;
+        throw new Error('Could not verify profile status');
       }
 
-      console.log('Profile data:', profile);
-
-      // If no profile exists or required fields are missing, redirect to onboarding
+      // If no profile or profile is not completed, redirect to onboarding
       if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-        console.log('Profile incomplete, redirecting to onboarding');
         navigate('/onboarding');
         return;
       }
 
       // If profile is complete, redirect to chat
-      console.log('Profile complete, redirecting to chat');
       navigate('/chat');
     } catch (error) {
       console.error('Profile check error:', error);
-      toast({
-        title: "Error",
-        description: "There was an error checking your profile. Redirecting to onboarding.",
-        variant: "destructive",
-      });
       navigate('/onboarding');
     }
   };
 
   const checkSession = async () => {
-    console.log('Checking session status');
     try {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
@@ -70,7 +58,6 @@ export const useAuth = () => {
         return false;
       }
 
-      console.log('Active session found, checking profile');
       await checkProfileAndRedirect(session.user.id);
       return true;
     } catch (error) {
@@ -85,7 +72,6 @@ export const useAuth = () => {
   };
 
   const signIn = async (email: string, password: string) => {
-    console.log('Attempting sign in for email:', email);
     setLoading(true);
     try {
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
@@ -104,7 +90,6 @@ export const useAuth = () => {
         description: 'Logged in successfully.',
       });
 
-      console.log('Sign in successful, checking profile');
       await checkProfileAndRedirect(data.user.id);
     } catch (error: any) {
       console.error('Login error:', error);
@@ -119,7 +104,6 @@ export const useAuth = () => {
   };
 
   const signUp = async (email: string, password: string, metadata: UserMetadata) => {
-    console.log('Attempting sign up for email:', email);
     setLoading(true);
     try {
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
@@ -147,7 +131,6 @@ export const useAuth = () => {
         throw new Error('No user data returned after signup');
       }
 
-      console.log('Sign up successful, redirecting to onboarding');
       navigate('/onboarding');
       return { isExistingUser: false };
     } catch (error: any) {
@@ -164,7 +147,6 @@ export const useAuth = () => {
   };
 
   const signInWithGoogle = async () => {
-    console.log('Attempting Google sign in');
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
