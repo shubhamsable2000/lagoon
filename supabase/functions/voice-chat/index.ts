@@ -19,11 +19,40 @@ const supabaseClient = createClient(
   }
 );
 
+// Process base64 in chunks to prevent memory issues
+function processBase64Chunks(base64String: string, chunkSize = 32768) {
+  const chunks: Uint8Array[] = [];
+  let position = 0;
+  
+  while (position < base64String.length) {
+    const chunk = base64String.slice(position, position + chunkSize);
+    const binaryChunk = atob(chunk);
+    const bytes = new Uint8Array(binaryChunk.length);
+    
+    for (let i = 0; i < binaryChunk.length; i++) {
+      bytes[i] = binaryChunk.charCodeAt(i);
+    }
+    
+    chunks.push(bytes);
+    position += chunkSize;
+  }
+
+  const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
+  const result = new Uint8Array(totalLength);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    result.set(chunk, offset);
+    offset += chunk.length;
+  }
+
+  return result;
+}
+
 serve(async (req) => {
   console.log('Request received:', {
     method: req.method,
     url: req.url,
-    headers: Object.fromEntries(req.headers.entries()),
   });
 
   // Handle CORS preflight requests
@@ -41,12 +70,11 @@ serve(async (req) => {
 
     // Parse request body
     const reqBody = await req.text();
-    console.log('Raw request body:', reqBody);
+    console.log('Raw request body length:', reqBody.length);
     
     let body;
     try {
       body = JSON.parse(reqBody);
-      console.log('Parsed request body:', body);
     } catch (parseError) {
       console.error('Error parsing request body:', parseError);
       throw new Error('Invalid JSON in request body');
@@ -60,7 +88,7 @@ serve(async (req) => {
 
     // Handle text-to-speech request
     if (body.text) {
-      console.log('Processing text-to-speech request:', body.text);
+      console.log('Processing text-to-speech request');
       
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
@@ -98,9 +126,12 @@ serve(async (req) => {
       console.log('Processing speech-to-text request');
 
       try {
+        // Process audio data in chunks to prevent stack overflow
+        const audioData = processBase64Chunks(body.audio);
+        
         // Convert audio to text using Whisper
         const formData = new FormData();
-        const blob = new Blob([Uint8Array.from(atob(body.audio), c => c.charCodeAt(0))], { type: 'audio/webm' });
+        const blob = new Blob([audioData], { type: 'audio/webm' });
         formData.append('file', blob, 'audio.webm');
         formData.append('model', 'whisper-1');
 
@@ -135,18 +166,16 @@ serve(async (req) => {
           },
         });
 
-        if (!chatResponse.data) {
-          console.error('Chat function error - no data in response:', chatResponse);
-          throw new Error('Chat function failed to return data');
-        }
-
         if (chatResponse.error) {
           console.error('Chat function error:', chatResponse.error);
           throw new Error(`Chat function error: ${chatResponse.error.message}`);
         }
 
-        const { answer } = chatResponse.data;
-        console.log('Generated answer:', answer);
+        const { data } = chatResponse;
+        if (!data?.answer) {
+          console.error('Chat function error - no answer in response:', chatResponse);
+          throw new Error('Chat function failed to return an answer');
+        }
 
         // Convert response to speech
         const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
@@ -157,7 +186,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             model: 'tts-1',
-            input: answer,
+            input: data.answer,
             voice: 'alloy',
             response_format: 'mp3',
           }),
@@ -174,7 +203,7 @@ serve(async (req) => {
 
         return new Response(
           JSON.stringify({ 
-            text: answer,
+            text: data.answer,
             audio: base64Audio,
           }),
           {
