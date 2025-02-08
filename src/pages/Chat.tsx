@@ -159,16 +159,35 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
+        {/* Mobile Menu Button - Moved to the top of the hierarchy */}
+        <div className="fixed top-4 left-4 z-50 md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="bg-chat-background/80 backdrop-blur-sm text-chat-foreground hover:bg-chat-accent/10"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </Button>
+        </div>
+
         {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
-          <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={() => setIsMobileMenuOpen(false)} />
+          <div 
+            className="fixed inset-0 bg-black/50 z-40 md:hidden backdrop-blur-sm" 
+            onClick={() => setIsMobileMenuOpen(false)} 
+          />
         )}
 
         {/* Mobile Sidebar */}
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out`}
+          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background border-r border-chat-accent/10`}
         >
           <ChatSidebar
             onNewChat={() => {
@@ -192,19 +211,6 @@ const Chat = () => {
 
         <div className="flex-1 flex flex-col">
           <div className="flex items-center justify-between px-4">
-            {/* Mobile Menu Button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden mr-2 text-chat-foreground hover:bg-chat-accent/10"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
-            </Button>
             <AppHeader />
             <HeaderActions onNewChat={startNewChat} />
           </div>
