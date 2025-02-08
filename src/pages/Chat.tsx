@@ -159,12 +159,12 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Button - Moved to the top of the hierarchy */}
+        {/* Mobile Menu Button - Now with better visibility */}
         <div className="fixed top-4 left-4 z-50 md:hidden">
           <Button
-            variant="ghost"
+            variant="secondary"
             size="icon"
-            className="bg-chat-background/80 backdrop-blur-sm text-chat-foreground hover:bg-chat-accent/10"
+            className="bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 border border-white/20"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? (
