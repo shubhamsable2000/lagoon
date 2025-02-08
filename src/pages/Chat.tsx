@@ -159,35 +159,35 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Button - Now with better visibility */}
+        {/* Mobile Menu Button - Enhanced visibility */}
         <div className="fixed top-4 left-4 z-50 md:hidden">
           <Button
             variant="secondary"
             size="icon"
-            className="bg-white/10 backdrop-blur-sm text-white hover:bg-white/20 border border-white/20"
+            className="bg-white/25 backdrop-blur-lg text-white hover:bg-white/40 border-2 border-white/40 shadow-lg"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             {isMobileMenuOpen ? (
-              <X className="h-5 w-5" />
+              <X className="h-6 w-6" />
             ) : (
-              <Menu className="h-5 w-5" />
+              <Menu className="h-6 w-6" />
             )}
           </Button>
         </div>
 
-        {/* Mobile Menu Overlay */}
+        {/* Mobile Menu Overlay with increased opacity */}
         {isMobileMenuOpen && (
           <div 
-            className="fixed inset-0 bg-black/50 z-40 md:hidden backdrop-blur-sm" 
+            className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm" 
             onClick={() => setIsMobileMenuOpen(false)} 
           />
         )}
 
-        {/* Mobile Sidebar */}
+        {/* Mobile Sidebar with improved contrast */}
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background border-r border-chat-accent/10`}
+          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background/95 backdrop-blur-lg border-r border-white/20 shadow-2xl`}
         >
           <ChatSidebar
             onNewChat={() => {
