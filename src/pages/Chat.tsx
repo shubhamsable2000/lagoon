@@ -159,22 +159,6 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Button - Enhanced visibility */}
-        <div className="fixed top-4 left-4 z-50 md:hidden">
-          <Button
-            variant="secondary"
-            size="icon"
-            className="bg-white/25 backdrop-blur-lg text-white hover:bg-white/40 border-2 border-white/40 shadow-lg"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-          </Button>
-        </div>
-
         {/* Mobile Menu Overlay with increased opacity */}
         {isMobileMenuOpen && (
           <div 
@@ -210,8 +194,25 @@ const Chat = () => {
         </div>
 
         <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between px-4">
-            <AppHeader />
+          <div className="flex items-center justify-between px-4 bg-chat-background border-b border-white/10">
+            <div className="flex items-center gap-2">
+              {/* Mobile Menu Button in Header */}
+              <div className="md:hidden">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-white hover:bg-white/10"
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                >
+                  {isMobileMenuOpen ? (
+                    <X className="h-6 w-6" />
+                  ) : (
+                    <Menu className="h-6 w-6" />
+                  )}
+                </Button>
+              </div>
+              <AppHeader />
+            </div>
             <HeaderActions onNewChat={startNewChat} />
           </div>
 
