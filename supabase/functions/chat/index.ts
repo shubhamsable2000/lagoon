@@ -8,7 +8,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// Helper function to convert array buffer to base64 in smaller chunks
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const uint8Array = new Uint8Array(buffer);
   const chunkSize = 16384; // Process in smaller 16KB chunks
@@ -24,7 +23,6 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
@@ -38,120 +36,113 @@ serve(async (req) => {
       throw new Error('Message is required')
     }
 
-    // First check if it's a form request
+    const openai = new OpenAI({
+      apiKey: Deno.env.get('OPENAI_API_KEY')
+    })
+
     const isRequestingG28 = message.toLowerCase().includes('g-28') || 
                            message.toLowerCase().includes('download') ||
                            message.toLowerCase().includes('form')
 
     if (isRequestingG28) {
       console.log('Processing G-28 form request')
-      try {
-        const formResponse = await fetch('https://www.uscis.gov/sites/default/files/document/forms/g-28.pdf')
-        if (!formResponse.ok) {
-          throw new Error('Failed to download form')
-        }
-
-        const formData = await formResponse.arrayBuffer()
-        const base64Data = arrayBufferToBase64(formData)
-        
-        console.log('Form downloaded successfully')
-
-        // Initialize OpenAI for the confirmation message
-        const openai = new OpenAI({
-          apiKey: Deno.env.get('OPENAI_API_KEY')
-        })
-
-        const confirmationResponse = await openai.chat.completions.create({
-          model: "gpt-4",
-          messages: [
-            {
-              role: "system",
-              content: "You are Donna, a friendly AI assistant. You have just downloaded the G-28 form for the user."
-            },
-            { 
-              role: "user", 
-              content: "Confirm that you've downloaded the form and ask if they need help understanding any sections." 
-            }
-          ]
-        })
-
-        const textResponse = confirmationResponse.choices[0]?.message?.content || 
-                           "I've downloaded the G-28 form for you. Would you like me to help you understand any specific sections?"
-
-        // Try to generate speech for the confirmation
-        try {
-          const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: 'tts-1',
-              input: textResponse,
-              voice: 'alloy',
-              response_format: 'mp3',
-            }),
-          })
-
-          if (speechResponse.ok) {
-            const audioBuffer = await speechResponse.arrayBuffer()
-            const base64Audio = arrayBufferToBase64(audioBuffer)
-
-            return new Response(
-              JSON.stringify({
-                answer: textResponse,
-                fileData: base64Data,
-                fileName: 'g-28.pdf',
-                audio: base64Audio
-              }),
-              { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-            )
-          }
-        } catch (audioError) {
-          console.error('Error generating speech for form confirmation:', audioError)
-        }
-
-        // Return response without audio if speech generation failed
-        return new Response(
-          JSON.stringify({
-            answer: textResponse,
-            fileData: base64Data,
-            fileName: 'g-28.pdf',
-            audio: null
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        )
-      } catch (formError) {
-        console.error('Error downloading G-28 form:', formError)
-        throw new Error('Failed to download the G-28 form. Please try again.')
+      
+      // First download the form
+      const formResponse = await fetch('https://www.uscis.gov/sites/default/files/document/forms/g-28.pdf')
+      if (!formResponse.ok) {
+        throw new Error('Failed to download form')
       }
+
+      const formData = await formResponse.arrayBuffer()
+      const base64Data = arrayBufferToBase64(formData)
+
+      // Generate assistance message for form filling
+      const assistanceResponse = await openai.chat.completions.create({
+        model: "gpt-4",
+        messages: [
+          {
+            role: "system",
+            content: `You are Donna, a friendly immigration assistant. You're helping the user fill out Form G-28 (Notice of Entry of Appearance as Attorney or Accredited Representative). 
+            Break down the form sections and guide the user through filling it out step by step.
+            Focus on one section at a time and be clear about what information is needed.`
+          },
+          {
+            role: "user",
+            content: "I need help filling out the G-28 form. Can you guide me through it?"
+          }
+        ]
+      })
+
+      const textResponse = assistanceResponse.choices[0]?.message?.content || 
+        "I've downloaded Form G-28 for you and I'll help you fill it out. Let's go through it section by section. " +
+        "First, let's start with Part 1 - Information About Attorney or Accredited Representative. " +
+        "Would you like me to explain what information is needed for this section?"
+
+      // Generate speech for the assistance message
+      try {
+        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: textResponse,
+            voice: 'alloy',
+            response_format: 'mp3',
+          }),
+        })
+
+        if (speechResponse.ok) {
+          const audioBuffer = await speechResponse.arrayBuffer()
+          const base64Audio = arrayBufferToBase64(audioBuffer)
+
+          return new Response(
+            JSON.stringify({
+              answer: textResponse,
+              fileData: base64Data,
+              fileName: 'g-28.pdf',
+              audio: base64Audio
+            }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          )
+        }
+      } catch (audioError) {
+        console.error('Error generating speech:', audioError)
+      }
+
+      // Return response without audio if speech generation failed
+      return new Response(
+        JSON.stringify({
+          answer: textResponse,
+          fileData: base64Data,
+          fileName: 'g-28.pdf'
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
-    // Regular chat flow if not requesting form
-    const openai = new OpenAI({
-      apiKey: Deno.env.get('OPENAI_API_KEY')
-    })
+    // Regular chat flow for form filling guidance
+    const messages = [
+      {
+        role: "system",
+        content: `You are Donna, a friendly immigration assistant helping users fill out USCIS forms.
+                 If the user asks about specific form sections, provide clear explanations about what information is needed and how to fill it out correctly.
+                 ${userProfile ? `The user has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.` : ''}`
+      },
+      { role: "user", content: message }
+    ]
 
     const chatResponse = await openai.chat.completions.create({
       model: "gpt-4",
-      messages: [
-        {
-          role: "system",
-          content: `You are Donna, a friendly AI assistant. Be concise but helpful.
-                   ${userProfile ? `The user has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.` : ''}`
-        },
-        { role: "user", content: message }
-      ]
+      messages
     })
 
-    if (!chatResponse.choices[0]?.message?.content) {
-      throw new Error('No response generated')
-    }
+    const textResponse = chatResponse.choices[0]?.message?.content || 
+      "I'll help guide you through filling out the form. What specific section would you like help with?"
 
-    const textResponse = chatResponse.choices[0].message.content
-
-    // Try to generate speech
+    // Generate speech for the response
     try {
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
@@ -186,8 +177,7 @@ serve(async (req) => {
     // Return response without audio if speech generation failed
     return new Response(
       JSON.stringify({
-        answer: textResponse,
-        audio: null
+        answer: textResponse
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
@@ -206,4 +196,3 @@ serve(async (req) => {
     )
   }
 })
-
