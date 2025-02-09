@@ -1,5 +1,5 @@
 
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "./ui/avatar";
 import { WaitlistModal } from "./WaitlistModal";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 
 interface SavedChat {
   conversation_title: string;
@@ -30,6 +31,7 @@ export function ChatSidebar({
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
+  const [isLibraryOpen, setIsLibraryOpen] = useState(true);
 
   useEffect(() => {
     loadSavedChats();
@@ -56,7 +58,6 @@ export function ChatSidebar({
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // Get the first message of each conversation to use as title
       const { data: chats, error } = await supabase
         .from('chat_messages')
         .select('conversation_id, message, is_user_message')
@@ -69,7 +70,6 @@ export function ChatSidebar({
         return;
       }
 
-      // Filter to get unique conversations and use the first user message as title
       const uniqueChats = Array.from(
         new Map(
           chats?.map(chat => [chat.conversation_id, {
@@ -103,26 +103,35 @@ export function ChatSidebar({
         <SidebarContent>
           <SidebarMenu>
             <div>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  className="w-full justify-start gap-3 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-                >
-                  <Library className="h-4 w-4" />
-                  <span>Library</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <div className="space-y-1 px-4 py-2">
-                {savedChats.map((chat) => (
-                  <Button
-                    key={chat.conversation_id}
-                    variant="ghost"
-                    onClick={() => onChatSelect(chat.conversation_id)}
-                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+              <Collapsible
+                open={isLibraryOpen}
+                onOpenChange={setIsLibraryOpen}
+                className="w-full"
+              >
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuButton
+                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
                   >
-                    {chat.conversation_title || 'New Chat'}
-                  </Button>
-                ))}
-              </div>
+                    <div className="flex items-center gap-3">
+                      <Library className="h-4 w-4" />
+                      <span>Library</span>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isLibraryOpen ? 'transform rotate-180' : ''}`} />
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-1 px-4">
+                  {savedChats.map((chat) => (
+                    <Button
+                      key={chat.conversation_id}
+                      variant="ghost"
+                      onClick={() => onChatSelect(chat.conversation_id)}
+                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                    >
+                      {chat.conversation_title || 'New Chat'}
+                    </Button>
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
             </div>
           </SidebarMenu>
         </SidebarContent>
