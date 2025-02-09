@@ -8,15 +8,16 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// Helper function to convert array buffer to base64 in chunks
+// Helper function to convert array buffer to base64 in smaller chunks
 function arrayBufferToBase64(buffer: ArrayBuffer): string {
   const uint8Array = new Uint8Array(buffer);
-  const chunkSize = 32768; // Process 32KB chunks
+  const chunkSize = 16384; // Process in smaller 16KB chunks
   let base64 = '';
   
   for (let i = 0; i < uint8Array.length; i += chunkSize) {
     const chunk = uint8Array.slice(i, i + chunkSize);
-    base64 += String.fromCharCode.apply(null, Array.from(chunk));
+    const binary = String.fromCharCode(...Array.from(chunk));
+    base64 += binary;
   }
   
   return btoa(base64);
@@ -37,38 +38,101 @@ serve(async (req) => {
       throw new Error('Message is required')
     }
 
-    // Check if the message is requesting the G-28 form
+    // First check if it's a form request
     const isRequestingG28 = message.toLowerCase().includes('g-28') || 
                            message.toLowerCase().includes('download') ||
                            message.toLowerCase().includes('form')
 
     if (isRequestingG28) {
+      console.log('Processing G-28 form request')
       try {
         const formResponse = await fetch('https://www.uscis.gov/sites/default/files/document/forms/g-28.pdf')
-        if (formResponse.ok) {
-          const formData = await formResponse.arrayBuffer()
-          const base64Data = arrayBufferToBase64(formData)
-          
-          return new Response(
-            JSON.stringify({
-              answer: "I've downloaded the G-28 form for you. You can now access it and fill it out as needed. Would you like me to help you understand any specific sections of the form?",
-              fileData: base64Data,
-              fileName: 'g-28.pdf'
-            }),
-            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          )
+        if (!formResponse.ok) {
+          throw new Error('Failed to download form')
         }
-      } catch (error) {
-        console.error('Error downloading G-28 form:', error)
+
+        const formData = await formResponse.arrayBuffer()
+        const base64Data = arrayBufferToBase64(formData)
+        
+        console.log('Form downloaded successfully')
+
+        // Initialize OpenAI for the confirmation message
+        const openai = new OpenAI({
+          apiKey: Deno.env.get('OPENAI_API_KEY')
+        })
+
+        const confirmationResponse = await openai.chat.completions.create({
+          model: "gpt-4",
+          messages: [
+            {
+              role: "system",
+              content: "You are Donna, a friendly AI assistant. You have just downloaded the G-28 form for the user."
+            },
+            { 
+              role: "user", 
+              content: "Confirm that you've downloaded the form and ask if they need help understanding any sections." 
+            }
+          ]
+        })
+
+        const textResponse = confirmationResponse.choices[0]?.message?.content || 
+                           "I've downloaded the G-28 form for you. Would you like me to help you understand any specific sections?"
+
+        // Try to generate speech for the confirmation
+        try {
+          const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'tts-1',
+              input: textResponse,
+              voice: 'alloy',
+              response_format: 'mp3',
+            }),
+          })
+
+          if (speechResponse.ok) {
+            const audioBuffer = await speechResponse.arrayBuffer()
+            const base64Audio = arrayBufferToBase64(audioBuffer)
+
+            return new Response(
+              JSON.stringify({
+                answer: textResponse,
+                fileData: base64Data,
+                fileName: 'g-28.pdf',
+                audio: base64Audio
+              }),
+              { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+            )
+          }
+        } catch (audioError) {
+          console.error('Error generating speech for form confirmation:', audioError)
+        }
+
+        // Return response without audio if speech generation failed
+        return new Response(
+          JSON.stringify({
+            answer: textResponse,
+            fileData: base64Data,
+            fileName: 'g-28.pdf',
+            audio: null
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
+      } catch (formError) {
+        console.error('Error downloading G-28 form:', formError)
+        throw new Error('Failed to download the G-28 form. Please try again.')
       }
     }
 
-    // Initialize OpenAI
+    // Regular chat flow if not requesting form
     const openai = new OpenAI({
       apiKey: Deno.env.get('OPENAI_API_KEY')
     })
 
-    // 1. Generate text response with ChatGPT
     const chatResponse = await openai.chat.completions.create({
       model: "gpt-4",
       messages: [
@@ -87,7 +151,7 @@ serve(async (req) => {
 
     const textResponse = chatResponse.choices[0].message.content
 
-    // 2. Convert text to speech
+    // Try to generate speech
     try {
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
@@ -103,36 +167,30 @@ serve(async (req) => {
         }),
       })
 
-      if (!speechResponse.ok) {
-        throw new Error('Failed to generate speech')
+      if (speechResponse.ok) {
+        const audioBuffer = await speechResponse.arrayBuffer()
+        const base64Audio = arrayBufferToBase64(audioBuffer)
+
+        return new Response(
+          JSON.stringify({
+            answer: textResponse,
+            audio: base64Audio
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        )
       }
-
-      // Convert audio buffer to base64 using chunked processing
-      const arrayBuffer = await speechResponse.arrayBuffer()
-      const base64Audio = arrayBufferToBase64(arrayBuffer)
-
-      return new Response(
-        JSON.stringify({
-          answer: textResponse,
-          audio: base64Audio
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      )
-    } catch (error) {
-      console.error('Error generating speech:', error)
-      // If speech generation fails, still return the text response
-      return new Response(
-        JSON.stringify({
-          answer: textResponse,
-          audio: null
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      )
+    } catch (audioError) {
+      console.error('Error generating speech:', audioError)
     }
+
+    // Return response without audio if speech generation failed
+    return new Response(
+      JSON.stringify({
+        answer: textResponse,
+        audio: null
+      }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    )
 
   } catch (error) {
     console.error('Error in chat function:', error)
@@ -148,3 +206,4 @@ serve(async (req) => {
     )
   }
 })
+
