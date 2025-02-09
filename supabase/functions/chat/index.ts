@@ -30,7 +30,7 @@ serve(async (req) => {
 
     // 1. Generate text response with ChatGPT
     const chatResponse = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-4",
       messages: [
         {
           role: "system",
@@ -40,6 +40,10 @@ serve(async (req) => {
         { role: "user", content: message }
       ]
     })
+
+    if (!chatResponse.choices[0]?.message?.content) {
+      throw new Error('No response generated')
+    }
 
     const textResponse = chatResponse.choices[0].message.content
 
@@ -64,7 +68,8 @@ serve(async (req) => {
 
     // Convert audio buffer to base64
     const arrayBuffer = await speechResponse.arrayBuffer()
-    const base64Audio = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)))
+    const uint8Array = new Uint8Array(arrayBuffer)
+    const base64Audio = btoa(String.fromCharCode.apply(null, uint8Array))
 
     return new Response(
       JSON.stringify({
