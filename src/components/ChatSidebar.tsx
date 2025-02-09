@@ -31,10 +31,12 @@ interface PdfDocument {
 
 export function ChatSidebar({ 
   onNewChat, 
-  onChatSelect 
+  onChatSelect,
+  onViewChange 
 }: { 
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
+  onViewChange: (view: 'chat' | 'documents') => void;
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -191,6 +193,15 @@ export function ChatSidebar({
         <SidebarContent>
           <SidebarMenu>
             <div className="space-y-4">
+              <Button
+                variant="ghost"
+                className="w-full justify-start gap-2 px-4 py-2 text-sm font-medium text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+                onClick={() => onViewChange('documents')}
+              >
+                <FileText className="h-4 w-4" />
+                AI Documents
+              </Button>
+
               <Collapsible
                 open={isLibraryOpen}
                 onOpenChange={setIsLibraryOpen}
