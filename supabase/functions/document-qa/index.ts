@@ -119,7 +119,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini', // Fixed model name
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -148,13 +148,20 @@ serve(async (req) => {
     if (!openAIResponse.ok) {
       const error = await openAIResponse.text();
       console.error('OpenAI API error:', error);
-      throw new Error(`OpenAI API error: ${error}`);
+      return new Response(
+        JSON.stringify({ error: `OpenAI API error: ${error}` }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      );
     }
 
     const data = await openAIResponse.json();
-    const answer = data.choices[0].message.content;
+    if (!data.choices?.[0]?.message?.content) {
+      throw new Error('Invalid response format from OpenAI');
+    }
 
+    const answer = data.choices[0].message.content;
     console.log('Successfully generated response');
+    
     return new Response(
       JSON.stringify({ answer }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -162,7 +169,10 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error processing request:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        error: error.message,
+        details: error.toString()
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     );
   }
