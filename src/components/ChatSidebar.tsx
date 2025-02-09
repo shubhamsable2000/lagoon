@@ -1,3 +1,4 @@
+
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -215,3 +216,4 @@ export function ChatSidebar({
     </>
   );
 }
+
