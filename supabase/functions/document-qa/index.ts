@@ -33,10 +33,15 @@ serve(async (req) => {
       );
     }
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error('Missing Supabase configuration');
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Download the PDF file from storage
     console.log('Downloading file from storage...');
@@ -49,6 +54,13 @@ serve(async (req) => {
       console.error('Error downloading file:', downloadError);
       return new Response(
         JSON.stringify({ error: 'Failed to download file', details: downloadError }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      );
+    }
+
+    if (!fileData) {
+      return new Response(
+        JSON.stringify({ error: 'No file data received' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       );
     }
@@ -69,6 +81,10 @@ serve(async (req) => {
     const canvas = new OffscreenCanvas(viewport.width, viewport.height);
     const context = canvas.getContext('2d');
     
+    if (!context) {
+      throw new Error('Failed to get canvas context');
+    }
+    
     console.log('Rendering page...');
     // Render the page
     await page.render({
@@ -85,15 +101,20 @@ serve(async (req) => {
       reader.readAsDataURL(blob);
     });
 
+    const openAIKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openAIKey) {
+      throw new Error('OpenAI API key not configured');
+    }
+
     console.log('Making OpenAI API request...');
     const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openAIKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4-vision-preview',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
