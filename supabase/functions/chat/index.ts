@@ -16,7 +16,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   
   for (let i = 0; i < uint8Array.length; i += chunkSize) {
     const chunk = uint8Array.slice(i, i + chunkSize);
-    base64 += String.fromCharCode.apply(null, chunk);
+    base64 += String.fromCharCode.apply(null, Array.from(chunk));
   }
   
   return btoa(base64);
@@ -88,37 +88,51 @@ serve(async (req) => {
     const textResponse = chatResponse.choices[0].message.content
 
     // 2. Convert text to speech
-    const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'tts-1',
-        input: textResponse,
-        voice: 'alloy',
-        response_format: 'mp3',
-      }),
-    })
+    try {
+      const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'tts-1',
+          input: textResponse,
+          voice: 'alloy',
+          response_format: 'mp3',
+        }),
+      })
 
-    if (!speechResponse.ok) {
-      throw new Error('Failed to generate speech')
-    }
-
-    // Convert audio buffer to base64 using chunked processing
-    const arrayBuffer = await speechResponse.arrayBuffer()
-    const base64Audio = arrayBufferToBase64(arrayBuffer)
-
-    return new Response(
-      JSON.stringify({
-        answer: textResponse,
-        audio: base64Audio
-      }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      if (!speechResponse.ok) {
+        throw new Error('Failed to generate speech')
       }
-    )
+
+      // Convert audio buffer to base64 using chunked processing
+      const arrayBuffer = await speechResponse.arrayBuffer()
+      const base64Audio = arrayBufferToBase64(arrayBuffer)
+
+      return new Response(
+        JSON.stringify({
+          answer: textResponse,
+          audio: base64Audio
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      )
+    } catch (error) {
+      console.error('Error generating speech:', error)
+      // If speech generation fails, still return the text response
+      return new Response(
+        JSON.stringify({
+          answer: textResponse,
+          audio: null
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      )
+    }
 
   } catch (error) {
     console.error('Error in chat function:', error)
