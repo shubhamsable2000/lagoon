@@ -2,7 +2,13 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
-import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+
+// Import PDF.js with GlobalWorker
+const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.mjs');
+const pdfjsWorker = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.mjs');
+
+// Initialize PDF.js
+pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,25 +49,30 @@ serve(async (req) => {
       );
     }
 
-    // Load the PDF document
+    // Load the PDF document using the PDF.js library
+    console.log('Loading PDF document...');
     const pdfData = new Uint8Array(await fileData.arrayBuffer());
     const loadingTask = pdfjs.getDocument({ data: pdfData });
     const pdf = await loadingTask.promise;
     
+    console.log('Getting first page...');
     // Get the first page
     const page = await pdf.getPage(1);
     const viewport = page.getViewport({ scale: 1.0 });
     
+    console.log('Preparing canvas...');
     // Prepare canvas for rendering
     const canvas = new OffscreenCanvas(viewport.width, viewport.height);
     const context = canvas.getContext('2d');
     
+    console.log('Rendering page...');
     // Render the page
     await page.render({
       canvasContext: context,
       viewport: viewport
     }).promise;
     
+    console.log('Converting to blob...');
     // Convert canvas to blob
     const blob = await canvas.convertToBlob({ type: 'image/png' });
     const imageBase64 = await new Promise((resolve) => {
