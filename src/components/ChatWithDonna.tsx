@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -14,6 +13,7 @@ interface Message {
   content: string;
   isUser: boolean;
   timestamp: Date;
+  audio?: string;
 }
 
 // Sample client data - in a real application, this would come from your database
@@ -175,17 +175,21 @@ export function ChatWithDonna() {
       const { data, error } = await supabase.functions.invoke('chat', {
         body: { 
           message: messageText,
-          isFirstMessage: false,
-          isDetailedResponse: false
+          userProfile: null, // You can add user profile info here if available
         },
       })
 
       if (error) throw error
 
+      if (!data.answer) {
+        throw new Error('No response received from assistant')
+      }
+
       const aiResponse: Message = {
         content: data.answer,
         isUser: false,
         timestamp: new Date(),
+        audio: data.audio
       }
       setMessages((prev) => [...prev, aiResponse])
 
@@ -198,7 +202,7 @@ export function ChatWithDonna() {
       if (speechResponse.error) throw speechResponse.error
 
       // Play the audio response
-      const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
+      const audio = new Audio(`data:audio/mp3;base64,${data.audio}`)
       audio.addEventListener('ended', () => setDonnaState("idle"))
       await audio.play()
 
