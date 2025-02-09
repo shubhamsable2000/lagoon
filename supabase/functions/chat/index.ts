@@ -37,6 +37,32 @@ serve(async (req) => {
       throw new Error('Message is required')
     }
 
+    // Check if the message is requesting the G-28 form
+    const isRequestingG28 = message.toLowerCase().includes('g-28') || 
+                           message.toLowerCase().includes('download') ||
+                           message.toLowerCase().includes('form')
+
+    if (isRequestingG28) {
+      try {
+        const formResponse = await fetch('https://www.uscis.gov/sites/default/files/document/forms/g-28.pdf')
+        if (formResponse.ok) {
+          const formData = await formResponse.arrayBuffer()
+          const base64Data = arrayBufferToBase64(formData)
+          
+          return new Response(
+            JSON.stringify({
+              answer: "I've downloaded the G-28 form for you. You can now access it and fill it out as needed. Would you like me to help you understand any specific sections of the form?",
+              fileData: base64Data,
+              fileName: 'g-28.pdf'
+            }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          )
+        }
+      } catch (error) {
+        console.error('Error downloading G-28 form:', error)
+      }
+    }
+
     // Initialize OpenAI
     const openai = new OpenAI({
       apiKey: Deno.env.get('OPENAI_API_KEY')
