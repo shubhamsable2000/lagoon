@@ -21,7 +21,10 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Received request');
     const { query, filePath } = await req.json();
+    console.log('Query:', query);
+    console.log('File path:', filePath);
 
     if (!query || !filePath) {
       return new Response(
@@ -36,6 +39,7 @@ serve(async (req) => {
     );
 
     // Download the PDF file from storage
+    console.log('Downloading file from storage...');
     const { data: fileData, error: downloadError } = await supabase
       .storage
       .from('pdfs')
@@ -44,7 +48,7 @@ serve(async (req) => {
     if (downloadError) {
       console.error('Error downloading file:', downloadError);
       return new Response(
-        JSON.stringify({ error: 'Failed to download file' }),
+        JSON.stringify({ error: 'Failed to download file', details: downloadError }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       );
     }
@@ -89,7 +93,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'gpt-4-vision-preview',
         messages: [
           {
             role: 'system',
@@ -124,6 +128,7 @@ serve(async (req) => {
     const data = await openAIResponse.json();
     const answer = data.choices[0].message.content;
 
+    console.log('Successfully generated response');
     return new Response(
       JSON.stringify({ answer }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
