@@ -2,6 +2,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -42,11 +43,31 @@ serve(async (req) => {
       );
     }
 
-    // Convert the file to base64
-    const base64String = await fileData.arrayBuffer().then(buffer => {
-      const uint8Array = new Uint8Array(buffer);
-      const base64 = btoa(String.fromCharCode.apply(null, [...uint8Array]));
-      return base64;
+    // Load the PDF document
+    const pdfData = new Uint8Array(await fileData.arrayBuffer());
+    const loadingTask = pdfjs.getDocument({ data: pdfData });
+    const pdf = await loadingTask.promise;
+    
+    // Get the first page
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 1.0 });
+    
+    // Prepare canvas for rendering
+    const canvas = new OffscreenCanvas(viewport.width, viewport.height);
+    const context = canvas.getContext('2d');
+    
+    // Render the page
+    await page.render({
+      canvasContext: context,
+      viewport: viewport
+    }).promise;
+    
+    // Convert canvas to blob
+    const blob = await canvas.convertToBlob({ type: 'image/png' });
+    const imageBase64 = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
     });
 
     console.log('Making OpenAI API request...');
@@ -73,7 +94,7 @@ serve(async (req) => {
               {
                 type: 'image_url',
                 image_url: {
-                  url: `data:application/pdf;base64,${base64String}`
+                  url: imageBase64
                 }
               }
             ]
