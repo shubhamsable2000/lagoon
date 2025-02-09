@@ -3,3 +3,7 @@ project_id = "brpbznbsynumringaeik"
 
 [functions.document-qa]
 verify_jwt = true
+
+[functions.fetch-immigration-news]
+verify_jwt = true
+
