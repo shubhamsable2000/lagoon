@@ -105,7 +105,7 @@ export function ChatSidebar({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <div>
+            <div className="space-y-4">
               <Collapsible
                 open={isLibraryOpen}
                 onOpenChange={setIsLibraryOpen}
@@ -113,7 +113,7 @@ export function ChatSidebar({
               >
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
-                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <Library className="h-4 w-4" />
@@ -122,7 +122,7 @@ export function ChatSidebar({
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isLibraryOpen ? 'transform rotate-180' : ''}`} />
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
-                <CollapsibleContent className="space-y-1 px-4">
+                <CollapsibleContent className="space-y-2 mt-2 px-4">
                   {savedChats.map((chat) => (
                     <Button
                       key={chat.conversation_id}
@@ -136,7 +136,7 @@ export function ChatSidebar({
                   <Button
                     variant="ghost"
                     onClick={() => setShowDocumentQA(!showDocumentQA)}
-                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors border-t border-chat-accent/10 mt-2 pt-4"
                   >
                     <FileText className="mr-2 h-4 w-4" />
                     AI Document
