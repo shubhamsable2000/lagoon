@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -15,10 +14,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "./ui/avatar";
 import { WaitlistModal } from "./WaitlistModal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { toast } from "./ui/use-toast";
 
 interface SavedChat {
   conversation_title: string;
   conversation_id: string;
+}
+
+interface PdfDocument {
+  id: string;
+  title: string;
 }
 
 export function ChatSidebar({ 
@@ -32,11 +40,91 @@ export function ChatSidebar({
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [isDocumentsOpen, setIsDocumentsOpen] = useState(true);
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+  const [pdfDocuments, setPdfDocuments] = useState<PdfDocument[]>([]);
+  const [uploadingFile, setUploadingFile] = useState(false);
 
   useEffect(() => {
     loadSavedChats();
     loadUserProfile();
+    loadPdfDocuments();
   }, []);
+
+  const loadPdfDocuments = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { data: documents, error } = await supabase
+        .from('pdf_documents')
+        .select('id, title')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setPdfDocuments(documents || []);
+    } catch (error) {
+      console.error('Error loading PDF documents:', error);
+    }
+  };
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.includes('pdf')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload a PDF file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadingFile(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('No session');
+
+      // Upload file to storage
+      const fileName = `${crypto.randomUUID()}.pdf`;
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('pdfs')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
+      // Save document metadata
+      const { error: insertError } = await supabase
+        .from('pdf_documents')
+        .insert({
+          title: file.name,
+          file_path: fileName,
+          user_id: session.user.id
+        });
+
+      if (insertError) throw insertError;
+
+      toast({
+        title: "Success",
+        description: "Document uploaded successfully",
+      });
+
+      setIsUploadDialogOpen(false);
+      loadPdfDocuments();
+    } catch (error) {
+      console.error('Error uploading document:', error);
+      toast({
+        title: "Error",
+        description: "Failed to upload document",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingFile(false);
+    }
+  };
 
   const loadUserProfile = async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -102,7 +190,7 @@ export function ChatSidebar({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <div>
+            <div className="space-y-4">
               <Collapsible
                 open={isLibraryOpen}
                 onOpenChange={setIsLibraryOpen}
@@ -128,6 +216,43 @@ export function ChatSidebar({
                       className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                     >
                       {chat.conversation_title || 'New Chat'}
+                    </Button>
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
+
+              <Collapsible
+                open={isDocumentsOpen}
+                onOpenChange={setIsDocumentsOpen}
+                className="w-full"
+              >
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuButton
+                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <FileText className="h-4 w-4" />
+                      <span>AI Documents</span>
+                    </div>
+                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isDocumentsOpen ? 'transform rotate-180' : ''}`} />
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-2 px-4">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start gap-2 text-sm hover:bg-chat-accent/10"
+                    onClick={() => setIsUploadDialogOpen(true)}
+                  >
+                    <MessageSquarePlus className="h-4 w-4" />
+                    Upload Document
+                  </Button>
+                  {pdfDocuments.map((doc) => (
+                    <Button
+                      key={doc.id}
+                      variant="ghost"
+                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                    >
+                      {doc.title}
                     </Button>
                   ))}
                 </CollapsibleContent>
@@ -179,6 +304,28 @@ export function ChatSidebar({
           )}
         </SidebarFooter>
       </Sidebar>
+
+      <Dialog open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+        <DialogContent className="sm:max-w-[425px] bg-black text-white">
+          <DialogHeader>
+            <DialogTitle>Upload Document</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="pdf">PDF Document</Label>
+              <Input
+                id="pdf"
+                type="file"
+                accept=".pdf"
+                disabled={uploadingFile}
+                onChange={handleFileUpload}
+                className="bg-chat-accent/10 border-chat-accent/20 text-chat-foreground cursor-pointer"
+              />
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <WaitlistModal 
         open={isWaitlistModalOpen} 
         onOpenChange={setIsWaitlistModalOpen}
