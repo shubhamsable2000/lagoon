@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -15,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "./ui/avatar";
 import { WaitlistModal } from "./WaitlistModal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import { DocumentQA } from "./DocumentQA";
+import { X } from "lucide-react";
 
 interface SavedChat {
   conversation_title: string;
@@ -32,6 +33,7 @@ export function ChatSidebar({
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [showDocumentQA, setShowDocumentQA] = useState(false);
 
   useEffect(() => {
     loadSavedChats();
@@ -130,6 +132,14 @@ export function ChatSidebar({
                       {chat.conversation_title || 'New Chat'}
                     </Button>
                   ))}
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowDocumentQA(!showDocumentQA)}
+                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                  >
+                    <FileText className="mr-2 h-4 w-4" />
+                    AI Document
+                  </Button>
                 </CollapsibleContent>
               </Collapsible>
             </div>
@@ -183,6 +193,25 @@ export function ChatSidebar({
         open={isWaitlistModalOpen} 
         onOpenChange={setIsWaitlistModalOpen}
       />
+      {showDocumentQA && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm">
+          <div className="fixed inset-y-0 right-0 w-full sm:w-[480px] bg-chat-background border-l border-chat-accent/10">
+            <div className="flex justify-between items-center p-4 border-b border-chat-accent/10">
+              <h2 className="text-lg font-semibold text-chat-foreground">AI Document Analysis</h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowDocumentQA(false)}
+                className="text-chat-foreground hover:bg-chat-accent/10"
+              >
+                <span className="sr-only">Close</span>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+            <DocumentQA />
+          </div>
+        </div>
+      )}
     </>
   );
 }

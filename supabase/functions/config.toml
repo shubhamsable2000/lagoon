@@ -1,0 +1,5 @@
+
+project_id = "brpbznbsynumringaeik"
+
+[functions.document-qa]
+verify_jwt = true
