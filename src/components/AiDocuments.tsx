@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { FileText, Upload, MessageSquare, Loader2, ChevronDown } from 'lucide-react';
 import { Button } from './ui/button';
@@ -285,8 +286,17 @@ export function AiDocuments() {
                 disabled={!selectedDoc || !query.trim() || isProcessing}
                 onClick={askDonna}
               >
-                <MessageSquare className="h-5 w-5" />
-                Ask Donna
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="h-5 w-5" />
+                    Ask Donna
+                  </>
+                )}
               </Button>
 
               {answer && (
