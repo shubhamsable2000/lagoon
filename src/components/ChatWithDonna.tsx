@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -13,9 +14,6 @@ interface Message {
   content: string;
   isUser: boolean;
   timestamp: Date;
-  audio?: string;
-  fileData?: string;
-  fileName?: string;
 }
 
 // Sample client data - in a real application, this would come from your database
@@ -177,23 +175,17 @@ export function ChatWithDonna() {
       const { data, error } = await supabase.functions.invoke('chat', {
         body: { 
           message: messageText,
-          userProfile: null, // You can add user profile info here if available
+          isFirstMessage: false,
+          isDetailedResponse: false
         },
       })
 
       if (error) throw error
 
-      if (!data.answer) {
-        throw new Error('No response received from assistant')
-      }
-
       const aiResponse: Message = {
         content: data.answer,
         isUser: false,
         timestamp: new Date(),
-        audio: data.audio,
-        fileData: data.fileData,
-        fileName: data.fileName
       }
       setMessages((prev) => [...prev, aiResponse])
 
@@ -206,28 +198,9 @@ export function ChatWithDonna() {
       if (speechResponse.error) throw speechResponse.error
 
       // Play the audio response
-      const audio = new Audio(`data:audio/mp3;base64,${data.audio}`)
+      const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
       audio.addEventListener('ended', () => setDonnaState("idle"))
       await audio.play()
-
-      // If there's a file, automatically trigger download
-      if (data.fileData && data.fileName) {
-        const byteCharacters = atob(data.fileData);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-          byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
-        const blob = new Blob([byteArray], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = data.fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-      }
 
     } catch (error) {
       console.error('Error sending message:', error)
@@ -387,33 +360,6 @@ export function ChatWithDonna() {
                 }`}
               >
                 <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                {message.fileData && message.fileName && (
-                  <div className="mt-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => {
-                        const byteCharacters = atob(message.fileData!);
-                        const byteNumbers = new Array(byteCharacters.length);
-                        for (let i = 0; i < byteCharacters.length; i++) {
-                          byteNumbers[i] = byteCharacters.charCodeAt(i);
-                        }
-                        const byteArray = new Uint8Array(byteNumbers);
-                        const blob = new Blob([byteArray], { type: 'application/pdf' });
-                        const url = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.href = url;
-                        link.download = message.fileName!;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                        URL.revokeObjectURL(url);
-                      }}
-                    >
-                      Download {message.fileName}
-                    </Button>
-                  </div>
-                )}
                 <span className="text-xs opacity-70 mt-2 block">
                   {message.timestamp.toLocaleTimeString()}
                 </span>
