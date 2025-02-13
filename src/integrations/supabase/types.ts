@@ -9,6 +9,51 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      academic_profiles: {
+        Row: {
+          created_at: string
+          english_test_score: number | null
+          english_test_type: string | null
+          extracurricular_activities: string[] | null
+          field_of_study: string
+          gpa: number | null
+          gre_score: number | null
+          id: string
+          preferred_locations: string[] | null
+          specialization: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          english_test_score?: number | null
+          english_test_type?: string | null
+          extracurricular_activities?: string[] | null
+          field_of_study: string
+          gpa?: number | null
+          gre_score?: number | null
+          id?: string
+          preferred_locations?: string[] | null
+          specialization?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          english_test_score?: number | null
+          english_test_type?: string | null
+          extracurricular_activities?: string[] | null
+          field_of_study?: string
+          gpa?: number | null
+          gre_score?: number | null
+          id?: string
+          preferred_locations?: string[] | null
+          specialization?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           conversation_id: string | null
@@ -182,6 +227,42 @@ export type Database = {
         }
         Relationships: []
       }
+      scholarships: {
+        Row: {
+          amount: string
+          created_at: string
+          deadline: string | null
+          description: string
+          eligibility_criteria: Json | null
+          field_of_study: string | null
+          id: string
+          name: string
+          university_name: string | null
+        }
+        Insert: {
+          amount: string
+          created_at?: string
+          deadline?: string | null
+          description: string
+          eligibility_criteria?: Json | null
+          field_of_study?: string | null
+          id?: string
+          name: string
+          university_name?: string | null
+        }
+        Update: {
+          amount?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string
+          eligibility_criteria?: Json | null
+          field_of_study?: string | null
+          id?: string
+          name?: string
+          university_name?: string | null
+        }
+        Relationships: []
+      }
       team_messages: {
         Row: {
           attachments: Json | null
@@ -206,6 +287,42 @@ export type Database = {
           id?: string
           sender_id?: string
           tagged_users?: string[] | null
+        }
+        Relationships: []
+      }
+      university_recommendations: {
+        Row: {
+          created_at: string
+          id: string
+          location: string | null
+          match_score: number | null
+          program_name: string
+          requirements: Json | null
+          tuition_fee_range: string | null
+          university_name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          location?: string | null
+          match_score?: number | null
+          program_name: string
+          requirements?: Json | null
+          tuition_fee_range?: string | null
+          university_name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          location?: string | null
+          match_score?: number | null
+          program_name?: string
+          requirements?: Json | null
+          tuition_fee_range?: string | null
+          university_name?: string
+          user_id?: string
         }
         Relationships: []
       }

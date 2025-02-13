@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -119,41 +118,29 @@ const Index = () => {
             </button>
 
             <nav className="hidden md:flex space-x-8">
-              {['Features', 'Benefits', 'FAQs'].map((item) => (
+              {['Features', 'Benefits', 'FAQs', 'Career Portal'].map((item) => (
                 <a
                   key={item}
-                  href={`#${item.toLowerCase()}`}
+                  href={item === 'Career Portal' ? '/career' : `#${item.toLowerCase()}`}
                   className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
                 >
                   {item}
                 </a>
               ))}
-              <a
-                href="/business"
-                className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
-              >
-                Business Portal
-              </a>
             </nav>
           </div>
 
           {isMenuOpen && (
             <nav className="md:hidden py-4 space-y-4">
-              {['Features', 'Benefits', 'FAQs'].map((item) => (
+              {['Features', 'Benefits', 'FAQs', 'Career Portal'].map((item) => (
                 <a
                   key={item}
-                  href={`#${item.toLowerCase()}`}
+                  href={item === 'Career Portal' ? '/career' : `#${item.toLowerCase()}`}
                   className="block text-white/80 hover:text-white transition-colors"
                 >
                   {item}
                 </a>
               ))}
-              <a
-                href="/business"
-                className="block text-white/80 hover:text-white transition-colors"
-              >
-                Business Portal
-              </a>
             </nav>
           )}
         </div>
@@ -384,4 +371,3 @@ const Index = () => {
 };
 
 export default Index;
-
