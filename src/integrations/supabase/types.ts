@@ -538,7 +538,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      reprocess_document: {
+        Args: {
+          doc_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
