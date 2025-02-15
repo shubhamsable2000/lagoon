@@ -5,6 +5,7 @@ import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
+import { PostgrestError } from "@supabase/supabase-js";
 
 interface DocumentChatProps {
   documentId: string;
@@ -362,3 +363,4 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
+
