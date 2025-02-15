@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -14,6 +14,7 @@ interface UserMetadata {
 export const useAuth = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
 
   const checkSession = async () => {
@@ -62,7 +63,8 @@ export const useAuth = () => {
           });
           return false;
         }
-        navigate('/onboarding');
+        // Use replace instead of navigate to prevent hash routing issues
+        navigate('/onboarding', { replace: true });
         return true;
       }
 
@@ -91,7 +93,7 @@ export const useAuth = () => {
           });
           return false;
         }
-        navigate('/onboarding');
+        navigate('/onboarding', { replace: true });
         return true;
       }
 
@@ -102,12 +104,12 @@ export const useAuth = () => {
           description: "Please complete your profile to continue.",
           variant: "default",
         });
-        navigate('/onboarding');
+        navigate('/onboarding', { replace: true });
         return true;
       }
 
       console.log("Profile complete, redirecting to chat");
-      navigate('/chat');
+      navigate('/chat', { replace: true });
       return true;
     } catch (error) {
       console.error('Session check error:', error);
@@ -146,7 +148,7 @@ export const useAuth = () => {
       }
 
       if (!profile || !profile.is_onboarded) {
-        navigate('/onboarding');
+        navigate('/onboarding', { replace: true });
         return;
       }
 
@@ -154,7 +156,7 @@ export const useAuth = () => {
         title: 'Success!',
         description: 'Logged in successfully.',
       });
-      navigate('/chat');
+      navigate('/chat', { replace: true });
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
@@ -174,6 +176,7 @@ export const useAuth = () => {
         email,
         password,
         options: {
+          emailRedirectTo: `${window.location.origin}/onboarding`,
           data: metadata,
         },
       });
@@ -191,7 +194,7 @@ export const useAuth = () => {
         throw signUpError;
       }
 
-      navigate('/onboarding');
+      navigate('/onboarding', { replace: true });
       return { isExistingUser: false };
     } catch (error: any) {
       console.error('Signup error:', error);
