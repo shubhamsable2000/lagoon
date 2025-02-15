@@ -7,18 +7,31 @@ import * as pdfParser from 'https://esm.sh/pdf-parse@1.1.1'
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, {
-      headers: corsHeaders
+      headers: corsHeaders,
+      status: 204
     })
   }
 
+  // Verify request method
+  if (req.method !== 'POST') {
+    return new Response(
+      JSON.stringify({ error: "Method not allowed" }),
+      { 
+        status: 405,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      }
+    );
+  }
+
   try {
-    // Parse request body
+    // Parse request body with error handling
     let body;
     try {
       body = await req.json();
@@ -46,33 +59,41 @@ serve(async (req) => {
 
     console.log('Processing document:', documentId);
 
-    // Initialize Supabase client
+    // Initialize Supabase client with retries
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
       {
         auth: {
-          persistSession: false
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
         }
       }
     )
 
-    // Get the document
-    const { data: document, error: documentError } = await supabaseClient
-      .from('documents')
-      .select('*')
-      .eq('id', documentId)
-      .maybeSingle()
+    // Get the document with retry logic
+    let document;
+    let retries = 3;
+    while (retries > 0) {
+      const { data, error } = await supabaseClient
+        .from('documents')
+        .select('*')
+        .eq('id', documentId)
+        .maybeSingle();
 
-    if (documentError) {
-      console.error("Error fetching document:", documentError);
-      return new Response(
-        JSON.stringify({ error: "Error fetching document", details: documentError }),
-        { 
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      if (error) {
+        console.error(`Attempt ${4 - retries}: Error fetching document:`, error);
+        retries--;
+        if (retries === 0) {
+          throw error;
         }
-      );
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        continue;
+      }
+
+      document = data;
+      break;
     }
 
     if (!document) {
@@ -86,12 +107,22 @@ serve(async (req) => {
     }
 
     try {
-      // Download the PDF file
       console.log('Attempting to download PDF file:', document.file_path);
-      const { data: fileData, error: downloadError } = await supabaseClient
+      
+      // Download the PDF file with timeout
+      const downloadPromise = supabaseClient
         .storage
         .from('pdfs')
-        .download(document.file_path)
+        .download(document.file_path);
+
+      const timeout = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Download timeout')), 30000)
+      );
+
+      const { data: fileData, error: downloadError } = await Promise.race([
+        downloadPromise,
+        timeout
+      ]);
 
       if (downloadError) {
         console.error("Error downloading file:", downloadError);
@@ -99,7 +130,7 @@ serve(async (req) => {
       }
 
       if (!fileData) {
-        throw new Error('File not found');
+        throw new Error('File not found or empty');
       }
 
       console.log('Successfully downloaded PDF file');
@@ -108,8 +139,13 @@ serve(async (req) => {
       const pdfData = new Uint8Array(await fileData.arrayBuffer());
       console.log('Converting PDF data');
       
-      // Parse PDF and extract text
-      const pdfResult = await pdfParser(pdfData);
+      // Parse PDF with timeout
+      const parsePromise = pdfParser(pdfData);
+      const parseTimeout = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('PDF parsing timeout')), 30000)
+      );
+
+      const pdfResult = await Promise.race([parsePromise, parseTimeout]);
       console.log('Successfully extracted text from PDF');
       
       const fullText = `Document Analysis [${document.file_name}]\n\n${pdfResult.text}`;
@@ -121,7 +157,7 @@ serve(async (req) => {
           text_content: fullText,
           status: 'processed'
         })
-        .eq('id', documentId)
+        .eq('id', documentId);
 
       if (updateError) {
         console.error("Error updating document:", updateError);
@@ -130,14 +166,14 @@ serve(async (req) => {
 
       console.log('Document updated with extracted text');
 
-      // Generate summary and key points using OpenAI
+      // Generate summary using OpenAI with timeout
       const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
       if (!openaiApiKey) {
         throw new Error('OpenAI API key not configured');
       }
 
       console.log('Sending text to OpenAI for analysis');
-      const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      const openaiPromise = fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${openaiApiKey}`,
@@ -164,6 +200,12 @@ serve(async (req) => {
         })
       });
 
+      const openaiTimeout = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('OpenAI API timeout')), 30000)
+      );
+
+      const openaiResponse = await Promise.race([openaiPromise, openaiTimeout]);
+
       if (!openaiResponse.ok) {
         const errorText = await openaiResponse.text();
         console.error("OpenAI API error:", openaiResponse.status, errorText);
@@ -187,25 +229,37 @@ serve(async (req) => {
         .filter((line: string) => line.trim().startsWith('-'))
         .map((question: string) => question.trim().substring(2));
 
-      // Save the summary
-      const { error: summaryError } = await supabaseClient
-        .from('document_summaries')
-        .upsert({
-          document_id: documentId,
-          summary,
-          key_points: keyPoints,
-          suggested_questions: suggestedQuestions
-        });
+      // Save the summary with retry logic
+      let summaryRetries = 3;
+      while (summaryRetries > 0) {
+        const { error: summaryError } = await supabaseClient
+          .from('document_summaries')
+          .upsert({
+            document_id: documentId,
+            summary,
+            key_points: keyPoints,
+            suggested_questions: suggestedQuestions
+          });
 
-      if (summaryError) {
-        console.error("Error saving summary:", summaryError);
-        throw summaryError;
+        if (summaryError) {
+          console.error(`Attempt ${4 - summaryRetries}: Error saving summary:`, summaryError);
+          summaryRetries--;
+          if (summaryRetries === 0) {
+            throw summaryError;
+          }
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          continue;
+        }
+        break;
       }
 
       console.log('Successfully saved document summary');
 
       return new Response(
-        JSON.stringify({ success: true }),
+        JSON.stringify({ 
+          success: true,
+          message: "Document processed successfully"
+        }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
@@ -217,7 +271,7 @@ serve(async (req) => {
         .from('documents')
         .update({ 
           status: 'extraction_failed',
-          text_content: 'Text extraction failed. Please try uploading the document again or contact support.'
+          text_content: error.message || 'Text extraction failed. Please try uploading the document again or contact support.'
         })
         .eq('id', documentId);
 
