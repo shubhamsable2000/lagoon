@@ -158,46 +158,61 @@ serve(async (req) => {
     const aiContent = aiResponse.choices[0].message.content;
     console.log("Raw AI content:", aiContent);
 
-    // Updated parsing logic for more structured content
-    const sections = aiContent.split(/SUMMARY:|KEY POINTS:|QUESTIONS:/g)
-      .filter(section => section.trim());
-    console.log("Parsed sections:", sections);
-
-    if (sections.length < 3) {
-      console.error("Not enough sections found after splitting");
-      throw new Error('Could not identify all required sections in the AI response');
+    // New validation and parsing logic
+    if (!aiContent.includes('SUMMARY:') || !aiContent.includes('KEY POINTS:') || !aiContent.includes('QUESTIONS:')) {
+      console.error("Missing required sections in AI response");
+      throw new Error('AI response is missing required sections');
     }
 
-    const summary = sections[1].trim();
-    
-    // Parse key points using number or bullet format
-    const keyPointsText = sections[2];
+    // Parse sections with error handling
+    let sections;
+    try {
+      sections = aiContent.split(/SUMMARY:|KEY POINTS:|QUESTIONS:/g)
+        .filter(section => section.trim());
+      
+      if (sections.length < 3) {
+        throw new Error('Could not identify all required sections');
+      }
+    } catch (error) {
+      console.error("Error parsing AI content sections:", error);
+      throw new Error('Failed to parse AI response sections');
+    }
+
+    // Parse summary with validation
+    const summary = sections[1]?.trim() || '';
+    if (!summary) {
+      throw new Error('Could not extract summary from AI response');
+    }
+
+    // Parse key points with validation
+    const keyPointsText = sections[2] || '';
     const keyPoints = keyPointsText
       .split('\n')
       .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
-      .map(point => point.replace(/^(\d+\.|\-)\s*/, '').trim());
+      .map(point => point.replace(/^(\d+\.|\-)\s*/, '').trim())
+      .filter(point => point.length > 0);
 
-    // Parse questions using number or bullet format
-    const questionsText = sections[3];
+    if (keyPoints.length === 0) {
+      throw new Error('Could not extract key points from AI response');
+    }
+
+    // Parse questions with validation
+    const questionsText = sections[3] || '';
     const suggestedQuestions = questionsText
       .split('\n')
       .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
-      .map(question => question.replace(/^(\d+\.|\-)\s*/, '').trim());
+      .map(question => question.replace(/^(\d+\.|\-)\s*/, '').trim())
+      .filter(question => question.length > 0);
 
-    console.log("Parsed content:", {
+    if (suggestedQuestions.length === 0) {
+      throw new Error('Could not extract questions from AI response');
+    }
+
+    console.log("Successfully parsed content:", {
       summaryLength: summary.length,
       keyPointsCount: keyPoints.length,
       questionsCount: suggestedQuestions.length
     });
-
-    if (!summary || keyPoints.length === 0 || suggestedQuestions.length === 0) {
-      console.error("Missing required content after parsing", {
-        hasSummary: !!summary,
-        keyPointsCount: keyPoints.length,
-        questionsCount: suggestedQuestions.length
-      });
-      throw new Error('Failed to extract all required content from AI response');
-    }
 
     // Save the summary
     const { error: summaryError } = await supabaseClient
