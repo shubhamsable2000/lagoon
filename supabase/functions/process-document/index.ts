@@ -10,6 +10,7 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       headers: corsHeaders
@@ -17,9 +18,28 @@ serve(async (req) => {
   }
 
   try {
-    const { documentId } = await req.json()
-    console.log('Processing document:', documentId)
+    // Ensure request is JSON
+    const contentType = req.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new Error('Expected application/json content-type');
+    }
 
+    let body;
+    try {
+      body = await req.json();
+    } catch (error) {
+      console.error("Error parsing request body:", error);
+      throw new Error('Invalid JSON in request body');
+    }
+
+    const { documentId } = body;
+    if (!documentId) {
+      throw new Error('documentId is required');
+    }
+
+    console.log('Processing document:', documentId);
+
+    // Initialize Supabase client
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -32,8 +52,13 @@ serve(async (req) => {
       .eq('id', documentId)
       .maybeSingle()
 
-    if (documentError) throw documentError
-    if (!document) throw new Error('Document not found')
+    if (documentError) {
+      console.error("Error fetching document:", documentError);
+      throw documentError;
+    }
+    if (!document) {
+      throw new Error('Document not found');
+    }
 
     // Download the PDF file
     const { data: fileData, error: downloadError } = await supabaseClient
@@ -41,11 +66,17 @@ serve(async (req) => {
       .from('pdfs')
       .download(document.file_path)
 
-    if (downloadError) throw downloadError
-    if (!fileData) throw new Error('File not found')
+    if (downloadError) {
+      console.error("Error downloading file:", downloadError);
+      throw downloadError;
+    }
+    if (!fileData) {
+      throw new Error('File not found');
+    }
 
     // Extract text from PDF
     const text = await extract(fileData)
+    console.log("Extracted text length:", text.length);
     
     // Update document with extracted text
     const { error: updateError } = await supabaseClient
@@ -56,12 +87,15 @@ serve(async (req) => {
       })
       .eq('id', documentId)
 
-    if (updateError) throw updateError
+    if (updateError) {
+      console.error("Error updating document:", updateError);
+      throw updateError;
+    }
 
     // Generate summary and key points using OpenAI
-    const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
+    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
     if (!openaiApiKey) {
-      throw new Error('OpenAI API key not configured')
+      throw new Error('OpenAI API key not configured');
     }
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -71,7 +105,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "gpt-4",
         messages: [
           {
             role: "system",
@@ -92,24 +126,29 @@ serve(async (req) => {
     })
 
     if (!response.ok) {
-      const errorText = await response.text()
-      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`)
+      const errorText = await response.text();
+      console.error("OpenAI API error:", response.status, errorText);
+      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`);
     }
 
-    const aiResponse = await response.json()
-    const aiContent = aiResponse.choices[0].message.content
+    const aiResponse = await response.json();
+    const aiContent = aiResponse.choices[0].message.content;
 
     // Parse AI response
-    const sections = aiContent.split('\n\n')
-    const summary = sections[0]
+    const sections = aiContent.split('\n\n');
+    const summary = sections[0];
     const keyPoints = sections[1]
       .split('\n')
       .filter((line: string) => line.trim().startsWith('-'))
-      .map((point: string) => point.trim().substring(2))
+      .map((point: string) => point.trim().substring(2));
     const suggestedQuestions = sections[2]
       .split('\n')
       .filter((line: string) => line.trim().startsWith('-'))
-      .map((question: string) => question.trim().substring(2))
+      .map((question: string) => question.trim().substring(2));
+
+    console.log("Generated summary length:", summary.length);
+    console.log("Number of key points:", keyPoints.length);
+    console.log("Number of suggested questions:", suggestedQuestions.length);
 
     // Save the summary
     const { error: summaryError } = await supabaseClient
@@ -121,7 +160,10 @@ serve(async (req) => {
         suggested_questions: suggestedQuestions
       })
 
-    if (summaryError) throw summaryError
+    if (summaryError) {
+      console.error("Error saving summary:", summaryError);
+      throw summaryError;
+    }
 
     return new Response(
       JSON.stringify({ success: true }),
@@ -130,9 +172,12 @@ serve(async (req) => {
       },
     )
   } catch (error) {
-    console.error('Error processing document:', error)
+    console.error('Error processing document:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        error: error.message || 'An unexpected error occurred',
+        details: error.stack || undefined
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
