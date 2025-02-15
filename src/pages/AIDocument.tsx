@@ -5,10 +5,29 @@ import { useState, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/lib/utils";
+import { DonnaAvatar } from "@/components/DonnaAvatar";
 
 export const AIDocument = () => {
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisMessage, setAnalysisMessage] = useState("");
+
+  const analysisMessages = [
+    "📚 Flipping through the pages at lightning speed!",
+    "🧐 Reading between the lines... literally!",
+    "🤔 Analyzing legal jargon and making it human-friendly",
+    "⚖️ Cross-referencing with my legal knowledge base",
+    "🔍 Spotting those sneaky fine prints",
+    "💭 Processing every clause with care",
+    "📋 Making sure no detail escapes my attention",
+    "🎯 Zeroing in on the important stuff",
+  ];
+
+  const updateAnalysisMessage = () => {
+    const randomIndex = Math.floor(Math.random() * analysisMessages.length);
+    setAnalysisMessage(analysisMessages[randomIndex]);
+  };
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -37,10 +56,21 @@ export const AIDocument = () => {
     setIsUploading(true);
     try {
       // TODO: Implement file upload logic here
-      toast({
-        title: "Success!",
-        description: "File uploaded successfully.",
-      });
+      setIsAnalyzing(true);
+      const messageInterval = setInterval(updateAnalysisMessage, 3000);
+      updateAnalysisMessage(); // Show first message immediately
+
+      // Simulate analysis time (remove this when real implementation is added)
+      setTimeout(() => {
+        clearInterval(messageInterval);
+        setIsAnalyzing(false);
+        setAnalysisMessage("");
+        toast({
+          title: "Success!",
+          description: "File uploaded and analyzed successfully.",
+        });
+      }, 12000);
+
     } catch (error) {
       toast({
         title: "Error",
@@ -69,36 +99,50 @@ export const AIDocument = () => {
 
         {/* Upload Section */}
         <div className="max-w-3xl mx-auto">
-          <div
-            {...getRootProps()}
-            className={cn(
-              "border-2 border-dashed border-chat-primary/30 rounded-2xl p-12 text-center glass-morphism transition-all duration-200",
-              isDragActive && "border-chat-primary/60 bg-chat-primary/5",
-              "hover:border-chat-primary/60"
-            )}
-          >
-            <input {...getInputProps()} />
-            <div className="flex flex-col items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-chat-primary/20 flex items-center justify-center">
-                <Upload className="w-8 h-8 text-chat-primary" />
+          {isAnalyzing ? (
+            <div className="text-center space-y-6 p-12 glass-morphism rounded-2xl animate-fade-in">
+              <DonnaAvatar state="searching" />
+              <div className="space-y-4">
+                <h3 className="text-2xl font-semibold text-white">
+                  Analyzing Your Document
+                </h3>
+                <p className="text-xl text-chat-primary animate-pulse">
+                  {analysisMessage}
+                </p>
               </div>
-              <h3 className="text-xl font-semibold text-white">
-                Upload your legal document
-              </h3>
-              <p className="text-white/80 max-w-md">
-                Drop your PDF here or click to browse. We'll analyze your document,
-                extract key insights, and answer any questions you have about it.
-              </p>
-              <Button
-                variant="default"
-                className="bg-chat-primary hover:bg-chat-primary/90"
-                disabled={isUploading}
-              >
-                {isUploading ? "Uploading..." : "Upload PDF"}
-                <Upload className="w-4 h-4 ml-2" />
-              </Button>
             </div>
-          </div>
+          ) : (
+            <div
+              {...getRootProps()}
+              className={cn(
+                "border-2 border-dashed border-chat-primary/30 rounded-2xl p-12 text-center glass-morphism transition-all duration-200",
+                isDragActive && "border-chat-primary/60 bg-chat-primary/5",
+                "hover:border-chat-primary/60"
+              )}
+            >
+              <input {...getInputProps()} />
+              <div className="flex flex-col items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-chat-primary/20 flex items-center justify-center">
+                  <Upload className="w-8 h-8 text-chat-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-white">
+                  Upload your legal document
+                </h3>
+                <p className="text-white/80 max-w-md">
+                  Drop your PDF here or click to browse. We'll analyze your document,
+                  extract key insights, and answer any questions you have about it.
+                </p>
+                <Button
+                  variant="default"
+                  className="bg-chat-primary hover:bg-chat-primary/90"
+                  disabled={isUploading}
+                >
+                  {isUploading ? "Uploading..." : "Upload PDF"}
+                  <Upload className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
