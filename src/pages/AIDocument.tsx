@@ -1,4 +1,3 @@
-
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useCallback } from "react";
@@ -6,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/lib/utils";
 
-const AIDocument = () => {
+export const AIDocument = () => {
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
 
@@ -118,5 +117,3 @@ const AIDocument = () => {
     </div>
   );
 };
-
-export default AIDocument;
