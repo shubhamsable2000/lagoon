@@ -54,9 +54,9 @@ export const AIDocument = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
-      <div className="max-w-5xl mx-auto space-y-8 pt-16">
+      <div className="max-w-5xl mx-auto space-y-8 pt-8">
         {/* Main Title */}
-        <div className="text-center space-y-6 mt-12">
+        <div className="text-center space-y-6 mt-6">
           <h1 className="text-5xl md:text-6xl font-bold text-white">
             Analyze Any <span className="text-chat-primary">Legal Document</span>
           </h1>
