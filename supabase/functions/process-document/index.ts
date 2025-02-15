@@ -127,21 +127,15 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
-            content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document."
+            content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document. Format your response in exactly this structure:\n\nSUMMARY:\n[2-3 sentence summary]\n\nKEY POINTS:\n1. [first key point]\n2. [second key point]\n3. [third key point]\n\nQUESTIONS:\n1. [first question]\n2. [second question]\n3. [third question]"
           },
           {
             role: "user",
-            content: `Analyze this document and provide:
-            1. A brief summary (2-3 sentences)
-            2. 3-5 key points
-            3. 3-5 suggested questions users might ask
-            
-            Document text:
-            ${text}`
+            content: `Analyze this document and provide the analysis in the exact format specified:\n${text}`
           }
         ]
       })
@@ -162,64 +156,47 @@ serve(async (req) => {
     }
 
     const aiContent = aiResponse.choices[0].message.content;
+    console.log("Raw AI content:", aiContent);
 
-    // Parse AI response with better error handling
-    const sections = aiContent.split('\n\n').filter(section => section.trim());
+    // Updated parsing logic for more structured content
+    const sections = aiContent.split(/SUMMARY:|KEY POINTS:|QUESTIONS:/g)
+      .filter(section => section.trim());
     console.log("Parsed sections:", sections);
 
     if (sections.length < 3) {
-      console.error("Not enough sections in AI response");
-      throw new Error('Invalid AI response format - not enough sections');
+      console.error("Not enough sections found after splitting");
+      throw new Error('Could not identify all required sections in the AI response');
     }
 
-    const summary = sections[0];
-    const keyPoints = sections[1]
+    const summary = sections[1].trim();
+    
+    // Parse key points using number or bullet format
+    const keyPointsText = sections[2];
+    const keyPoints = keyPointsText
       .split('\n')
-      .filter((line: string) => line.trim().startsWith('-'))
-      .map((point: string) => point.trim().substring(2));
+      .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
+      .map(point => point.replace(/^(\d+\.|\-)\s*/, '').trim());
 
-    if (keyPoints.length === 0) {
-      console.log("No key points found in original format, trying alternative format...");
-      // Try alternative format (numbered points)
-      const keyPointsAlt = sections[1]
-        .split('\n')
-        .filter((line: string) => /^\d+\./.test(line.trim()))
-        .map((point: string) => point.trim().replace(/^\d+\.\s*/, ''));
-      
-      if (keyPointsAlt.length > 0) {
-        keyPoints.push(...keyPointsAlt);
-      }
-    }
-
-    const suggestedQuestions = sections[2]
+    // Parse questions using number or bullet format
+    const questionsText = sections[3];
+    const suggestedQuestions = questionsText
       .split('\n')
-      .filter((line: string) => line.trim().startsWith('-'))
-      .map((question: string) => question.trim().substring(2));
+      .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
+      .map(question => question.replace(/^(\d+\.|\-)\s*/, '').trim());
 
-    if (suggestedQuestions.length === 0) {
-      console.log("No questions found in original format, trying alternative format...");
-      // Try alternative format (numbered questions)
-      const questionsAlt = sections[2]
-        .split('\n')
-        .filter((line: string) => /^\d+\./.test(line.trim()))
-        .map((question: string) => question.trim().replace(/^\d+\.\s*/, ''));
-      
-      if (questionsAlt.length > 0) {
-        suggestedQuestions.push(...questionsAlt);
-      }
-    }
-
-    console.log("Generated summary length:", summary.length);
-    console.log("Number of key points:", keyPoints.length);
-    console.log("Number of suggested questions:", suggestedQuestions.length);
+    console.log("Parsed content:", {
+      summaryLength: summary.length,
+      keyPointsCount: keyPoints.length,
+      questionsCount: suggestedQuestions.length
+    });
 
     if (!summary || keyPoints.length === 0 || suggestedQuestions.length === 0) {
-      console.error("Missing required content in AI response", {
+      console.error("Missing required content after parsing", {
         hasSummary: !!summary,
         keyPointsCount: keyPoints.length,
         questionsCount: suggestedQuestions.length
       });
-      throw new Error('Failed to extract required content from AI response');
+      throw new Error('Failed to extract all required content from AI response');
     }
 
     // Save the summary
@@ -257,4 +234,3 @@ serve(async (req) => {
     )
   }
 })
-
