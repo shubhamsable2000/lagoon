@@ -32,7 +32,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
             .from("document_summaries")
             .select("*")
             .eq("document_id", documentId)
-            .single(),
+            .maybeSingle(),
           supabase
             .from("document_chats")
             .select("*")
@@ -153,7 +153,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
   return (
     <div className="flex flex-col h-full bg-chat-background">
-      {documentSummary && (
+      {documentSummary ? (
         <div className="p-4 border-b border-gray-700 bg-black/40 backdrop-blur-xl">
           <h3 className="text-lg font-semibold mb-2">Document Summary</h3>
           <p className="text-sm mb-4">{documentSummary.summary}</p>
@@ -173,6 +173,10 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
               ))}
             </div>
           </div>
+        </div>
+      ) : (
+        <div className="p-4 border-b border-gray-700 bg-black/40 backdrop-blur-xl">
+          <p className="text-sm text-gray-400">Document summary is being generated...</p>
         </div>
       )}
       
@@ -198,3 +202,4 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
+
