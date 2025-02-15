@@ -18,28 +18,6 @@ const supabaseClient = createClient(
   }
 );
 
-// Greeting detection helper
-const isGreeting = (message: string): boolean => {
-  const greetings = [
-    'hi', 'hello', 'hey', 'good morning', 'good afternoon', 
-    'good evening', 'hi there', 'hello there', 'howdy', 
-    'greetings', 'hola', 'bonjour', 'sup'
-  ];
-  const lowercaseMessage = message.toLowerCase().trim();
-  return greetings.some(greeting => lowercaseMessage.startsWith(greeting));
-};
-
-// Generate greeting response
-const generateGreetingResponse = (userProfile: any): string => {
-  const greetings = [
-    `Hi there! I'm here to help with any immigration questions you have about your ${userProfile.visa_status} visa.`,
-    `Hello! How can I assist you with your ${userProfile.visa_status} visa today?`,
-    `Hey! I'm ready to help answer your immigration questions.`,
-    `Welcome! I'm here to provide information about your ${userProfile.visa_status} visa status.`
-  ];
-  return greetings[Math.floor(Math.random() * greetings.length)];
-};
-
 // Helper functions for client queries
 const findClientByName = (name: string, clients: any[]) => {
   const normalizedName = name.toLowerCase();
@@ -140,8 +118,12 @@ function extractSources(text: string): { title: string; url: string }[] {
 serve(async (req) => {
   console.log('Chat function received request');
   
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    console.log('Handling OPTIONS request');
+    return new Response(null, { 
+      headers: corsHeaders
+    });
   }
 
   try {
