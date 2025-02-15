@@ -160,6 +160,7 @@ export type Database = {
           document_id: string
           id: string
           is_ai: boolean | null
+          is_typing: boolean | null
           message: string
           user_id: string
         }
@@ -168,6 +169,7 @@ export type Database = {
           document_id: string
           id?: string
           is_ai?: boolean | null
+          is_typing?: boolean | null
           message: string
           user_id: string
         }
@@ -176,6 +178,7 @@ export type Database = {
           document_id?: string
           id?: string
           is_ai?: boolean | null
+          is_typing?: boolean | null
           message?: string
           user_id?: string
         }
