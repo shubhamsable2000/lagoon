@@ -49,7 +49,12 @@ serve(async (req) => {
     // Initialize Supabase client
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      {
+        auth: {
+          persistSession: false
+        }
+      }
     )
 
     // Get the document
@@ -82,6 +87,7 @@ serve(async (req) => {
 
     try {
       // Download the PDF file
+      console.log('Attempting to download PDF file:', document.file_path);
       const { data: fileData, error: downloadError } = await supabaseClient
         .storage
         .from('pdfs')
@@ -138,7 +144,7 @@ serve(async (req) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: "gpt-4",
+          model: "gpt-4o",
           messages: [
             {
               role: "system",
