@@ -18,6 +18,8 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   useEffect(() => {
     const fetchMessagesAndSummary = async () => {
       try {
+        console.log("Fetching data for document:", documentId);
+        
         const [messagesResponse, summaryResponse] = await Promise.all([
           supabase
             .from("document_chats")
@@ -31,11 +33,17 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
             .maybeSingle()
         ]);
 
+        console.log("Messages response:", messagesResponse);
+        console.log("Summary response:", summaryResponse);
+
         if (messagesResponse.error) throw messagesResponse.error;
         setMessages(messagesResponse.data || []);
         
         if (summaryResponse.data) {
+          console.log("Setting summary:", summaryResponse.data);
           setSummary(summaryResponse.data);
+        } else {
+          console.log("No summary found for document");
         }
 
         setLoading(false);
