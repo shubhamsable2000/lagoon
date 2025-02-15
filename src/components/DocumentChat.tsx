@@ -20,9 +20,11 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
+  const [processingError, setProcessingError] = useState<string | null>(null);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [processingMessageId, setProcessingMessageId] = useState<string | null>(null);
+  const [isReprocessing, setIsReprocessing] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -32,12 +34,52 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     scrollToBottom();
   }, [messages]);
 
+  const handleRetryProcessing = async () => {
+    try {
+      setIsReprocessing(true);
+      setProcessingError(null);
+
+      const { error } = await supabase
+        .rpc('reprocess_document', { doc_id: documentId });
+
+      if (error) throw error;
+
+      // Call process-document function
+      const response = await supabase.functions.invoke('process-document', {
+        body: { documentId }
+      });
+
+      if (response.error) throw response.error;
+
+      toast({
+        title: "Success",
+        description: "Document processing started. Please wait a moment and try your question again.",
+      });
+
+      // Refresh the page after a short delay
+      setTimeout(() => {
+        window.location.reload();
+      }, 3000);
+
+    } catch (error) {
+      console.error("Error reprocessing document:", error);
+      setProcessingError("Failed to reprocess document. Please try again.");
+      toast({
+        title: "Error",
+        description: "Failed to reprocess document",
+        variant: "destructive",
+      });
+    } finally {
+      setIsReprocessing(false);
+    }
+  };
+
   useEffect(() => {
     const fetchSummaryAndMessages = async () => {
       try {
         console.log("Fetching document summary and chat messages for:", documentId);
         
-        const [summaryResponse, messagesResponse] = await Promise.all([
+        const [summaryResponse, messagesResponse, documentResponse] = await Promise.all([
           supabase
             .from("document_summaries")
             .select("*")
@@ -47,17 +89,30 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
             .from("document_chats")
             .select("*")
             .eq("document_id", documentId)
-            .order("created_at", { ascending: true })
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("documents")
+            .select("text_content, status")
+            .eq("id", documentId)
+            .single()
         ]);
 
         if (summaryResponse.error) throw summaryResponse.error;
         if (messagesResponse.error) throw messagesResponse.error;
+        if (documentResponse.error) throw documentResponse.error;
         
         console.log("Fetched summary:", summaryResponse.data);
         console.log("Fetched messages:", messagesResponse.data);
+        console.log("Document status:", documentResponse.data?.status);
         
         setDocumentSummary(summaryResponse.data);
         setMessages(messagesResponse.data || []);
+
+        // Check document processing status
+        if (documentResponse.data?.status === 'pending' || !documentResponse.data?.text_content) {
+          setProcessingError("Document is still being processed. Please wait a moment and try again.");
+        }
+
         setLoading(false);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -87,7 +142,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
           console.log("Real-time update received:", payload);
           if (payload.eventType === "INSERT") {
             console.log("New message received:", payload.new);
-            // Only add non-user messages if we're not currently processing
             if (!payload.new.is_ai || payload.new.id !== processingMessageId) {
               setMessages((current) => [...current, payload.new]);
             }
@@ -98,7 +152,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
                 msg.id === payload.new.id ? payload.new : msg
               )
             );
-            // Clear processing state if this was our processing message
             if (payload.new.id === processingMessageId) {
               setProcessingMessageId(null);
             }
@@ -117,6 +170,15 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
   const handleSendMessage = async (message: string) => {
     try {
+      if (processingError) {
+        toast({
+          title: "Error",
+          description: processingError,
+          variant: "destructive",
+        });
+        return;
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
       
       if (!user) {
@@ -128,7 +190,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
-      // Save the user's message
       const { data: savedUserMessage, error: userMessageError } = await supabase
         .from("document_chats")
         .insert({
@@ -142,7 +203,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (userMessageError) throw userMessageError;
 
-      // Create a temporary processing message
       const tempMessageId = `temp-${Date.now()}`;
       const processingMessage = {
         id: tempMessageId,
@@ -153,7 +213,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         is_typing: true,
       };
 
-      // Save the processing message to the database
       const { data: savedProcessingMessage, error: processingError } = await supabase
         .from("document_chats")
         .insert(processingMessage)
@@ -164,14 +223,12 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       setProcessingMessageId(savedProcessingMessage.id);
       
-      // Get the AI response
       const response = await supabase.functions.invoke('document-chat', {
         body: { message, documentId, userId: user.id }
       });
 
       if (response.error) throw response.error;
 
-      // Update the processing message with the AI response
       const { error: aiMessageError } = await supabase
         .from("document_chats")
         .update({
@@ -184,7 +241,6 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       
     } catch (error) {
       console.error("Error sending message:", error);
-      // Remove the processing message if there was an error
       if (processingMessageId) {
         await supabase
           .from("document_chats")
@@ -208,6 +264,21 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chat-primary"></div>
+      </div>
+    );
+  }
+
+  if (processingError) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full p-4 text-center">
+        <p className="text-red-400 mb-4">{processingError}</p>
+        <Button
+          onClick={handleRetryProcessing}
+          disabled={isReprocessing}
+          className="bg-chat-primary hover:bg-chat-primary/90"
+        >
+          {isReprocessing ? "Processing..." : "Retry Processing"}
+        </Button>
       </div>
     );
   }
@@ -265,4 +336,3 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
-
