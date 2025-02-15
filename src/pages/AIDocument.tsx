@@ -1,3 +1,4 @@
+
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useCallback } from "react";
@@ -60,27 +61,28 @@ export const AIDocument = () => {
             <div className="flex items-center justify-center mb-2">
               <img src="/lovable-uploads/1ff9297d-7160-4d25-8773-9aaf4e8e2208.png" alt="Award" className="w-12 h-12" />
             </div>
-            <h3 className="text-white font-bold text-xl">#1 PDF Chat AI</h3>
-            <p className="text-white/80">Original</p>
+            <h3 className="text-white font-bold text-xl">Legal AI Assistant</h3>
+            <p className="text-white/80">Powered by AI</p>
           </div>
           <div className="glass-morphism p-6 rounded-xl text-center">
-            <div className="text-chat-primary text-4xl font-bold mb-2">1,000,000+</div>
-            <p className="text-white/80">Q's answered every day</p>
+            <div className="text-chat-primary text-4xl font-bold mb-2">1M+</div>
+            <p className="text-white/80">Legal Documents Analyzed</p>
           </div>
           <div className="glass-morphism p-6 rounded-xl text-center">
-            <div className="text-chat-primary text-2xl font-bold mb-2">Top 50</div>
-            <p className="text-white/80">Gen AI apps of 2024</p>
+            <div className="text-chat-primary text-2xl font-bold mb-2">98%</div>
+            <p className="text-white/80">Accuracy Rate</p>
           </div>
         </div>
 
         {/* Main Title */}
         <div className="text-center space-y-6">
           <h1 className="text-5xl md:text-6xl font-bold text-white">
-            Chat with any <span className="text-chat-primary">PDF</span>
+            Analyze Any <span className="text-chat-primary">Legal Document</span>
           </h1>
           <p className="text-xl text-white/80">
-            Join millions of <span className="text-chat-primary">students, researchers and professionals</span> to instantly
-            answer questions and understand research with AI
+            Upload contracts, agreements, or legal forms and let our{" "}
+            <span className="text-chat-primary">AI analyze, summarize, and answer your questions</span>.
+            Save hours of manual review and catch critical details instantly.
           </p>
         </div>
 
@@ -100,8 +102,12 @@ export const AIDocument = () => {
                 <Upload className="w-8 h-8 text-chat-primary" />
               </div>
               <h3 className="text-xl font-semibold text-white">
-                Click to upload, or drag PDF here
+                Upload your legal document
               </h3>
+              <p className="text-white/80 max-w-md">
+                Drop your PDF here or click to browse. We'll analyze your document,
+                extract key insights, and answer any questions you have about it.
+              </p>
               <Button
                 variant="default"
                 className="bg-chat-primary hover:bg-chat-primary/90"
