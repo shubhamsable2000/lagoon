@@ -363,4 +363,3 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
-
