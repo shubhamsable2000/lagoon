@@ -1,18 +1,37 @@
 
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/lib/utils";
 import { DonnaAvatar } from "@/components/DonnaAvatar";
 import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 export const AIDocument = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [isUploading, setIsUploading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisMessage, setAnalysisMessage] = useState("");
+
+  // Check if user is authenticated
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to upload documents",
+          variant: "destructive",
+        });
+        navigate("/login");
+      }
+    };
+    
+    checkAuth();
+  }, [navigate, toast]);
 
   const analysisMessages = [
     "📚 Flipping through the pages at lightning speed!",
@@ -56,6 +75,20 @@ export const AIDocument = () => {
   const handleFileUpload = async (file: File) => {
     setIsUploading(true);
     try {
+      // First, get the current user's session
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError) throw sessionError;
+      if (!session) {
+        toast({
+          title: "Authentication required",
+          description: "Please log in to upload documents",
+          variant: "destructive",
+        });
+        navigate("/login");
+        return;
+      }
+
       const fileExt = file.name.split('.').pop();
       const fileName = `${crypto.randomUUID()}.${fileExt}`;
       
@@ -69,7 +102,7 @@ export const AIDocument = () => {
       const messageInterval = setInterval(updateAnalysisMessage, 3000);
       updateAnalysisMessage(); // Show first message immediately
 
-      // Store document metadata in the database
+      // Store document metadata in the database with user_id
       const { error: dbError } = await supabase
         .from('documents')
         .insert({
@@ -78,7 +111,8 @@ export const AIDocument = () => {
           file_type: file.type,
           document_type: 'legal',
           document_category: 'uploaded',
-          status: 'pending'
+          status: 'pending',
+          user_id: session.user.id // Add the user_id from the session
         });
 
       if (dbError) throw dbError;
