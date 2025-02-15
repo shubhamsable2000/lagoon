@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -117,6 +118,29 @@ function extractSources(text: string): { title: string; url: string }[] {
   return sources;
 }
 
+function ensureMessageAlternation(messages: any[]): any[] {
+  const result: any[] = [];
+  const systemMessages = messages.filter(msg => msg.role === 'system');
+  const nonSystemMessages = messages.filter(msg => msg.role !== 'system');
+
+  // Add system messages first
+  result.push(...systemMessages);
+
+  // Process non-system messages to ensure alternation
+  let lastRole = 'assistant'; // Start with assistant so first user message is allowed
+
+  for (const msg of nonSystemMessages) {
+    if (msg.role === lastRole) {
+      console.log(`Skipping message with same role (${msg.role})`);
+      continue;
+    }
+    result.push(msg);
+    lastRole = msg.role;
+  }
+
+  return result;
+}
+
 serve(async (req) => {
   console.log('Chat function received request:', {
     method: req.method,
@@ -214,28 +238,19 @@ serve(async (req) => {
     }];
 
     if (previousMessages && previousMessages.length > 0) {
-      let lastRole = null;
-      for (const msg of previousMessages) {
-        const currentRole = msg.is_user_message ? 'user' : 'assistant';
-        
-        if (lastRole === currentRole) {
-          console.log(`Skipping message to maintain alternation, role: ${currentRole}`);
-          continue;
-        }
-
-        formattedMessages.push({
-          role: currentRole,
-          content: msg.message
-        });
-        
-        lastRole = currentRole;
-      }
+      formattedMessages.push(...previousMessages.map(msg => ({
+        role: msg.is_user_message ? 'user' : 'assistant',
+        content: msg.message
+      })));
     }
 
     formattedMessages.push({
       role: 'user',
       content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
     });
+
+    // Ensure message alternation
+    formattedMessages = ensureMessageAlternation(formattedMessages);
 
     console.log('Final formatted messages for API:', formattedMessages);
 
@@ -367,3 +382,4 @@ serve(async (req) => {
     );
   }
 });
+
