@@ -18,12 +18,33 @@ serve(async (req) => {
   }
 
   try {
-    const { documentId } = await req.json()
-    if (!documentId) {
-      throw new Error('documentId is required')
+    // Parse request body
+    let body;
+    try {
+      body = await req.json();
+    } catch (e) {
+      console.error("Error parsing request body:", e);
+      return new Response(
+        JSON.stringify({ error: "Invalid request body" }),
+        { 
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
 
-    console.log('Processing document:', documentId)
+    const { documentId } = body;
+    if (!documentId) {
+      return new Response(
+        JSON.stringify({ error: "documentId is required" }),
+        { 
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    console.log('Processing document:', documentId);
 
     // Initialize Supabase client
     const supabaseClient = createClient(
@@ -39,11 +60,24 @@ serve(async (req) => {
       .maybeSingle()
 
     if (documentError) {
-      console.error("Error fetching document:", documentError)
-      throw documentError
+      console.error("Error fetching document:", documentError);
+      return new Response(
+        JSON.stringify({ error: "Error fetching document", details: documentError }),
+        { 
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
+
     if (!document) {
-      throw new Error('Document not found')
+      return new Response(
+        JSON.stringify({ error: "Document not found" }),
+        { 
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
 
     try {
@@ -54,19 +88,25 @@ serve(async (req) => {
         .download(document.file_path)
 
       if (downloadError) {
-        throw downloadError
+        console.error("Error downloading file:", downloadError);
+        throw downloadError;
       }
 
       if (!fileData) {
-        throw new Error('File not found')
+        throw new Error('File not found');
       }
 
+      console.log('Successfully downloaded PDF file');
+
       // Convert Blob to ArrayBuffer and then to Uint8Array for pdf-parse
-      const pdfData = new Uint8Array(await fileData.arrayBuffer())
+      const pdfData = new Uint8Array(await fileData.arrayBuffer());
+      console.log('Converting PDF data');
       
       // Parse PDF and extract text
-      const pdfResult = await pdfParser(pdfData)
-      const fullText = `Document Analysis [${document.file_name}]\n\n${pdfResult.text}`
+      const pdfResult = await pdfParser(pdfData);
+      console.log('Successfully extracted text from PDF');
+      
+      const fullText = `Document Analysis [${document.file_name}]\n\n${pdfResult.text}`;
 
       // Update document with extracted text
       const { error: updateError } = await supabaseClient
@@ -78,15 +118,19 @@ serve(async (req) => {
         .eq('id', documentId)
 
       if (updateError) {
-        throw updateError
+        console.error("Error updating document:", updateError);
+        throw updateError;
       }
+
+      console.log('Document updated with extracted text');
 
       // Generate summary and key points using OpenAI
-      const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
+      const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
       if (!openaiApiKey) {
-        throw new Error('OpenAI API key not configured')
+        throw new Error('OpenAI API key not configured');
       }
 
+      console.log('Sending text to OpenAI for analysis');
       const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -112,27 +156,30 @@ serve(async (req) => {
             }
           ]
         })
-      })
+      });
 
       if (!openaiResponse.ok) {
-        const errorText = await openaiResponse.text()
-        throw new Error(`OpenAI API error: ${openaiResponse.status} - ${errorText}`)
+        const errorText = await openaiResponse.text();
+        console.error("OpenAI API error:", openaiResponse.status, errorText);
+        throw new Error(`OpenAI API error: ${openaiResponse.status} - ${errorText}`);
       }
 
-      const aiResponse = await openaiResponse.json()
-      const aiContent = aiResponse.choices[0].message.content
+      const aiResponse = await openaiResponse.json();
+      const aiContent = aiResponse.choices[0].message.content;
+
+      console.log('Successfully received OpenAI analysis');
 
       // Parse AI response
-      const sections = aiContent.split('\n\n')
-      const summary = sections[0]
+      const sections = aiContent.split('\n\n');
+      const summary = sections[0];
       const keyPoints = sections[1]
         .split('\n')
         .filter((line: string) => line.trim().startsWith('-'))
-        .map((point: string) => point.trim().substring(2))
+        .map((point: string) => point.trim().substring(2));
       const suggestedQuestions = sections[2]
         .split('\n')
         .filter((line: string) => line.trim().startsWith('-'))
-        .map((question: string) => question.trim().substring(2))
+        .map((question: string) => question.trim().substring(2));
 
       // Save the summary
       const { error: summaryError } = await supabaseClient
@@ -142,20 +189,23 @@ serve(async (req) => {
           summary,
           key_points: keyPoints,
           suggested_questions: suggestedQuestions
-        })
+        });
 
       if (summaryError) {
-        throw summaryError
+        console.error("Error saving summary:", summaryError);
+        throw summaryError;
       }
+
+      console.log('Successfully saved document summary');
 
       return new Response(
         JSON.stringify({ success: true }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
-      )
+      );
     } catch (error) {
-      console.error('Error in text extraction:', error)
+      console.error('Error in text extraction:', error);
       // If text extraction or processing fails, update document status
       const { error: statusUpdateError } = await supabaseClient
         .from('documents')
@@ -163,16 +213,16 @@ serve(async (req) => {
           status: 'extraction_failed',
           text_content: 'Text extraction failed. Please try uploading the document again or contact support.'
         })
-        .eq('id', documentId)
+        .eq('id', documentId);
 
       if (statusUpdateError) {
-        console.error('Error updating document status:', statusUpdateError)
+        console.error('Error updating document status:', statusUpdateError);
       }
 
-      throw error
+      throw error;
     }
   } catch (error) {
-    console.error('Error processing document:', error)
+    console.error('Error processing document:', error);
     return new Response(
       JSON.stringify({ 
         error: error.message || 'An unexpected error occurred',
@@ -182,6 +232,6 @@ serve(async (req) => {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       }
-    )
+    );
   }
-})
+});
