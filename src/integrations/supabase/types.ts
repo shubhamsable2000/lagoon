@@ -243,6 +243,7 @@ export type Database = {
           status: string
           summary: string | null
           text_content: string | null
+          text_extraction_error: string | null
           updated_at: string
           user_id: string
         }
@@ -258,6 +259,7 @@ export type Database = {
           status?: string
           summary?: string | null
           text_content?: string | null
+          text_extraction_error?: string | null
           updated_at?: string
           user_id: string
         }
@@ -273,6 +275,7 @@ export type Database = {
           status?: string
           summary?: string | null
           text_content?: string | null
+          text_extraction_error?: string | null
           updated_at?: string
           user_id?: string
         }
