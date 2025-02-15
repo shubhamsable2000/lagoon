@@ -1,4 +1,3 @@
-
 import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -23,10 +22,12 @@ interface SavedChat {
 
 export function ChatSidebar({ 
   onNewChat, 
-  onChatSelect 
+  onChatSelect,
+  onAIDocumentClick
 }: { 
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
+  onAIDocumentClick: () => void;
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -88,9 +89,7 @@ export function ChatSidebar({
   };
 
   const handleAIDocumentClick = () => {
-    // Use the existing chat functionality but with a specific AI Document context
-    onNewChat();
-    // You can add specific logic here to change the context or behavior
+    onAIDocumentClick();
   };
 
   return (

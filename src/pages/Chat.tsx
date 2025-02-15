@@ -1,310 +1,41 @@
 
-import { useRef, useEffect, useState } from 'react';
-import { ChatMessage } from '@/components/ChatMessage';
-import { ChatInput } from '@/components/ChatInput';
-import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, Menu, X } from 'lucide-react';
-import { AppHeader } from '@/components/AppHeader';
-import { RelatedQuestions } from '@/components/RelatedQuestions';
-import { ChatSidebar } from '@/components/ChatSidebar';
-import { SidebarProvider } from '@/components/ui/sidebar';
-import { ScrollButtons } from '@/components/chat/ScrollButtons';
-import { HeaderActions } from '@/components/chat/HeaderActions';
-import { useChat } from '@/hooks/useChat';
-import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
-import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
+import { ChatSidebar } from "@/components/ChatSidebar";
+import { ChatWithDonna } from "@/components/ChatWithDonna";
+import { AIDocument } from "@/components/AIDocument";
+import { useState } from "react";
 
-const Chat = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(true);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const {
-    messages,
-    loadingMessages,
-    loadingMessageIndex,
-    showWelcome,
-    lastUserQuestion,
-    showRelatedQuestions,
-    startNewChat,
-    loadChatHistory,
-    handleSendMessage,
-    handleGetDetailedAnswer,
-    handleRewrite,
-    isLoadingResponse,
-  } = useChat();
+export function Chat() {
+  const [currentView, setCurrentView] = useState<"chat" | "document">("chat");
+  const [currentConversationId, setCurrentConversationId] = useState<string>();
 
-  useEffect(() => {
-    checkUser();
-  }, []);
-
-  const checkUser = async () => {
-    try {
-      // First check if user is authenticated
-      const { data: { session }, error } = await supabase.auth.getSession();
-      
-      if (error) {
-        console.error("Session check error:", error);
-        toast({
-          title: "Authentication Error",
-          description: "Please sign in to continue.",
-          variant: "destructive",
-        });
-        navigate('/login');
-        return;
-      }
-
-      if (!session?.user) {
-        navigate('/login');
-        return;
-      }
-
-      // Then check if user has a complete profile
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('id, is_onboarded, visa_status, country_of_origin')
-        .eq('id', session.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Profile check error:", profileError);
-        toast({
-          title: "Error",
-          description: "Could not verify profile status.",
-          variant: "destructive",
-        });
-        navigate('/login');
-        return;
-      }
-
-      // If no profile exists or profile is incomplete, redirect to onboarding
-      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
-        toast({
-          title: "Profile Incomplete",
-          description: "Please complete your profile to continue.",
-          duration: 5000,
-        });
-        navigate('/onboarding');
-        return;
-      }
-      
-      setIsLoading(false);
-    } catch (error) {
-      console.error("Profile check error:", error);
-      navigate('/login');
-    }
+  const handleNewChat = () => {
+    setCurrentView("chat");
+    setCurrentConversationId(undefined);
   };
 
-  const [showScrollUp, setShowScrollUp] = useState(false);
-  const [showScrollDown, setShowScrollDown] = useState(false);
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!messagesContainerRef.current) return;
-
-      const { scrollTop, scrollHeight, clientHeight } =
-        messagesContainerRef.current;
-      const isAtBottom =
-        Math.abs(scrollHeight - clientHeight - scrollTop) < 100;
-      const isAtTop = scrollTop < 100;
-
-      setShowScrollUp(!isAtTop);
-      setShowScrollDown(!isAtBottom);
-    };
-
-    const messagesContainer = messagesContainerRef.current;
-    if (messagesContainer) {
-      messagesContainer.addEventListener('scroll', handleScroll);
-      handleScroll();
-    }
-
-    return () => {
-      if (messagesContainer) {
-        messagesContainer.removeEventListener('scroll', handleScroll);
-      }
-    };
-  }, []);
-
-  const scrollToTop = () => {
-    messagesContainerRef.current?.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+  const handleChatSelect = (conversationId: string) => {
+    setCurrentView("chat");
+    setCurrentConversationId(conversationId);
   };
 
-  const scrollToBottom = () => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTo({
-        top: messagesContainerRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
-    }
+  const handleAIDocumentClick = () => {
+    setCurrentView("document");
   };
-
-  const handleRelatedQuestionSelect = (question: string) => {
-    handleSendMessage(question);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
-      </div>
-    );
-  }
 
   return (
-    <SidebarProvider>
-      <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Overlay with increased opacity */}
-        {isMobileMenuOpen && (
-          <div 
-            className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm" 
-            onClick={() => setIsMobileMenuOpen(false)} 
-          />
+    <div className="flex h-screen bg-black">
+      <ChatSidebar 
+        onNewChat={handleNewChat} 
+        onChatSelect={handleChatSelect}
+        onAIDocumentClick={handleAIDocumentClick}
+      />
+      <main className="flex-1 relative">
+        {currentView === "chat" ? (
+          <ChatWithDonna />
+        ) : (
+          <AIDocument />
         )}
-
-        {/* Mobile Sidebar with improved contrast */}
-        <div
-          className={`${
-            isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background/95 backdrop-blur-lg border-r border-white/20 shadow-2xl`}
-        >
-          <ChatSidebar
-            onNewChat={() => {
-              startNewChat();
-              setIsMobileMenuOpen(false);
-            }}
-            onChatSelect={(id) => {
-              loadChatHistory(id);
-              setIsMobileMenuOpen(false);
-            }}
-          />
-        </div>
-
-        {/* Desktop Sidebar */}
-        <div className="hidden md:block">
-          <ChatSidebar
-            onNewChat={startNewChat}
-            onChatSelect={loadChatHistory}
-          />
-        </div>
-
-        <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between px-4 bg-chat-background border-b border-white/10">
-            <div className="flex items-center gap-2">
-              {/* Mobile Menu Button in Header */}
-              <div className="md:hidden">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-white hover:bg-white/10"
-                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                >
-                  {isMobileMenuOpen ? (
-                    <X className="h-6 w-6" />
-                  ) : (
-                    <Menu className="h-6 w-6" />
-                  )}
-                </Button>
-              </div>
-              <AppHeader />
-            </div>
-            <HeaderActions onNewChat={startNewChat} />
-          </div>
-
-          <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
-            <div className="flex flex-1 overflow-hidden">
-              {showWelcome ? (
-                <ChatWelcome onSendMessage={handleSendMessage} />
-              ) : (
-                <div
-                  ref={messagesContainerRef}
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
-                >
-                  {messages.map((message, index) => (
-                    <div key={index} className="space-y-4 animate-fade-in">
-                      <ChatMessage
-                        message={message.text}
-                        isUser={message.isUser}
-                        onGetDetailedAnswer={
-                          !message.isUser
-                            ? () => handleGetDetailedAnswer(message.text)
-                            : undefined
-                        }
-                        onRewrite={
-                          !message.isUser && index !== 0
-                            ? () => handleRewrite(message.text)
-                            : undefined
-                        }
-                        isWelcomeMessage={index === 0}
-                        messageId={message.id}
-                      />
-                      {!message.isUser &&
-                        index === messages.length - 1 &&
-                        index !== 0 && (
-                          <RelatedQuestions
-                            currentQuestion={lastUserQuestion}
-                            onQuestionSelect={handleRelatedQuestionSelect}
-                          />
-                        )}
-                    </div>
-                  ))}
-                  {isLoadingResponse && (
-                    <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
-                      <Bot className="w-6 h-6 mt-1 animate-bounce" />
-                      <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 animate-pulse" />
-                          <span className="text-chat-foreground animate-fade-in">
-                            {loadingMessages[loadingMessageIndex]}
-                          </span>
-                        </div>
-                        <div className="flex space-x-1">
-                          <div
-                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                            style={{ animationDelay: '0ms' }}
-                          ></div>
-                          <div
-                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                            style={{ animationDelay: '150ms' }}
-                          ></div>
-                          <div
-                            className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                            style={{ animationDelay: '300ms' }}
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {!showWelcome && (
-              <>
-                <ScrollButtons
-                  showScrollUp={showScrollUp}
-                  showScrollDown={showScrollDown}
-                  onScrollTop={scrollToTop}
-                  onScrollBottom={scrollToBottom}
-                />
-                <div className="fixed bottom-0 left-0 right-0 md:left-72">
-                  <ChatInput
-                    onSendMessage={handleSendMessage}
-                    disabled={isLoadingResponse}
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    </SidebarProvider>
+      </main>
+    </div>
   );
-};
-
-export default Chat;
+}
