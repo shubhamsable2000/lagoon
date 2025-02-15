@@ -22,6 +22,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [processingMessageId, setProcessingMessageId] = useState<string | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -77,7 +78,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       .on(
         "postgres_changes",
         {
-          event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
+          event: "*",
           schema: "public",
           table: "document_chats",
           filter: `document_id=eq.${documentId}`,
@@ -86,7 +87,10 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
           console.log("Real-time update received:", payload);
           if (payload.eventType === "INSERT") {
             console.log("New message received:", payload.new);
-            setMessages((current) => [...current, payload.new]);
+            // Only add non-user messages if we're not currently processing
+            if (!payload.new.is_ai || payload.new.id !== processingMessageId) {
+              setMessages((current) => [...current, payload.new]);
+            }
           } else if (payload.eventType === "UPDATE") {
             console.log("Message updated:", payload.new);
             setMessages((current) =>
@@ -94,6 +98,10 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
                 msg.id === payload.new.id ? payload.new : msg
               )
             );
+            // Clear processing state if this was our processing message
+            if (payload.new.id === processingMessageId) {
+              setProcessingMessageId(null);
+            }
           }
         }
       )
@@ -105,7 +113,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       console.log("Cleaning up subscription");
       supabase.removeChannel(channel);
     };
-  }, [documentId, toast]);
+  }, [documentId, toast, processingMessageId]);
 
   const handleSendMessage = async (message: string) => {
     try {
@@ -120,7 +128,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
-      // Save the user's message immediately
+      // Save the user's message
       const { data: savedUserMessage, error: userMessageError } = await supabase
         .from("document_chats")
         .insert({
@@ -134,15 +142,28 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (userMessageError) throw userMessageError;
 
-      // Add a temporary "typing" message
-      const typingMessage = {
-        id: `typing-${Date.now()}`,
+      // Create a temporary processing message
+      const tempMessageId = `temp-${Date.now()}`;
+      const processingMessage = {
+        id: tempMessageId,
+        document_id: documentId,
+        user_id: user.id,
         message: "Thinking...",
         is_ai: true,
         is_typing: true,
       };
-      setMessages((current) => [...current, typingMessage]);
 
+      // Save the processing message to the database
+      const { data: savedProcessingMessage, error: processingError } = await supabase
+        .from("document_chats")
+        .insert(processingMessage)
+        .select()
+        .single();
+
+      if (processingError) throw processingError;
+
+      setProcessingMessageId(savedProcessingMessage.id);
+      
       // Get the AI response
       const response = await supabase.functions.invoke('document-chat', {
         body: { message, documentId, userId: user.id }
@@ -150,25 +171,27 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (response.error) throw response.error;
 
-      // Remove typing indicator before saving AI response
-      setMessages((current) => 
-        current.filter((msg) => msg.id !== typingMessage.id)
-      );
-
-      // Save the AI response
+      // Update the processing message with the AI response
       const { error: aiMessageError } = await supabase
         .from("document_chats")
-        .insert({
-          document_id: documentId,
-          user_id: user.id,
+        .update({
           message: response.data.response,
-          is_ai: true,
-        });
+          is_typing: false
+        })
+        .eq('id', savedProcessingMessage.id);
 
       if (aiMessageError) throw aiMessageError;
       
     } catch (error) {
       console.error("Error sending message:", error);
+      // Remove the processing message if there was an error
+      if (processingMessageId) {
+        await supabase
+          .from("document_chats")
+          .delete()
+          .eq('id', processingMessageId);
+        setProcessingMessageId(null);
+      }
       toast({
         title: "Error",
         description: "Failed to send message",
@@ -242,3 +265,4 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
+
