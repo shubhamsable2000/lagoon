@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -87,6 +86,12 @@ export function ChatSidebar({
     }
   };
 
+  const handleAIDocumentClick = () => {
+    // Use the existing chat functionality but with a specific AI Document context
+    onNewChat();
+    // You can add specific logic here to change the context or behavior
+  };
+
   return (
     <>
       <Sidebar className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground mt-16">
@@ -120,6 +125,16 @@ export function ChatSidebar({
                   </SidebarMenuButton>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="space-y-1 px-4">
+                  {/* AI Document Menu Item */}
+                  <Button
+                    variant="ghost"
+                    onClick={handleAIDocumentClick}
+                    className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors flex items-center gap-2"
+                  >
+                    <FileText className="h-4 w-4" />
+                    <span>AI Document</span>
+                  </Button>
+                  {/* Existing Saved Chats */}
                   {savedChats.map((chat) => (
                     <Button
                       key={chat.conversation_id}
