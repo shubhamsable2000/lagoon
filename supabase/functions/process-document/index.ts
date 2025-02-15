@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
@@ -11,9 +10,9 @@ const corsHeaders = {
 
 // Configure PDF.js for server environment
 const pdfjsLib = pdfjs;
-// Set workerSrc to null and disable worker to run in main thread
-pdfjsLib.GlobalWorkerOptions.workerSrc = null;
-pdfjsLib.GlobalWorkerOptions.disableWorker = true;
+
+// Properly configure the worker for server-side usage
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs';
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -87,9 +86,14 @@ serve(async (req) => {
     }
 
     try {
-      // Load the PDF document
+      // Load the PDF document with explicit worker configuration
       const pdfData = new Uint8Array(await fileData.arrayBuffer());
-      const pdfDoc = await pdfjsLib.getDocument({ data: pdfData }).promise;
+      const loadingTask = pdfjsLib.getDocument({
+        data: pdfData,
+        standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/standard_fonts/',
+      });
+      
+      const pdfDoc = await loadingTask.promise;
       console.log("Number of pages:", pdfDoc.numPages);
 
       // Extract text from all pages
@@ -275,6 +279,13 @@ YOUR RESPONSE MUST:
       
       throw extractionError;
     }
+
+    return new Response(
+      JSON.stringify({ success: true }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      },
+    )
   } catch (error) {
     console.error('Error processing document:', error);
     return new Response(
