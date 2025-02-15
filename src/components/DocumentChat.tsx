@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
@@ -21,6 +21,15 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [loading, setLoading] = useState(true);
   const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const { toast } = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   useEffect(() => {
     const fetchSummaryAndMessages = async () => {
@@ -98,24 +107,58 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
-      // First, save the user's message
-      const { error: userMessageError } = await supabase
+      // Optimistically add user's message to UI
+      const userMessage = {
+        id: `temp-${Date.now()}`,
+        document_id: documentId,
+        user_id: user.id,
+        message,
+        is_ai: false,
+        created_at: new Date().toISOString(),
+      };
+      setMessages((current) => [...current, userMessage]);
+
+      // Save the user's message
+      const { error: userMessageError, data: savedUserMessage } = await supabase
         .from("document_chats")
         .insert({
           document_id: documentId,
           user_id: user.id,
           message,
           is_ai: false,
-        });
+        })
+        .select()
+        .single();
 
       if (userMessageError) throw userMessageError;
 
-      // Then get the AI response
+      // Update the temporary message with the saved one
+      setMessages((current) => 
+        current.map((msg) => 
+          msg.id === userMessage.id ? savedUserMessage : msg
+        )
+      );
+
+      // Show "AI is typing" message
+      const typingMessage = {
+        id: `typing-${Date.now()}`,
+        message: "Thinking...",
+        is_ai: true,
+        is_typing: true,
+      };
+      setMessages((current) => [...current, typingMessage]);
+
+      // Get the AI response
       const response = await supabase.functions.invoke('document-chat', {
         body: { message, documentId, userId: user.id }
       });
 
       if (response.error) throw response.error;
+
+      // Remove typing indicator
+      setMessages((current) => 
+        current.filter((msg) => msg.id !== typingMessage.id)
+      );
 
       // Save the AI response
       const { error: aiMessageError } = await supabase
@@ -192,9 +235,11 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
               message={message.message}
               isUser={!message.is_ai}
               messageId={message.id}
+              isTyping={message.is_typing}
             />
           ))
         )}
+        <div ref={messagesEndRef} />
       </div>
       <div className="p-4 border-t border-gray-700">
         <ChatInput onSendMessage={handleSendMessage} />
@@ -202,4 +247,3 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
-
