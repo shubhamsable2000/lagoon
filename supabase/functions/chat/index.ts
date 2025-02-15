@@ -5,6 +5,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
 
 // Initialize Supabase client
@@ -116,19 +118,24 @@ function extractSources(text: string): { title: string; url: string }[] {
 }
 
 serve(async (req) => {
-  console.log('Chat function received request');
+  console.log('Chat function received request:', {
+    method: req.method,
+    url: req.url,
+    headers: Object.fromEntries(req.headers.entries())
+  });
   
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    console.log('Handling OPTIONS request');
+    console.log('Handling OPTIONS preflight request');
     return new Response(null, { 
+      status: 204,
       headers: corsHeaders
     });
   }
 
   try {
     const body = await req.json();
-    console.log('Chat function request body:', body);
+    console.log('Request body:', body);
     
     if (!body.message) {
       console.error('Missing message in request body');
@@ -153,41 +160,25 @@ serve(async (req) => {
       conversationId
     });
 
-    // Check if this is a greeting
-    if (isGreeting(message)) {
-      const greetingResponse = generateGreetingResponse(userProfile);
-      return new Response(
-        JSON.stringify({
-          answer: greetingResponse,
-          sources: []
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
+    // Check if this is a client query
+    if (message.toLowerCase().includes('case') || message.toLowerCase().includes('client')) {
+      const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
+      if (nameMatch) {
+        const clientName = nameMatch[2];
+        const client = findClientByName(clientName, clients);
+        const response = formatClientResponse(client);
+        
+        return new Response(
+          JSON.stringify({
+            answer: response,
+            sources: []
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          },
+        );
+      }
     }
-
-    const systemPrompt = `You are Donna, a legal assistant specializing in immigration law. 
-    You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
-    ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
-    Always provide advice that is specifically relevant to their visa status and situation.
-    Be precise and cite sources when possible.
-    Format sources as markdown links: [Title](URL)
-    
-    IMPORTANT: Always include at least 2-3 relevant official website links for users to learn more. Prioritize these sources:
-    1. USCIS official website (www.uscis.gov)
-    2. Travel.State.Gov for visa information (travel.state.gov)
-    3. Department of Homeland Security (www.dhs.gov)
-    4. Official embassy websites
-    
-    Format your response with proper spacing and paragraphs.
-    Include a "Learn More" section at the end with the most relevant links.
-    Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.
-    
-    Additional context:
-    - User's occupation: ${userProfile.occupation || 'Not specified'}
-    - First interaction: ${isFirstMessage ? 'Yes' : 'No'}
-    - Detailed response requested: ${isDetailedResponse ? 'Yes' : 'No'}`;
 
     // Get previous messages in the conversation
     const { data: previousMessages, error: dbError } = await supabaseClient
@@ -204,7 +195,22 @@ serve(async (req) => {
 
     let formattedMessages = [{
       role: 'system',
-      content: systemPrompt
+      content: `You are Donna, a legal assistant specializing in immigration law. 
+      You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
+      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
+      Always provide advice that is specifically relevant to their visa status and situation.
+      Be precise and cite sources when possible.
+      Format sources as markdown links: [Title](URL)
+      
+      IMPORTANT: Always include at least 2-3 relevant official website links for users to learn more. Prioritize these sources:
+      1. USCIS official website (www.uscis.gov)
+      2. Travel.State.Gov for visa information (travel.state.gov)
+      3. Department of Homeland Security (www.dhs.gov)
+      4. Official embassy websites
+      
+      Format your response with proper spacing and paragraphs.
+      Include a "Learn More" section at the end with the most relevant links.
+      Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`
     }];
 
     if (previousMessages && previousMessages.length > 0) {
@@ -226,16 +232,14 @@ serve(async (req) => {
       }
     }
 
-    if (formattedMessages.length === 1 || formattedMessages[formattedMessages.length - 1].role !== 'user') {
-      formattedMessages.push({
-        role: 'user',
-        content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
-      });
-    }
+    formattedMessages.push({
+      role: 'user',
+      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+    });
 
     console.log('Final formatted messages for API:', formattedMessages);
 
-    // Get detailed answer from Perplexity
+    // Get answer from Perplexity
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
     if (!perplexityApiKey) {
       console.error('PERPLEXITY_API_KEY is not set');
@@ -273,22 +277,6 @@ serve(async (req) => {
 
     // For detailed responses, use the Perplexity response directly
     if (isDetailedResponse) {
-      // Store the comprehensive response in the database
-      const { error: insertError } = await supabaseClient
-        .from('chat_messages')
-        .insert({
-          message: detailedAnswer,
-          is_user_message: false,
-          sources,
-          conversation_id: conversationId,
-          comprehensive_mode: true,
-          research_sources: sources,
-        });
-
-      if (insertError) {
-        console.error('Error storing comprehensive response:', insertError);
-      }
-
       return new Response(
         JSON.stringify({
           answer: detailedAnswer,
@@ -355,23 +343,6 @@ serve(async (req) => {
     // Extract follow-up questions using a regex pattern
     const followUpQuestions = response.match(/\?[^\n]*\n/g)?.map(q => q.trim()) || [];
 
-    // Store the response in the database
-    const { error: insertError } = await supabaseClient
-      .from('chat_messages')
-      .insert({
-        message: response,
-        is_user_message: false,
-        sources,
-        conversation_id: conversationId,
-        comprehensive_mode: false,
-        research_sources: sources,
-        follow_up_questions: followUpQuestions,
-      });
-
-    if (insertError) {
-      console.error('Error storing response:', insertError);
-    }
-
     return new Response(
       JSON.stringify({
         answer: response,
@@ -396,41 +367,3 @@ serve(async (req) => {
     );
   }
 });
-
-// Helper function to extract sources from text
-function extractSources(text: string): { title: string; url: string }[] {
-  const sources: { title: string; url: string }[] = [];
-  const regex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
-  let match;
-
-  while ((match = regex.exec(text)) !== null) {
-    sources.push({
-      title: match[1],
-      url: match[2]
-    });
-  }
-
-  return sources;
-}
-
-// Greeting detection helper
-const isGreeting = (message: string): boolean => {
-  const greetings = [
-    'hi', 'hello', 'hey', 'good morning', 'good afternoon', 
-    'good evening', 'hi there', 'hello there', 'howdy', 
-    'greetings', 'hola', 'bonjour', 'sup'
-  ];
-  const lowercaseMessage = message.toLowerCase().trim();
-  return greetings.some(greeting => lowercaseMessage.startsWith(greeting));
-};
-
-// Generate greeting response
-const generateGreetingResponse = (userProfile: any): string => {
-  const greetings = [
-    `Hi there! I'm here to help with any immigration questions you have about your ${userProfile.visa_status} visa.`,
-    `Hello! How can I assist you with your ${userProfile.visa_status} visa today?`,
-    `Hey! I'm ready to help answer your immigration questions.`,
-    `Welcome! I'm here to provide information about your ${userProfile.visa_status} visa status.`
-  ];
-  return greetings[Math.floor(Math.random() * greetings.length)];
-};
