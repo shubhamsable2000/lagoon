@@ -31,10 +31,13 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Starting document processing...');
+    
     // Parse request body with error handling
     let body;
     try {
       body = await req.json();
+      console.log('Received request body:', JSON.stringify(body));
     } catch (e) {
       console.error("Error parsing request body:", e);
       return new Response(
@@ -59,10 +62,17 @@ serve(async (req) => {
 
     console.log('Processing document:', documentId);
 
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error('Supabase configuration is missing');
+    }
+
     // Initialize Supabase client with retries
     const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+      supabaseUrl,
+      supabaseServiceKey,
       {
         auth: {
           persistSession: false,
@@ -116,7 +126,7 @@ serve(async (req) => {
         .download(document.file_path);
 
       const timeout = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Download timeout')), 30000)
+        setTimeout(() => reject(new Error('Download timeout')), 60000) // Increased timeout to 60s
       );
 
       const { data: fileData, error: downloadError } = await Promise.race([
@@ -142,7 +152,7 @@ serve(async (req) => {
       // Parse PDF with timeout
       const parsePromise = pdfParser(pdfData);
       const parseTimeout = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('PDF parsing timeout')), 30000)
+        setTimeout(() => reject(new Error('PDF parsing timeout')), 60000) // Increased timeout to 60s
       );
 
       const pdfResult = await Promise.race([parsePromise, parseTimeout]);
@@ -180,7 +190,7 @@ serve(async (req) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: "gpt-4o",
+          model: "gpt-4o-mini", // Fixed model name
           messages: [
             {
               role: "system",
@@ -201,10 +211,11 @@ serve(async (req) => {
       });
 
       const openaiTimeout = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('OpenAI API timeout')), 30000)
+        setTimeout(() => reject(new Error('OpenAI API timeout')), 60000) // Increased timeout to 60s
       );
 
       const openaiResponse = await Promise.race([openaiPromise, openaiTimeout]);
+      console.log('Received response from OpenAI');
 
       if (!openaiResponse.ok) {
         const errorText = await openaiResponse.text();
