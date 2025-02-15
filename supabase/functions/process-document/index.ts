@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import { PDFDocument } from 'https://cdn.skypack.dev/pdf-lib';
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.min.mjs';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -80,42 +80,51 @@ serve(async (req) => {
       throw new Error('File not found');
     }
 
-    // Extract text from PDF
-    const pdfDoc = await PDFDocument.load(await fileData.arrayBuffer());
-    const pages = pdfDoc.getPages();
-    console.log("Number of pages:", pages.length);
-    
-    let text = '';
-    for (const page of pages) {
-      const { width, height } = page.getSize();
-      text += `Page (${width}x${height})\n`;
-      text += "[Text content extraction is limited with pdf-lib. Consider using pdf.js or other libraries for full text extraction]\n\n";
-    }
+    // Initialize PDF.js
+    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs';
 
-    console.log("Generated placeholder text length:", text.length);
-    
-    // Update document with extracted text
-    const { error: updateError } = await supabaseClient
-      .from('documents')
-      .update({ 
-        text_content: text,
-        status: 'processed'
-      })
-      .eq('id', documentId)
+    try {
+      // Load the PDF document
+      const pdfData = new Uint8Array(await fileData.arrayBuffer());
+      const pdfDoc = await pdfjs.getDocument({ data: pdfData }).promise;
+      console.log("Number of pages:", pdfDoc.numPages);
 
-    if (updateError) {
-      console.error("Error updating document:", updateError);
-      throw updateError;
-    }
+      // Extract text from all pages
+      let fullText = '';
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const content = await page.getTextContent();
+        const pageText = content.items
+          .map((item: any) => item.str)
+          .join(' ');
+        fullText += pageText + '\n\n';
+      }
 
-    // Generate summary and key points using OpenAI
-    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openaiApiKey) {
-      throw new Error('OpenAI API key not configured');
-    }
+      console.log("Successfully extracted text, length:", fullText.length);
 
-    console.log("Calling OpenAI API...");
-    const systemPrompt = `You are a professional document analyzer. Your task is to analyze the provided document and generate a concise summary, extract key points, and suggest relevant questions a user might ask about this document. 
+      // Update document with extracted text
+      const { error: updateError } = await supabaseClient
+        .from('documents')
+        .update({ 
+          text_content: fullText,
+          status: 'processed',
+          text_extraction_error: null
+        })
+        .eq('id', documentId);
+
+      if (updateError) {
+        console.error("Error updating document:", updateError);
+        throw updateError;
+      }
+
+      // Generate summary and key points using OpenAI
+      const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
+      if (!openaiApiKey) {
+        throw new Error('OpenAI API key not configured');
+      }
+
+      console.log("Calling OpenAI API...");
+      const systemPrompt = `You are a professional document analyzer. Your task is to analyze the provided document and generate a concise summary, extract key points, and suggest relevant questions a user might ask about this document. 
 
 Format your response EXACTLY like this template, including the exact section headers and numbering:
 
@@ -140,115 +149,129 @@ YOUR RESPONSE MUST:
 - Never skip numbers or use letter bullets
 - Keep responses focused on the actual content and purpose of the document`;
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openaiApiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user",
-            content: `Analyze this document and provide the analysis in the exact format specified:\n${text}`
-          }
-        ],
-        temperature: 0.7
-      })
-    });
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openaiApiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: systemPrompt
+            },
+            {
+              role: "user",
+              content: `Analyze this document and provide the analysis in the exact format specified:\n${fullText}`
+            }
+          ],
+          temperature: 0.7
+        })
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("OpenAI API error:", response.status, errorText);
-      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("OpenAI API error:", response.status, errorText);
+        throw new Error(`OpenAI API error: ${response.status} - ${errorText}`);
+      }
+
+      const aiResponse = await response.json();
+      console.log("OpenAI API response:", aiResponse);
+
+      if (!aiResponse?.choices?.[0]?.message?.content) {
+        console.error("Unexpected OpenAI API response format:", aiResponse);
+        throw new Error('Invalid response format from OpenAI API');
+      }
+
+      const aiContent = aiResponse.choices[0].message.content;
+      console.log("Raw AI content:", aiContent);
+
+      // More robust section extraction
+      const sections = {
+        summary: '',
+        keyPoints: [],
+        questions: []
+      };
+
+      // Extract sections with more flexible regex patterns
+      const summaryMatch = aiContent.match(/SUMMARY:\s*([\s\S]*?)(?=KEY POINTS:|$)/i);
+      const keyPointsMatch = aiContent.match(/KEY POINTS:\s*([\s\S]*?)(?=QUESTIONS:|$)/i);
+      const questionsMatch = aiContent.match(/QUESTIONS:\s*([\s\S]*?)$/i);
+
+      if (!summaryMatch) throw new Error('Could not extract summary section');
+      if (!keyPointsMatch) throw new Error('Could not extract key points section');
+      if (!questionsMatch) throw new Error('Could not extract questions section');
+
+      // Process summary
+      sections.summary = summaryMatch[1].trim();
+      if (!sections.summary) {
+        throw new Error('Summary section is empty');
+      }
+
+      // Process key points
+      const keyPointsText = keyPointsMatch[1];
+      sections.keyPoints = keyPointsText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => /^\d+\.\s*.+/.test(line))
+        .map(point => point.replace(/^\d+\.\s*/, ''));
+
+      if (sections.keyPoints.length < 3) {
+        throw new Error(`Not enough key points found (${sections.keyPoints.length})`);
+      }
+
+      // Process questions
+      const questionsText = questionsMatch[1];
+      sections.questions = questionsText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => /^\d+\.\s*.+/.test(line))
+        .map(question => question.replace(/^\d+\.\s*/, ''));
+
+      if (sections.questions.length < 3) {
+        console.error("Parsed questions:", sections.questions);
+        throw new Error(`Not enough questions found (${sections.questions.length}). Raw questions section: ${questionsText}`);
+      }
+
+      console.log("Successfully parsed content:", sections);
+
+      // Save the summary
+      const { error: summaryError } = await supabaseClient
+        .from('document_summaries')
+        .upsert({
+          document_id: documentId,
+          summary: sections.summary,
+          key_points: sections.keyPoints,
+          suggested_questions: sections.questions
+        })
+
+      if (summaryError) {
+        console.error("Error saving summary:", summaryError);
+        throw summaryError;
+      }
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        },
+      )
+    } catch (extractionError) {
+      console.error("Error extracting text:", extractionError);
+      
+      // Update document with error
+      await supabaseClient
+        .from('documents')
+        .update({ 
+          status: 'error',
+          text_extraction_error: extractionError.message || 'Failed to extract text from PDF'
+        })
+        .eq('id', documentId);
+      
+      throw extractionError;
     }
-
-    const aiResponse = await response.json();
-    console.log("OpenAI API response:", aiResponse);
-
-    if (!aiResponse?.choices?.[0]?.message?.content) {
-      console.error("Unexpected OpenAI API response format:", aiResponse);
-      throw new Error('Invalid response format from OpenAI API');
-    }
-
-    const aiContent = aiResponse.choices[0].message.content;
-    console.log("Raw AI content:", aiContent);
-
-    // More robust section extraction
-    const sections = {
-      summary: '',
-      keyPoints: [],
-      questions: []
-    };
-
-    // Extract sections with more flexible regex patterns
-    const summaryMatch = aiContent.match(/SUMMARY:\s*([\s\S]*?)(?=KEY POINTS:|$)/i);
-    const keyPointsMatch = aiContent.match(/KEY POINTS:\s*([\s\S]*?)(?=QUESTIONS:|$)/i);
-    const questionsMatch = aiContent.match(/QUESTIONS:\s*([\s\S]*?)$/i);
-
-    if (!summaryMatch) throw new Error('Could not extract summary section');
-    if (!keyPointsMatch) throw new Error('Could not extract key points section');
-    if (!questionsMatch) throw new Error('Could not extract questions section');
-
-    // Process summary
-    sections.summary = summaryMatch[1].trim();
-    if (!sections.summary) {
-      throw new Error('Summary section is empty');
-    }
-
-    // Process key points
-    const keyPointsText = keyPointsMatch[1];
-    sections.keyPoints = keyPointsText
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => /^\d+\.\s*.+/.test(line))
-      .map(point => point.replace(/^\d+\.\s*/, ''));
-
-    if (sections.keyPoints.length < 3) {
-      throw new Error(`Not enough key points found (${sections.keyPoints.length})`);
-    }
-
-    // Process questions
-    const questionsText = questionsMatch[1];
-    sections.questions = questionsText
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => /^\d+\.\s*.+/.test(line))
-      .map(question => question.replace(/^\d+\.\s*/, ''));
-
-    if (sections.questions.length < 3) {
-      console.error("Parsed questions:", sections.questions);
-      throw new Error(`Not enough questions found (${sections.questions.length}). Raw questions section: ${questionsText}`);
-    }
-
-    console.log("Successfully parsed content:", sections);
-
-    // Save the summary
-    const { error: summaryError } = await supabaseClient
-      .from('document_summaries')
-      .upsert({
-        document_id: documentId,
-        summary: sections.summary,
-        key_points: sections.keyPoints,
-        suggested_questions: sections.questions
-      })
-
-    if (summaryError) {
-      console.error("Error saving summary:", summaryError);
-      throw summaryError;
-    }
-
-    return new Response(
-      JSON.stringify({ success: true }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    )
   } catch (error) {
     console.error('Error processing document:', error);
     return new Response(
