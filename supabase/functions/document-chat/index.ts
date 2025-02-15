@@ -41,7 +41,7 @@ serve(async (req) => {
     const [documentResult, summaryResult] = await Promise.all([
       supabaseClient
         .from('documents')
-        .select('text_content')
+        .select('text_content, document_type, document_category')
         .eq('id', documentId)
         .maybeSingle(),
       supabaseClient
@@ -54,24 +54,38 @@ serve(async (req) => {
     if (documentResult.error) throw documentResult.error
     if (summaryResult.error) throw summaryResult.error
 
-    console.log('Document content:', documentResult.data)
+    if (!documentResult.data?.text_content) {
+      throw new Error('Document content not found')
+    }
+
+    console.log('Document metadata:', {
+      type: documentResult.data.document_type,
+      category: documentResult.data.document_category
+    })
     console.log('Document summary:', summaryResult.data)
 
-    // Build the context for OpenAI
-    const systemContent = `You are a concise immigration document analysis assistant.
-                     The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
-                     When answering:
-                     1. Keep responses brief and to the point
-                     2. Focus only on information directly from the document
-                     3. Consider their immigration status for context
-                     4. Cite specific sections of the document when possible
-                     
-                     Document Content: ${documentResult.data?.text_content || 'Processing document content...'}
-                     
-                     Summary: ${summaryResult.data?.summary || 'Processing summary...'}
-                     Key Points: ${summaryResult.data?.key_points?.join(', ') || 'Processing key points...'}
-                     
-                     Remember to be concise and only answer based on the document content.`
+    // Build the context for OpenAI with enhanced document understanding
+    const systemContent = `You are a precise immigration document analysis assistant specializing in document type: ${documentResult.data.document_type || 'general'}.
+    The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
+    
+    Your task is to:
+    1. Analyze the following document content carefully
+    2. Provide accurate, specific answers based ONLY on the document's content
+    3. Consider the user's immigration status for context
+    4. When applicable, cite specific sections or quotes from the document
+    5. Keep responses focused and concise
+    
+    Document Content:
+    ${documentResult.data.text_content}
+    
+    Document Summary: ${summaryResult.data?.summary || 'No summary available'}
+    Key Points: ${summaryResult.data?.key_points?.join(', ') || 'No key points available'}
+    
+    Remember:
+    - Only answer based on information present in the document
+    - If the answer cannot be found in the document, clearly state that
+    - Stay focused on the specific question asked
+    - Consider how the information relates to the user's ${userProfile.visa_status} visa status`
 
     // Use OpenAI to generate a response
     const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
@@ -88,7 +102,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -99,8 +113,8 @@ serve(async (req) => {
             content: message
           }
         ],
-        temperature: 0.5, // Lower temperature for more focused responses
-        max_tokens: 250 // Limit response length
+        temperature: 0.3, // Lower temperature for more focused, precise responses
+        max_tokens: 500 // Increased token limit for more detailed responses when needed
       })
     })
 
