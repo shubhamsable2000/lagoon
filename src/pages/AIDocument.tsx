@@ -77,7 +77,7 @@ export const AIDocument = () => {
         {/* Main Title */}
         <div className="text-center space-y-6">
           <h1 className="text-5xl md:text-6xl font-bold text-white">
-            <span className="text-chat-primary">Document</span>
+            Analyze Any <span className="text-chat-primary">Legal Document</span>
           </h1>
           <p className="text-xl text-white/80">
             Upload contracts, agreements, or legal forms and let our{" "}
@@ -123,4 +123,3 @@ export const AIDocument = () => {
     </div>
   );
 };
-
