@@ -18,18 +18,24 @@ serve(async (req) => {
   }
 
   try {
-    // Ensure request is JSON
-    const contentType = req.headers.get('content-type') || '';
-    if (!contentType.includes('application/json')) {
-      throw new Error('Expected application/json content-type');
+    // Log the content type for debugging
+    const contentType = req.headers.get('content-type');
+    console.log('Received content-type:', contentType);
+
+    // Ensure request is JSON and content-type is properly set
+    if (!contentType || !contentType.includes('application/json')) {
+      throw new Error(`Invalid content-type. Expected application/json but got ${contentType}`);
     }
 
+    // Parse the request body
     let body;
     try {
-      body = await req.json();
+      const text = await req.text();
+      console.log('Request body text:', text);
+      body = JSON.parse(text);
     } catch (error) {
       console.error("Error parsing request body:", error);
-      throw new Error('Invalid JSON in request body');
+      throw new Error(`Invalid JSON in request body: ${error.message}`);
     }
 
     const { documentId } = body;
@@ -105,7 +111,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -185,3 +191,4 @@ serve(async (req) => {
     )
   }
 })
+
