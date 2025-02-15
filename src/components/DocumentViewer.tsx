@@ -27,7 +27,7 @@ export const DocumentViewer = ({ document }: DocumentViewerProps) => {
   }, [document.file_path]);
 
   return (
-    <div className="h-full bg-black/40">
+    <div className="h-full w-full bg-black/40">
       {pdfUrl ? (
         <iframe
           src={`https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(pdfUrl)}`}

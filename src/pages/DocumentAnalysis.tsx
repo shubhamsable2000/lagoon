@@ -65,7 +65,7 @@ export const DocumentAnalysis = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen">
+      <div className="flex h-screen w-full">
         <ChatSidebar
           onNewChat={handleNewChat}
           onChatSelect={handleChatSelect}
@@ -79,20 +79,20 @@ export const DocumentAnalysis = () => {
   }
 
   return (
-    <div className="flex h-screen bg-chat-background">
+    <div className="flex h-screen w-full overflow-hidden">
       <ChatSidebar
         onNewChat={handleNewChat}
         onChatSelect={handleChatSelect}
         onAIDocumentClick={handleAIDocumentClick}
       />
-      <div className="flex-1 flex">
+      <div className="flex-1 flex flex-col md:flex-row">
         {/* Document Preview Panel */}
-        <div className="w-1/2 border-r border-gray-700 overflow-hidden">
+        <div className="w-full md:w-1/2 h-[50vh] md:h-screen border-b md:border-b-0 md:border-r border-gray-700">
           <DocumentViewer document={document} />
         </div>
         
         {/* Chat Interface Panel */}
-        <div className="w-1/2 flex flex-col">
+        <div className="w-full md:w-1/2 h-[50vh] md:h-screen">
           <DocumentChat documentId={id!} />
         </div>
       </div>
