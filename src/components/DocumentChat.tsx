@@ -4,44 +4,63 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "./ui/button";
 
 interface DocumentChatProps {
   documentId: string;
 }
 
+interface DocumentSummary {
+  summary: string;
+  key_points: string[];
+  suggested_questions: string[];
+}
+
 export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchMessages = async () => {
+    const fetchSummaryAndMessages = async () => {
       try {
-        console.log("Fetching chat messages for document:", documentId);
+        console.log("Fetching document summary and chat messages for:", documentId);
         
-        const { data: messagesData, error: messagesError } = await supabase
-          .from("document_chats")
-          .select("*")
-          .eq("document_id", documentId)
-          .order("created_at", { ascending: true });
+        const [summaryResponse, messagesResponse] = await Promise.all([
+          supabase
+            .from("document_summaries")
+            .select("*")
+            .eq("document_id", documentId)
+            .single(),
+          supabase
+            .from("document_chats")
+            .select("*")
+            .eq("document_id", documentId)
+            .order("created_at", { ascending: true })
+        ]);
 
-        if (messagesError) throw messagesError;
+        if (summaryResponse.error) throw summaryResponse.error;
+        if (messagesResponse.error) throw messagesResponse.error;
         
-        console.log("Fetched messages:", messagesData);
-        setMessages(messagesData || []);
+        console.log("Fetched summary:", summaryResponse.data);
+        console.log("Fetched messages:", messagesResponse.data);
+        
+        setDocumentSummary(summaryResponse.data);
+        setMessages(messagesResponse.data || []);
         setLoading(false);
       } catch (error) {
-        console.error("Error fetching messages:", error);
+        console.error("Error fetching data:", error);
         toast({
           title: "Error",
-          description: "Failed to load chat messages",
+          description: "Failed to load chat data",
           variant: "destructive",
         });
         setLoading(false);
       }
     };
 
-    fetchMessages();
+    fetchSummaryAndMessages();
 
     // Subscribe to new messages
     const channel = supabase
@@ -120,6 +139,10 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     }
   };
 
+  const handleSuggestedQuestionClick = (question: string) => {
+    handleSendMessage(question);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -130,6 +153,29 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
   return (
     <div className="flex flex-col h-full bg-chat-background">
+      {documentSummary && (
+        <div className="p-4 border-b border-gray-700 bg-black/40 backdrop-blur-xl">
+          <h3 className="text-lg font-semibold mb-2">Document Summary</h3>
+          <p className="text-sm mb-4">{documentSummary.summary}</p>
+          
+          <div className="space-y-2">
+            <h4 className="font-medium text-sm">Suggested Questions:</h4>
+            <div className="grid gap-2">
+              {documentSummary.suggested_questions.slice(0, 3).map((question, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  className="w-full justify-start text-left text-sm hover:bg-chat-primary/20"
+                  onClick={() => handleSuggestedQuestionClick(question)}
+                >
+                  {question}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
           <div className="text-center text-gray-500 py-4">
