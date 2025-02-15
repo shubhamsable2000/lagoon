@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { DocumentChat } from "@/components/DocumentChat";
 import { DocumentViewer } from "@/components/DocumentViewer";
 import { ChatSidebar } from "@/components/ChatSidebar";
+import { AppHeader } from "@/components/AppHeader";
 
 export const DocumentAnalysis = () => {
   const { id } = useParams();
@@ -65,35 +66,41 @@ export const DocumentAnalysis = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full">
-        <ChatSidebar
-          onNewChat={handleNewChat}
-          onChatSelect={handleChatSelect}
-          onAIDocumentClick={handleAIDocumentClick}
-        />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chat-primary"></div>
+      <div className="flex flex-col h-screen w-full">
+        <AppHeader />
+        <div className="flex flex-1 mt-16">
+          <ChatSidebar
+            onNewChat={handleNewChat}
+            onChatSelect={handleChatSelect}
+            onAIDocumentClick={handleAIDocumentClick}
+          />
+          <div className="flex-1 flex items-center justify-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chat-primary"></div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden">
-      <ChatSidebar
-        onNewChat={handleNewChat}
-        onChatSelect={handleChatSelect}
-        onAIDocumentClick={handleAIDocumentClick}
-      />
-      <div className="flex-1 flex flex-col md:flex-row">
-        {/* Document Preview Panel */}
-        <div className="w-full md:w-1/2 h-[50vh] md:h-screen border-b md:border-b-0 md:border-r border-gray-700">
-          <DocumentViewer document={document} />
-        </div>
-        
-        {/* Chat Interface Panel */}
-        <div className="w-full md:w-1/2 h-[50vh] md:h-screen">
-          <DocumentChat documentId={id!} />
+    <div className="flex flex-col h-screen w-full">
+      <AppHeader />
+      <div className="flex flex-1 mt-16">
+        <ChatSidebar
+          onNewChat={handleNewChat}
+          onChatSelect={handleChatSelect}
+          onAIDocumentClick={handleAIDocumentClick}
+        />
+        <div className="flex-1 flex flex-col md:flex-row">
+          {/* Document Preview Panel */}
+          <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-gray-700">
+            <DocumentViewer document={document} />
+          </div>
+          
+          {/* Chat Interface Panel */}
+          <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)]">
+            <DocumentChat documentId={id!} />
+          </div>
         </div>
       </div>
     </div>
