@@ -79,7 +79,8 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
-      const { error } = await supabase
+      // First, save the user's message
+      const { error: userMessageError } = await supabase
         .from("document_chats")
         .insert({
           document_id: documentId,
@@ -88,7 +89,26 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
           is_ai: false,
         });
 
-      if (error) throw error;
+      if (userMessageError) throw userMessageError;
+
+      // Then get the AI response
+      const response = await supabase.functions.invoke('document-chat', {
+        body: { message, documentId }
+      });
+
+      if (response.error) throw response.error;
+
+      // Save the AI response
+      const { error: aiMessageError } = await supabase
+        .from("document_chats")
+        .insert({
+          document_id: documentId,
+          user_id: user.id,
+          message: response.data.response,
+          is_ai: true,
+        });
+
+      if (aiMessageError) throw aiMessageError;
       
     } catch (error) {
       console.error("Error sending message:", error);
