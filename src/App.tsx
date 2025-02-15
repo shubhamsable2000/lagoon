@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Index from "./pages/Index";
 import Onboarding from "./pages/Onboarding";
 import Login from "./pages/Login";
-import Chat from "./pages/Chat";
+import { Chat } from "./pages/Chat"; // Changed from: import Chat from "./pages/Chat"
 import NotFound from "./pages/NotFound";
 import BusinessLogin from "./pages/BusinessLogin";
 import BusinessDashboard from "./pages/BusinessDashboard";
