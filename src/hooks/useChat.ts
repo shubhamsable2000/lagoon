@@ -20,8 +20,9 @@ export const useChat = () => {
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [lastUserQuestion, setLastUserQuestion] = useState<string>("");
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
   const [currentConversationId, setCurrentConversationId] = useState<string>();
+  const [showWelcome, setShowWelcome] = useState(true);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -129,8 +130,10 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
   const startNewChat = () => {
     if (userInfo) {
-      checkSession();
+      checkSession(); // This will reset to the welcome message
       setCurrentConversationId(undefined);
+      setLastUserQuestion("");
+      setShowRelatedQuestions(false);
       setShowWelcome(true);
     }
   };
@@ -316,6 +319,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     }
 
     setLastUserQuestion(message);
+    setShowRelatedQuestions(true);
     setIsLoadingResponse(true);
 
     const isFirstMessage = messages.length === 1;
@@ -425,6 +429,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     loadingMessageIndex,
     showWelcome,
     userInfo,
+    lastUserQuestion,
+    showRelatedQuestions,
     startNewChat,
     handleLogout,
     loadChatHistory,
