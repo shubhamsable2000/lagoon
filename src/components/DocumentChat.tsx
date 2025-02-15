@@ -5,6 +5,7 @@ import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
+import { PostgrestError } from "@supabase/supabase-js";
 
 interface DocumentChatProps {
   documentId: string;
@@ -16,8 +17,18 @@ interface DocumentSummary {
   suggested_questions: string[];
 }
 
+interface ChatMessageType {
+  id: string;
+  document_id: string;
+  user_id: string;
+  message: string;
+  is_ai: boolean;
+  is_typing?: boolean;
+  created_at?: string;
+}
+
 export const DocumentChat = ({ documentId }: DocumentChatProps) => {
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<ChatMessageType[]>([]);
   const [loading, setLoading] = useState(true);
   const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const [processingError, setProcessingError] = useState<string | null>(null);
@@ -42,14 +53,20 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       const { error } = await supabase
         .rpc('reprocess_document', { doc_id: documentId });
 
-      if (error) throw error;
+      if (error) {
+        setProcessingError(error.message);
+        throw error;
+      }
 
       // Call process-document function
       const response = await supabase.functions.invoke('process-document', {
         body: { documentId }
       });
 
-      if (response.error) throw response.error;
+      if (response.error) {
+        setProcessingError(response.error.message);
+        throw response.error;
+      }
 
       toast({
         title: "Success",
@@ -63,7 +80,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
     } catch (error) {
       console.error("Error reprocessing document:", error);
-      setProcessingError("Failed to reprocess document. Please try again.");
+      setProcessingError(typeof error === 'string' ? error : "Failed to reprocess document. Please try again.");
       toast({
         title: "Error",
         description: "Failed to reprocess document",
@@ -116,9 +133,11 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         setLoading(false);
       } catch (error) {
         console.error("Error fetching data:", error);
+        const errorMessage = error instanceof Error ? error.message : "Failed to load chat data";
+        setProcessingError(errorMessage);
         toast({
           title: "Error",
-          description: "Failed to load chat data",
+          description: errorMessage,
           variant: "destructive",
         });
         setLoading(false);
@@ -336,3 +355,4 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
+
