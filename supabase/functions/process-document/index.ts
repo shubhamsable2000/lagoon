@@ -11,6 +11,8 @@ const corsHeaders = {
 
 // Configure PDF.js for server environment
 const pdfjsLib = pdfjs;
+// Set workerSrc to null and disable worker to run in main thread
+pdfjsLib.GlobalWorkerOptions.workerSrc = null;
 pdfjsLib.GlobalWorkerOptions.disableWorker = true;
 
 serve(async (req) => {
@@ -157,7 +159,7 @@ YOUR RESPONSE MUST:
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          model: "gpt-4",
           messages: [
             {
               role: "system",
@@ -287,4 +289,3 @@ YOUR RESPONSE MUST:
     )
   }
 })
-
