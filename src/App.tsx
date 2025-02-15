@@ -11,6 +11,7 @@ import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
 import BusinessLogin from "./pages/BusinessLogin";
 import BusinessDashboard from "./pages/BusinessDashboard";
+import AIDocument from "./pages/AIDocument";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/login" element={<Login />} />
             <Route path="/chat" element={<Chat />} />
+            <Route path="/ai-document" element={<AIDocument />} />
             {/* Business routes without auth requirement */}
             <Route path="/business">
               <Route index element={<BusinessLogin />} />
