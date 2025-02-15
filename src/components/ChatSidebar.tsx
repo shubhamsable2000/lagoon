@@ -23,10 +23,12 @@ interface SavedChat {
 
 export function ChatSidebar({ 
   onNewChat, 
-  onChatSelect 
+  onChatSelect,
+  onAIDocumentClick 
 }: { 
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
+  onAIDocumentClick: () => void;
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -87,12 +89,6 @@ export function ChatSidebar({
     }
   };
 
-  const handleAIDocumentClick = () => {
-    // Use the existing chat functionality but with a specific AI Document context
-    onNewChat();
-    // You can add specific logic here to change the context or behavior
-  };
-
   return (
     <>
       <Sidebar className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground mt-16">
@@ -110,7 +106,7 @@ export function ChatSidebar({
           <SidebarMenu>
             <Button
               variant="ghost"
-              onClick={handleAIDocumentClick}
+              onClick={onAIDocumentClick}
               className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors flex items-center gap-2 mb-2"
             >
               <FileText className="h-4 w-4" />
@@ -201,3 +197,4 @@ export function ChatSidebar({
     </>
   );
 }
+

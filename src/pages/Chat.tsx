@@ -15,12 +15,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { AIDocument } from '@/pages/AIDocument';
 
 const Chat = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showAIDocument, setShowAIDocument] = useState(false);
   const {
     messages,
     loadingMessages,
@@ -148,6 +150,10 @@ const Chat = () => {
     handleSendMessage(question);
   };
 
+  const handleAIDocumentClick = () => {
+    setShowAIDocument(true);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
@@ -159,7 +165,7 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Overlay with increased opacity */}
+        {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
           <div 
             className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm" 
@@ -167,7 +173,7 @@ const Chat = () => {
           />
         )}
 
-        {/* Mobile Sidebar with improved contrast */}
+        {/* Mobile Sidebar */}
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
@@ -176,10 +182,16 @@ const Chat = () => {
           <ChatSidebar
             onNewChat={() => {
               startNewChat();
+              setShowAIDocument(false);
               setIsMobileMenuOpen(false);
             }}
             onChatSelect={(id) => {
               loadChatHistory(id);
+              setShowAIDocument(false);
+              setIsMobileMenuOpen(false);
+            }}
+            onAIDocumentClick={() => {
+              handleAIDocumentClick();
               setIsMobileMenuOpen(false);
             }}
           />
@@ -188,8 +200,15 @@ const Chat = () => {
         {/* Desktop Sidebar */}
         <div className="hidden md:block">
           <ChatSidebar
-            onNewChat={startNewChat}
-            onChatSelect={loadChatHistory}
+            onNewChat={() => {
+              startNewChat();
+              setShowAIDocument(false);
+            }}
+            onChatSelect={(id) => {
+              loadChatHistory(id);
+              setShowAIDocument(false);
+            }}
+            onAIDocumentClick={handleAIDocumentClick}
           />
         </div>
 
@@ -213,12 +232,17 @@ const Chat = () => {
               </div>
               <AppHeader />
             </div>
-            <HeaderActions onNewChat={startNewChat} />
+            <HeaderActions onNewChat={() => {
+              startNewChat();
+              setShowAIDocument(false);
+            }} />
           </div>
 
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
-              {showWelcome ? (
+              {showAIDocument ? (
+                <AIDocument />
+              ) : showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendMessage} />
               ) : (
                 <div
@@ -284,7 +308,7 @@ const Chat = () => {
               )}
             </div>
 
-            {!showWelcome && (
+            {!showWelcome && !showAIDocument && (
               <>
                 <ScrollButtons
                   showScrollUp={showScrollUp}
@@ -308,3 +332,4 @@ const Chat = () => {
 };
 
 export default Chat;
+
