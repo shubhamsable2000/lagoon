@@ -122,6 +122,51 @@ export type Database = {
           },
         ]
       }
+      documents: {
+        Row: {
+          created_at: string
+          document_category: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_type: string
+          id: string
+          insights: string[] | null
+          status: string
+          summary: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_category: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_type: string
+          id?: string
+          insights?: string[] | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_category?: string
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_type?: string
+          id?: string
+          insights?: string[] | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       guest_profiles: {
         Row: {
           country_of_origin: string
