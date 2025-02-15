@@ -19,6 +19,7 @@ export const useAuth = () => {
 
   const checkSession = async () => {
     try {
+      // Get the current session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -26,10 +27,22 @@ export const useAuth = () => {
         return false;
       }
       
-      if (!session?.user) {
+      if (!session) {
         console.log('No active session');
         return false;
       }
+
+      // After getting a valid session, setup the auth state change listener
+      supabase.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN') {
+          console.log('User signed in - setting up session');
+        } else if (event === 'SIGNED_OUT') {
+          console.log('User signed out - clearing session');
+          navigate('/', { replace: true });
+        } else if (event === 'TOKEN_REFRESHED') {
+          console.log('Token was refreshed successfully');
+        }
+      });
 
       // Use maybeSingle() instead of single() to handle missing profiles gracefully
       const { data: profile, error: profileError } = await supabase
@@ -57,13 +70,12 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Welcome!",
-            description: "Please complete your profile to continue.",
-            variant: "default",
+            title: "Error",
+            description: "Could not create user profile. Please try again.",
+            variant: "destructive",
           });
           return false;
         }
-        // Use replace instead of navigate to prevent hash routing issues
         navigate('/onboarding', { replace: true });
         return true;
       }
@@ -87,9 +99,9 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Welcome!",
-            description: "Please complete your profile to continue.",
-            variant: "default",
+            title: "Error",
+            description: "Could not create user profile. Please try again.",
+            variant: "destructive",
           });
           return false;
         }
@@ -215,6 +227,10 @@ export const useAuth = () => {
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/onboarding`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
       });
 
