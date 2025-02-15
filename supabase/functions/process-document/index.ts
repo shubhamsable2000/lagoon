@@ -18,32 +18,12 @@ serve(async (req) => {
   }
 
   try {
-    // Log the content type for debugging
-    const contentType = req.headers.get('content-type');
-    console.log('Received content-type:', contentType);
-
-    // Ensure request is JSON and content-type is properly set
-    if (!contentType || !contentType.includes('application/json')) {
-      throw new Error(`Invalid content-type. Expected application/json but got ${contentType}`);
-    }
-
-    // Parse the request body
-    let body;
-    try {
-      const text = await req.text();
-      console.log('Request body text:', text);
-      body = JSON.parse(text);
-    } catch (error) {
-      console.error("Error parsing request body:", error);
-      throw new Error(`Invalid JSON in request body: ${error.message}`);
-    }
-
-    const { documentId } = body;
+    const { documentId } = await req.json()
     if (!documentId) {
-      throw new Error('documentId is required');
+      throw new Error('documentId is required')
     }
 
-    console.log('Processing document:', documentId);
+    console.log('Processing document:', documentId)
 
     // Initialize Supabase client
     const supabaseClient = createClient(
@@ -59,141 +39,146 @@ serve(async (req) => {
       .maybeSingle()
 
     if (documentError) {
-      console.error("Error fetching document:", documentError);
-      throw documentError;
+      console.error("Error fetching document:", documentError)
+      throw documentError
     }
     if (!document) {
-      throw new Error('Document not found');
+      throw new Error('Document not found')
     }
 
-    // Download the PDF file
-    const { data: fileData, error: downloadError } = await supabaseClient
-      .storage
-      .from('pdfs')
-      .download(document.file_path)
+    try {
+      // Download the PDF file
+      const { data: fileData, error: downloadError } = await supabaseClient
+        .storage
+        .from('pdfs')
+        .download(document.file_path)
 
-    if (downloadError) {
-      console.error("Error downloading file:", downloadError);
-      throw downloadError;
-    }
-    if (!fileData) {
-      throw new Error('File not found');
-    }
+      if (downloadError) {
+        throw downloadError
+      }
 
-    // Extract text from PDF
-    const pdfDoc = await PDFDocument.load(await fileData.arrayBuffer());
-    const pages = pdfDoc.getPages();
-    console.log("Number of pages:", pages.length);
-    
-    let text = '';
-    for (const page of pages) {
-      const { width, height } = page.getSize();
-      // Since pdf-lib doesn't provide direct text extraction,
-      // we'll store this information for future implementation
-      // of more sophisticated text extraction if needed
-      text += `Page (${width}x${height})\n`;
+      if (!fileData) {
+        throw new Error('File not found')
+      }
+
+      // Extract text from PDF
+      const pdfBytes = await fileData.arrayBuffer()
+      const pdfDoc = await PDFDocument.load(pdfBytes)
+      const pages = pdfDoc.getPages()
       
-      // For now, we'll mark this as a limitation
-      text += "[Text content extraction is limited with pdf-lib. Consider using pdf.js or other libraries for full text extraction]\n\n";
-    }
+      // Simple text extraction simulation since pdf-lib doesn't support full text extraction
+      let text = `Document Analysis [${document.file_name}]\n\n`
+      
+      for (let i = 0; i < pages.length; i++) {
+        const page = pages[i]
+        text += `Page ${i + 1}\n`
+        text += `This is a placeholder for page ${i + 1} content. Please note that full text extraction requires a more specialized PDF text extraction library.\n\n`
+      }
 
-    console.log("Generated placeholder text length:", text.length);
-    
-    // Update document with extracted text
-    const { error: updateError } = await supabaseClient
-      .from('documents')
-      .update({ 
-        text_content: text,
-        status: 'processed'
-      })
-      .eq('id', documentId)
+      // Update document with extracted text
+      const { error: updateError } = await supabaseClient
+        .from('documents')
+        .update({ 
+          text_content: text,
+          status: 'processed'
+        })
+        .eq('id', documentId)
 
-    if (updateError) {
-      console.error("Error updating document:", updateError);
-      throw updateError;
-    }
+      if (updateError) {
+        throw updateError
+      }
 
-    // Generate summary and key points using OpenAI
-    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openaiApiKey) {
-      throw new Error('OpenAI API key not configured');
-    }
+      // Generate summary and key points using OpenAI
+      const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
+      if (!openaiApiKey) {
+        throw new Error('OpenAI API key not configured')
+      }
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openaiApiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: "gpt-4",
-        messages: [
-          {
-            role: "system",
-            content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document."
-          },
-          {
-            role: "user",
-            content: `Analyze this document and provide:
-            1. A brief summary (2-3 sentences)
-            2. 3-5 key points
-            3. 3-5 suggested questions users might ask
-            
-            Document text:
-            ${text}`
-          }
-        ]
-      })
-    })
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("OpenAI API error:", response.status, errorText);
-      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`);
-    }
-
-    const aiResponse = await response.json();
-    const aiContent = aiResponse.choices[0].message.content;
-
-    // Parse AI response
-    const sections = aiContent.split('\n\n');
-    const summary = sections[0];
-    const keyPoints = sections[1]
-      .split('\n')
-      .filter((line: string) => line.trim().startsWith('-'))
-      .map((point: string) => point.trim().substring(2));
-    const suggestedQuestions = sections[2]
-      .split('\n')
-      .filter((line: string) => line.trim().startsWith('-'))
-      .map((question: string) => question.trim().substring(2));
-
-    console.log("Generated summary length:", summary.length);
-    console.log("Number of key points:", keyPoints.length);
-    console.log("Number of suggested questions:", suggestedQuestions.length);
-
-    // Save the summary
-    const { error: summaryError } = await supabaseClient
-      .from('document_summaries')
-      .upsert({
-        document_id: documentId,
-        summary,
-        key_points: keyPoints,
-        suggested_questions: suggestedQuestions
+      const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openaiApiKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: "gpt-4",
+          messages: [
+            {
+              role: "system",
+              content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document."
+            },
+            {
+              role: "user",
+              content: `Analyze this document and provide:
+              1. A brief summary (2-3 sentences)
+              2. 3-5 key points
+              3. 3-5 suggested questions users might ask
+              
+              Document text:
+              ${text}`
+            }
+          ]
+        })
       })
 
-    if (summaryError) {
-      console.error("Error saving summary:", summaryError);
-      throw summaryError;
-    }
+      if (!openaiResponse.ok) {
+        const errorText = await openaiResponse.text()
+        throw new Error(`OpenAI API error: ${openaiResponse.status} - ${errorText}`)
+      }
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
-    )
+      const aiResponse = await openaiResponse.json()
+      const aiContent = aiResponse.choices[0].message.content
+
+      // Parse AI response
+      const sections = aiContent.split('\n\n')
+      const summary = sections[0]
+      const keyPoints = sections[1]
+        .split('\n')
+        .filter((line: string) => line.trim().startsWith('-'))
+        .map((point: string) => point.trim().substring(2))
+      const suggestedQuestions = sections[2]
+        .split('\n')
+        .filter((line: string) => line.trim().startsWith('-'))
+        .map((question: string) => question.trim().substring(2))
+
+      // Save the summary
+      const { error: summaryError } = await supabaseClient
+        .from('document_summaries')
+        .upsert({
+          document_id: documentId,
+          summary,
+          key_points: keyPoints,
+          suggested_questions: suggestedQuestions
+        })
+
+      if (summaryError) {
+        throw summaryError
+      }
+
+      return new Response(
+        JSON.stringify({ success: true }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      )
+    } catch (error) {
+      // If text extraction or processing fails, update document status
+      const { error: statusUpdateError } = await supabaseClient
+        .from('documents')
+        .update({ 
+          status: 'extraction_failed',
+          text_content: 'Text extraction failed. Please try uploading the document again or contact support.'
+        })
+        .eq('id', documentId)
+
+      if (statusUpdateError) {
+        console.error('Error updating document status:', statusUpdateError)
+      }
+
+      throw error
+    }
   } catch (error) {
-    console.error('Error processing document:', error);
+    console.error('Error processing document:', error)
     return new Response(
       JSON.stringify({ 
         error: error.message || 'An unexpected error occurred',
@@ -202,8 +187,7 @@ serve(async (req) => {
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      }
     )
   }
 })
-
