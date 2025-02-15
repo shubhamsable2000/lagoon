@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import { PDFDocument } from 'https://cdn.skypack.dev/pdf-lib';
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/+esm'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -61,25 +61,32 @@ serve(async (req) => {
         throw new Error('File not found')
       }
 
-      // Extract text from PDF
-      const pdfBytes = await fileData.arrayBuffer()
-      const pdfDoc = await PDFDocument.load(pdfBytes)
-      const pages = pdfDoc.getPages()
+      // Set up PDF.js worker
+      const workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
+      pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
+
+      // Load and extract text from PDF
+      const pdfData = await fileData.arrayBuffer()
+      const pdf = await pdfjs.getDocument({ data: pdfData }).promise
       
-      // Simple text extraction simulation since pdf-lib doesn't support full text extraction
-      let text = `Document Analysis [${document.file_name}]\n\n`
+      let fullText = `Document Analysis [${document.file_name}]\n\n`
       
-      for (let i = 0; i < pages.length; i++) {
-        const page = pages[i]
-        text += `Page ${i + 1}\n`
-        text += `This is a placeholder for page ${i + 1} content. Please note that full text extraction requires a more specialized PDF text extraction library.\n\n`
+      // Extract text from each page
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum)
+        const textContent = await page.getTextContent()
+        const pageText = textContent.items
+          .map((item: any) => item.str)
+          .join(' ')
+        
+        fullText += `Page ${pageNum}\n${pageText}\n\n`
       }
 
       // Update document with extracted text
       const { error: updateError } = await supabaseClient
         .from('documents')
         .update({ 
-          text_content: text,
+          text_content: fullText,
           status: 'processed'
         })
         .eq('id', documentId)
@@ -115,7 +122,7 @@ serve(async (req) => {
               3. 3-5 suggested questions users might ask
               
               Document text:
-              ${text}`
+              ${fullText}`
             }
           ]
         })
@@ -162,6 +169,7 @@ serve(async (req) => {
         }
       )
     } catch (error) {
+      console.error('Error in text extraction:', error)
       // If text extraction or processing fails, update document status
       const { error: statusUpdateError } = await supabaseClient
         .from('documents')
