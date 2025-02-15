@@ -32,10 +32,10 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [loading, setLoading] = useState(true);
   const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const [processingError, setProcessingError] = useState<string | null>(null);
-  const { toast } = useToast();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const [processingMessageId, setProcessingMessageId] = useState<string | null>(null);
   const [isReprocessing, setIsReprocessing] = useState(false);
+  const { toast } = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -217,6 +217,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
+      // First insert the user's message
       const { data: savedUserMessage, error: userMessageError } = await supabase
         .from("document_chats")
         .insert({
@@ -230,19 +231,16 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (userMessageError) throw userMessageError;
 
-      const tempMessageId = `temp-${Date.now()}`;
-      const processingMessage = {
-        id: tempMessageId,
-        document_id: documentId,
-        user_id: user.id,
-        message: "Thinking...",
-        is_ai: true,
-        is_typing: true,
-      };
-
+      // Then create a temporary "thinking" message
       const { data: savedProcessingMessage, error: processingError } = await supabase
         .from("document_chats")
-        .insert(processingMessage)
+        .insert({
+          document_id: documentId,
+          user_id: user.id,
+          message: "Thinking...",
+          is_ai: true,
+          is_typing: true,
+        })
         .select()
         .single();
 
@@ -250,12 +248,14 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       setProcessingMessageId(savedProcessingMessage.id);
       
+      // Call the document-chat function
       const response = await supabase.functions.invoke('document-chat', {
         body: { message, documentId, userId: user.id }
       });
 
       if (response.error) throw response.error;
 
+      // Update the temporary message with the AI's response
       const { error: aiMessageError } = await supabase
         .from("document_chats")
         .update({
@@ -363,3 +363,4 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
+
