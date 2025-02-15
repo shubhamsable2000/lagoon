@@ -58,24 +58,20 @@ serve(async (req) => {
     console.log('Document summary:', summaryResult.data)
 
     // Build the context for OpenAI
-    const systemContent = `You are an AI assistant helping with document analysis. 
+    const systemContent = `You are a concise immigration document analysis assistant.
                      The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
-                     When answering, consider their immigration status and provide relevant context based on their visa type.
+                     When answering:
+                     1. Keep responses brief and to the point
+                     2. Focus only on information directly from the document
+                     3. Consider their immigration status for context
+                     4. Cite specific sections of the document when possible
                      
-                     ${summaryResult.data ? `
-                     Here's the document summary: ${summaryResult.data.summary}
-                     Key points: ${summaryResult.data.key_points.join(', ')}` : 
-                     'The document summary is still being processed.'
-                     }
+                     Document Content: ${documentResult.data?.text_content || 'Processing document content...'}
                      
-                     ${documentResult.data?.text_content ? `
-                     Here's the relevant document content: ${documentResult.data.text_content}` :
-                     'The document content is still being processed.'
-                     }
+                     Summary: ${summaryResult.data?.summary || 'Processing summary...'}
+                     Key Points: ${summaryResult.data?.key_points?.join(', ') || 'Processing key points...'}
                      
-                     Answer questions based on this context and tailor your responses to be relevant to their visa status.
-                     Keep your responses clear, concise, and focused on the user's immigration context.
-                     When possible, refer to specific parts of the document content to support your answers.`
+                     Remember to be concise and only answer based on the document content.`
 
     // Use OpenAI to generate a response
     const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
@@ -92,7 +88,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini", // Fixed: Changed from incorrect "gpt-4o" to "gpt-4o-mini"
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
@@ -103,8 +99,8 @@ serve(async (req) => {
             content: message
           }
         ],
-        temperature: 0.7,
-        max_tokens: 500
+        temperature: 0.5, // Lower temperature for more focused responses
+        max_tokens: 250 // Limit response length
       })
     })
 
@@ -136,4 +132,3 @@ serve(async (req) => {
     )
   }
 })
-
