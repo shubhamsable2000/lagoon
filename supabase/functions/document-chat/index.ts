@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
@@ -27,7 +28,7 @@ serve(async (req) => {
     // First, let's verify the document exists
     const { data: documentCheck, error: documentCheckError } = await supabaseClient
       .from('documents')
-      .select('id')
+      .select('id, status')
       .eq('id', documentId)
       .maybeSingle()
 
@@ -39,6 +40,10 @@ serve(async (req) => {
     if (!documentCheck) {
       console.error('Document not found:', documentId)
       throw new Error(`Document with ID ${documentId} not found`)
+    }
+
+    if (documentCheck.status === 'pending') {
+      throw new Error('Document is still being processed. Please wait a moment and try again.')
     }
 
     // Fetch user profile information
@@ -116,7 +121,7 @@ serve(async (req) => {
     
     Remember:
     - Only answer based on information present in the document
-    - If the answer cannot be found in the document
+    - If you cannot find specific information in the document to answer the question, clearly state that you cannot find relevant information in the document to answer their specific question
     - Stay focused on the specific question asked
     - Consider how the information relates to the user's ${userProfile.visa_status} visa status`
 
@@ -135,7 +140,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4", // Fixed: Using the correct model name
+        model: "gpt-4",
         messages: [
           {
             role: "system",
@@ -146,8 +151,8 @@ serve(async (req) => {
             content: message
           }
         ],
-        temperature: 0.3, // Lower temperature for more focused, precise responses
-        max_tokens: 500 // Increased token limit for more detailed responses when needed
+        temperature: 0.3,
+        max_tokens: 500
       })
     })
 
@@ -161,6 +166,22 @@ serve(async (req) => {
     console.log('Received OpenAI response:', aiResponse)
     
     const generatedResponse = aiResponse.choices[0].message.content
+
+    // Update the "Thinking..." message with the actual response
+    const { error: updateError } = await supabaseClient
+      .from('document_chats')
+      .update({
+        message: generatedResponse,
+        is_typing: false
+      })
+      .eq('document_id', documentId)
+      .eq('is_typing', true)
+      .eq('is_ai', true)
+
+    if (updateError) {
+      console.error('Error updating chat message:', updateError)
+      throw updateError
+    }
 
     return new Response(
       JSON.stringify({ response: generatedResponse }),
