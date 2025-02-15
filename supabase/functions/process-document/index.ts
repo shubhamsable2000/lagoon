@@ -88,12 +88,7 @@ serve(async (req) => {
     let text = '';
     for (const page of pages) {
       const { width, height } = page.getSize();
-      // Since pdf-lib doesn't provide direct text extraction,
-      // we'll store this information for future implementation
-      // of more sophisticated text extraction if needed
       text += `Page (${width}x${height})\n`;
-      
-      // For now, we'll mark this as a limitation
       text += "[Text content extraction is limited with pdf-lib. Consider using pdf.js or other libraries for full text extraction]\n\n";
     }
 
@@ -120,6 +115,30 @@ serve(async (req) => {
     }
 
     console.log("Calling OpenAI API...");
+    const systemPrompt = `You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document.
+
+Format your response EXACTLY like this template, including the exact section headers and numbering:
+
+SUMMARY:
+[Write 2-3 sentences summarizing the main points]
+
+KEY POINTS:
+1. [First key point]
+2. [Second key point]
+3. [Third key point]
+
+QUESTIONS:
+1. [First suggested question]
+2. [Second suggested question]
+3. [Third suggested question]
+
+YOUR RESPONSE MUST:
+- Include exactly these three sections with exactly these headers
+- Have at least 3 key points
+- Have exactly 3 suggested questions
+- Use numerical listing (1., 2., 3.) not bullet points
+- Never skip numbers or use letter bullets`;
+
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -131,13 +150,14 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document. Format your response in exactly this structure:\n\nSUMMARY:\n[2-3 sentence summary]\n\nKEY POINTS:\n1. [first key point]\n2. [second key point]\n3. [third key point]\n\nQUESTIONS:\n1. [first question]\n2. [second question]\n3. [third question]"
+            content: systemPrompt
           },
           {
             role: "user",
             content: `Analyze this document and provide the analysis in the exact format specified:\n${text}`
           }
-        ]
+        ],
+        temperature: 0.7
       })
     });
 
@@ -158,70 +178,63 @@ serve(async (req) => {
     const aiContent = aiResponse.choices[0].message.content;
     console.log("Raw AI content:", aiContent);
 
-    // New validation and parsing logic
-    if (!aiContent.includes('SUMMARY:') || !aiContent.includes('KEY POINTS:') || !aiContent.includes('QUESTIONS:')) {
-      console.error("Missing required sections in AI response");
-      throw new Error('AI response is missing required sections');
+    // More robust section extraction
+    const sections = {
+      summary: '',
+      keyPoints: [],
+      questions: []
+    };
+
+    // Extract sections with more flexible regex patterns
+    const summaryMatch = aiContent.match(/SUMMARY:\s*([\s\S]*?)(?=KEY POINTS:|$)/i);
+    const keyPointsMatch = aiContent.match(/KEY POINTS:\s*([\s\S]*?)(?=QUESTIONS:|$)/i);
+    const questionsMatch = aiContent.match(/QUESTIONS:\s*([\s\S]*?)$/i);
+
+    if (!summaryMatch) throw new Error('Could not extract summary section');
+    if (!keyPointsMatch) throw new Error('Could not extract key points section');
+    if (!questionsMatch) throw new Error('Could not extract questions section');
+
+    // Process summary
+    sections.summary = summaryMatch[1].trim();
+    if (!sections.summary) {
+      throw new Error('Summary section is empty');
     }
 
-    // Parse sections with error handling
-    let sections;
-    try {
-      sections = aiContent.split(/SUMMARY:|KEY POINTS:|QUESTIONS:/g)
-        .filter(section => section.trim());
-      
-      if (sections.length < 3) {
-        throw new Error('Could not identify all required sections');
-      }
-    } catch (error) {
-      console.error("Error parsing AI content sections:", error);
-      throw new Error('Failed to parse AI response sections');
-    }
-
-    // Parse summary with validation
-    const summary = sections[1]?.trim() || '';
-    if (!summary) {
-      throw new Error('Could not extract summary from AI response');
-    }
-
-    // Parse key points with validation
-    const keyPointsText = sections[2] || '';
-    const keyPoints = keyPointsText
+    // Process key points
+    const keyPointsText = keyPointsMatch[1];
+    sections.keyPoints = keyPointsText
       .split('\n')
-      .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
-      .map(point => point.replace(/^(\d+\.|\-)\s*/, '').trim())
-      .filter(point => point.length > 0);
+      .map(line => line.trim())
+      .filter(line => /^\d+\.\s*.+/.test(line))
+      .map(point => point.replace(/^\d+\.\s*/, ''));
 
-    if (keyPoints.length === 0) {
-      throw new Error('Could not extract key points from AI response');
+    if (sections.keyPoints.length < 3) {
+      throw new Error(`Not enough key points found (${sections.keyPoints.length})`);
     }
 
-    // Parse questions with validation
-    const questionsText = sections[3] || '';
-    const suggestedQuestions = questionsText
+    // Process questions
+    const questionsText = questionsMatch[1];
+    sections.questions = questionsText
       .split('\n')
-      .filter(line => line.trim().match(/^(\d+\.|\-)\s*.+/))
-      .map(question => question.replace(/^(\d+\.|\-)\s*/, '').trim())
-      .filter(question => question.length > 0);
+      .map(line => line.trim())
+      .filter(line => /^\d+\.\s*.+/.test(line))
+      .map(question => question.replace(/^\d+\.\s*/, ''));
 
-    if (suggestedQuestions.length === 0) {
-      throw new Error('Could not extract questions from AI response');
+    if (sections.questions.length < 3) {
+      console.error("Parsed questions:", sections.questions);
+      throw new Error(`Not enough questions found (${sections.questions.length}). Raw questions section: ${questionsText}`);
     }
 
-    console.log("Successfully parsed content:", {
-      summaryLength: summary.length,
-      keyPointsCount: keyPoints.length,
-      questionsCount: suggestedQuestions.length
-    });
+    console.log("Successfully parsed content:", sections);
 
     // Save the summary
     const { error: summaryError } = await supabaseClient
       .from('document_summaries')
       .upsert({
         document_id: documentId,
-        summary,
-        key_points: keyPoints,
-        suggested_questions: suggestedQuestions
+        summary: sections.summary,
+        key_points: sections.keyPoints,
+        suggested_questions: sections.questions
       })
 
     if (summaryError) {
