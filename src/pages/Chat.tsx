@@ -23,7 +23,7 @@ export function Chat() {
   };
 
   return (
-    <div className="flex h-screen bg-black">
+    <div className="flex h-screen w-full bg-black">
       <ChatSidebar 
         onNewChat={handleNewChat} 
         onChatSelect={handleChatSelect}
@@ -39,3 +39,4 @@ export function Chat() {
     </div>
   );
 }
+
