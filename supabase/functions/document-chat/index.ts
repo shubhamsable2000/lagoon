@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
@@ -117,7 +116,7 @@ serve(async (req) => {
     
     Remember:
     - Only answer based on information present in the document
-    - If the answer cannot be found in the document, clearly state that
+    - If the answer cannot be found in the document
     - Stay focused on the specific question asked
     - Consider how the information relates to the user's ${userProfile.visa_status} visa status`
 
@@ -136,7 +135,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini", // Fixed the model name
+        model: "gpt-4", // Fixed: Using the correct model name
         messages: [
           {
             role: "system",
@@ -183,4 +182,3 @@ serve(async (req) => {
     )
   }
 })
-
