@@ -5,7 +5,6 @@ import { ChatMessage } from "./ChatMessage";
 import { ChatInput } from "./ChatInput";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
-import { PostgrestError } from "@supabase/supabase-js";
 
 interface DocumentChatProps {
   documentId: string;
@@ -161,17 +160,19 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
           console.log("Real-time update received:", payload);
           if (payload.eventType === "INSERT") {
             console.log("New message received:", payload.new);
-            if (!payload.new.is_ai || payload.new.id !== processingMessageId) {
-              setMessages((current) => [...current, payload.new]);
+            const newMessage = payload.new as ChatMessageType;
+            if (!newMessage.is_ai || newMessage.id !== processingMessageId) {
+              setMessages((current) => [...current, newMessage]);
             }
           } else if (payload.eventType === "UPDATE") {
             console.log("Message updated:", payload.new);
+            const updatedMessage = payload.new as ChatMessageType;
             setMessages((current) =>
               current.map((msg) =>
-                msg.id === payload.new.id ? payload.new : msg
+                msg.id === updatedMessage.id ? updatedMessage : msg
               )
             );
-            if (payload.new.id === processingMessageId) {
+            if (updatedMessage.id === processingMessageId) {
               setProcessingMessageId(null);
             }
           }
@@ -355,4 +356,3 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
-

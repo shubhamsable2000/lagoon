@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import { extract } from 'https://deno.land/x/pdf_extract@v1.1.1/mod.ts'
+import { PDFDocument } from 'https://cdn.skypack.dev/pdf-lib';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -81,7 +81,17 @@ serve(async (req) => {
     }
 
     // Extract text from PDF
-    const text = await extract(fileData)
+    const pdfDoc = await PDFDocument.load(await fileData.arrayBuffer());
+    const numPages = pdfDoc.getPageCount();
+    let text = '';
+    
+    for (let i = 0; i < numPages; i++) {
+      const page = pdfDoc.getPage(i);
+      const { width, height } = page.getSize();
+      const textContent = await page.getTextContent();
+      text += textContent + '\n';
+    }
+
     console.log("Extracted text length:", text.length);
     
     // Update document with extracted text
@@ -191,4 +201,3 @@ serve(async (req) => {
     )
   }
 })
-
