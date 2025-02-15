@@ -2,12 +2,16 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.min.mjs';
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.min.mjs'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
+
+// Configure PDF.js for server environment
+const pdfjsLib = pdfjs;
+pdfjsLib.GlobalWorkerOptions.disableWorker = true;
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -80,13 +84,10 @@ serve(async (req) => {
       throw new Error('File not found');
     }
 
-    // Initialize PDF.js
-    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs';
-
     try {
       // Load the PDF document
       const pdfData = new Uint8Array(await fileData.arrayBuffer());
-      const pdfDoc = await pdfjs.getDocument({ data: pdfData }).promise;
+      const pdfDoc = await pdfjsLib.getDocument({ data: pdfData }).promise;
       console.log("Number of pages:", pdfDoc.numPages);
 
       // Extract text from all pages
