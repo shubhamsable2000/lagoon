@@ -56,7 +56,7 @@ export const AIDocument = () => {
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="glass-morphism p-6 rounded-xl text-center">
             <div className="flex items-center justify-center mb-2">
               <img src="/lovable-uploads/1ff9297d-7160-4d25-8773-9aaf4e8e2208.png" alt="Award" className="w-12 h-12" />
@@ -67,10 +67,6 @@ export const AIDocument = () => {
           <div className="glass-morphism p-6 rounded-xl text-center">
             <div className="text-chat-primary text-4xl font-bold mb-2">1M+</div>
             <p className="text-white/80">Legal Documents Analyzed</p>
-          </div>
-          <div className="glass-morphism p-6 rounded-xl text-center">
-            <div className="text-chat-primary text-2xl font-bold mb-2">98%</div>
-            <p className="text-white/80">Accuracy Rate</p>
           </div>
         </div>
 
