@@ -113,7 +113,7 @@ export const DocumentAnalysis = () => {
         />
         <div className="flex-1 flex flex-col md:flex-row">
           <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-gray-700">
-            <DocumentViewer document={document} />
+            <DocumentViewer documentData={document} />
           </div>
           
           <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)] flex flex-col">

@@ -6,13 +6,13 @@ import { Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface DocumentViewerProps {
-  document: {
+  documentData: {
     file_path: string;
     file_name: string;
   };
 }
 
-export const DocumentViewer = ({ document }: DocumentViewerProps) => {
+export const DocumentViewer = ({ documentData }: DocumentViewerProps) => {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
@@ -21,7 +21,7 @@ export const DocumentViewer = ({ document }: DocumentViewerProps) => {
       try {
         const { data } = await supabase.storage
           .from("pdfs")
-          .createSignedUrl(document.file_path, 3600);
+          .createSignedUrl(documentData.file_path, 3600);
 
         if (data?.signedUrl) {
           setPdfUrl(data.signedUrl);
@@ -37,7 +37,7 @@ export const DocumentViewer = ({ document }: DocumentViewerProps) => {
     };
 
     fetchPdfUrl();
-  }, [document.file_path, toast]);
+  }, [documentData.file_path, toast]);
 
   const handleDownload = async () => {
     if (pdfUrl) {
@@ -47,7 +47,7 @@ export const DocumentViewer = ({ document }: DocumentViewerProps) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = document.file_name;
+        a.download = documentData.file_name;
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
@@ -67,7 +67,7 @@ export const DocumentViewer = ({ document }: DocumentViewerProps) => {
     <div className="h-full w-full bg-black/40 flex flex-col">
       <div className="p-4 border-b border-white/10">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">{document.file_name}</h2>
+          <h2 className="text-lg font-semibold text-white">{documentData.file_name}</h2>
           <Button
             variant="ghost"
             size="sm"
