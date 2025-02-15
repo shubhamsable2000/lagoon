@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDropzone } from "react-dropzone";
 import { cn } from "@/lib/utils";
 import { DonnaAvatar } from "@/components/DonnaAvatar";
+import { supabase } from "@/integrations/supabase/client";
 
 export const AIDocument = () => {
   const { toast } = useToast();
@@ -55,10 +56,32 @@ export const AIDocument = () => {
   const handleFileUpload = async (file: File) => {
     setIsUploading(true);
     try {
-      // TODO: Implement file upload logic here
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('pdfs')
+        .upload(fileName, file);
+
+      if (uploadError) throw uploadError;
+
       setIsAnalyzing(true);
       const messageInterval = setInterval(updateAnalysisMessage, 3000);
       updateAnalysisMessage(); // Show first message immediately
+
+      // Store document metadata in the database
+      const { error: dbError } = await supabase
+        .from('documents')
+        .insert({
+          file_name: file.name,
+          file_path: fileName,
+          file_type: file.type,
+          document_type: 'legal',
+          document_category: 'uploaded',
+          status: 'pending'
+        });
+
+      if (dbError) throw dbError;
 
       // Simulate analysis time (remove this when real implementation is added)
       setTimeout(() => {
@@ -72,6 +95,7 @@ export const AIDocument = () => {
       }, 12000);
 
     } catch (error) {
+      console.error('Upload error:', error);
       toast({
         title: "Error",
         description: "Failed to upload file. Please try again.",
@@ -148,4 +172,3 @@ export const AIDocument = () => {
     </div>
   );
 };
-
