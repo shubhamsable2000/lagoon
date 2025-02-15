@@ -239,6 +239,7 @@ export type Database = {
           insights: string[] | null
           status: string
           summary: string | null
+          text_content: string | null
           updated_at: string
           user_id: string
         }
@@ -253,6 +254,7 @@ export type Database = {
           insights?: string[] | null
           status?: string
           summary?: string | null
+          text_content?: string | null
           updated_at?: string
           user_id: string
         }
@@ -267,6 +269,7 @@ export type Database = {
           insights?: string[] | null
           status?: string
           summary?: string | null
+          text_content?: string | null
           updated_at?: string
           user_id?: string
         }

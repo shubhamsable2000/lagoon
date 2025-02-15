@@ -37,28 +37,45 @@ serve(async (req) => {
     
     console.log('User profile:', userProfile)
 
-    // Fetch the document summary and content
-    const { data: documentSummary, error: summaryError } = await supabaseClient
-      .from('document_summaries')
-      .select('*')
-      .eq('document_id', documentId)
-      .maybeSingle()
+    // Fetch the document content and summary
+    const [documentResult, summaryResult] = await Promise.all([
+      supabaseClient
+        .from('documents')
+        .select('text_content')
+        .eq('id', documentId)
+        .maybeSingle(),
+      supabaseClient
+        .from('document_summaries')
+        .select('*')
+        .eq('document_id', documentId)
+        .maybeSingle()
+    ])
 
-    if (summaryError) throw summaryError
-    console.log('Document summary:', documentSummary)
+    if (documentResult.error) throw documentResult.error
+    if (summaryResult.error) throw summaryResult.error
 
-    // Build the context for OpenAI, handling cases where document summary might not exist
+    console.log('Document content:', documentResult.data)
+    console.log('Document summary:', summaryResult.data)
+
+    // Build the context for OpenAI
     const systemContent = `You are an AI assistant helping with document analysis. 
                      The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
                      When answering, consider their immigration status and provide relevant context based on their visa type.
-                     ${documentSummary ? `
-                     Here's the document summary: ${documentSummary.summary}
-                     Key points: ${documentSummary.key_points.join(', ')}` : 
-                     'The document is still being processed. Please provide a general response based on the user\'s question.'
+                     
+                     ${summaryResult.data ? `
+                     Here's the document summary: ${summaryResult.data.summary}
+                     Key points: ${summaryResult.data.key_points.join(', ')}` : 
+                     'The document summary is still being processed.'
+                     }
+                     
+                     ${documentResult.data?.text_content ? `
+                     Here's the relevant document content: ${documentResult.data.text_content}` :
+                     'The document content is still being processed.'
                      }
                      
                      Answer questions based on this context and tailor your responses to be relevant to their visa status.
-                     Keep your responses clear, concise, and focused on the user's immigration context.`
+                     Keep your responses clear, concise, and focused on the user's immigration context.
+                     When possible, refer to specific parts of the document content to support your answers.`
 
     // Use OpenAI to generate a response
     const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
