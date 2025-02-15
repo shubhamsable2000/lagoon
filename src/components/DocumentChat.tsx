@@ -73,23 +73,36 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
     // Subscribe to new messages
     const channel = supabase
-      .channel("document_chats")
+      .channel(`document_chats:${documentId}`)
       .on(
         "postgres_changes",
         {
-          event: "INSERT",
+          event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
           schema: "public",
           table: "document_chats",
           filter: `document_id=eq.${documentId}`,
         },
         (payload) => {
-          console.log("New message received:", payload);
-          setMessages((current) => [...current, payload.new]);
+          console.log("Real-time update received:", payload);
+          if (payload.eventType === "INSERT") {
+            console.log("New message received:", payload.new);
+            setMessages((current) => [...current, payload.new]);
+          } else if (payload.eventType === "UPDATE") {
+            console.log("Message updated:", payload.new);
+            setMessages((current) =>
+              current.map((msg) =>
+                msg.id === payload.new.id ? payload.new : msg
+              )
+            );
+          }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log("Subscription status:", status);
+      });
 
     return () => {
+      console.log("Cleaning up subscription");
       supabase.removeChannel(channel);
     };
   }, [documentId, toast]);
@@ -107,19 +120,8 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         return;
       }
 
-      // Optimistically add user's message to UI
-      const userMessage = {
-        id: `temp-${Date.now()}`,
-        document_id: documentId,
-        user_id: user.id,
-        message,
-        is_ai: false,
-        created_at: new Date().toISOString(),
-      };
-      setMessages((current) => [...current, userMessage]);
-
-      // Save the user's message
-      const { error: userMessageError, data: savedUserMessage } = await supabase
+      // Save the user's message immediately
+      const { data: savedUserMessage, error: userMessageError } = await supabase
         .from("document_chats")
         .insert({
           document_id: documentId,
@@ -132,14 +134,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (userMessageError) throw userMessageError;
 
-      // Update the temporary message with the saved one
-      setMessages((current) => 
-        current.map((msg) => 
-          msg.id === userMessage.id ? savedUserMessage : msg
-        )
-      );
-
-      // Show "AI is typing" message
+      // Add a temporary "typing" message
       const typingMessage = {
         id: `typing-${Date.now()}`,
         message: "Thinking...",
@@ -155,7 +150,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       if (response.error) throw response.error;
 
-      // Remove typing indicator
+      // Remove typing indicator before saving AI response
       setMessages((current) => 
         current.filter((msg) => msg.id !== typingMessage.id)
       );
