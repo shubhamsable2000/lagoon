@@ -103,7 +103,7 @@ export const AIDocument = () => {
       updateAnalysisMessage(); // Show first message immediately
 
       // Store document metadata in the database with user_id
-      const { error: dbError } = await supabase
+      const { data: document, error: dbError } = await supabase
         .from('documents')
         .insert({
           file_name: file.name,
@@ -112,8 +112,10 @@ export const AIDocument = () => {
           document_type: 'legal',
           document_category: 'uploaded',
           status: 'pending',
-          user_id: session.user.id // Add the user_id from the session
-        });
+          user_id: session.user.id
+        })
+        .select()
+        .single();
 
       if (dbError) throw dbError;
 
@@ -126,6 +128,7 @@ export const AIDocument = () => {
           title: "Success!",
           description: "File uploaded and analyzed successfully.",
         });
+        navigate(`/document/${document.id}`);
       }, 12000);
 
     } catch (error) {
