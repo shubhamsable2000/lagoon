@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMessage } from "./ChatMessage";
@@ -196,16 +195,16 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   }, [documentId, toast, processingMessageId]);
 
   const handleSendMessage = async (message: string) => {
-    try {
-      if (processingError) {
-        toast({
-          title: "Error",
-          description: processingError,
-          variant: "destructive",
-        });
-        return;
-      }
+    if (processingError) {
+      toast({
+        title: "Error",
+        description: processingError,
+        variant: "destructive",
+      });
+      return;
+    }
 
+    try {
       const { data: { user } } = await supabase.auth.getUser();
       
       if (!user) {
@@ -218,7 +217,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       }
 
       // First insert the user's message
-      const { data: savedUserMessage, error: userMessageError } = await supabase
+      const { data: savedUserMessage, error: messageError } = await supabase
         .from("document_chats")
         .insert({
           document_id: documentId,
@@ -229,10 +228,12 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         .select()
         .single();
 
-      if (userMessageError) throw userMessageError;
+      if (messageError) {
+        throw new Error(messageError.message);
+      }
 
       // Then create a temporary "thinking" message
-      const { data: savedProcessingMessage, error: processingError } = await supabase
+      const { data: savedProcessingMessage, error: tempMessageError } = await supabase
         .from("document_chats")
         .insert({
           document_id: documentId,
@@ -244,7 +245,9 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         .select()
         .single();
 
-      if (processingError) throw processingError;
+      if (tempMessageError) {
+        throw new Error(tempMessageError.message);
+      }
 
       setProcessingMessageId(savedProcessingMessage.id);
       
@@ -264,7 +267,9 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
         })
         .eq('id', savedProcessingMessage.id);
 
-      if (aiMessageError) throw aiMessageError;
+      if (aiMessageError) {
+        throw new Error(aiMessageError.message);
+      }
       
     } catch (error) {
       console.error("Error sending message:", error);
@@ -277,7 +282,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
       }
       toast({
         title: "Error",
-        description: "Failed to send message",
+        description: error instanceof Error ? error.message : "Failed to send message",
         variant: "destructive",
       });
     }
@@ -363,4 +368,3 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     </div>
   );
 };
-
