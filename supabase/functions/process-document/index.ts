@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.mjs'
+import * as pdfParser from 'https://esm.sh/pdf-parse@1.1.1'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -61,22 +61,12 @@ serve(async (req) => {
         throw new Error('File not found')
       }
 
-      // Load and extract text from PDF
-      const pdfData = await fileData.arrayBuffer()
-      const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise
+      // Convert Blob to ArrayBuffer and then to Uint8Array for pdf-parse
+      const pdfData = new Uint8Array(await fileData.arrayBuffer())
       
-      let fullText = `Document Analysis [${document.file_name}]\n\n`
-      
-      // Extract text from each page
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum)
-        const textContent = await page.getTextContent()
-        const pageText = textContent.items
-          .map((item: any) => item.str)
-          .join(' ')
-        
-        fullText += `Page ${pageNum}\n${pageText}\n\n`
-      }
+      // Parse PDF and extract text
+      const pdfResult = await pdfParser(pdfData)
+      const fullText = `Document Analysis [${document.file_name}]\n\n${pdfResult.text}`
 
       // Update document with extracted text
       const { error: updateError } = await supabaseClient
