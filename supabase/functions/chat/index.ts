@@ -40,89 +40,6 @@ ${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
 Would you like to know more specific details about their case?`;
 };
 
-// Helper function to fetch relevant legal sources
-const fetchRelevantLegalSources = async (query: string) => {
-  // Extract potential keywords from the query
-  const keywords = query.toLowerCase().split(' ')
-    .filter(word => word.length > 3) // Filter out short words
-    .map(word => word.replace(/[^\w\s]/g, '')); // Remove punctuation
-
-  const { data: sources, error } = await supabaseClient
-    .from('legal_sources')
-    .select('*')
-    .filter('relevance_tags', 'cs', `{${keywords.join(',')}}`)
-    .limit(3);
-
-  if (error) {
-    console.error('Error fetching legal sources:', error);
-    return [];
-  }
-
-  return sources;
-};
-
-const clients = [
-  {
-    id: '1',
-    name: 'Theresa Webb',
-    phone: '(555) 123-4567',
-    pendingBalance: 1500.00,
-    openedAt: '22/10/2022',
-    lastActivity: '15/03/2024',
-    status: 'Active',
-    attorneyAssigned: 'John Smith',
-    caseType: ['Immigration', 'Family', 'Employment'],
-    address: '123 Main St, New York, NY 10001',
-    aNumber: 'A123456789',
-    docketNumber: 'DOC-2024-001',
-    nextHearingDate: '2024-04-15',
-  },
-  {
-    id: '2',
-    name: 'Robert Fox',
-    phone: '(555) 456-7890',
-    pendingBalance: 3200.00,
-    openedAt: '18/06/2023',
-    lastActivity: '12/03/2024',
-    status: 'Active',
-    attorneyAssigned: 'Emily Davis',
-    caseType: ['Immigration', 'Employment'],
-  },
-  {
-    id: '3',
-    name: 'Cameron Williamson',
-    phone: '(555) 234-5678',
-    pendingBalance: 2300.00,
-    openedAt: '15/01/2023',
-    lastActivity: '14/03/2024',
-    status: 'Pending',
-    attorneyAssigned: 'Sarah Johnson',
-    caseType: ['Immigration', 'Employment'],
-  },
-  {
-    id: '4',
-    name: 'Leslie Alexander',
-    phone: '(555) 345-6789',
-    pendingBalance: 800.00,
-    openedAt: '03/03/2023',
-    lastActivity: '10/03/2024',
-    status: 'Closed',
-    attorneyAssigned: 'Michael Brown',
-    caseType: ['Family'],
-  },
-  {
-    id: '5',
-    name: 'Jane Cooper',
-    phone: '(555) 567-8901',
-    pendingBalance: 1750.00,
-    openedAt: '30/09/2023',
-    lastActivity: '13/03/2024',
-    status: 'Pending',
-    attorneyAssigned: 'David Wilson',
-    caseType: ['Family', 'Employment'],
-  }
-];
-
 function extractSources(text: string): { title: string; url: string }[] {
   const sources: { title: string; url: string }[] = [];
   const regex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
@@ -178,67 +95,114 @@ serve(async (req) => {
   }
 
   try {
-    const body = await req.json();
-    console.log('Request body:', body);
-    
-    if (!body.message) {
-      console.error('Missing message in request body');
-      throw new Error('Message is required');
+    // Parse request body with validation
+    let body;
+    try {
+      const reqBody = await req.text();
+      console.log('Received raw request body:', reqBody);
+      
+      if (!reqBody) {
+        throw new Error('Empty request body');
+      }
+      
+      body = JSON.parse(reqBody);
+      console.log('Parsed request body:', body);
+    } catch (parseError) {
+      console.error('Error parsing request body:', parseError);
+      return new Response(
+        JSON.stringify({
+          error: 'Invalid request body',
+          details: parseError.message
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
 
-    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId } = body;
-    
-    if (!userProfile) {
-      console.error('Missing required parameters:', { message, userProfile });
-      throw new Error('Missing required parameters');
+    // Validate required fields
+    if (!body.message || typeof body.message !== 'string' || !body.message.trim()) {
+      console.error('Invalid or missing message in request:', body);
+      return new Response(
+        JSON.stringify({
+          error: 'Message is required',
+          details: 'Message must be a non-empty string'
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
     }
 
-    console.log('Processing chat request:', {
-      messageLength: message.length,
-      userProfile: {
-        visa_status: userProfile.visa_status,
-        country_of_origin: userProfile.country_of_origin
-      },
-      isFirstMessage,
-      isDetailedResponse,
-      conversationId
-    });
+    if (!body.userProfile) {
+      console.error('Missing userProfile in request:', body);
+      return new Response(
+        JSON.stringify({
+          error: 'User profile is required',
+          details: 'Request must include user profile information'
+        }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+    }
 
-    // Fetch relevant legal sources based on the user's query
-    const relevantLegalSources = await fetchRelevantLegalSources(message);
-    console.log('Found relevant legal sources:', relevantLegalSources);
-
-    // Check if this is a client query
-    if (message.toLowerCase().includes('case') || message.toLowerCase().includes('client')) {
-      const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
-      if (nameMatch) {
-        const clientName = nameMatch[2];
-        const client = findClientByName(clientName, clients);
-        const response = formatClientResponse(client);
-        
-        return new Response(
-          JSON.stringify({
-            answer: response,
-            sources: []
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          },
-        );
+    // Extract user token if present
+    const authHeader = req.headers.get('Authorization');
+    const token = authHeader?.replace('Bearer ', '');
+    
+    // Get user profile if token is present
+    let userProfile = body.userProfile;
+    if (token) {
+      const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
+      if (authError) {
+        console.error('Auth error:', authError);
+      } else if (user) {
+        const { data: profile, error: profileError } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+          
+        if (profileError) {
+          console.error('Profile fetch error:', profileError);
+        } else {
+          userProfile = profile;
+        }
       }
     }
 
-    // Get previous messages in the conversation
-    const { data: previousMessages, error: dbError } = await supabaseClient
-      .from('chat_messages')
-      .select('message, is_user_message')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: true })
-      .limit(6);
+    // Use default profile if not found
+    if (!userProfile) {
+      userProfile = {
+        visa_status: 'Unknown',
+        country_of_origin: 'Unknown'
+      };
+    }
 
-    if (dbError) {
-      console.error('Error fetching conversation history:', dbError);
-      throw dbError;
+    // Fetch relevant legal sources based on the user's query
+    console.log('Fetching legal sources for query:', body.message);
+    const relevantLegalSources = await fetchRelevantLegalSources(body.message);
+    console.log('Found relevant legal sources:', relevantLegalSources);
+
+    // Get previous messages in the conversation
+    let previousMessages = [];
+    if (body.conversationId) {
+      const { data: messages, error: dbError } = await supabaseClient
+        .from('chat_messages')
+        .select('message, is_user_message')
+        .eq('conversation_id', body.conversationId)
+        .order('created_at', { ascending: true })
+        .limit(6);
+
+      if (dbError) {
+        console.error('Error fetching conversation history:', dbError);
+      } else {
+        previousMessages = messages;
+      }
     }
 
     // Add legal context to the system message
@@ -251,7 +215,7 @@ serve(async (req) => {
       role: 'system',
       content: `You are Donna, a legal assistant specializing in immigration law. 
       You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
-      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
+      ${body.isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
       Always provide advice that is specifically relevant to their visa status and situation.
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
@@ -280,13 +244,13 @@ serve(async (req) => {
 
     formattedMessages.push({
       role: 'user',
-      content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
+      content: body.isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${body.message}` : body.message
     });
 
     // Ensure message alternation
     formattedMessages = ensureMessageAlternation(formattedMessages);
 
-    console.log('Final formatted messages for API:', formattedMessages);
+    console.log('Sending request to Perplexity with messages:', formattedMessages);
 
     // Get answer from Perplexity
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
@@ -305,7 +269,7 @@ serve(async (req) => {
         model: 'llama-3.1-sonar-small-128k-online',
         messages: formattedMessages,
         temperature: 0.2,
-        max_tokens: isDetailedResponse ? 2000 : 1000,
+        max_tokens: body.isDetailedResponse ? 2000 : 1000,
       }),
     });
 
@@ -334,7 +298,7 @@ serve(async (req) => {
     ];
 
     // For detailed responses, use the Perplexity response directly
-    if (isDetailedResponse) {
+    if (body.isDetailedResponse) {
       return new Response(
         JSON.stringify({
           answer: detailedAnswer,
@@ -427,3 +391,61 @@ serve(async (req) => {
     );
   }
 });
+
+// Helper functions for client queries
+const findClientByName = (name: string, clients: any[]) => {
+  const normalizedName = name.toLowerCase();
+  return clients.find(client => 
+    client.name.toLowerCase().includes(normalizedName)
+  );
+};
+
+const formatClientResponse = (client: any) => {
+  if (!client) {
+    return "I couldn't find a client with that name. Could you please verify the name and try again?";
+  }
+
+  return `I found the case information for ${client.name}. Their case status is ${client.status}. 
+They are assigned to attorney ${client.attorneyAssigned} and their case was opened on ${client.openedAt}. 
+${client.nextHearingDate ? `Their next hearing is scheduled for ${client.nextHearingDate}.` : ''}
+${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
+Would you like to know more specific details about their case?`;
+};
+
+function extractSources(text: string): { title: string; url: string }[] {
+  const sources: { title: string; url: string }[] = [];
+  const regex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
+  let match;
+
+  while ((match = regex.exec(text)) !== null) {
+    sources.push({
+      title: match[1],
+      url: match[2]
+    });
+  }
+
+  return sources;
+}
+
+function ensureMessageAlternation(messages: any[]): any[] {
+  const result: any[] = [];
+  const systemMessages = messages.filter(msg => msg.role === 'system');
+  const nonSystemMessages = messages.filter(msg => msg.role !== 'system');
+
+  // Add system messages first
+  result.push(...systemMessages);
+
+  // Process non-system messages to ensure alternation
+  let lastRole = 'assistant'; // Start with assistant so first user message is allowed
+
+  for (const msg of nonSystemMessages) {
+    if (msg.role === lastRole) {
+      console.log(`Skipping message with same role (${msg.role})`);
+      continue;
+    }
+    result.push(msg);
+    lastRole = msg.role;
+  }
+
+  return result;
+}
