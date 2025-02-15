@@ -368,8 +368,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
       if (response.error) throw response.error;
 
-      const { answer, sources } = response.data;
-      console.log("Received AI response:", answer);
+      const { answer, sources, followUpQuestions } = response.data;
+      console.log("Received AI response:", { answer, sources, followUpQuestions });
 
       const formattedResponse = answer
         .split('\n')
@@ -393,7 +393,10 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
           is_user_message: false,
           sources,
           conversation_id: newMessage.conversationId,
-          conversation_title: conversationTitle
+          conversation_title: conversationTitle,
+          comprehensive_mode: false,
+          research_sources: sources,
+          follow_up_questions: followUpQuestions
         });
 
       if (aiMessageError) throw aiMessageError;
@@ -403,7 +406,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         isUser: false,
         sources,
         conversationId: newMessage.conversationId,
-        conversationTitle
+        conversationTitle,
+        followUpQuestions
       }]);
 
     } catch (error) {
