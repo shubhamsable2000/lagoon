@@ -189,6 +189,44 @@ export type Database = {
           },
         ]
       }
+      document_summaries: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          key_points: string[]
+          suggested_questions: string[]
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          key_points?: string[]
+          suggested_questions?: string[]
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          key_points?: string[]
+          suggested_questions?: string[]
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_summaries_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       documents: {
         Row: {
           created_at: string

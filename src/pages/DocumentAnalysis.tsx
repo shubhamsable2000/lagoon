@@ -8,15 +8,22 @@ import { DocumentViewer } from "@/components/DocumentViewer";
 import { ChatSidebar } from "@/components/ChatSidebar";
 import { AppHeader } from "@/components/AppHeader";
 
+interface DocumentSummary {
+  summary: string;
+  key_points: string[];
+  suggested_questions: string[];
+}
+
 export const DocumentAnalysis = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [document, setDocument] = useState<any>(null);
+  const [documentSummary, setDocumentSummary] = useState<DocumentSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchDocument = async () => {
+    const fetchDocumentAndSummary = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         toast({
@@ -28,14 +35,21 @@ export const DocumentAnalysis = () => {
         return;
       }
 
-      const { data, error } = await supabase
-        .from("documents")
-        .select("*")
-        .eq("id", id)
-        .single();
+      const [documentResponse, summaryResponse] = await Promise.all([
+        supabase
+          .from("documents")
+          .select("*")
+          .eq("id", id)
+          .maybeSingle(),
+        supabase
+          .from("document_summaries")
+          .select("summary, key_points, suggested_questions")
+          .eq("document_id", id)
+          .maybeSingle()
+      ]);
 
-      if (error) {
-        console.error("Error fetching document:", error);
+      if (documentResponse.error) {
+        console.error("Error fetching document:", documentResponse.error);
         toast({
           title: "Error",
           description: "Could not load document",
@@ -45,11 +59,17 @@ export const DocumentAnalysis = () => {
         return;
       }
 
-      setDocument(data);
+      if (documentResponse.data) {
+        setDocument(documentResponse.data);
+        if (summaryResponse.data) {
+          setDocumentSummary(summaryResponse.data);
+        }
+      }
+
       setLoading(false);
     };
 
-    fetchDocument();
+    fetchDocumentAndSummary();
   }, [id, navigate, toast]);
 
   const handleNewChat = () => {
@@ -92,14 +112,42 @@ export const DocumentAnalysis = () => {
           onAIDocumentClick={handleAIDocumentClick}
         />
         <div className="flex-1 flex flex-col md:flex-row">
-          {/* Document Preview Panel */}
           <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)] border-b md:border-b-0 md:border-r border-gray-700">
             <DocumentViewer document={document} />
           </div>
           
-          {/* Chat Interface Panel */}
-          <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)]">
-            <DocumentChat documentId={id!} />
+          <div className="w-full md:w-1/2 h-[50vh] md:h-[calc(100vh-4rem)] flex flex-col">
+            {documentSummary && (
+              <div className="p-4 border-b border-gray-700 bg-chat-background overflow-y-auto">
+                <h3 className="text-lg font-semibold mb-2">Document Summary</h3>
+                <p className="text-sm mb-4">{documentSummary.summary}</p>
+                
+                {documentSummary.key_points.length > 0 && (
+                  <>
+                    <h4 className="font-medium mb-2">Key Points:</h4>
+                    <ul className="list-disc list-inside mb-4 text-sm space-y-1">
+                      {documentSummary.key_points.map((point, index) => (
+                        <li key={index}>{point}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+
+                {documentSummary.suggested_questions.length > 0 && (
+                  <>
+                    <h4 className="font-medium mb-2">Suggested Questions:</h4>
+                    <ul className="list-disc list-inside text-sm space-y-1">
+                      {documentSummary.suggested_questions.map((question, index) => (
+                        <li key={index}>{question}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+            <div className="flex-1">
+              <DocumentChat documentId={id!} />
+            </div>
           </div>
         </div>
       </div>
