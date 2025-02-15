@@ -93,7 +93,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
       // Then get the AI response
       const response = await supabase.functions.invoke('document-chat', {
-        body: { message, documentId }
+        body: { message, documentId, userId: user.id }
       });
 
       if (response.error) throw response.error;

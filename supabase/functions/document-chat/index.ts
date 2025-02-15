@@ -17,11 +17,20 @@ serve(async (req) => {
   }
 
   try {
-    const { message, documentId } = await req.json()
+    const { message, documentId, userId } = await req.json()
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
+
+    // Fetch user profile information
+    const { data: userProfile, error: profileError } = await supabaseClient
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+
+    if (profileError) throw profileError
 
     // Fetch the document summary and content first
     const { data: documentSummary, error: summaryError } = await supabaseClient
@@ -49,9 +58,14 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an AI assistant helping with document analysis. Here's the document summary: ${documentSummary.summary}
+            content: `You are an AI assistant helping with document analysis. 
+                     The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
+                     When answering, consider their immigration status and provide relevant context based on their visa type.
+                     
+                     Here's the document summary: ${documentSummary.summary}
                      Key points: ${documentSummary.key_points.join(', ')}
-                     Answer questions based on this context.`
+                     
+                     Answer questions based on this context and tailor your responses to be relevant to their visa status.`
           },
           {
             role: "user",
