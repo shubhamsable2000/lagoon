@@ -28,20 +28,33 @@ serve(async (req) => {
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single()
+      .maybeSingle()
 
     if (profileError) throw profileError
+    if (!userProfile) throw new Error('User profile not found')
 
-    // Fetch the document summary and content first
+    // Fetch the document summary and content
     const { data: documentSummary, error: summaryError } = await supabaseClient
       .from('document_summaries')
       .select('*')
       .eq('document_id', documentId)
-      .single()
+      .maybeSingle()
 
     if (summaryError) throw summaryError
 
-    // Use OpenAI to generate a response based on the document context
+    // Build the context for OpenAI, handling cases where document summary might not exist
+    const systemContent = `You are an AI assistant helping with document analysis. 
+                     The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
+                     When answering, consider their immigration status and provide relevant context based on their visa type.
+                     ${documentSummary ? `
+                     Here's the document summary: ${documentSummary.summary}
+                     Key points: ${documentSummary.key_points.join(', ')}` : 
+                     'The document is still being processed. Please provide a general response based on the user\'s question.'
+                     }
+                     
+                     Answer questions based on this context and tailor your responses to be relevant to their visa status.`
+
+    // Use OpenAI to generate a response
     const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
     if (!openaiApiKey) {
       throw new Error('OpenAI API key not configured')
@@ -58,14 +71,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are an AI assistant helping with document analysis. 
-                     The user asking the question has a ${userProfile.visa_status} visa and is from ${userProfile.country_of_origin}.
-                     When answering, consider their immigration status and provide relevant context based on their visa type.
-                     
-                     Here's the document summary: ${documentSummary.summary}
-                     Key points: ${documentSummary.key_points.join(', ')}
-                     
-                     Answer questions based on this context and tailor your responses to be relevant to their visa status.`
+            content: systemContent
           },
           {
             role: "user",
