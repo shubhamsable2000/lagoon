@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
-import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/+esm'
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.mjs'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -61,13 +61,9 @@ serve(async (req) => {
         throw new Error('File not found')
       }
 
-      // Set up PDF.js worker
-      const workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'
-      pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
-
       // Load and extract text from PDF
       const pdfData = await fileData.arrayBuffer()
-      const pdf = await pdfjs.getDocument({ data: pdfData }).promise
+      const pdf = await pdfjsLib.getDocument({ data: pdfData }).promise
       
       let fullText = `Document Analysis [${document.file_name}]\n\n`
       
