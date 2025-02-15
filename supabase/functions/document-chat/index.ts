@@ -18,6 +18,8 @@ serve(async (req) => {
 
   try {
     const { message, documentId, userId } = await req.json()
+    console.log('Received request:', { message, documentId, userId })
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -32,6 +34,8 @@ serve(async (req) => {
 
     if (profileError) throw profileError
     if (!userProfile) throw new Error('User profile not found')
+    
+    console.log('User profile:', userProfile)
 
     // Fetch the document summary and content
     const { data: documentSummary, error: summaryError } = await supabaseClient
@@ -41,6 +45,7 @@ serve(async (req) => {
       .maybeSingle()
 
     if (summaryError) throw summaryError
+    console.log('Document summary:', documentSummary)
 
     // Build the context for OpenAI, handling cases where document summary might not exist
     const systemContent = `You are an AI assistant helping with document analysis. 
@@ -52,13 +57,16 @@ serve(async (req) => {
                      'The document is still being processed. Please provide a general response based on the user\'s question.'
                      }
                      
-                     Answer questions based on this context and tailor your responses to be relevant to their visa status.`
+                     Answer questions based on this context and tailor your responses to be relevant to their visa status.
+                     Keep your responses clear, concise, and focused on the user's immigration context.`
 
     // Use OpenAI to generate a response
     const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
     if (!openaiApiKey) {
       throw new Error('OpenAI API key not configured')
     }
+
+    console.log('Sending request to OpenAI')
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -67,7 +75,7 @@ serve(async (req) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -84,10 +92,14 @@ serve(async (req) => {
     })
 
     if (!response.ok) {
-      throw new Error(`OpenAI API error: ${response.statusText}`)
+      const errorText = await response.text()
+      console.error('OpenAI API error:', response.status, errorText)
+      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`)
     }
 
     const aiResponse = await response.json()
+    console.log('Received OpenAI response:', aiResponse)
+    
     const generatedResponse = aiResponse.choices[0].message.content
 
     return new Response(
