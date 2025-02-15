@@ -5,7 +5,6 @@ import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
 import { Bot, Menu, X } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
-import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { ScrollButtons } from '@/components/chat/ScrollButtons';
@@ -26,14 +25,12 @@ const Chat = () => {
     loadingMessages,
     loadingMessageIndex,
     showWelcome,
-    lastUserQuestion,
-    showRelatedQuestions,
+    isLoadingResponse,
     startNewChat,
     loadChatHistory,
     handleSendMessage,
     handleGetDetailedAnswer,
     handleRewrite,
-    isLoadingResponse,
   } = useChat();
 
   useEffect(() => {
@@ -42,7 +39,6 @@ const Chat = () => {
 
   const checkUser = async () => {
     try {
-      // First check if user is authenticated
       const { data: { session }, error } = await supabase.auth.getSession();
       
       if (error) {
@@ -61,7 +57,6 @@ const Chat = () => {
         return;
       }
 
-      // Then check if user has a complete profile
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('id, is_onboarded, visa_status, country_of_origin')
@@ -79,7 +74,6 @@ const Chat = () => {
         return;
       }
 
-      // If no profile exists or profile is incomplete, redirect to onboarding
       if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
         toast({
           title: "Profile Incomplete",
@@ -142,10 +136,6 @@ const Chat = () => {
         behavior: 'smooth',
       });
     }
-  };
-
-  const handleRelatedQuestionSelect = (question: string) => {
-    handleSendMessage(question);
   };
 
   if (isLoading) {
@@ -243,14 +233,6 @@ const Chat = () => {
                         isWelcomeMessage={index === 0}
                         messageId={message.id}
                       />
-                      {!message.isUser &&
-                        index === messages.length - 1 &&
-                        index !== 0 && (
-                          <RelatedQuestions
-                            currentQuestion={lastUserQuestion}
-                            onQuestionSelect={handleRelatedQuestionSelect}
-                          />
-                        )}
                     </div>
                   ))}
                   {isLoadingResponse && (
