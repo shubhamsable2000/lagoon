@@ -55,21 +55,6 @@ export const AIDocument = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
       <div className="max-w-5xl mx-auto space-y-8">
-        {/* Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="glass-morphism p-6 rounded-xl text-center">
-            <div className="flex items-center justify-center mb-2">
-              <img src="/lovable-uploads/1ff9297d-7160-4d25-8773-9aaf4e8e2208.png" alt="Award" className="w-12 h-12" />
-            </div>
-            <h3 className="text-white font-bold text-xl">Legal AI Assistant</h3>
-            <p className="text-white/80">Powered by AI</p>
-          </div>
-          <div className="glass-morphism p-6 rounded-xl text-center">
-            <div className="text-chat-primary text-4xl font-bold mb-2">1M+</div>
-            <p className="text-white/80">Legal Documents Analyzed</p>
-          </div>
-        </div>
-
         {/* Main Title */}
         <div className="text-center space-y-6">
           <h1 className="text-5xl md:text-6xl font-bold text-white">
