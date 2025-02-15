@@ -12,26 +12,45 @@ interface DocumentChatProps {
 export const DocumentChat = ({ documentId }: DocumentChatProps) => {
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const fetchMessages = async () => {
-      const { data, error } = await supabase
-        .from("document_chats")
-        .select("*")
-        .eq("document_id", documentId)
-        .order("created_at", { ascending: true });
+    const fetchMessagesAndSummary = async () => {
+      try {
+        const [messagesResponse, summaryResponse] = await Promise.all([
+          supabase
+            .from("document_chats")
+            .select("*")
+            .eq("document_id", documentId)
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("document_summaries")
+            .select("*")
+            .eq("document_id", documentId)
+            .maybeSingle()
+        ]);
 
-      if (error) {
-        console.error("Error fetching messages:", error);
-        return;
+        if (messagesResponse.error) throw messagesResponse.error;
+        setMessages(messagesResponse.data || []);
+        
+        if (summaryResponse.data) {
+          setSummary(summaryResponse.data);
+        }
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load chat messages and summary",
+          variant: "destructive",
+        });
+        setLoading(false);
       }
-
-      setMessages(data || []);
-      setLoading(false);
     };
 
-    fetchMessages();
+    fetchMessagesAndSummary();
 
     // Subscribe to new messages
     const channel = supabase
@@ -53,7 +72,7 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [documentId]);
+  }, [documentId, toast]);
 
   const handleSendMessage = async (message: string) => {
     try {
@@ -99,6 +118,34 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
 
   return (
     <div className="flex flex-col h-full bg-chat-background">
+      {summary && (
+        <div className="p-4 border-b border-gray-700">
+          <h3 className="text-lg font-semibold mb-2">Document Summary</h3>
+          <p className="text-sm mb-4">{summary.summary}</p>
+          
+          {summary.key_points && summary.key_points.length > 0 && (
+            <>
+              <h4 className="font-medium mb-2">Key Points:</h4>
+              <ul className="list-disc list-inside mb-4 text-sm space-y-1">
+                {summary.key_points.map((point: string, index: number) => (
+                  <li key={index}>{point}</li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {summary.suggested_questions && summary.suggested_questions.length > 0 && (
+            <>
+              <h4 className="font-medium mb-2">Suggested Questions:</h4>
+              <ul className="list-disc list-inside text-sm space-y-1">
+                {summary.suggested_questions.map((question: string, index: number) => (
+                  <li key={index}>{question}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
           <ChatMessage
