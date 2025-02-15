@@ -33,8 +33,6 @@ serve(async (req) => {
   let supabaseClient;
 
   try {
-    console.log('Starting document processing...');
-    
     // Parse request body with error handling
     let body;
     try {
@@ -92,8 +90,6 @@ serve(async (req) => {
       throw new Error(`Document not found with ID: ${documentId}`);
     }
 
-    console.log('Attempting to download PDF file:', document.file_path);
-    
     // Download the PDF file
     const { data: fileData, error: downloadError } = await supabaseClient
       .storage
@@ -108,11 +104,8 @@ serve(async (req) => {
       throw new Error('PDF file not found or empty');
     }
 
-    console.log('Successfully downloaded PDF file');
-
     // Convert Blob to ArrayBuffer and then to Uint8Array for pdf-parse
     const pdfData = new Uint8Array(await fileData.arrayBuffer());
-    console.log('Converting PDF data');
     
     // Parse PDF
     let pdfResult;
@@ -122,8 +115,6 @@ serve(async (req) => {
       throw new Error(`Error parsing PDF: ${parseError.message}`);
     }
 
-    console.log('Successfully extracted text from PDF');
-    
     const fullText = `Document Analysis [${document.file_name}]\n\n${pdfResult.text}`;
 
     // Update document with extracted text
@@ -138,9 +129,6 @@ serve(async (req) => {
     if (updateError) {
       throw new Error(`Error updating document with text: ${updateError.message}`);
     }
-
-    console.log('Document updated with extracted text');
-    console.log('Sending text to OpenAI for analysis');
 
     // Generate summary using OpenAI
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -181,7 +169,6 @@ serve(async (req) => {
     }
 
     const aiContent = aiResponse.choices[0].message.content;
-    console.log('Successfully received OpenAI analysis');
 
     // Parse AI response
     const sections = aiContent.split('\n\n');
@@ -208,8 +195,6 @@ serve(async (req) => {
     if (summaryError) {
       throw new Error(`Error saving summary: ${summaryError.message}`);
     }
-
-    console.log('Successfully saved document summary');
 
     return new Response(
       JSON.stringify({ 
