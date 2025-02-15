@@ -11,8 +11,9 @@ const corsHeaders = {
 // Configure PDF.js for server environment
 const pdfjsLib = pdfjs;
 
-// Properly configure the worker for server-side usage
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/build/pdf.worker.min.mjs';
+// Force disable workers and run in main thread for Edge Function environment
+pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+pdfjsLib.GlobalWorkerOptions.disableWorker = true;
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -86,14 +87,17 @@ serve(async (req) => {
     }
 
     try {
-      // Load the PDF document with explicit worker configuration
+      // Load the PDF document
       const pdfData = new Uint8Array(await fileData.arrayBuffer());
-      const loadingTask = pdfjsLib.getDocument({
-        data: pdfData,
-        standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.269/standard_fonts/',
-      });
+      console.log("PDF data length:", pdfData.length);
       
-      const pdfDoc = await loadingTask.promise;
+      const pdfDoc = await pdfjsLib.getDocument({ 
+        data: pdfData,
+        disableWorker: true,
+        isEvalSupported: false,
+        useSystemFonts: true
+      }).promise;
+      
       console.log("Number of pages:", pdfDoc.numPages);
 
       // Extract text from all pages
