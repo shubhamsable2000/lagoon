@@ -223,10 +223,11 @@ export const useAuth = () => {
 
   const signInWithGoogle = async () => {
     try {
+      const redirectTo = new URL('/onboarding', window.location.origin).toString();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/onboarding`,
+          redirectTo,
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
@@ -253,3 +254,4 @@ export const useAuth = () => {
     checkSession,
   };
 };
+
