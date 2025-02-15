@@ -115,29 +115,30 @@ serve(async (req) => {
     }
 
     console.log("Calling OpenAI API...");
-    const systemPrompt = `You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document.
+    const systemPrompt = `You are a professional document analyzer. Your task is to analyze the provided document and generate a concise summary, extract key points, and suggest relevant questions a user might ask about this document. 
 
 Format your response EXACTLY like this template, including the exact section headers and numbering:
 
 SUMMARY:
-[Write 2-3 sentences summarizing the main points]
+[Write 2-3 sentences summarizing the main points and purpose of the document]
 
 KEY POINTS:
-1. [First key point]
-2. [Second key point]
-3. [Third key point]
+1. [First key point - focus on the most important information or requirements]
+2. [Second key point - highlight crucial details or obligations]
+3. [Third key point - note any deadlines, conditions, or important terms]
 
 QUESTIONS:
-1. [First suggested question]
-2. [Second suggested question]
-3. [Third suggested question]
+1. [First suggested question about important details or clarifications needed]
+2. [Second suggested question about requirements or obligations]
+3. [Third suggested question about next steps or implications]
 
 YOUR RESPONSE MUST:
 - Include exactly these three sections with exactly these headers
-- Have at least 3 key points
+- Have exactly 3 key points
 - Have exactly 3 suggested questions
 - Use numerical listing (1., 2., 3.) not bullet points
-- Never skip numbers or use letter bullets`;
+- Never skip numbers or use letter bullets
+- Keep responses focused on the actual content and purpose of the document`;
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -262,3 +263,4 @@ YOUR RESPONSE MUST:
     )
   }
 })
+
