@@ -119,6 +119,7 @@ serve(async (req) => {
       throw new Error('OpenAI API key not configured');
     }
 
+    console.log("Calling OpenAI API...");
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -144,7 +145,7 @@ serve(async (req) => {
           }
         ]
       })
-    })
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -153,23 +154,73 @@ serve(async (req) => {
     }
 
     const aiResponse = await response.json();
+    console.log("OpenAI API response:", aiResponse);
+
+    if (!aiResponse?.choices?.[0]?.message?.content) {
+      console.error("Unexpected OpenAI API response format:", aiResponse);
+      throw new Error('Invalid response format from OpenAI API');
+    }
+
     const aiContent = aiResponse.choices[0].message.content;
 
-    // Parse AI response
-    const sections = aiContent.split('\n\n');
+    // Parse AI response with better error handling
+    const sections = aiContent.split('\n\n').filter(section => section.trim());
+    console.log("Parsed sections:", sections);
+
+    if (sections.length < 3) {
+      console.error("Not enough sections in AI response");
+      throw new Error('Invalid AI response format - not enough sections');
+    }
+
     const summary = sections[0];
     const keyPoints = sections[1]
       .split('\n')
       .filter((line: string) => line.trim().startsWith('-'))
       .map((point: string) => point.trim().substring(2));
+
+    if (keyPoints.length === 0) {
+      console.log("No key points found in original format, trying alternative format...");
+      // Try alternative format (numbered points)
+      const keyPointsAlt = sections[1]
+        .split('\n')
+        .filter((line: string) => /^\d+\./.test(line.trim()))
+        .map((point: string) => point.trim().replace(/^\d+\.\s*/, ''));
+      
+      if (keyPointsAlt.length > 0) {
+        keyPoints.push(...keyPointsAlt);
+      }
+    }
+
     const suggestedQuestions = sections[2]
       .split('\n')
       .filter((line: string) => line.trim().startsWith('-'))
       .map((question: string) => question.trim().substring(2));
 
+    if (suggestedQuestions.length === 0) {
+      console.log("No questions found in original format, trying alternative format...");
+      // Try alternative format (numbered questions)
+      const questionsAlt = sections[2]
+        .split('\n')
+        .filter((line: string) => /^\d+\./.test(line.trim()))
+        .map((question: string) => question.trim().replace(/^\d+\.\s*/, ''));
+      
+      if (questionsAlt.length > 0) {
+        suggestedQuestions.push(...questionsAlt);
+      }
+    }
+
     console.log("Generated summary length:", summary.length);
     console.log("Number of key points:", keyPoints.length);
     console.log("Number of suggested questions:", suggestedQuestions.length);
+
+    if (!summary || keyPoints.length === 0 || suggestedQuestions.length === 0) {
+      console.error("Missing required content in AI response", {
+        hasSummary: !!summary,
+        keyPointsCount: keyPoints.length,
+        questionsCount: suggestedQuestions.length
+      });
+      throw new Error('Failed to extract required content from AI response');
+    }
 
     // Save the summary
     const { error: summaryError } = await supabaseClient
