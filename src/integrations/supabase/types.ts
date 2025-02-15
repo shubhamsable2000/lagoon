@@ -179,6 +179,51 @@ export type Database = {
         }
         Relationships: []
       }
+      legal_sources: {
+        Row: {
+          citation_format: string | null
+          created_at: string | null
+          description: string | null
+          effective_date: string | null
+          id: string
+          jurisdiction: string
+          last_amended_date: string | null
+          relevance_tags: string[] | null
+          source_type: string
+          title: string
+          updated_at: string | null
+          url: string
+        }
+        Insert: {
+          citation_format?: string | null
+          created_at?: string | null
+          description?: string | null
+          effective_date?: string | null
+          id?: string
+          jurisdiction: string
+          last_amended_date?: string | null
+          relevance_tags?: string[] | null
+          source_type: string
+          title: string
+          updated_at?: string | null
+          url: string
+        }
+        Update: {
+          citation_format?: string | null
+          created_at?: string | null
+          description?: string | null
+          effective_date?: string | null
+          id?: string
+          jurisdiction?: string
+          last_amended_date?: string | null
+          relevance_tags?: string[] | null
+          source_type?: string
+          title?: string
+          updated_at?: string | null
+          url?: string
+        }
+        Relationships: []
+      }
       pdf_documents: {
         Row: {
           created_at: string
