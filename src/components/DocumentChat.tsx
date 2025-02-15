@@ -113,9 +113,15 @@ export const DocumentChat = ({ documentId }: DocumentChatProps) => {
             .single()
         ]);
 
-        if (summaryResponse.error) throw summaryResponse.error;
-        if (messagesResponse.error) throw messagesResponse.error;
-        if (documentResponse.error) throw documentResponse.error;
+        if (summaryResponse.error) {
+          throw new Error(summaryResponse.error.message);
+        }
+        if (messagesResponse.error) {
+          throw new Error(messagesResponse.error.message);
+        }
+        if (documentResponse.error) {
+          throw new Error(documentResponse.error.message);
+        }
         
         console.log("Fetched summary:", summaryResponse.data);
         console.log("Fetched messages:", messagesResponse.data);
