@@ -118,17 +118,21 @@ export const AIDocument = () => {
 
       if (dbError) throw dbError;
 
-      // Simulate analysis time (remove this when real implementation is added)
-      setTimeout(() => {
-        clearInterval(messageInterval);
-        setIsAnalyzing(false);
-        setAnalysisMessage("");
-        toast({
-          title: "Success!",
-          description: "File uploaded and analyzed successfully.",
-        });
-        navigate(`/document/${document.id}`);
-      }, 12000);
+      // Process the document
+      const { error: processError } = await supabase.functions.invoke('process-document', {
+        body: { documentId: document.id }
+      });
+
+      if (processError) throw processError;
+
+      clearInterval(messageInterval);
+      setIsAnalyzing(false);
+      setAnalysisMessage("");
+      toast({
+        title: "Success!",
+        description: "File uploaded and analyzed successfully.",
+      });
+      navigate(`/document/${document.id}`);
 
     } catch (error) {
       console.error('Upload error:', error);
@@ -139,6 +143,7 @@ export const AIDocument = () => {
       });
     } finally {
       setIsUploading(false);
+      setIsAnalyzing(false);
     }
   };
 

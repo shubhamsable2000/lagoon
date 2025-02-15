@@ -1,0 +1,142 @@
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import "https://deno.land/x/xhr@0.1.0/mod.ts"
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1'
+import { extract } from 'https://deno.land/x/pdf_extract@v1.1.1/mod.ts'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      headers: corsHeaders
+    })
+  }
+
+  try {
+    const { documentId } = await req.json()
+    console.log('Processing document:', documentId)
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
+
+    // Get the document
+    const { data: document, error: documentError } = await supabaseClient
+      .from('documents')
+      .select('*')
+      .eq('id', documentId)
+      .maybeSingle()
+
+    if (documentError) throw documentError
+    if (!document) throw new Error('Document not found')
+
+    // Download the PDF file
+    const { data: fileData, error: downloadError } = await supabaseClient
+      .storage
+      .from('pdfs')
+      .download(document.file_path)
+
+    if (downloadError) throw downloadError
+    if (!fileData) throw new Error('File not found')
+
+    // Extract text from PDF
+    const text = await extract(fileData)
+    
+    // Update document with extracted text
+    const { error: updateError } = await supabaseClient
+      .from('documents')
+      .update({ 
+        text_content: text,
+        status: 'processed'
+      })
+      .eq('id', documentId)
+
+    if (updateError) throw updateError
+
+    // Generate summary and key points using OpenAI
+    const openaiApiKey = Deno.env.get('OPENAI_API_KEY')
+    if (!openaiApiKey) {
+      throw new Error('OpenAI API key not configured')
+    }
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openaiApiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are an AI assistant that analyzes legal and immigration documents. Generate a concise summary, extract key points, and suggest relevant questions users might ask about this document."
+          },
+          {
+            role: "user",
+            content: `Analyze this document and provide:
+            1. A brief summary (2-3 sentences)
+            2. 3-5 key points
+            3. 3-5 suggested questions users might ask
+            
+            Document text:
+            ${text}`
+          }
+        ]
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`OpenAI API error: ${response.status} - ${errorText}`)
+    }
+
+    const aiResponse = await response.json()
+    const aiContent = aiResponse.choices[0].message.content
+
+    // Parse AI response
+    const sections = aiContent.split('\n\n')
+    const summary = sections[0]
+    const keyPoints = sections[1]
+      .split('\n')
+      .filter((line: string) => line.trim().startsWith('-'))
+      .map((point: string) => point.trim().substring(2))
+    const suggestedQuestions = sections[2]
+      .split('\n')
+      .filter((line: string) => line.trim().startsWith('-'))
+      .map((question: string) => question.trim().substring(2))
+
+    // Save the summary
+    const { error: summaryError } = await supabaseClient
+      .from('document_summaries')
+      .insert({
+        document_id: documentId,
+        summary,
+        key_points: keyPoints,
+        suggested_questions: suggestedQuestions
+      })
+
+    if (summaryError) throw summaryError
+
+    return new Response(
+      JSON.stringify({ success: true }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      },
+    )
+  } catch (error) {
+    console.error('Error processing document:', error)
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      },
+    )
+  }
+})
