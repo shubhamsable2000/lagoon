@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { DocumentChat } from "@/components/DocumentChat";
 import { DocumentViewer } from "@/components/DocumentViewer";
+import { ChatSidebar } from "@/components/ChatSidebar";
 
 export const DocumentAnalysis = () => {
   const { id } = useParams();
@@ -50,24 +51,50 @@ export const DocumentAnalysis = () => {
     fetchDocument();
   }, [id, navigate, toast]);
 
+  const handleNewChat = () => {
+    navigate("/chat");
+  };
+
+  const handleChatSelect = (conversationId: string) => {
+    navigate(`/chat?id=${conversationId}`);
+  };
+
+  const handleAIDocumentClick = () => {
+    navigate("/ai-document");
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chat-primary"></div>
+      <div className="flex h-screen">
+        <ChatSidebar
+          onNewChat={handleNewChat}
+          onChatSelect={handleChatSelect}
+          onAIDocumentClick={handleAIDocumentClick}
+        />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-chat-primary"></div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="flex h-screen bg-chat-background">
-      {/* Document Preview Panel */}
-      <div className="w-1/2 border-r border-gray-700 overflow-hidden">
-        <DocumentViewer document={document} />
-      </div>
-      
-      {/* Chat Interface Panel */}
-      <div className="w-1/2 flex flex-col">
-        <DocumentChat documentId={id!} />
+      <ChatSidebar
+        onNewChat={handleNewChat}
+        onChatSelect={handleChatSelect}
+        onAIDocumentClick={handleAIDocumentClick}
+      />
+      <div className="flex-1 flex">
+        {/* Document Preview Panel */}
+        <div className="w-1/2 border-r border-gray-700 overflow-hidden">
+          <DocumentViewer document={document} />
+        </div>
+        
+        {/* Chat Interface Panel */}
+        <div className="w-1/2 flex flex-col">
+          <DocumentChat documentId={id!} />
+        </div>
       </div>
     </div>
   );
