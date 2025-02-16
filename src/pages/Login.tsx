@@ -54,7 +54,7 @@ const Login = () => {
   return (
     <div className="h-screen w-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+        <div className="text-center mb-8 mt-8">
           <h1 className="text-4xl font-bold tracking-tight text-white font-caslon animate-slide-up">
             {isSignUp ? 'Create Account' : 'Welcome Back'}
           </h1>
@@ -126,3 +126,4 @@ const Login = () => {
 };
 
 export default Login;
+
