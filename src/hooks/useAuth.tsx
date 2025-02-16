@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -14,12 +14,10 @@ interface UserMetadata {
 export const useAuth = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
   const { toast } = useToast();
 
   const checkSession = async () => {
     try {
-      // Get the current session
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -27,22 +25,10 @@ export const useAuth = () => {
         return false;
       }
       
-      if (!session) {
+      if (!session?.user) {
         console.log('No active session');
         return false;
       }
-
-      // After getting a valid session, setup the auth state change listener
-      supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN') {
-          console.log('User signed in - setting up session');
-        } else if (event === 'SIGNED_OUT') {
-          console.log('User signed out - clearing session');
-          navigate('/', { replace: true });
-        } else if (event === 'TOKEN_REFRESHED') {
-          console.log('Token was refreshed successfully');
-        }
-      });
 
       // Use maybeSingle() instead of single() to handle missing profiles gracefully
       const { data: profile, error: profileError } = await supabase
@@ -70,13 +56,13 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Error",
-            description: "Could not create user profile. Please try again.",
-            variant: "destructive",
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
           });
           return false;
         }
-        navigate('/onboarding', { replace: true });
+        navigate('/onboarding');
         return true;
       }
 
@@ -99,13 +85,13 @@ export const useAuth = () => {
           console.error("Profile creation error:", insertError);
           await supabase.auth.signOut();
           toast({
-            title: "Error",
-            description: "Could not create user profile. Please try again.",
-            variant: "destructive",
+            title: "Welcome!",
+            description: "Please complete your profile to continue.",
+            variant: "default",
           });
           return false;
         }
-        navigate('/onboarding', { replace: true });
+        navigate('/onboarding');
         return true;
       }
 
@@ -116,12 +102,12 @@ export const useAuth = () => {
           description: "Please complete your profile to continue.",
           variant: "default",
         });
-        navigate('/onboarding', { replace: true });
+        navigate('/onboarding');
         return true;
       }
 
       console.log("Profile complete, redirecting to chat");
-      navigate('/chat', { replace: true });
+      navigate('/chat');
       return true;
     } catch (error) {
       console.error('Session check error:', error);
@@ -160,7 +146,7 @@ export const useAuth = () => {
       }
 
       if (!profile || !profile.is_onboarded) {
-        navigate('/onboarding', { replace: true });
+        navigate('/onboarding');
         return;
       }
 
@@ -168,7 +154,7 @@ export const useAuth = () => {
         title: 'Success!',
         description: 'Logged in successfully.',
       });
-      navigate('/chat', { replace: true });
+      navigate('/chat');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
@@ -188,7 +174,6 @@ export const useAuth = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/onboarding`,
           data: metadata,
         },
       });
@@ -206,7 +191,7 @@ export const useAuth = () => {
         throw signUpError;
       }
 
-      navigate('/onboarding', { replace: true });
+      navigate('/onboarding');
       return { isExistingUser: false };
     } catch (error: any) {
       console.error('Signup error:', error);
@@ -223,15 +208,10 @@ export const useAuth = () => {
 
   const signInWithGoogle = async () => {
     try {
-      const redirectTo = new URL('/onboarding', window.location.origin).toString();
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo,
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
+          redirectTo: `${window.location.origin}/onboarding`,
         },
       });
 
@@ -254,4 +234,3 @@ export const useAuth = () => {
     checkSession,
   };
 };
-

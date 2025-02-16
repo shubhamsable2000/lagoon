@@ -22,9 +22,8 @@ export const ChatMessage = ({
   messageId,
   isWelcomeMessage,
   sources,
-  onRewrite,
-  isTyping
-}: ChatMessageProps & { isTyping?: boolean }) => {
+  onRewrite
+}: ChatMessageProps) => {
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
 
@@ -173,95 +172,82 @@ export const ChatMessage = ({
               : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
           }`}
         >
-          {isTyping ? (
-            <div className="flex items-center space-x-2">
-              <span className="text-chat-primary">{message}</span>
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                <div className="w-2 h-2 bg-chat-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-              </div>
-            </div>
-          ) : (
+          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
+            {renderMessageWithLinks(message)}
+          </div>
+          {!isUser && (
             <>
-              <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
-                {renderMessageWithLinks(message)}
-              </div>
-              {!isUser && (
-                <>
-                  {!isWelcomeMessage && onGetDetailedAnswer && (
-                    <div className="mt-4 border-t border-gray-700 pt-3">
-                      <Button 
-                        variant="link" 
-                        onClick={onGetDetailedAnswer}
-                        className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
-                      >
-                        Get Detailed Answer
-                      </Button>
-                    </div>
-                  )}
-                  <div className="mt-4 border-t border-gray-700 pt-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleShare}
-                          className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                          title="Share"
-                        >
-                          <Share2 className="w-4 h-4" />
-                          <span className="hidden sm:inline ml-1">Share</span>
-                        </Button>
-                        {onRewrite && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={onRewrite}
-                            className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                            title="Rewrite"
-                          >
-                            <RefreshCw className="w-4 h-4" />
-                            <span className="hidden sm:inline ml-1">Rewrite</span>
-                          </Button>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleLike}
-                          className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
-                          title="Like"
-                        >
-                          <ThumbsUp className="w-4 h-4" />
-                          <span className="hidden sm:inline ml-1">Like</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleDislike}
-                          className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
-                          title="Dislike"
-                        >
-                          <ThumbsDown className="w-4 h-4" />
-                          <span className="hidden sm:inline ml-1">Dislike</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleCopy}
-                          className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                          title="Copy"
-                        >
-                          <Copy className="w-4 h-4" />
-                          <span className="hidden sm:inline ml-1">Copy</span>
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </>
+              {!isWelcomeMessage && onGetDetailedAnswer && (
+                <div className="mt-4 border-t border-gray-700 pt-3">
+                  <Button 
+                    variant="link" 
+                    onClick={onGetDetailedAnswer}
+                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
+                  >
+                    Get Detailed Answer
+                  </Button>
+                </div>
               )}
+              <div className="mt-4 border-t border-gray-700 pt-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleShare}
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
+                      title="Share"
+                    >
+                      <Share2 className="w-4 h-4" />
+                      <span className="hidden sm:inline ml-1">Share</span>
+                    </Button>
+                    {onRewrite && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onRewrite}
+                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
+                        title="Rewrite"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                        <span className="hidden sm:inline ml-1">Rewrite</span>
+                      </Button>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLike}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
+                      title="Like"
+                    >
+                      <ThumbsUp className="w-4 h-4" />
+                      <span className="hidden sm:inline ml-1">Like</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleDislike}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
+                      title="Dislike"
+                    >
+                      <ThumbsDown className="w-4 h-4" />
+                      <span className="hidden sm:inline ml-1">Dislike</span>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleCopy}
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
+                      title="Copy"
+                    >
+                      <Copy className="w-4 h-4" />
+                      <span className="hidden sm:inline ml-1">Copy</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </>
           )}
         </div>
@@ -269,3 +255,4 @@ export const ChatMessage = ({
     </div>
   );
 };
+
