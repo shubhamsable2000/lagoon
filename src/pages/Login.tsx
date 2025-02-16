@@ -26,15 +26,11 @@ const Login = () => {
     email: string;
     password: string;
     name?: string;
-    visa_status?: string;
-    country_of_origin?: string;
     organization?: string;
   }) => {
     if (isSignUp) {
       const { isExistingUser } = await signUp(formData.email, formData.password, {
         name: formData.name,
-        visa_status: formData.visa_status,
-        country_of_origin: formData.country_of_origin,
         occupation: formData.organization,
       });
       if (isExistingUser) {
@@ -132,3 +128,4 @@ const Login = () => {
 };
 
 export default Login;
+

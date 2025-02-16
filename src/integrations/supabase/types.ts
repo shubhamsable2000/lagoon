@@ -122,6 +122,165 @@ export type Database = {
           },
         ]
       }
+      document_analysis: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_analysis_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_chats: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          is_ai: boolean | null
+          is_typing: boolean | null
+          message: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          is_ai?: boolean | null
+          is_typing?: boolean | null
+          message: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          is_ai?: boolean | null
+          is_typing?: boolean | null
+          message?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_chats_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_summaries: {
+        Row: {
+          created_at: string
+          document_id: string
+          id: string
+          key_points: string[]
+          suggested_questions: string[]
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          document_id: string
+          id?: string
+          key_points?: string[]
+          suggested_questions?: string[]
+          summary: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          document_id?: string
+          id?: string
+          key_points?: string[]
+          suggested_questions?: string[]
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_summaries_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          created_at: string
+          document_category: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_type: string
+          id: string
+          insights: string[] | null
+          status: string
+          summary: string | null
+          text_content: string | null
+          text_extraction_error: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          document_category: string
+          document_type: string
+          file_name: string
+          file_path: string
+          file_type: string
+          id?: string
+          insights?: string[] | null
+          status?: string
+          summary?: string | null
+          text_content?: string | null
+          text_extraction_error?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          document_category?: string
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_type?: string
+          id?: string
+          insights?: string[] | null
+          status?: string
+          summary?: string | null
+          text_content?: string | null
+          text_extraction_error?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       guest_profiles: {
         Row: {
           country_of_origin: string
@@ -385,7 +544,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      reprocess_document: {
+        Args: {
+          doc_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
