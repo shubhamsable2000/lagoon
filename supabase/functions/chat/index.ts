@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -38,27 +39,6 @@ They are assigned to attorney ${client.attorneyAssigned} and their case was open
 ${client.nextHearingDate ? `Their next hearing is scheduled for ${client.nextHearingDate}.` : ''}
 ${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
 Would you like to know more specific details about their case?`;
-};
-
-// Helper function to fetch relevant legal sources
-const fetchRelevantLegalSources = async (query: string) => {
-  // Extract potential keywords from the query
-  const keywords = query.toLowerCase().split(' ')
-    .filter(word => word.length > 3) // Filter out short words
-    .map(word => word.replace(/[^\w\s]/g, '')); // Remove punctuation
-
-  const { data: sources, error } = await supabaseClient
-    .from('legal_sources')
-    .select('*')
-    .filter('relevance_tags', 'cs', `{${keywords.join(',')}}`)
-    .limit(3);
-
-  if (error) {
-    console.error('Error fetching legal sources:', error);
-    return [];
-  }
-
-  return sources;
 };
 
 const clients = [
@@ -204,10 +184,6 @@ serve(async (req) => {
       conversationId
     });
 
-    // Fetch relevant legal sources based on the user's query
-    const relevantLegalSources = await fetchRelevantLegalSources(message);
-    console.log('Found relevant legal sources:', relevantLegalSources);
-
     // Check if this is a client query
     if (message.toLowerCase().includes('case') || message.toLowerCase().includes('client')) {
       const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
@@ -241,12 +217,6 @@ serve(async (req) => {
       throw dbError;
     }
 
-    // Add legal context to the system message
-    const legalSourcesContext = relevantLegalSources.length > 0
-      ? `\nRelevant legal sources for this query include:
-        ${relevantLegalSources.map(source => `- ${source.title} (${source.description})`).join('\n')}`
-      : '';
-
     let formattedMessages = [{
       role: 'system',
       content: `You are Donna, a legal assistant specializing in immigration law. 
@@ -256,9 +226,6 @@ serve(async (req) => {
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
       
-      When citing legal sources, prefer these sources in order:
-      ${relevantLegalSources.map(source => `- ${source.title} (${source.url})`).join('\n')}
-      
       IMPORTANT: Always include at least 2-3 relevant official website links for users to learn more. Prioritize these sources:
       1. USCIS official website (www.uscis.gov)
       2. Travel.State.Gov for visa information (travel.state.gov)
@@ -267,8 +234,7 @@ serve(async (req) => {
       
       Format your response with proper spacing and paragraphs.
       Include a "Learn More" section at the end with the most relevant links.
-      Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.
-      ${legalSourcesContext}`
+      Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`
     }];
 
     if (previousMessages && previousMessages.length > 0) {
@@ -324,21 +290,12 @@ serve(async (req) => {
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
 
-    // Combine API sources with legal sources
-    const allSources = [
-      ...sources,
-      ...relevantLegalSources.map(source => ({
-        title: source.title,
-        url: source.url
-      }))
-    ];
-
     // For detailed responses, use the Perplexity response directly
     if (isDetailedResponse) {
       return new Response(
         JSON.stringify({
           answer: detailedAnswer,
-          sources: allSources
+          sources: sources
         }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -372,9 +329,7 @@ serve(async (req) => {
             IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
             Format links as markdown: [Title](URL)
             
-            Also, suggest 2-3 relevant follow-up questions the user might want to ask.
-            
-            Include relevant legal citations when available.`
+            Also, suggest 2-3 relevant follow-up questions the user might want to ask.`
           },
           {
             role: 'user',
@@ -406,7 +361,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         answer: response,
-        sources: allSources,
+        sources: sources,
         followUpQuestions: followUpQuestions
       }),
       {
@@ -427,3 +382,4 @@ serve(async (req) => {
     );
   }
 });
+
