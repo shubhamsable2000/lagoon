@@ -21,88 +21,6 @@ const supabaseClient = createClient(
   }
 );
 
-// Helper functions for client queries
-const findClientByName = (name: string, clients: any[]) => {
-  const normalizedName = name.toLowerCase();
-  return clients.find(client => 
-    client.name.toLowerCase().includes(normalizedName)
-  );
-};
-
-const formatClientResponse = (client: any) => {
-  if (!client) {
-    return "I couldn't find a client with that name. Could you please verify the name and try again?";
-  }
-
-  return `I found the case information for ${client.name}. Their case status is ${client.status}. 
-They are assigned to attorney ${client.attorneyAssigned} and their case was opened on ${client.openedAt}. 
-${client.nextHearingDate ? `Their next hearing is scheduled for ${client.nextHearingDate}.` : ''}
-${client.docketNumber ? `The docket number is ${client.docketNumber}.` : ''}
-Would you like to know more specific details about their case?`;
-};
-
-const clients = [
-  {
-    id: '1',
-    name: 'Theresa Webb',
-    phone: '(555) 123-4567',
-    pendingBalance: 1500.00,
-    openedAt: '22/10/2022',
-    lastActivity: '15/03/2024',
-    status: 'Active',
-    attorneyAssigned: 'John Smith',
-    caseType: ['Immigration', 'Family', 'Employment'],
-    address: '123 Main St, New York, NY 10001',
-    aNumber: 'A123456789',
-    docketNumber: 'DOC-2024-001',
-    nextHearingDate: '2024-04-15',
-  },
-  {
-    id: '2',
-    name: 'Robert Fox',
-    phone: '(555) 456-7890',
-    pendingBalance: 3200.00,
-    openedAt: '18/06/2023',
-    lastActivity: '12/03/2024',
-    status: 'Active',
-    attorneyAssigned: 'Emily Davis',
-    caseType: ['Immigration', 'Employment'],
-  },
-  {
-    id: '3',
-    name: 'Cameron Williamson',
-    phone: '(555) 234-5678',
-    pendingBalance: 2300.00,
-    openedAt: '15/01/2023',
-    lastActivity: '14/03/2024',
-    status: 'Pending',
-    attorneyAssigned: 'Sarah Johnson',
-    caseType: ['Immigration', 'Employment'],
-  },
-  {
-    id: '4',
-    name: 'Leslie Alexander',
-    phone: '(555) 345-6789',
-    pendingBalance: 800.00,
-    openedAt: '03/03/2023',
-    lastActivity: '10/03/2024',
-    status: 'Closed',
-    attorneyAssigned: 'Michael Brown',
-    caseType: ['Family'],
-  },
-  {
-    id: '5',
-    name: 'Jane Cooper',
-    phone: '(555) 567-8901',
-    pendingBalance: 1750.00,
-    openedAt: '30/09/2023',
-    lastActivity: '13/03/2024',
-    status: 'Pending',
-    attorneyAssigned: 'David Wilson',
-    caseType: ['Family', 'Employment'],
-  }
-];
-
 function extractSources(text: string): { title: string; url: string }[] {
   const sources: { title: string; url: string }[] = [];
   const regex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
@@ -123,11 +41,9 @@ function ensureMessageAlternation(messages: any[]): any[] {
   const systemMessages = messages.filter(msg => msg.role === 'system');
   const nonSystemMessages = messages.filter(msg => msg.role !== 'system');
 
-  // Add system messages first
   result.push(...systemMessages);
 
-  // Process non-system messages to ensure alternation
-  let lastRole = 'assistant'; // Start with assistant so first user message is allowed
+  let lastRole = 'assistant';
 
   for (const msg of nonSystemMessages) {
     if (msg.role === lastRole) {
@@ -148,7 +64,6 @@ serve(async (req) => {
     headers: Object.fromEntries(req.headers.entries())
   });
   
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     console.log('Handling OPTIONS preflight request');
     return new Response(null, { 
@@ -183,26 +98,6 @@ serve(async (req) => {
       isDetailedResponse,
       conversationId
     });
-
-    // Check if this is a client query
-    if (message.toLowerCase().includes('case') || message.toLowerCase().includes('client')) {
-      const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
-      if (nameMatch) {
-        const clientName = nameMatch[2];
-        const client = findClientByName(clientName, clients);
-        const response = formatClientResponse(client);
-        
-        return new Response(
-          JSON.stringify({
-            answer: response,
-            sources: []
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          },
-        );
-      }
-    }
 
     // Get previous messages in the conversation
     const { data: previousMessages, error: dbError } = await supabaseClient
@@ -249,7 +144,6 @@ serve(async (req) => {
       content: isDetailedResponse ? `Please provide a detailed, comprehensive response for: ${message}` : message
     });
 
-    // Ensure message alternation
     formattedMessages = ensureMessageAlternation(formattedMessages);
 
     console.log('Final formatted messages for API:', formattedMessages);
@@ -286,83 +180,20 @@ serve(async (req) => {
     }
 
     const perplexityData = await perplexityResponse.json();
-    console.log('Received Perplexity response');
+    console.log('Received Perplexity response:', perplexityData);
+    
+    if (!perplexityData.choices?.[0]?.message?.content) {
+      console.error('Invalid response format from Perplexity:', perplexityData);
+      throw new Error('Invalid response format from Perplexity');
+    }
+
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
 
-    // For detailed responses, use the Perplexity response directly
-    if (isDetailedResponse) {
-      return new Response(
-        JSON.stringify({
-          answer: detailedAnswer,
-          sources: sources
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        },
-      );
-    }
-
-    // For regular responses, use OpenAI to create a concise summary
-    console.log('Calling OpenAI API for concise summary...');
-    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openaiApiKey) {
-      console.error('OPENAI_API_KEY is not set');
-      throw new Error('OPENAI_API_KEY is not configured');
-    }
-
-    const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openaiApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4',
-        messages: [
-          {
-            role: 'system',
-            content: `You are a legal assistant. Create a concise, personalized summary of the following detailed answer.
-            The user is on a ${userProfile.visa_status} visa, so make sure the response is specifically relevant to their visa status.
-            Always start with "For ${userProfile.visa_status} visa holders," to emphasize the visa-specific nature of the advice.
-            
-            IMPORTANT: Keep any relevant official website links from the original response and add them in a "Learn More" section at the end.
-            Format links as markdown: [Title](URL)
-            
-            Also, suggest 2-3 relevant follow-up questions the user might want to ask.`
-          },
-          {
-            role: 'user',
-            content: detailedAnswer
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 500,
-      }),
-    });
-
-    if (!openaiResponse.ok) {
-      const errorText = await openaiResponse.text();
-      console.error('OpenAI API error:', {
-        status: openaiResponse.status,
-        statusText: openaiResponse.statusText,
-        error: errorText
-      });
-      throw new Error(`OpenAI API error: ${openaiResponse.status} - ${errorText}`);
-    }
-
-    const openaiData = await openaiResponse.json();
-    console.log('Received OpenAI response');
-    const response = openaiData.choices[0].message.content;
-
-    // Extract follow-up questions using a regex pattern
-    const followUpQuestions = response.match(/\?[^\n]*\n/g)?.map(q => q.trim()) || [];
-
     return new Response(
       JSON.stringify({
-        answer: response,
-        sources: sources,
-        followUpQuestions: followUpQuestions
+        answer: detailedAnswer,
+        sources: sources
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -382,4 +213,3 @@ serve(async (req) => {
     );
   }
 });
-
