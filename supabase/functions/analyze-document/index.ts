@@ -1,6 +1,6 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
 const corsHeaders = {
@@ -8,21 +8,18 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const CHUNK_SIZE = 3000; // Approximate number of characters per chunk
-const MAX_CHUNKS = 5; // Maximum number of chunks to process
+const CHUNK_SIZE = 3000;
+const MAX_CHUNKS = 5;
 
 serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const { document_id } = await req.json();
-    console.log('Received document_id:', document_id);
-
-    if (!document_id) {
-      throw new Error('No document ID provided');
-    }
+    console.log('Processing document:', document_id);
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -30,7 +27,8 @@ serve(async (req) => {
     const openaiKey = Deno.env.get('OPENAI_API_KEY');
 
     if (!supabaseUrl || !supabaseKey || !openaiKey) {
-      throw new Error('Missing required environment variables');
+      console.error('Missing required environment variables');
+      throw new Error('Server configuration error');
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -51,7 +49,7 @@ serve(async (req) => {
       throw new Error('Document not found');
     }
 
-    console.log('Found document:', document.file_path);
+    console.log('Fetching file:', document.file_path);
 
     // Get the file from storage
     const { data: fileData, error: storageError } = await supabase.storage
@@ -71,46 +69,53 @@ serve(async (req) => {
     const chunks = [];
     for (let i = 0; i < text.length; i += CHUNK_SIZE) {
       chunks.push(text.slice(i, i + CHUNK_SIZE));
-      if (chunks.length >= MAX_CHUNKS) break; // Limit number of chunks
+      if (chunks.length >= MAX_CHUNKS) break;
     }
 
-    console.log(`Split document into ${chunks.length} chunks`);
+    console.log(`Processing ${chunks.length} chunks`);
 
     // Process each chunk with OpenAI
     const chunkAnalyses = await Promise.all(chunks.map(async (chunk, index) => {
-      console.log(`Processing chunk ${index + 1}/${chunks.length}`);
+      console.log(`Analyzing chunk ${index + 1}/${chunks.length}`);
       
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${openaiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: [
-            {
-              role: 'system',
-              content: `You are analyzing part ${index + 1} of ${chunks.length} of a document. Extract key points, concerns, and positive aspects.`
-            },
-            { role: 'user', content: chunk }
-          ],
-          temperature: 0.7,
-          max_tokens: 1000,
-        })
-      });
+      try {
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openaiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'system',
+                content: `You are analyzing part ${index + 1} of ${chunks.length} of a document. Extract key points, concerns, and positive aspects.`
+              },
+              { role: 'user', content: chunk }
+            ],
+            temperature: 0.7,
+            max_tokens: 1000,
+          })
+        });
 
-      if (!response.ok) {
-        const error = await response.json();
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error(`OpenAI API error for chunk ${index + 1}:`, errorData);
+          throw new Error(`OpenAI API error: ${errorData.error?.message || 'Unknown error'}`);
+        }
+
+        const result = await response.json();
+        return result.choices[0].message.content;
+      } catch (error) {
         console.error(`Error processing chunk ${index + 1}:`, error);
-        throw new Error(`Failed to analyze chunk ${index + 1}`);
+        throw error;
       }
-
-      const result = await response.json();
-      return result.choices[0].message.content;
     }));
 
-    // Combine chunk analyses into final summary
+    console.log('Combining analyses...');
+
+    // Combine chunk analyses
     const combinationResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -131,10 +136,7 @@ serve(async (req) => {
                 "recommendation": "Your professional recommendation"
               }`
           },
-          { 
-            role: 'user', 
-            content: chunkAnalyses.join('\n\n---\n\n')
-          }
+          { role: 'user', content: chunkAnalyses.join('\n\n---\n\n') }
         ],
         temperature: 0.7,
         max_tokens: 1000,
@@ -142,15 +144,17 @@ serve(async (req) => {
     });
 
     if (!combinationResponse.ok) {
-      const error = await combinationResponse.json();
-      console.error('Error combining analyses:', error);
+      const errorData = await combinationResponse.json();
+      console.error('Error combining analyses:', errorData);
       throw new Error('Failed to combine analyses');
     }
 
     const finalResult = await combinationResponse.json();
     const analysis = JSON.parse(finalResult.choices[0].message.content);
 
-    // Update document status and analysis in database
+    console.log('Analysis complete, updating database');
+
+    // Update document status and analysis
     const { error: updateError } = await supabase
       .from('documents')
       .update({ 
