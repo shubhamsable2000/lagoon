@@ -18,22 +18,34 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    const { documentId } = await req.json()
+    const { document_id } = await req.json()
 
-    if (!documentId) {
+    if (!document_id) {
       throw new Error('Document ID is required')
     }
 
     // Get the document from the database
     const { data: document, error: docError } = await supabase
       .from('documents')
-      .select('text_content')
-      .eq('id', documentId)
+      .select('file_path, file_name')
+      .eq('id', document_id)
       .single()
 
     if (docError || !document) {
       throw new Error('Document not found')
     }
+
+    // Download the file from storage
+    const { data: fileData, error: downloadError } = await supabase.storage
+      .from('documents')
+      .download(document.file_path)
+
+    if (downloadError) {
+      throw new Error('Failed to download document')
+    }
+
+    // Convert the file to text
+    const text = await fileData.text()
 
     // Analyze the document with OpenAI
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -43,7 +55,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o',
+        model: 'gpt-4',
         messages: [
           {
             role: 'system',
@@ -54,10 +66,14 @@ serve(async (req) => {
             4. Cons/negative aspects
             5. A final recommendation`
           },
-          { role: 'user', content: document.text_content }
+          { role: 'user', content: text }
         ],
       }),
     })
+
+    if (!response.ok) {
+      throw new Error('OpenAI API request failed')
+    }
 
     const aiResponse = await response.json()
     
@@ -86,26 +102,33 @@ serve(async (req) => {
       recommendation: sections[4]?.replace(/^Recommendation:?\s*/i, '').trim(),
     }
 
+    // Save the text content to the documents table
+    const { error: updateError } = await supabase
+      .from('documents')
+      .update({ 
+        text_content: text,
+        status: 'completed'
+      })
+      .eq('id', document_id)
+
+    if (updateError) {
+      throw new Error('Failed to update document')
+    }
+
     // Save the analysis to the database
     const { error: analysisError } = await supabase
       .from('document_analysis')
       .insert({
-        document_id: documentId,
-        ...analysis
+        document_id,
+        summary: analysis.summary,
+        red_flags: analysis.red_flags,
+        pros: analysis.pros,
+        cons: analysis.cons,
+        recommendation: analysis.recommendation
       })
 
     if (analysisError) {
       throw new Error('Failed to save analysis')
-    }
-
-    // Update document status
-    const { error: updateError } = await supabase
-      .from('documents')
-      .update({ status: 'completed' })
-      .eq('id', documentId)
-
-    if (updateError) {
-      throw new Error('Failed to update document status')
     }
 
     return new Response(
@@ -113,7 +136,7 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error) {
-    console.error('Error:', error.message)
+    console.error('Error:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }

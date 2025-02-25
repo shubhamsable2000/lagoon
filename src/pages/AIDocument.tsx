@@ -6,6 +6,21 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Loader2 } from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+interface Analysis {
+  summary: string;
+  red_flags: string[];
+  pros: string[];
+  cons: string[];
+  recommendation: string;
+}
 
 const AIDocument = () => {
   const navigate = useNavigate();
@@ -14,6 +29,7 @@ const AIDocument = () => {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
 
   useEffect(() => {
     checkUser();
@@ -21,7 +37,6 @@ const AIDocument = () => {
 
   const checkUser = async () => {
     try {
-      // First check if user is authenticated
       const { data: { session }, error } = await supabase.auth.getSession();
       
       if (error) {
@@ -40,7 +55,6 @@ const AIDocument = () => {
         return;
       }
 
-      // Then check if user has a complete profile
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('id, is_onboarded, visa_status, country_of_origin')
@@ -58,7 +72,6 @@ const AIDocument = () => {
         return;
       }
 
-      // If no profile exists or profile is incomplete, redirect to onboarding
       if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
         toast({
           title: "Profile Incomplete",
@@ -96,6 +109,7 @@ const AIDocument = () => {
 
     setAnalyzing(true);
     setProgress(25);
+    setAnalysis(null);
 
     try {
       // Upload file to Supabase Storage
@@ -119,8 +133,8 @@ const AIDocument = () => {
           file_name: file.name,
           file_path: filePath,
           file_type: file.type,
-          document_category: 'upload', // Default category
-          document_type: 'pdf', // Default type since we're only accepting PDFs
+          document_category: 'upload',
+          document_type: 'pdf',
           user_id: session.user.id,
           status: 'pending'
         })
@@ -140,6 +154,8 @@ const AIDocument = () => {
       if (analysisError) throw analysisError;
 
       setProgress(100);
+      setAnalysis(analysisData.analysis);
+      
       toast({
         title: "Success!",
         description: "Document uploaded and analyzed successfully.",
@@ -169,10 +185,10 @@ const AIDocument = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold text-white mb-8">AI Document Analysis</h1>
         
-        <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-6">
+        <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-6 mb-8">
           <input
             type="file"
             accept=".pdf"
@@ -207,10 +223,75 @@ const AIDocument = () => {
             </div>
           )}
         </div>
+
+        {analysis && (
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Summary</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>{analysis.summary}</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Red Flags</CardTitle>
+                <CardDescription>Potential issues identified in the document</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="list-disc pl-6 space-y-2">
+                  {analysis.red_flags.map((flag, index) => (
+                    <li key={index} className="text-destructive">{flag}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Pros</CardTitle>
+                  <CardDescription>Positive aspects</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="list-disc pl-6 space-y-2">
+                    {analysis.pros.map((pro, index) => (
+                      <li key={index} className="text-green-500">{pro}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Cons</CardTitle>
+                  <CardDescription>Negative aspects</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="list-disc pl-6 space-y-2">
+                    {analysis.cons.map((con, index) => (
+                      <li key={index} className="text-destructive">{con}</li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Recommendation</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>{analysis.recommendation}</p>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );
 };
 
 export default AIDocument;
-
