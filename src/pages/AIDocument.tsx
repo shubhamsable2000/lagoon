@@ -104,16 +104,31 @@ const AIDocument = () => {
     }
   };
 
+  const sanitizeFileName = (fileName: string): string => {
+    // Remove non-ASCII characters and replace spaces with underscores
+    return fileName
+      .replace(/[^\x00-\x7F]/g, '')
+      .replace(/\s+/g, '_')
+      .replace(/[^a-zA-Z0-9._-]/g, '');
+  };
+
   const handleUpload = async () => {
     if (!file) return;
 
     setAnalyzing(true);
-    setProgress(25);
+    setProgress(10);
     setAnalysis(null);
 
     try {
+      // Sanitize the file name
+      const sanitizedFileName = sanitizeFileName(file.name);
+      const timestamp = Date.now();
+      const filePath = `documents/${timestamp}-${sanitizedFileName}`;
+
+      setProgress(25);
+      console.log('Uploading file:', filePath);
+
       // Upload file to Supabase Storage
-      const filePath = `documents/${Date.now()}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from('documents')
         .upload(filePath, file);
@@ -130,7 +145,7 @@ const AIDocument = () => {
       const { data: document, error: dbError } = await supabase
         .from('documents')
         .insert({
-          file_name: file.name,
+          file_name: sanitizedFileName,
           file_path: filePath,
           file_type: file.type,
           document_category: 'upload',
@@ -144,6 +159,7 @@ const AIDocument = () => {
       if (dbError) throw dbError;
 
       setProgress(75);
+      console.log('Analyzing document:', document.id);
 
       // Call the analyze-document function
       const { data: analysisData, error: analysisError } = await supabase.functions
@@ -154,6 +170,7 @@ const AIDocument = () => {
       if (analysisError) throw analysisError;
 
       setProgress(100);
+      console.log('Analysis complete:', analysisData);
       setAnalysis(analysisData.analysis);
       
       toast({
