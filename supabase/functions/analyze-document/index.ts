@@ -8,6 +8,9 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const CHUNK_SIZE = 3000; // Approximate number of characters per chunk
+const MAX_CHUNKS = 5; // Maximum number of chunks to process
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -60,103 +63,120 @@ serve(async (req) => {
       throw new Error('Failed to download file');
     }
 
-    // Convert file to base64 string in chunks to handle larger files
+    // Convert file to text chunks
     const fileBuffer = await fileData.arrayBuffer();
-    const chunkSize = 5 * 1024 * 1024; // 5MB chunks
-    const chunks = [];
+    const text = new TextDecoder().decode(fileBuffer);
     
-    for (let i = 0; i < fileBuffer.byteLength; i += chunkSize) {
-      const chunk = fileBuffer.slice(i, Math.min(i + chunkSize, fileBuffer.byteLength));
-      const base64Chunk = btoa(String.fromCharCode(...new Uint8Array(chunk)));
-      chunks.push(base64Chunk);
+    // Split text into chunks
+    const chunks = [];
+    for (let i = 0; i < text.length; i += CHUNK_SIZE) {
+      chunks.push(text.slice(i, i + CHUNK_SIZE));
+      if (chunks.length >= MAX_CHUNKS) break; // Limit number of chunks
     }
 
-    const base64String = chunks.join('');
-    console.log('File converted to base64, size:', base64String.length);
+    console.log(`Split document into ${chunks.length} chunks`);
 
-    // Call OpenAI API with increased timeout
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 120000); // 2 minute timeout
-
-    try {
-      const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+    // Process each chunk with OpenAI
+    const chunkAnalyses = await Promise.all(chunks.map(async (chunk, index) => {
+      console.log(`Processing chunk ${index + 1}/${chunks.length}`);
+      
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${openaiKey}`,
           'Content-Type': 'application/json',
         },
-        signal: controller.signal,
         body: JSON.stringify({
           model: 'gpt-4o-mini',
           messages: [
             {
               role: 'system',
-              content: `You are an expert document analyzer. Analyze the provided PDF document and return a JSON object with the following structure:
-                {
-                  "summary": "A concise summary of the document",
-                  "red_flags": ["List of potential issues or concerns"],
-                  "pros": ["List of positive aspects"],
-                  "cons": ["List of negative aspects"],
-                  "recommendation": "Your professional recommendation"
-                }
-                Be thorough in your analysis but keep each section concise and focused.`
+              content: `You are analyzing part ${index + 1} of ${chunks.length} of a document. Extract key points, concerns, and positive aspects.`
             },
-            {
-              role: 'user',
-              content: `Analyze this document: ${document.file_name}\n\nContent: ${base64String}`
-            }
+            { role: 'user', content: chunk }
           ],
-          max_tokens: 2000,
-          temperature: 0.7
+          temperature: 0.7,
+          max_tokens: 1000,
         })
       });
 
-      clearTimeout(timeout);
-
-      if (!openAIResponse.ok) {
-        const error = await openAIResponse.json();
-        console.error('OpenAI API error:', error);
-        throw new Error('Failed to analyze document with OpenAI');
+      if (!response.ok) {
+        const error = await response.json();
+        console.error(`Error processing chunk ${index + 1}:`, error);
+        throw new Error(`Failed to analyze chunk ${index + 1}`);
       }
 
-      const aiData = await openAIResponse.json();
-      console.log('OpenAI response received');
-      const analysis = JSON.parse(aiData.choices[0].message.content);
+      const result = await response.json();
+      return result.choices[0].message.content;
+    }));
 
-      // Update document status and analysis
-      const { error: updateError } = await supabase
-        .from('documents')
-        .update({ 
-          status: 'completed',
-          summary: analysis.summary,
-          insights: [...analysis.pros, ...analysis.cons, ...analysis.red_flags]
-        })
-        .eq('id', document_id);
-
-      if (updateError) {
-        console.error('Update error:', updateError);
-        throw new Error('Failed to update document status');
-      }
-
-      return new Response(
-        JSON.stringify({ 
-          success: true,
-          analysis: analysis
-        }),
-        { 
-          headers: { 
-            ...corsHeaders,
-            'Content-Type': 'application/json'
+    // Combine chunk analyses into final summary
+    const combinationResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openaiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `Combine the following document analysis chunks into a final analysis with this JSON structure:
+              {
+                "summary": "A concise summary of the document",
+                "red_flags": ["List of potential issues or concerns"],
+                "pros": ["List of positive aspects"],
+                "cons": ["List of negative aspects"],
+                "recommendation": "Your professional recommendation"
+              }`
+          },
+          { 
+            role: 'user', 
+            content: chunkAnalyses.join('\n\n---\n\n')
           }
-        }
-      );
+        ],
+        temperature: 0.7,
+        max_tokens: 1000,
+      })
+    });
 
-    } catch (error) {
-      if (error.name === 'AbortError') {
-        throw new Error('OpenAI request timed out after 2 minutes');
-      }
-      throw error;
+    if (!combinationResponse.ok) {
+      const error = await combinationResponse.json();
+      console.error('Error combining analyses:', error);
+      throw new Error('Failed to combine analyses');
     }
+
+    const finalResult = await combinationResponse.json();
+    const analysis = JSON.parse(finalResult.choices[0].message.content);
+
+    // Update document status and analysis in database
+    const { error: updateError } = await supabase
+      .from('documents')
+      .update({ 
+        status: 'completed',
+        summary: analysis.summary,
+        insights: [...analysis.pros, ...analysis.cons, ...analysis.red_flags]
+      })
+      .eq('id', document_id);
+
+    if (updateError) {
+      console.error('Update error:', updateError);
+      throw new Error('Failed to update document status');
+    }
+
+    return new Response(
+      JSON.stringify({ 
+        success: true,
+        analysis: analysis
+      }),
+      { 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
 
   } catch (error) {
     console.error('Error in analyze-document function:', error);
