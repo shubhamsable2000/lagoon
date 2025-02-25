@@ -1,11 +1,12 @@
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1'
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+};
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -13,133 +14,134 @@ serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
-
-    const { document_id } = await req.json()
+    const { document_id } = await req.json();
+    console.log('Received document_id:', document_id);
 
     if (!document_id) {
-      throw new Error('Document ID is required')
+      throw new Error('No document ID provided');
     }
 
-    // Get the document from the database
-    const { data: document, error: docError } = await supabase
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+
+    if (!supabaseUrl || !supabaseKey || !openaiKey) {
+      throw new Error('Missing required environment variables');
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Get document from database
+    const { data: document, error: dbError } = await supabase
       .from('documents')
-      .select('file_path, file_name')
+      .select('*')
       .eq('id', document_id)
-      .single()
+      .single();
 
-    if (docError || !document) {
-      throw new Error('Document not found')
+    if (dbError) {
+      console.error('Database error:', dbError);
+      throw new Error('Failed to fetch document');
     }
 
-    // Download the file from storage
-    const { data: fileData, error: downloadError } = await supabase.storage
+    if (!document) {
+      throw new Error('Document not found');
+    }
+
+    console.log('Found document:', document.file_path);
+
+    // Get the file from storage
+    const { data: fileData, error: storageError } = await supabase.storage
       .from('documents')
-      .download(document.file_path)
+      .download(document.file_path);
 
-    if (downloadError) {
-      throw new Error('Failed to download document')
+    if (storageError) {
+      console.error('Storage error:', storageError);
+      throw new Error('Failed to download file');
     }
 
-    // Convert the file to text
-    const text = await fileData.text()
+    // Convert file to base64
+    const fileBuffer = await fileData.arrayBuffer();
+    const base64String = btoa(String.fromCharCode(...new Uint8Array(fileBuffer)));
 
-    // Analyze the document with OpenAI
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    // Call OpenAI API
+    const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+        'Authorization': `Bearer ${openaiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',
         messages: [
           {
             role: 'system',
-            content: `You are a document analysis assistant. Analyze the following document and provide:
-            1. A concise summary
-            2. Red flags or potential issues
-            3. Pros/positive aspects
-            4. Cons/negative aspects
-            5. A final recommendation`
+            content: `You are an expert document analyzer. Analyze the provided document and return a JSON object with the following structure:
+              {
+                "summary": "A concise summary of the document",
+                "red_flags": ["List of potential issues or concerns"],
+                "pros": ["List of positive aspects"],
+                "cons": ["List of negative aspects"],
+                "recommendation": "Your professional recommendation"
+              }`
           },
-          { role: 'user', content: text }
-        ],
-      }),
-    })
+          {
+            role: 'user',
+            content: `Analyze this document: ${document.file_name}\n\nContent: ${base64String}`
+          }
+        ]
+      })
+    });
 
-    if (!response.ok) {
-      throw new Error('OpenAI API request failed')
+    if (!openAIResponse.ok) {
+      const error = await openAIResponse.json();
+      console.error('OpenAI API error:', error);
+      throw new Error('Failed to analyze document with OpenAI');
     }
 
-    const aiResponse = await response.json()
-    
-    if (!aiResponse.choices?.[0]?.message?.content) {
-      throw new Error('Failed to analyze document')
-    }
+    const aiData = await openAIResponse.json();
+    const analysis = JSON.parse(aiData.choices[0].message.content);
 
-    const analysisText = aiResponse.choices[0].message.content
-
-    // Parse the AI response into structured data
-    const sections = analysisText.split('\n\n')
-    const analysis = {
-      summary: sections[0]?.replace(/^Summary:?\s*/i, '').trim(),
-      red_flags: sections[1]?.replace(/^Red flags:?\s*/i, '')
-        .split('\n')
-        .filter(flag => flag.trim())
-        .map(flag => flag.replace(/^-\s*/, '')),
-      pros: sections[2]?.replace(/^Pros:?\s*/i, '')
-        .split('\n')
-        .filter(pro => pro.trim())
-        .map(pro => pro.replace(/^-\s*/, '')),
-      cons: sections[3]?.replace(/^Cons:?\s*/i, '')
-        .split('\n')
-        .filter(con => con.trim())
-        .map(con => con.replace(/^-\s*/, '')),
-      recommendation: sections[4]?.replace(/^Recommendation:?\s*/i, '').trim(),
-    }
-
-    // Save the text content to the documents table
+    // Update document status
     const { error: updateError } = await supabase
       .from('documents')
       .update({ 
-        text_content: text,
-        status: 'completed'
+        status: 'completed',
+        analysis: analysis
       })
-      .eq('id', document_id)
+      .eq('id', document_id);
 
     if (updateError) {
-      throw new Error('Failed to update document')
-    }
-
-    // Save the analysis to the database
-    const { error: analysisError } = await supabase
-      .from('document_analysis')
-      .insert({
-        document_id,
-        summary: analysis.summary,
-        red_flags: analysis.red_flags,
-        pros: analysis.pros,
-        cons: analysis.cons,
-        recommendation: analysis.recommendation
-      })
-
-    if (analysisError) {
-      throw new Error('Failed to save analysis')
+      console.error('Update error:', updateError);
+      throw new Error('Failed to update document status');
     }
 
     return new Response(
-      JSON.stringify({ success: true, analysis }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+      JSON.stringify({ 
+        success: true,
+        analysis: analysis
+      }),
+      { 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
   } catch (error) {
-    console.error('Error:', error)
+    console.error('Error in analyze-document function:', error);
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-    )
+      JSON.stringify({
+        error: error.message || 'An unexpected error occurred',
+      }),
+      { 
+        status: 500,
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
   }
-})
+});
