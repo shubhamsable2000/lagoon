@@ -10,7 +10,7 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
@@ -60,74 +60,103 @@ serve(async (req) => {
       throw new Error('Failed to download file');
     }
 
-    // Convert file to base64
+    // Convert file to base64 string in chunks to handle larger files
     const fileBuffer = await fileData.arrayBuffer();
-    const base64String = btoa(String.fromCharCode(...new Uint8Array(fileBuffer)));
-
-    // Call OpenAI API
-    const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openaiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          {
-            role: 'system',
-            content: `You are an expert document analyzer. Analyze the provided document and return a JSON object with the following structure:
-              {
-                "summary": "A concise summary of the document",
-                "red_flags": ["List of potential issues or concerns"],
-                "pros": ["List of positive aspects"],
-                "cons": ["List of negative aspects"],
-                "recommendation": "Your professional recommendation"
-              }`
-          },
-          {
-            role: 'user',
-            content: `Analyze this document: ${document.file_name}\n\nContent: ${base64String}`
-          }
-        ]
-      })
-    });
-
-    if (!openAIResponse.ok) {
-      const error = await openAIResponse.json();
-      console.error('OpenAI API error:', error);
-      throw new Error('Failed to analyze document with OpenAI');
+    const chunkSize = 5 * 1024 * 1024; // 5MB chunks
+    const chunks = [];
+    
+    for (let i = 0; i < fileBuffer.byteLength; i += chunkSize) {
+      const chunk = fileBuffer.slice(i, Math.min(i + chunkSize, fileBuffer.byteLength));
+      const base64Chunk = btoa(String.fromCharCode(...new Uint8Array(chunk)));
+      chunks.push(base64Chunk);
     }
 
-    const aiData = await openAIResponse.json();
-    const analysis = JSON.parse(aiData.choices[0].message.content);
+    const base64String = chunks.join('');
+    console.log('File converted to base64, size:', base64String.length);
 
-    // Update document status
-    const { error: updateError } = await supabase
-      .from('documents')
-      .update({ 
-        status: 'completed',
-        analysis: analysis
-      })
-      .eq('id', document_id);
+    // Call OpenAI API with increased timeout
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000); // 2 minute timeout
 
-    if (updateError) {
-      console.error('Update error:', updateError);
-      throw new Error('Failed to update document status');
-    }
+    try {
+      const openAIResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openaiKey}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'system',
+              content: `You are an expert document analyzer. Analyze the provided PDF document and return a JSON object with the following structure:
+                {
+                  "summary": "A concise summary of the document",
+                  "red_flags": ["List of potential issues or concerns"],
+                  "pros": ["List of positive aspects"],
+                  "cons": ["List of negative aspects"],
+                  "recommendation": "Your professional recommendation"
+                }
+                Be thorough in your analysis but keep each section concise and focused.`
+            },
+            {
+              role: 'user',
+              content: `Analyze this document: ${document.file_name}\n\nContent: ${base64String}`
+            }
+          ],
+          max_tokens: 2000,
+          temperature: 0.7
+        })
+      });
 
-    return new Response(
-      JSON.stringify({ 
-        success: true,
-        analysis: analysis
-      }),
-      { 
-        headers: { 
-          ...corsHeaders,
-          'Content-Type': 'application/json'
-        }
+      clearTimeout(timeout);
+
+      if (!openAIResponse.ok) {
+        const error = await openAIResponse.json();
+        console.error('OpenAI API error:', error);
+        throw new Error('Failed to analyze document with OpenAI');
       }
-    );
+
+      const aiData = await openAIResponse.json();
+      console.log('OpenAI response received');
+      const analysis = JSON.parse(aiData.choices[0].message.content);
+
+      // Update document status and analysis
+      const { error: updateError } = await supabase
+        .from('documents')
+        .update({ 
+          status: 'completed',
+          summary: analysis.summary,
+          insights: [...analysis.pros, ...analysis.cons, ...analysis.red_flags]
+        })
+        .eq('id', document_id);
+
+      if (updateError) {
+        console.error('Update error:', updateError);
+        throw new Error('Failed to update document status');
+      }
+
+      return new Response(
+        JSON.stringify({ 
+          success: true,
+          analysis: analysis
+        }),
+        { 
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('OpenAI request timed out after 2 minutes');
+      }
+      throw error;
+    }
 
   } catch (error) {
     console.error('Error in analyze-document function:', error);
