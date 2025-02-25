@@ -44,12 +44,20 @@ export function AIDocument() {
 
       setProgress(50);
 
+      // Get the current user
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user?.id) throw new Error('User not authenticated');
+
       // Create document record in the database
       const { data: document, error: dbError } = await supabase
         .from('documents')
         .insert({
           file_name: file.name,
           file_path: filePath,
+          file_type: file.type,
+          document_category: 'upload', // Default category
+          document_type: 'pdf', // Default type since we're only accepting PDFs
+          user_id: session.user.id,
           status: 'pending'
         })
         .select()
