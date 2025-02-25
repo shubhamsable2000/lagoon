@@ -5,7 +5,7 @@ import Index from "@/pages/Index";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
-import { AIDocument } from "@/pages/AIDocument";
+import AIDocument from "@/pages/AIDocument";
 
 function App() {
   return (
@@ -21,3 +21,4 @@ function App() {
 }
 
 export default App;
+

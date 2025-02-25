@@ -1,41 +1,105 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Loader2 } from 'lucide-react';
 
-export function AIDocument() {
-  const [isUploading, setIsUploading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const { toast } = useToast();
+const AIDocument = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [analyzing, setAnalyzing] = useState(false);
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  const checkUser = async () => {
+    try {
+      // First check if user is authenticated
+      const { data: { session }, error } = await supabase.auth.getSession();
+      
+      if (error) {
+        console.error("Session check error:", error);
+        toast({
+          title: "Authentication Error",
+          description: "Please sign in to continue.",
+          variant: "destructive",
+        });
+        navigate('/login');
+        return;
+      }
+
+      if (!session?.user) {
+        navigate('/login');
+        return;
+      }
+
+      // Then check if user has a complete profile
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, is_onboarded, visa_status, country_of_origin')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error("Profile check error:", profileError);
+        toast({
+          title: "Error",
+          description: "Could not verify profile status.",
+          variant: "destructive",
+        });
+        navigate('/login');
+        return;
+      }
+
+      // If no profile exists or profile is incomplete, redirect to onboarding
+      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+        toast({
+          title: "Profile Incomplete",
+          description: "Please complete your profile to continue.",
+          duration: 5000,
+        });
+        navigate('/onboarding');
+        return;
+      }
+      
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Profile check error:", error);
+      navigate('/login');
+    }
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const selectedFile = event.target.files[0];
+      if (selectedFile.type !== 'application/pdf') {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a PDF file",
+          variant: "destructive",
+        });
+        return;
+      }
+      setFile(selectedFile);
+    }
+  };
+
+  const handleUpload = async () => {
     if (!file) return;
 
-    if (!file.type.includes('pdf')) {
-      toast({
-        title: "Invalid file type",
-        description: "Please upload a PDF file",
-        variant: "destructive",
-      });
-      return;
-    }
+    setAnalyzing(true);
+    setProgress(25);
 
     try {
-      setIsUploading(true);
-      setProgress(10);
-
-      const fileName = `${crypto.randomUUID()}-${file.name}`;
-      const filePath = `${fileName}`;
-
-      setProgress(30);
-
       // Upload file to Supabase Storage
+      const filePath = `documents/${Date.now()}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from('documents')
         .upload(filePath, file);
@@ -65,88 +129,88 @@ export function AIDocument() {
 
       if (dbError) throw dbError;
 
-      setProgress(70);
+      setProgress(75);
 
       // Call the analyze-document function
-      const { error: analysisError } = await supabase.functions
+      const { data: analysisData, error: analysisError } = await supabase.functions
         .invoke('analyze-document', {
-          body: { documentId: document.id }
+          body: { document_id: document.id }
         });
 
       if (analysisError) throw analysisError;
 
       setProgress(100);
-
       toast({
         title: "Success!",
-        description: "Document uploaded and analysis started.",
+        description: "Document uploaded and analyzed successfully.",
       });
 
-      // Navigate to a results page (you'll create this next)
-      navigate(`/document/${document.id}`);
     } catch (error) {
-      console.error('Upload error:', error);
+      console.error('Error:', error);
       toast({
-        title: "Upload failed",
-        description: error.message,
+        title: "Error",
+        description: "Failed to upload and analyze document.",
         variant: "destructive",
       });
     } finally {
-      setIsUploading(false);
+      setAnalyzing(false);
       setProgress(0);
+      setFile(null);
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">AI Document Analysis</h1>
-      
-      <div className="max-w-xl mx-auto">
-        <div className="bg-black/50 p-8 rounded-lg border border-gray-800">
-          <div className="text-center mb-6">
-            <h2 className="text-2xl font-semibold mb-2">Upload your document</h2>
-            <p className="text-gray-400">Upload a PDF file to analyze its content</p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="relative">
-              <input
-                type="file"
-                accept=".pdf"
-                onChange={handleFileUpload}
-                disabled={isUploading}
-                className="hidden"
-                id="file-upload"
-              />
-              <label
-                htmlFor="file-upload"
-                className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-700 border-dashed rounded-lg cursor-pointer bg-black/30 hover:bg-black/50 transition-colors"
+    <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-3xl font-bold text-white mb-8">AI Document Analysis</h1>
+        
+        <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-6">
+          <input
+            type="file"
+            accept=".pdf"
+            onChange={handleFileChange}
+            className="block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-chat-primary file:text-white hover:file:bg-chat-primary/90"
+          />
+          
+          {file && (
+            <div className="mt-4">
+              <p className="text-white mb-4">Selected file: {file.name}</p>
+              <Button
+                onClick={handleUpload}
+                disabled={analyzing}
+                className="w-full"
               >
-                {isUploading ? (
-                  <div className="flex flex-col items-center">
-                    <Loader2 className="h-8 w-8 animate-spin mb-2" />
-                    <span>Uploading...</span>
-                  </div>
+                {analyzing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Analyzing...
+                  </>
                 ) : (
-                  <div className="flex flex-col items-center">
-                    <Upload className="h-8 w-8 mb-2" />
-                    <span>Click to upload a PDF</span>
-                  </div>
+                  'Upload & Analyze'
                 )}
-              </label>
+              </Button>
             </div>
-
-            {isUploading && (
-              <div className="space-y-2">
-                <Progress value={progress} className="h-2" />
-                <p className="text-sm text-center text-gray-400">
-                  {progress}% - Uploading and analyzing your document...
-                </p>
-              </div>
-            )}
-          </div>
+          )}
+          
+          {analyzing && (
+            <div className="mt-4">
+              <Progress value={progress} className="w-full" />
+              <p className="text-sm text-gray-400 mt-2">Progress: {progress}%</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
-}
+};
+
+export default AIDocument;
+
