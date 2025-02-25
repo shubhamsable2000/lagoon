@@ -1,10 +1,10 @@
 
 import { Route, Routes } from "react-router-dom";
-import Chat from "@/pages/Chat";
 import Index from "@/pages/Index";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
+import Chat from "@/pages/Chat";
 import AIDocument from "@/pages/AIDocument";
 
 function App() {

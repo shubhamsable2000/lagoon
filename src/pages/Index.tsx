@@ -3,19 +3,25 @@ import { useNavigate } from 'react-router-dom';
 import { Menu, ArrowRight, Heart, Lock, MessageSquare, Shield, Clock, Sparkles } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Separator } from '@/components/ui/separator';
+
 const Index = () => {
+  console.log('Index component is rendering');
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+
   useEffect(() => {
+    console.log('Index component mounted');
     setIsVisible(true);
   }, []);
+
   const handleGetStarted = () => {
     console.log('Navigating to onboarding...');
     navigate('/onboarding', {
       replace: true
     });
   };
+
   const features = [{
     icon: <Heart className="w-6 h-6 text-purple-300" />,
     title: "Your Guide",
@@ -53,7 +59,9 @@ const Index = () => {
     question: "How accurate is Donna's guidance?",
     answer: "I stay up-to-date with the latest immigration laws and regulations to provide you with accurate information. While I'm here to help guide you, I always recommend consulting with an immigration attorney for final legal decisions."
   }];
-  return <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
       {/* Header */}
       <header className="border-b border-white/10 backdrop-blur-lg bg-black/40 fixed w-full z-50 top-0">
         <div className="container mx-auto px-4 py-4">
@@ -69,23 +77,40 @@ const Index = () => {
             </button>
 
             <nav className="hidden md:flex space-x-8">
-              {['Features', 'Benefits', 'FAQs'].map(item => <a key={item} href={`#${item.toLowerCase()}`} className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left">
+              {['Features', 'Benefits', 'FAQs'].map(item => (
+                <a
+                  key={item}
+                  href={`#${item.toLowerCase()}`}
+                  className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
+                >
                   {item}
-                </a>)}
-              <a href="/business" className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left">
+                </a>
+              ))}
+              <a
+                href="/business"
+                className="text-white/80 hover:text-white transition-colors relative after:content-[''] after:absolute after:w-full after:scale-x-0 after:h-0.5 after:bottom-0 after:left-0 after:bg-purple-300/50 after:origin-bottom-right after:transition-transform after:duration-300 hover:after:scale-x-100 hover:after:origin-bottom-left"
+              >
                 Business Portal
               </a>
             </nav>
           </div>
 
-          {isMenuOpen && <nav className="md:hidden py-4 space-y-4">
-              {['Features', 'Benefits', 'FAQs'].map(item => <a key={item} href={`#${item.toLowerCase()}`} className="block text-white/80 hover:text-white transition-colors">
+          {isMenuOpen && (
+            <nav className="md:hidden py-4 space-y-4">
+              {['Features', 'Benefits', 'FAQs'].map(item => (
+                <a
+                  key={item}
+                  href={`#${item.toLowerCase()}`}
+                  className="block text-white/80 hover:text-white transition-colors"
+                >
                   {item}
-                </a>)}
+                </a>
+              ))}
               <a href="/business" className="block text-white/80 hover:text-white transition-colors">
                 Business Portal
               </a>
-            </nav>}
+            </nav>
+          )}
         </div>
       </header>
 
@@ -94,10 +119,16 @@ const Index = () => {
         <div className="relative overflow-hidden pt-32 pb-20">
           <div className="absolute inset-0 bg-gradient-radial from-purple-500/10 via-transparent to-transparent"></div>
           <div className="container mx-auto px-4">
-            <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+            <div
+              className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
+                isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+              }`}
+            >
               <div className="overflow-hidden">
                 <h1 className="text-5xl md:text-7xl font-caslon mb-6 md:mb-8 leading-tight animate-slide-up text-white">
-                  <span className="inline-block transform transition-transform hover:scale-105 duration-300">Introducing Donna, your  Personal AI Immigration Assistant</span>
+                  <span className="inline-block transform transition-transform hover:scale-105 duration-300">
+                    Introducing Donna, your  Personal AI Immigration Assistant
+                  </span>
                 </h1>
               </div>
 
@@ -106,7 +137,10 @@ const Index = () => {
                 clear explanations, and 24/7 support.
               </p>
               <div className="flex justify-center items-center">
-                <Button onClick={handleGetStarted} className="group relative bg-gradient-to-r from-purple-600 to-purple-900 hover:from-purple-700 hover:to-purple-900 text-white px-12 py-6 text-xl rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/50">
+                <Button
+                  onClick={handleGetStarted}
+                  className="group relative bg-gradient-to-r from-purple-600 to-purple-900 hover:from-purple-700 hover:to-purple-900 text-white px-12 py-6 text-xl rounded-lg transition-all duration-500 transform hover:scale-105 font-caslon shadow-lg hover:shadow-purple-500/50"
+                >
                   <div className="absolute -inset-1 bg-gradient-to-r from-purple-400 to-purple-600 rounded-lg blur opacity-20 group-hover:opacity-40 transition duration-700"></div>
                   <div className="relative flex items-center">
                     Ask Donna
@@ -127,14 +161,24 @@ const Index = () => {
           </div>
           <div className="relative flex overflow-x-hidden">
             <div className="animate-marquee whitespace-nowrap flex items-center">
-              {trustedBy.map((type, index) => <span key={index} className="mx-8 text-white/40 text-lg hover:text-purple-200/60 transition-colors">
+              {trustedBy.map((type, index) => (
+                <span
+                  key={index}
+                  className="mx-8 text-white/40 text-lg hover:text-purple-200/60 transition-colors"
+                >
                   {type}
-                </span>)}
+                </span>
+              ))}
             </div>
             <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-              {trustedBy.map((type, index) => <span key={index} className="mx-8 text-white/40 text-lg hover:text-purple-200/60 transition-colors">
+              {trustedBy.map((type, index) => (
+                <span
+                  key={index}
+                  className="mx-8 text-white/40 text-lg hover:text-purple-200/60 transition-colors"
+                >
                   {type}
-                </span>)}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -152,7 +196,11 @@ const Index = () => {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              {features.map((feature, index) => <div key={index} className="bg-gradient-to-br from-black/40 to-purple-900/20 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-purple-300/30 group hover:shadow-lg hover:shadow-purple-500/10">
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="bg-gradient-to-br from-black/40 to-purple-900/20 p-8 rounded-lg backdrop-blur-sm transition-all duration-500 border border-white/10 hover:border-purple-300/30 group hover:shadow-lg hover:shadow-purple-500/10"
+                >
                   <div className="mb-4 transform group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
@@ -160,7 +208,8 @@ const Index = () => {
                     {feature.title}
                   </h3>
                   <p className="text-purple-200/70">{feature.description}</p>
-                </div>)}
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -177,7 +226,8 @@ const Index = () => {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              {benefits.map((benefit, index) => <div key={index} className="relative group overflow-hidden">
+              {benefits.map((benefit, index) => (
+                <div key={index} className="relative group overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent transform scale-95 group-hover:scale-100 transition-transform duration-300 rounded-lg"></div>
                   <div className="relative bg-black/20 p-8 rounded-lg backdrop-blur-sm border border-purple-300/20 group-hover:border-purple-300/30 transition-all duration-300">
                     <div className="mb-6 transform group-hover:scale-110 transition-transform duration-300">
@@ -188,7 +238,8 @@ const Index = () => {
                     </h3>
                     <p className="text-purple-200/80">{benefit.description}</p>
                   </div>
-                </div>)}
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -205,12 +256,17 @@ const Index = () => {
               </p>
             </div>
             <div className="max-w-3xl mx-auto space-y-6">
-              {faqs.map((faq, index) => <div key={index} className="bg-black/5 p-6 rounded-lg backdrop-blur-sm border border-white/30 hover:border-white transition-all duration-300">
+              {faqs.map((faq, index) => (
+                <div
+                  key={index}
+                  className="bg-black/5 p-6 rounded-lg backdrop-blur-sm border border-white/30 hover:border-white transition-all duration-300"
+                >
                   <h3 className="text-lg font-semibold mb-2 text-white">
                     {faq.question}
                   </h3>
                   <p className="text-classic-secondary">{faq.answer}</p>
-                </div>)}
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -273,6 +329,8 @@ const Index = () => {
           </div>
         </div>
       </footer>
-    </div>;
+    </div>
+  );
 };
+
 export default Index;
