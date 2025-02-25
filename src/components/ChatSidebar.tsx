@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -15,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar } from "./ui/avatar";
 import { WaitlistModal } from "./WaitlistModal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
+import { useNavigate } from "react-router-dom";
 
 interface SavedChat {
   conversation_title: string;
@@ -32,6 +32,7 @@ export function ChatSidebar({
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadSavedChats();
@@ -102,6 +103,15 @@ export function ChatSidebar({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/ai-document')}
+              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+            >
+              <FileText className="h-4 w-4" />
+              <span>AI Document</span>
+            </Button>
+
             <div>
               <Collapsible
                 open={isLibraryOpen}
