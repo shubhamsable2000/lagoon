@@ -106,7 +106,7 @@ export const useAuth = () => {
         return true;
       }
 
-      console.log("Profile complete, redirecting to home page at root path");
+      console.log("Profile complete, redirecting to chat at root path");
       navigate('/');
       return true;
     } catch (error) {
@@ -156,7 +156,7 @@ export const useAuth = () => {
         return;
       }
 
-      console.log("Profile complete, redirecting to home page at root path");
+      console.log("Profile complete, redirecting to chat at root path");
       navigate('/');
     } catch (error: any) {
       console.error('Login error:', error);
@@ -214,7 +214,7 @@ export const useAuth = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/`,
+          redirectTo: `${window.location.origin}/onboarding`,
         },
       });
 
