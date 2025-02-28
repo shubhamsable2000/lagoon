@@ -95,6 +95,9 @@ export function ChatSidebar({
 
   const renderGuestFooter = () => (
     <div className="p-4 space-y-3">
+      <div className="mb-4 text-sm text-gray-400">
+        Sign in to get personalized answers, save your conversations and access your chat history
+      </div>
       <Button
         variant="default"
         className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-md py-6"
