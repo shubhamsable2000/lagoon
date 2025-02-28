@@ -1,4 +1,3 @@
-
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -23,7 +22,7 @@ const Chat = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
-  
+
   const {
     messages,
     loadingMessages,
@@ -46,10 +45,13 @@ const Chat = () => {
   const checkUser = async () => {
     try {
       // Check if user is authenticated
-      const { data: { session }, error } = await supabase.auth.getSession();
-      
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
+
       if (error) {
-        console.error("Session check error:", error);
+        console.error('Session check error:', error);
         setIsLoading(false);
         setIsAuthenticated(false);
         return;
@@ -69,11 +71,11 @@ const Chat = () => {
         .maybeSingle();
 
       if (profileError) {
-        console.error("Profile check error:", profileError);
+        console.error('Profile check error:', profileError);
         toast({
-          title: "Error",
-          description: "Could not verify profile status.",
-          variant: "destructive",
+          title: 'Error',
+          description: 'Could not verify profile status.',
+          variant: 'destructive',
         });
         setIsLoading(false);
         setIsAuthenticated(false);
@@ -81,21 +83,26 @@ const Chat = () => {
       }
 
       // If profile is incomplete, redirect to onboarding
-      if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
+      if (
+        !profile ||
+        !profile.is_onboarded ||
+        !profile.visa_status ||
+        !profile.country_of_origin
+      ) {
         toast({
-          title: "Profile Incomplete",
-          description: "Please complete your profile to continue.",
+          title: 'Profile Incomplete',
+          description: 'Please complete your profile to continue.',
           duration: 5000,
         });
         navigate('/onboarding');
         return;
       }
-      
+
       setUserProfile(profile);
       setIsAuthenticated(true);
       setIsLoading(false);
     } catch (error) {
-      console.error("Profile check error:", error);
+      console.error('Profile check error:', error);
       setIsLoading(false);
       setIsAuthenticated(false);
     }
@@ -165,9 +172,9 @@ const Chat = () => {
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
         {/* Mobile Menu Overlay with increased opacity */}
         {isMobileMenuOpen && (
-          <div 
-            className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm" 
-            onClick={() => setIsMobileMenuOpen(false)} 
+          <div
+            className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
+            onClick={() => setIsMobileMenuOpen(false)}
           />
         )}
 
@@ -192,9 +199,9 @@ const Chat = () => {
             <div className="flex flex-col h-full p-4">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   className="text-white"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -205,7 +212,7 @@ const Chat = () => {
                 <p className="text-center text-white/80">
                   Sign in to save your chat history and access all features.
                 </p>
-                <Button 
+                <Button
                   className="bg-chat-primary hover:bg-chat-primary/90 text-white flex items-center gap-2"
                   onClick={() => navigate('/login')}
                 >
@@ -225,40 +232,34 @@ const Chat = () => {
               onChatSelect={loadChatHistory}
             />
           ) : (
-            <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-16">
-              <div className="flex flex-col h-full p-4">
-                <div className="p-4">
-                  <Button
-                    variant="ghost"
-                    onClick={() => navigate('/login')}
-                    className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
-                  >
-                    <LogIn className="h-4 w-4" />
-                    <span className="text-sm font-medium">Sign In</span>
-                  </Button>
-                </div>
+            <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-[3rem]">
+              <div className="flex flex-col h-screen p-4">
                 <div className="flex-1 flex flex-col items-center justify-center p-4">
                   <div className="space-y-4 text-center">
                     <Bot className="h-16 w-16 mx-auto text-chat-primary opacity-60" />
-                    <h3 className="text-xl font-semibold text-white">Guest Mode</h3>
+                    <h3 className="text-xl font-semibold text-white">
+                      Guest Mode
+                    </h3>
                     <p className="text-white/70 text-sm max-w-[250px] mx-auto">
-                      Sign in to save your conversations and access your chat history
+                      Sign in to get personalized response ,save your
+                      conversations and access your chat history
                     </p>
                   </div>
-                </div>
-                <div className="p-4 space-y-4">
-                  <div className="space-y-2 bg-gradient-to-r from-[#9b87f5]/10 via-[#7E69AB]/10 to-[#6E59A5]/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
-                    <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] via-[#7E69AB] to-[#6E59A5] animate-glow">Try Pro</h3>
-                    <p className="text-sm text-gray-300 leading-relaxed">
-                      Free Consultation, Advanced Search, 5x Limits & More!
-                    </p>
-                    <Button 
-                      variant="ghost"
-                      className="w-full justify-between items-center mt-2 neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-[#9b87f5]/5 to-[#6E59A5]/5 hover:from-[#9b87f5]/10 hover:to-[#6E59A5]/10 transition-all duration-300"
+                  <div className=" pt-4 space-y-3">
+                    <Button
+                      variant="default"
+                      className="w-full bg-[#5D5293] hover:bg-[#7369a8] text-white font-semibold rounded-md py-6"
+                      onClick={() => navigate('/login?signup=true')}
+                    >
+                      Sign Up
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
                       onClick={() => navigate('/login')}
                     >
-                      <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] to-[#6E59A5]">Join now</span>
-                      <LogIn className="h-4 w-4 text-[#7E69AB]" />
+                      <LogIn className="mr-2 h-4 w-4" />
+                      Log in
                     </Button>
                   </div>
                 </div>
@@ -289,8 +290,8 @@ const Chat = () => {
             </div>
             <div className="flex items-center gap-2">
               {!isAuthenticated && (
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   className="text-white border-white/20 hover:bg-white/10 flex items-center gap-2"
                   onClick={() => navigate('/login')}
