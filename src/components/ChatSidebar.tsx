@@ -1,5 +1,5 @@
 
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText, LogIn } from "lucide-react";
+import { MessageSquarePlus, Library, FileText, LogIn } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -36,22 +36,26 @@ export function ChatSidebar({
   const navigate = useNavigate();
 
   useEffect(() => {
-    loadSavedChats();
     loadUserProfile();
+    loadSavedChats();
   }, []);
 
   const loadUserProfile = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', session.user.id)
-      .single();
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single();
 
-    if (profile) {
-      setUserProfile(profile);
+      if (profile) {
+        setUserProfile(profile);
+      }
+    } catch (error) {
+      console.error("Error loading user profile:", error);
     }
   };
 
@@ -125,18 +129,13 @@ export function ChatSidebar({
               </span>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hover:bg-chat-accent/10"
-            onClick={() => window.location.href = '/'}
-          >
-            <Settings className="h-4 w-4" />
-          </Button>
         </div>
       )}
     </div>
   );
+
+  // Add console log to check user authentication state
+  console.log("User profile state:", userProfile);
 
   return (
     <>
@@ -177,7 +176,6 @@ export function ChatSidebar({
                         <Library className="h-4 w-4" />
                         <span>Library</span>
                       </div>
-                      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isLibraryOpen ? 'transform rotate-180' : ''}`} />
                     </SidebarMenuButton>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="space-y-1 px-4">
