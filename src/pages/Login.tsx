@@ -19,8 +19,8 @@ const Login = () => {
       try {
         const hasSession = await checkSession();
         if (hasSession) {
-          // Ensure we redirect to the chat page if user is authenticated
-          navigate('/');
+          // User is authenticated, will be redirected by checkSession
+          console.log("User is authenticated, redirecting...");
         } else {
           setIsCheckingSession(false);
         }
@@ -52,8 +52,7 @@ const Login = () => {
       }
     } else {
       await signIn(formData.email, formData.password);
-      // After successful sign in, redirect to chat page
-      navigate('/');
+      // No need to navigate here as signIn will handle the redirect
     }
   };
 
