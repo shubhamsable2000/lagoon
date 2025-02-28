@@ -3,7 +3,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, Menu, X } from 'lucide-react';
+import { Bot, LogIn, Menu, X } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
@@ -21,6 +21,9 @@ const Chat = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userProfile, setUserProfile] = useState(null);
+  
   const {
     messages,
     loadingMessages,
@@ -42,22 +45,19 @@ const Chat = () => {
 
   const checkUser = async () => {
     try {
-      // First check if user is authenticated
+      // Check if user is authenticated
       const { data: { session }, error } = await supabase.auth.getSession();
       
       if (error) {
         console.error("Session check error:", error);
-        toast({
-          title: "Authentication Error",
-          description: "Please sign in to continue.",
-          variant: "destructive",
-        });
-        navigate('/login');
+        setIsLoading(false);
+        setIsAuthenticated(false);
         return;
       }
 
       if (!session?.user) {
-        navigate('/login');
+        setIsLoading(false);
+        setIsAuthenticated(false);
         return;
       }
 
@@ -75,11 +75,12 @@ const Chat = () => {
           description: "Could not verify profile status.",
           variant: "destructive",
         });
-        navigate('/login');
+        setIsLoading(false);
+        setIsAuthenticated(false);
         return;
       }
 
-      // If no profile exists or profile is incomplete, redirect to onboarding
+      // If profile is incomplete, redirect to onboarding
       if (!profile || !profile.is_onboarded || !profile.visa_status || !profile.country_of_origin) {
         toast({
           title: "Profile Incomplete",
@@ -90,10 +91,13 @@ const Chat = () => {
         return;
       }
       
+      setUserProfile(profile);
+      setIsAuthenticated(true);
       setIsLoading(false);
     } catch (error) {
       console.error("Profile check error:", error);
-      navigate('/login');
+      setIsLoading(false);
+      setIsAuthenticated(false);
     }
   };
 
@@ -173,27 +177,57 @@ const Chat = () => {
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background/95 backdrop-blur-lg border-r border-white/20 shadow-2xl`}
         >
-          <ChatSidebar
-            onNewChat={() => {
-              startNewChat();
-              setIsMobileMenuOpen(false);
-            }}
-            onChatSelect={(id) => {
-              loadChatHistory(id);
-              setIsMobileMenuOpen(false);
-            }}
-          />
+          {isAuthenticated ? (
+            <ChatSidebar
+              onNewChat={() => {
+                startNewChat();
+                setIsMobileMenuOpen(false);
+              }}
+              onChatSelect={(id) => {
+                loadChatHistory(id);
+                setIsMobileMenuOpen(false);
+              }}
+            />
+          ) : (
+            <div className="flex flex-col h-full p-4">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-white"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center gap-4">
+                <p className="text-center text-white/80">
+                  Sign in to save your chat history and access all features.
+                </p>
+                <Button 
+                  className="bg-chat-primary hover:bg-chat-primary/90 text-white flex items-center gap-2"
+                  onClick={() => navigate('/login')}
+                >
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Desktop Sidebar */}
-        <div className="hidden md:block">
-          <ChatSidebar
-            onNewChat={startNewChat}
-            onChatSelect={loadChatHistory}
-          />
-        </div>
+        {/* Desktop Sidebar - only shown for authenticated users */}
+        {isAuthenticated && (
+          <div className="hidden md:block">
+            <ChatSidebar
+              onNewChat={startNewChat}
+              onChatSelect={loadChatHistory}
+            />
+          </div>
+        )}
 
-        <div className="flex-1 flex flex-col">
+        <div className={`flex-1 flex flex-col ${!isAuthenticated ? 'md:ml-0' : ''}`}>
           <div className="flex items-center justify-between px-4 bg-chat-background border-b border-white/10">
             <div className="flex items-center gap-2">
               {/* Mobile Menu Button in Header */}
@@ -213,7 +247,20 @@ const Chat = () => {
               </div>
               <AppHeader />
             </div>
-            <HeaderActions onNewChat={startNewChat} />
+            <div className="flex items-center gap-2">
+              {!isAuthenticated && (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="text-white border-white/20 hover:bg-white/10 flex items-center gap-2"
+                  onClick={() => navigate('/login')}
+                >
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </Button>
+              )}
+              {isAuthenticated && <HeaderActions onNewChat={startNewChat} />}
+            </div>
           </div>
 
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
@@ -292,7 +339,7 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <div className="fixed bottom-0 left-0 right-0 md:left-72">
+                <div className={`fixed bottom-0 left-0 right-0 ${isAuthenticated ? 'md:left-72' : ''}`}>
                   <ChatInput
                     onSendMessage={handleSendMessage}
                     disabled={isLoadingResponse}

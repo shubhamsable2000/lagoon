@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,6 +24,7 @@ export const useChat = () => {
   const [showRelatedQuestions, setShowRelatedQuestions] = useState(false);
   const [currentConversationId, setCurrentConversationId] = useState<string>();
   const [showWelcome, setShowWelcome] = useState(true);
+  const [isGuestMode, setIsGuestMode] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -44,7 +46,9 @@ export const useChat = () => {
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session) {
-      navigate("/onboarding");
+      console.log("No session found, using guest mode");
+      setIsGuestMode(true);
+      initGuestMode();
       return;
     }
 
@@ -58,13 +62,15 @@ export const useChat = () => {
 
       if (profileError) {
         console.error("Error fetching profile:", profileError);
-        navigate("/onboarding");
+        setIsGuestMode(true);
+        initGuestMode();
         return;
       }
 
       if (!profile) {
         console.error("No profile found for user");
-        navigate("/onboarding");
+        setIsGuestMode(true);
+        initGuestMode();
         return;
       }
 
@@ -83,8 +89,24 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       }]);
     } catch (error) {
       console.error("Error checking session:", error);
-      navigate("/onboarding");
+      setIsGuestMode(true);
+      initGuestMode();
     }
+  };
+
+  const initGuestMode = () => {
+    const welcomeMessage = `Hi there! 👋 
+
+I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!
+
+Note: You're currently using guest mode. Your conversations won't be saved. Sign in to save your chat history and get more personalized assistance.
+
+What can I help you with today?${LEGAL_DISCLAIMER}`;
+    
+    setMessages([{
+      text: welcomeMessage,
+      isUser: false
+    }]);
   };
 
   const loadChatHistory = async (conversationId: string) => {
@@ -135,6 +157,12 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       setLastUserQuestion("");
       setShowRelatedQuestions(false);
       setShowWelcome(true);
+    } else if (isGuestMode) {
+      initGuestMode();
+      setCurrentConversationId(undefined);
+      setLastUserQuestion("");
+      setShowRelatedQuestions(false);
+      setShowWelcome(true);
     }
   };
 
@@ -159,15 +187,12 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
   const handleGetDetailedAnswer = async (originalResponse: string) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      toast({
-        title: "Error",
-        description: "Your session has expired. Please log in again.",
-        variant: "destructive",
-      });
-      navigate("/onboarding");
-      return;
-    }
+    
+    // If this is a guest and there's no user profile, create a default one
+    const profile = userInfo || { 
+      visa_status: "unknown", 
+      country_of_origin: "unknown"
+    };
 
     setIsLoadingResponse(true);
 
@@ -175,7 +200,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: lastUserQuestion,
-          userProfile: userInfo,
+          userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: true,
           conversationId: currentConversationId
@@ -207,20 +232,23 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         conversationTitle: messages[0]?.conversationTitle
       }]);
 
-      const { error: insertError } = await supabase
-        .from('chat_messages')
-        .insert([
-          {
-            user_id: session.user.id,
-            message: responseWithDisclaimer,
-            is_user_message: false,
-            sources,
-            conversation_id: currentConversationId,
-            conversation_title: messages[0]?.conversationTitle
-          }
-        ]);
+      // Only save to database if authenticated
+      if (session) {
+        const { error: insertError } = await supabase
+          .from('chat_messages')
+          .insert([
+            {
+              user_id: session.user.id,
+              message: responseWithDisclaimer,
+              is_user_message: false,
+              sources,
+              conversation_id: currentConversationId,
+              conversation_title: messages[0]?.conversationTitle
+            }
+          ]);
 
-      if (insertError) throw insertError;
+        if (insertError) throw insertError;
+      }
     } catch (error) {
       console.error('Error getting detailed answer:', error);
       toast({
@@ -235,15 +263,12 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
   const handleRewrite = async (originalResponse: string) => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      toast({
-        title: "Error",
-        description: "Your session has expired. Please log in again.",
-        variant: "destructive",
-      });
-      navigate("/onboarding");
-      return;
-    }
+    
+    // If this is a guest and there's no user profile, create a default one
+    const profile = userInfo || { 
+      visa_status: "unknown", 
+      country_of_origin: "unknown"
+    };
 
     setIsLoadingResponse(true);
 
@@ -251,7 +276,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: lastUserQuestion,
-          userProfile: userInfo,
+          userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: false,
           rewrite: true
@@ -281,18 +306,21 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         sources
       }]);
 
-      const { error: insertError } = await supabase
-        .from('chat_messages')
-        .insert([
-          {
-            user_id: userInfo.id,
-            message: responseWithDisclaimer,
-            is_user_message: false,
-            sources
-          }
-        ]);
+      // Only save to database if authenticated
+      if (session) {
+        const { error: insertError } = await supabase
+          .from('chat_messages')
+          .insert([
+            {
+              user_id: session.user.id,
+              message: responseWithDisclaimer,
+              is_user_message: false,
+              sources
+            }
+          ]);
 
-      if (insertError) throw insertError;
+        if (insertError) throw insertError;
+      }
     } catch (error) {
       console.error('Error rewriting response:', error);
       toast({
@@ -308,19 +336,16 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
   const handleSendMessage = async (message: string) => {
     setShowWelcome(false);
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
-      toast({
-        title: "Error",
-        description: "Your session has expired. Please log in again.",
-        variant: "destructive",
-      });
-      navigate("/onboarding");
-      return;
-    }
-
+    
     setLastUserQuestion(message);
     setShowRelatedQuestions(true);
     setIsLoadingResponse(true);
+
+    // If this is a guest and there's no user profile, create a default one
+    const profile = userInfo || { 
+      visa_status: "unknown", 
+      country_of_origin: "unknown"
+    };
 
     const isFirstMessage = messages.length === 1;
     let conversationTitle = '';
@@ -333,36 +358,42 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
       conversationTitle = messages[0]?.conversationTitle || '';
     }
 
+    // Generate a unique conversation ID if this is a new conversation
+    const chatConversationId = currentConversationId || crypto.randomUUID();
+
     const newMessage = { 
       text: message, 
       isUser: true,
-      conversationId: currentConversationId || crypto.randomUUID(),
+      conversationId: chatConversationId,
       conversationTitle
     };
 
     setMessages(prev => [...prev, newMessage]);
-    setCurrentConversationId(newMessage.conversationId);
+    setCurrentConversationId(chatConversationId);
 
     try {
-      const { error: userMessageError } = await supabase
-        .from('chat_messages')
-        .insert({
-          user_id: session.user.id,
-          message: message,
-          is_user_message: true,
-          conversation_id: newMessage.conversationId,
-          conversation_title: conversationTitle
-        });
+      // Only save to database if authenticated
+      if (session) {
+        const { error: userMessageError } = await supabase
+          .from('chat_messages')
+          .insert({
+            user_id: session.user.id,
+            message: message,
+            is_user_message: true,
+            conversation_id: chatConversationId,
+            conversation_title: conversationTitle
+          });
 
-      if (userMessageError) throw userMessageError;
+        if (userMessageError) throw userMessageError;
+      }
 
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
-          userProfile: userInfo,
+          userProfile: profile,
           isFirstMessage,
           isDetailedResponse: false,
-          conversationId: newMessage.conversationId
+          conversationId: chatConversationId
         },
       });
 
@@ -385,27 +416,30 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
-      const { error: aiMessageError } = await supabase
-        .from('chat_messages')
-        .insert({
-          user_id: session.user.id,
-          message: responseWithDisclaimer,
-          is_user_message: false,
-          sources,
-          conversation_id: newMessage.conversationId,
-          conversation_title: conversationTitle,
-          comprehensive_mode: false,
-          research_sources: sources,
-          follow_up_questions: followUpQuestions
-        });
+      // Only save AI response to database if authenticated
+      if (session) {
+        const { error: aiMessageError } = await supabase
+          .from('chat_messages')
+          .insert({
+            user_id: session.user.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            conversation_id: chatConversationId,
+            conversation_title: conversationTitle,
+            comprehensive_mode: false,
+            research_sources: sources,
+            follow_up_questions: followUpQuestions
+          });
 
-      if (aiMessageError) throw aiMessageError;
+        if (aiMessageError) throw aiMessageError;
+      }
 
       setMessages(prev => [...prev, { 
         text: responseWithDisclaimer, 
         isUser: false,
         sources,
-        conversationId: newMessage.conversationId,
+        conversationId: chatConversationId,
         conversationTitle,
         followUpQuestions
       }]);
