@@ -25,7 +25,6 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
           setIsAuthenticated(true);
         } else if (event === 'SIGNED_OUT') {
           setIsAuthenticated(false);
-          navigate('/login');
         } else if (event === 'TOKEN_REFRESHED') {
           setIsAuthenticated(true);
         } else if (event === 'USER_UPDATED') {
@@ -46,13 +45,13 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       if (error) {
         console.error('Session error:', error);
-        navigate('/login');
+        setIsAuthenticated(false);
         return;
       }
 
       if (!session) {
         console.log('No active session found');
-        navigate('/login');
+        setIsAuthenticated(false);
         return;
       }
 
@@ -61,14 +60,14 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       if (userError || !user) {
         console.error('User verification error:', userError);
-        navigate('/login');
+        setIsAuthenticated(false);
         return;
       }
 
       setIsAuthenticated(true);
     } catch (error) {
       console.error('Error checking auth status:', error);
-      navigate('/login');
+      setIsAuthenticated(false);
     }
   };
 
@@ -85,7 +84,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       // Clear any stored auth state
       localStorage.removeItem('supabase.auth.token');
       setIsAuthenticated(false);
-      navigate('/login');
+      navigate('/');
     } catch (error: any) {
       toast({
         title: 'Error',
