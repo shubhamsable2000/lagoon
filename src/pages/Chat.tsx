@@ -217,17 +217,57 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Desktop Sidebar - only shown for authenticated users */}
-        {isAuthenticated && (
-          <div className="hidden md:block">
+        {/* Desktop Sidebar - always shown but with different content based on auth state */}
+        <div className="hidden md:block">
+          {isAuthenticated ? (
             <ChatSidebar
               onNewChat={startNewChat}
               onChatSelect={loadChatHistory}
             />
-          </div>
-        )}
+          ) : (
+            <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-16">
+              <div className="flex flex-col h-full p-4">
+                <div className="p-4">
+                  <Button
+                    variant="ghost"
+                    onClick={() => navigate('/login')}
+                    className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    <span className="text-sm font-medium">Sign In</span>
+                  </Button>
+                </div>
+                <div className="flex-1 flex flex-col items-center justify-center p-4">
+                  <div className="space-y-4 text-center">
+                    <Bot className="h-16 w-16 mx-auto text-chat-primary opacity-60" />
+                    <h3 className="text-xl font-semibold text-white">Guest Mode</h3>
+                    <p className="text-white/70 text-sm max-w-[250px] mx-auto">
+                      Sign in to save your conversations and access your chat history
+                    </p>
+                  </div>
+                </div>
+                <div className="p-4 space-y-4">
+                  <div className="space-y-2 bg-gradient-to-r from-[#9b87f5]/10 via-[#7E69AB]/10 to-[#6E59A5]/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
+                    <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] via-[#7E69AB] to-[#6E59A5] animate-glow">Try Pro</h3>
+                    <p className="text-sm text-gray-300 leading-relaxed">
+                      Free Consultation, Advanced Search, 5x Limits & More!
+                    </p>
+                    <Button 
+                      variant="ghost"
+                      className="w-full justify-between items-center mt-2 neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-[#9b87f5]/5 to-[#6E59A5]/5 hover:from-[#9b87f5]/10 hover:to-[#6E59A5]/10 transition-all duration-300"
+                      onClick={() => navigate('/login')}
+                    >
+                      <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] to-[#6E59A5]">Join now</span>
+                      <LogIn className="h-4 w-4 text-[#7E69AB]" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
-        <div className={`flex-1 flex flex-col ${!isAuthenticated ? 'md:ml-0' : ''}`}>
+        <div className="flex-1 flex flex-col">
           <div className="flex items-center justify-between px-4 bg-chat-background border-b border-white/10">
             <div className="flex items-center gap-2">
               {/* Mobile Menu Button in Header */}
@@ -339,7 +379,7 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <div className={`fixed bottom-0 left-0 right-0 ${isAuthenticated ? 'md:left-72' : ''}`}>
+                <div className="fixed bottom-0 left-0 right-0 md:left-72">
                   <ChatInput
                     onSendMessage={handleSendMessage}
                     disabled={isLoadingResponse}
