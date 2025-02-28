@@ -106,7 +106,7 @@ export const useAuth = () => {
         return true;
       }
 
-      console.log("Profile complete, redirecting to chat");
+      console.log("Profile complete, redirecting to chat at root path");
       navigate('/');
       return true;
     } catch (error) {
@@ -151,10 +151,12 @@ export const useAuth = () => {
       });
 
       if (!profile || !profile.is_onboarded) {
+        console.log("Redirecting to onboarding after login");
         navigate('/onboarding');
         return;
       }
 
+      console.log("Profile complete, redirecting to chat at root path");
       navigate('/');
     } catch (error: any) {
       console.error('Login error:', error);

@@ -19,8 +19,8 @@ const Login = () => {
       try {
         const hasSession = await checkSession();
         if (hasSession) {
-          // User is authenticated, will be redirected by checkSession
-          console.log("User is authenticated, redirecting...");
+          // User is authenticated, redirection is handled by checkSession
+          console.log("User is authenticated, redirection handled by checkSession");
         } else {
           setIsCheckingSession(false);
         }
@@ -30,7 +30,7 @@ const Login = () => {
       }
     };
     checkInitialSession();
-  }, [navigate, checkSession]);
+  }, [checkSession]);
 
   const handleSubmit = async (formData: {
     email: string;
