@@ -107,7 +107,7 @@ export const useAuth = () => {
       }
 
       console.log("Profile complete, redirecting to chat");
-      navigate('/chat');
+      navigate('/');
       return true;
     } catch (error) {
       console.error('Session check error:', error);
@@ -145,16 +145,17 @@ export const useAuth = () => {
         throw new Error('Could not verify profile status');
       }
 
+      toast({
+        title: 'Success!',
+        description: 'Logged in successfully.',
+      });
+
       if (!profile || !profile.is_onboarded) {
         navigate('/onboarding');
         return;
       }
 
-      toast({
-        title: 'Success!',
-        description: 'Logged in successfully.',
-      });
-      navigate('/chat');
+      navigate('/');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({

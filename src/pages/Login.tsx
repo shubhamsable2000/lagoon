@@ -6,21 +6,31 @@ import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthForm } from '@/components/AuthForm';
 import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(true);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const { loading, signIn, signUp, signInWithGoogle, checkSession } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const checkInitialSession = async () => {
-      const hasSession = await checkSession();
-      if (!hasSession) {
+      try {
+        const hasSession = await checkSession();
+        if (hasSession) {
+          // Ensure we redirect to the chat page if user is authenticated
+          navigate('/');
+        } else {
+          setIsCheckingSession(false);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
         setIsCheckingSession(false);
       }
     };
     checkInitialSession();
-  }, []);
+  }, [navigate, checkSession]);
 
   const handleSubmit = async (formData: {
     email: string;
@@ -42,6 +52,8 @@ const Login = () => {
       }
     } else {
       await signIn(formData.email, formData.password);
+      // After successful sign in, redirect to chat page
+      navigate('/');
     }
   };
 
