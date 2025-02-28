@@ -1,5 +1,5 @@
 
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, FileText, LogIn } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -89,6 +89,55 @@ export function ChatSidebar({
     }
   };
 
+  const renderGuestFooter = () => (
+    <div className="p-4 space-y-3">
+      <Button
+        variant="default"
+        className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-md py-6"
+        onClick={() => navigate('/login?signup=true')}
+      >
+        Sign Up
+      </Button>
+      <Button
+        variant="outline"
+        className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
+        onClick={() => navigate('/login')}
+      >
+        <LogIn className="mr-2 h-4 w-4" />
+        Log in
+      </Button>
+    </div>
+  );
+
+  const renderAuthenticatedFooter = () => (
+    <div className="p-4 space-y-4">
+      {userProfile && (
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-8 w-8">
+              <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
+                {userProfile.name?.[0]?.toUpperCase() || 'U'}
+              </div>
+            </Avatar>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-chat-foreground">
+                {userProfile.name}
+              </span>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hover:bg-chat-accent/10"
+            onClick={() => window.location.href = '/'}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
       <Sidebar className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground mt-0">
@@ -113,81 +162,44 @@ export function ChatSidebar({
               <span>AI Document</span>
             </Button>
 
-            <div>
-              <Collapsible
-                open={isLibraryOpen}
-                onOpenChange={setIsLibraryOpen}
-                className="w-full"
-              >
-                <CollapsibleTrigger asChild>
-                  <SidebarMenuButton
-                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Library className="h-4 w-4" />
-                      <span>Library</span>
-                    </div>
-                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isLibraryOpen ? 'transform rotate-180' : ''}`} />
-                  </SidebarMenuButton>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="space-y-1 px-4">
-                  {savedChats.map((chat) => (
-                    <Button
-                      key={chat.conversation_id}
-                      variant="ghost"
-                      onClick={() => onChatSelect(chat.conversation_id)}
-                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+            {userProfile && (
+              <div>
+                <Collapsible
+                  open={isLibraryOpen}
+                  onOpenChange={setIsLibraryOpen}
+                  className="w-full"
+                >
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton
+                      className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
                     >
-                      {chat.conversation_title || 'New Chat'}
-                    </Button>
-                  ))}
-                </CollapsibleContent>
-              </Collapsible>
-            </div>
+                      <div className="flex items-center gap-3">
+                        <Library className="h-4 w-4" />
+                        <span>Library</span>
+                      </div>
+                      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isLibraryOpen ? 'transform rotate-180' : ''}`} />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="space-y-1 px-4">
+                    {savedChats.map((chat) => (
+                      <Button
+                        key={chat.conversation_id}
+                        variant="ghost"
+                        onClick={() => onChatSelect(chat.conversation_id)}
+                        className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                      >
+                        {chat.conversation_title || 'New Chat'}
+                      </Button>
+                    ))}
+                  </CollapsibleContent>
+                </Collapsible>
+              </div>
+            )}
           </SidebarMenu>
         </SidebarContent>
         <div className="flex-1" />
-        <SidebarFooter className="p-4 space-y-4">
-          <div className="space-y-4 pb-4 border-b border-chat-accent/10">
-            <div className="space-y-2 bg-gradient-to-r from-[#9b87f5]/10 via-[#7E69AB]/10 to-[#6E59A5]/10 p-4 rounded-lg neo-blur hover:bg-black/40 transition-colors">
-              <h3 className="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] via-[#7E69AB] to-[#6E59A5] animate-glow">Try Pro</h3>
-              <p className="text-sm text-gray-300 leading-relaxed">
-                Free Consultation, Advanced Search, 5x Limits & More in Lagoon Pro!
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              className="w-full justify-between items-center neo-blur hover:bg-chat-accent/20 bg-gradient-to-r from-[#9b87f5]/5 to-[#6E59A5]/5 hover:from-[#9b87f5]/10 hover:to-[#6E59A5]/10 transition-all duration-300"
-              onClick={() => setIsWaitlistModalOpen(true)}
-            >
-              <span className="text-sm font-medium text-transparent bg-clip-text bg-gradient-to-r from-[#9b87f5] to-[#6E59A5]">Join the waitlist</span>
-              <ExternalLink className="h-4 w-4 text-[#7E69AB]" />
-            </Button>
-          </div>
-          {userProfile && (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-8 w-8">
-                  <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
-                    {userProfile.name?.[0]?.toUpperCase() || 'U'}
-                  </div>
-                </Avatar>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium text-chat-foreground">
-                    {userProfile.name}
-                  </span>
-                </div>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hover:bg-chat-accent/10"
-                onClick={() => window.location.href = '/'}
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
-            </div>
-          )}
+        <SidebarFooter>
+          {userProfile ? renderAuthenticatedFooter() : renderGuestFooter()}
         </SidebarFooter>
       </Sidebar>
       <WaitlistModal 
