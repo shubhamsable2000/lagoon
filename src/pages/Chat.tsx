@@ -184,24 +184,88 @@ const Chat = () => {
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
           } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-chat-background/95 backdrop-blur-lg border-r border-white/20 shadow-2xl`}
         >
-          <ChatSidebar
-            onNewChat={() => {
-              startNewChat();
-              setIsMobileMenuOpen(false);
-            }}
-            onChatSelect={(id) => {
-              loadChatHistory(id);
-              setIsMobileMenuOpen(false);
-            }}
-          />
+          {isAuthenticated ? (
+            <ChatSidebar
+              onNewChat={() => {
+                startNewChat();
+                setIsMobileMenuOpen(false);
+              }}
+              onChatSelect={(id) => {
+                loadChatHistory(id);
+                setIsMobileMenuOpen(false);
+              }}
+            />
+          ) : (
+            <div className="flex flex-col h-full p-4">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-white"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+              <div className="flex-1 flex flex-col items-center justify-center gap-4">
+                <p className="text-center text-white/80">
+                  Sign in to save your chat history and access all features.
+                </p>
+                <Button
+                  className="bg-chat-primary hover:bg-chat-primary/90 text-white flex items-center gap-2"
+                  onClick={() => navigate('/login')}
+                >
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Desktop Sidebar - always shown but with different content based on auth state */}
         <div className="hidden md:block">
-          <ChatSidebar
-            onNewChat={startNewChat}
-            onChatSelect={loadChatHistory}
-          />
+          {isAuthenticated ? (
+            <ChatSidebar
+              onNewChat={startNewChat}
+              onChatSelect={loadChatHistory}
+            />
+          ) : (
+            <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-[3rem]">
+              <div className="flex flex-col h-screen p-4">
+                <div className="flex-1 flex flex-col items-center justify-center p-4">
+                  <div className="space-y-4 text-center">
+                    <Bot className="h-16 w-16 mx-auto text-chat-primary opacity-60" />
+                    <h3 className="text-xl font-semibold text-white">
+                      Guest Mode
+                    </h3>
+                    <p className="text-white/70 text-sm max-w-[250px] mx-auto">
+                      Sign in to get personalized response ,save your
+                      conversations and access your chat history
+                    </p>
+                  </div>
+                  <div className=" pt-4 space-y-3">
+                    <Button
+                      variant="default"
+                      className="w-full bg-[#5D5293] hover:bg-[#7369a8] text-white font-semibold rounded-md py-6"
+                      onClick={() => navigate('/login?signup=true')}
+                    >
+                      Sign Up
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
+                      onClick={() => navigate('/login')}
+                    >
+                      <LogIn className="mr-2 h-4 w-4" />
+                      Log in
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 flex flex-col">
@@ -329,6 +393,6 @@ const Chat = () => {
       </div>
     </SidebarProvider>
   );
-}
+};
 
 export default Chat;
