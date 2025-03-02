@@ -119,6 +119,11 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       // Navigate with replace to prevent back navigation
       navigate('/', { replace: true });
+      
+      // Force a page reload after a short delay to ensure clean state
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     } catch (error: any) {
       toast({
         title: 'Error',

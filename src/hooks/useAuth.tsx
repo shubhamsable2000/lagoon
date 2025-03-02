@@ -254,6 +254,12 @@ export const useAuth = () => {
       
       // Navigate after logout, using replace to prevent back navigation
       navigate('/', { replace: true });
+      
+      // Force a page reload after a short delay to ensure clean state
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
+      
       return true;
     } catch (error: any) {
       console.error('Logout error:', error);
