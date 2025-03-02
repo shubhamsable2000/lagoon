@@ -1,3 +1,4 @@
+
 import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -101,10 +102,14 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       
       // Clear any stored auth state
       localStorage.removeItem('supabase.auth.token');
+      
+      // Force clear authentication state
       setIsAuthenticated(false);
       setShowLogoutDialog(false);
       setIsLoggingOut(false);
-      navigate('/');
+      
+      // Redirect to home page
+      navigate('/', { replace: true });
     } catch (error: any) {
       toast({
         title: 'Error',

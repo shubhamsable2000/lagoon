@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -229,11 +228,45 @@ export const useAuth = () => {
     }
   };
 
+  const signOut = async () => {
+    try {
+      setLoading(true);
+      
+      // Add a small delay for UI feedback
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      // Clear any persisted session data
+      localStorage.removeItem('supabase.auth.token');
+      
+      toast({
+        title: 'Success',
+        description: 'Logged out successfully',
+      });
+      
+      navigate('/', { replace: true });
+      return true;
+    } catch (error: any) {
+      console.error('Logout error:', error);
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive',
+      });
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     loading,
     signIn,
     signUp,
     signInWithGoogle,
+    signOut,
     checkSession,
   };
 };
