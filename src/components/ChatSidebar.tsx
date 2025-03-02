@@ -1,3 +1,4 @@
+
 import { MessageSquarePlus, Library, FileText, LogIn, Bot, X } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -146,7 +147,7 @@ export function ChatSidebar({
           variant="ghost"
           size="icon"
           className="text-white"
-          onClick={() => setIsMobileMenuOpen(false)}
+          onClick={() => {/* Mobile menu is controlled by the parent component */}}
         >
           <X className="h-5 w-5" />
         </Button>
