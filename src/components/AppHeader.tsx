@@ -1,16 +1,24 @@
-
 import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from './ui/dialog';
 
 export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const location = useLocation();
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   // Skip auth check for business routes
   const isBusinessRoute = location.pathname.startsWith('/business');
@@ -71,7 +79,11 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
     }
   };
 
-  const handleLogout = async () => {
+  const handleLogoutClick = () => {
+    setShowLogoutDialog(true);
+  };
+
+  const handleLogoutConfirm = async () => {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
@@ -84,6 +96,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       // Clear any stored auth state
       localStorage.removeItem('supabase.auth.token');
       setIsAuthenticated(false);
+      setShowLogoutDialog(false);
       navigate('/');
     } catch (error: any) {
       toast({
@@ -91,7 +104,12 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         description: error.message || 'An error occurred during logout',
         variant: 'destructive',
       });
+      setShowLogoutDialog(false);
     }
+  };
+
+  const handleLogoutCancel = () => {
+    setShowLogoutDialog(false);
   };
 
   return (
@@ -110,7 +128,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
             <Button
               variant="ghost"
               size="sm"
-              onClick={handleLogout}
+              onClick={handleLogoutClick}
               className="text-chat-foreground hover:text-chat-primary"
             >
               <LogOut className="h-5 w-5" />
@@ -118,6 +136,26 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
           )}
         </div>
       </div>
+
+      {/* Logout Confirmation Dialog */}
+      <Dialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Confirm Logout</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to log out?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={handleLogoutCancel}>
+              No, Cancel
+            </Button>
+            <Button onClick={handleLogoutConfirm}>
+              Yes, Log Out
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 };
