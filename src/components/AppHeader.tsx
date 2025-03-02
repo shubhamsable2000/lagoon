@@ -35,6 +35,10 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
           setIsAuthenticated(true);
         } else if (event === 'SIGNED_OUT') {
           setIsAuthenticated(false);
+          // If on a protected route, redirect to home after sign out
+          if (location.pathname !== '/') {
+            navigate('/', { replace: true });
+          }
         } else if (event === 'TOKEN_REFRESHED') {
           setIsAuthenticated(true);
         } else if (event === 'USER_UPDATED') {
@@ -47,7 +51,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         subscription.unsubscribe();
       };
     }
-  }, [navigate, isBusinessRoute]);
+  }, [navigate, isBusinessRoute, location.pathname]);
 
   const checkUser = async () => {
     try {
@@ -100,15 +104,12 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         description: 'Logged out successfully',
       });
       
-      // Clear any stored auth state
-      localStorage.removeItem('supabase.auth.token');
-      
       // Force clear authentication state
       setIsAuthenticated(false);
       setShowLogoutDialog(false);
       setIsLoggingOut(false);
       
-      // Redirect to home page
+      // Navigate directly after logout is completed, with replace to prevent back navigation
       navigate('/', { replace: true });
     } catch (error: any) {
       toast({

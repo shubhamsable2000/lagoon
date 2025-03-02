@@ -235,17 +235,19 @@ export const useAuth = () => {
       // Add a small delay for UI feedback
       await new Promise(resolve => setTimeout(resolve, 800));
       
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-
-      // Clear any persisted session data
+      // Clear session and local storage first to ensure state is fully cleaned up
       localStorage.removeItem('supabase.auth.token');
+      
+      // Then sign out via Supabase
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
+      if (error) throw error;
       
       toast({
         title: 'Success',
         description: 'Logged out successfully',
       });
       
+      // Navigate after logout, using replace to prevent back navigation
       navigate('/', { replace: true });
       return true;
     } catch (error: any) {
