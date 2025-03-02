@@ -1,4 +1,3 @@
-
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -320,9 +319,9 @@ const Chat = () => {
             </div>
           </div>
 
-          {/* Guest mode notification banner for mobile */}
+          {/* Guest mode notification banner for mobile - added mt-2 for better visibility */}
           {!isAuthenticated && isMobile && (
-            <div className="bg-chat-primary/10 border-b border-chat-primary/30 px-4 py-2 flex items-center justify-between">
+            <div className="bg-chat-primary/10 border-b border-chat-primary/30 px-4 py-2 flex items-center justify-between mt-2">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-chat-primary" />
                 <span className="text-xs text-white">You're in guest mode. Sign in for personalized help.</span>
