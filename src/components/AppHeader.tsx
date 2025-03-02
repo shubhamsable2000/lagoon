@@ -96,7 +96,15 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       // Add a small delay to show the animation
       await new Promise(resolve => setTimeout(resolve, 800));
       
-      const { error } = await supabase.auth.signOut();
+      // Clear all local storage items related to auth
+      for (const key in localStorage) {
+        if (key.includes('supabase.auth') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      }
+      
+      // Global sign out to invalidate all sessions
+      const { error } = await supabase.auth.signOut({ scope: 'global' });
       if (error) throw error;
 
       toast({
@@ -104,12 +112,12 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         description: 'Logged out successfully',
       });
       
-      // Force clear authentication state
+      // Force clear authentication state before navigation
       setIsAuthenticated(false);
       setShowLogoutDialog(false);
       setIsLoggingOut(false);
       
-      // Navigate directly after logout is completed, with replace to prevent back navigation
+      // Navigate with replace to prevent back navigation
       navigate('/', { replace: true });
     } catch (error: any) {
       toast({

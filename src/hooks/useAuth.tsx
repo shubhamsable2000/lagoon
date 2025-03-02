@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -235,10 +236,14 @@ export const useAuth = () => {
       // Add a small delay for UI feedback
       await new Promise(resolve => setTimeout(resolve, 800));
       
-      // Clear session and local storage first to ensure state is fully cleaned up
-      localStorage.removeItem('supabase.auth.token');
+      // Clear all local storage items related to auth
+      for (const key in localStorage) {
+        if (key.includes('supabase.auth') || key.includes('sb-')) {
+          localStorage.removeItem(key);
+        }
+      }
       
-      // Then sign out via Supabase
+      // Then sign out via Supabase with global scope to invalidate all sessions
       const { error } = await supabase.auth.signOut({ scope: 'global' });
       if (error) throw error;
       
