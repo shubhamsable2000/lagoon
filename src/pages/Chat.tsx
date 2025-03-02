@@ -319,17 +319,17 @@ const Chat = () => {
             </div>
           </div>
 
-          {/* Guest mode notification banner for mobile - increased margin for better visibility */}
+          {/* Guest mode notification banner for mobile - enlarged for better visibility */}
           {!isAuthenticated && isMobile && (
-            <div className="bg-chat-primary/10 border-b border-chat-primary/30 px-4 py-2 flex items-center justify-between mt-4">
+            <div className="bg-chat-primary/20 border-y border-chat-primary/40 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-chat-primary" />
-                <span className="text-xs text-white">You're in guest mode. Sign in for personalized help.</span>
+                <AlertCircle className="h-5 w-5 text-chat-primary" />
+                <span className="text-sm font-medium text-white">You're in guest mode. Sign in for personalized help.</span>
               </div>
               <Button 
-                variant="ghost" 
+                variant="default" 
                 size="sm" 
-                className="text-chat-primary text-xs px-2 py-1 h-auto"
+                className="bg-chat-primary hover:bg-chat-primary/90 text-white font-medium px-3 py-1"
                 onClick={() => navigate('/login')}
               >
                 Sign in
