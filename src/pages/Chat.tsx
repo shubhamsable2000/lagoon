@@ -1,8 +1,9 @@
+
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, LogIn, Menu, X } from 'lucide-react';
+import { Bot, LogIn, Menu, X, AlertCircle } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
@@ -14,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 const Chat = () => {
   const navigate = useNavigate();
@@ -22,6 +24,7 @@ const Chat = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
+  const isMobile = useIsMobile();
 
   const {
     messages,
@@ -209,16 +212,29 @@ const Chat = () => {
                 </Button>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center gap-4">
-                <p className="text-center text-white/80">
-                  Sign in to save your chat history and access all features.
+                <Bot className="h-16 w-16 text-chat-primary opacity-70" />
+                <h3 className="text-lg font-medium text-white text-center">
+                  You're in Guest Mode
+                </h3>
+                <p className="text-center text-white/80 px-4 mb-2">
+                  Sign in to get personalized answers based on your visa status, save your conversations, and access your chat history.
                 </p>
-                <Button
-                  className="bg-chat-primary hover:bg-chat-primary/90 text-white flex items-center gap-2"
-                  onClick={() => navigate('/login')}
-                >
-                  <LogIn className="h-4 w-4" />
-                  Sign In
-                </Button>
+                <div className="flex flex-col w-full gap-3 mt-2">
+                  <Button
+                    className="w-full bg-chat-primary hover:bg-chat-primary/90 text-white"
+                    onClick={() => navigate('/login?signup=true')}
+                  >
+                    Sign Up
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700"
+                    onClick={() => navigate('/login')}
+                  >
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Log In
+                  </Button>
+                </div>
               </div>
             </div>
           )}
@@ -241,7 +257,7 @@ const Chat = () => {
                       Guest Mode
                     </h3>
                     <p className="text-white/70 text-sm max-w-[250px] mx-auto">
-                      Sign in to get personalized response ,save your
+                      Sign in to get personalized response, save your
                       conversations and access your chat history
                     </p>
                   </div>
@@ -303,6 +319,24 @@ const Chat = () => {
               {isAuthenticated && <HeaderActions onNewChat={startNewChat} />}
             </div>
           </div>
+
+          {/* Guest mode notification banner for mobile */}
+          {!isAuthenticated && isMobile && (
+            <div className="bg-chat-primary/10 border-b border-chat-primary/30 px-4 py-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-chat-primary" />
+                <span className="text-xs text-white">You're in guest mode. Sign in for personalized help.</span>
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-chat-primary text-xs px-2 py-1 h-auto"
+                onClick={() => navigate('/login')}
+              >
+                Sign in
+              </Button>
+            </div>
+          )}
 
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
@@ -381,6 +415,20 @@ const Chat = () => {
                   onScrollBottom={scrollToBottom}
                 />
                 <div className="fixed bottom-0 left-0 right-0 md:left-72">
+                  {!isAuthenticated && isMobile && (
+                    <div className="bg-black/80 backdrop-blur-sm p-3 border-t border-gray-800">
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs text-white/70">Guest conversations aren't saved</p>
+                        <Button
+                          variant="link"
+                          className="text-chat-primary text-xs p-0 h-auto"
+                          onClick={() => navigate('/login')}
+                        >
+                          Sign in
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                   <ChatInput
                     onSendMessage={handleSendMessage}
                     disabled={isLoadingResponse}

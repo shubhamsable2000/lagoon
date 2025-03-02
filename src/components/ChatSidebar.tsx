@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, FileText, LogIn } from "lucide-react";
+import { MessageSquarePlus, Library, FileText, LogIn, Bot, X } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -16,6 +15,7 @@ import { Avatar } from "./ui/avatar";
 import { WaitlistModal } from "./WaitlistModal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { useNavigate } from "react-router-dom";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface SavedChat {
   conversation_title: string;
@@ -34,6 +34,7 @@ export function ChatSidebar({
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     loadUserProfile();
@@ -134,6 +135,47 @@ export function ChatSidebar({
           </div>
         </div>
       )}
+    </div>
+  );
+
+  const renderMobileGuestView = () => (
+    <div className="flex flex-col h-full p-4">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-white"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <X className="h-5 w-5" />
+        </Button>
+      </div>
+      <div className="flex-1 flex flex-col items-center justify-center gap-4">
+        <Bot className="h-16 w-16 text-chat-primary opacity-70" />
+        <h3 className="text-lg font-medium text-white text-center">
+          You're in Guest Mode
+        </h3>
+        <p className="text-center text-white/80 px-4 mb-2">
+          Sign in to get personalized answers based on your visa status, save your conversations, and access your chat history.
+        </p>
+        <div className="flex flex-col w-full gap-3 mt-2">
+          <Button
+            className="w-full bg-chat-primary hover:bg-chat-primary/90 text-white"
+            onClick={() => navigate('/login?signup=true')}
+          >
+            Sign Up
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700"
+            onClick={() => navigate('/login')}
+          >
+            <LogIn className="mr-2 h-4 w-4" />
+            Log In
+          </Button>
+        </div>
+      </div>
     </div>
   );
 
