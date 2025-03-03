@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase, getGuestId } from "@/integrations/supabase/client";
@@ -265,33 +264,30 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         // For authenticated user
         const { error: insertError } = await supabase
           .from('chat_messages')
-          .insert([
-            {
-              user_id: session.user.id,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources,
-              conversation_id: currentConversationId,
-              conversation_title: messages[0]?.conversationTitle
-            }
-          ]);
+          .insert({
+            user_id: session.user.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            conversation_id: currentConversationId,
+            conversation_title: messages[0]?.conversationTitle
+          });
 
         if (insertError) throw insertError;
       } else if (isGuestMode && guestId) {
-        // For guest user
+        // For guest user - provide user_id as null explicitly to satisfy TypeScript
         const { error: insertError } = await supabase
           .from('chat_messages')
-          .insert([
-            {
-              guest_id: guestId,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources,
-              conversation_id: currentConversationId,
-              conversation_title: messages[0]?.conversationTitle,
-              is_guest: true
-            }
-          ]);
+          .insert({
+            user_id: null, // Explicitly set to null for guest users
+            guest_id: guestId,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            conversation_id: currentConversationId,
+            conversation_title: messages[0]?.conversationTitle,
+            is_guest: true
+          });
 
         if (insertError) throw insertError;
       }
@@ -357,29 +353,26 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         // For authenticated user
         const { error: insertError } = await supabase
           .from('chat_messages')
-          .insert([
-            {
-              user_id: session.user.id,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources
-            }
-          ]);
+          .insert({
+            user_id: session.user.id,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources
+          });
 
         if (insertError) throw insertError;
       } else if (isGuestMode && guestId) {
-        // For guest user
+        // For guest user - provide user_id as null explicitly
         const { error: insertError } = await supabase
           .from('chat_messages')
-          .insert([
-            {
-              guest_id: guestId,
-              message: responseWithDisclaimer,
-              is_user_message: false,
-              sources,
-              is_guest: true
-            }
-          ]);
+          .insert({
+            user_id: null, // Explicitly set to null for guest users
+            guest_id: guestId,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            is_guest: true
+          });
 
         if (insertError) throw insertError;
       }
@@ -453,6 +446,7 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         const { error: userMessageError } = await supabase
           .from('chat_messages')
           .insert({
+            user_id: null, // Explicitly set to null for guest users
             guest_id: guestId,
             message: message,
             is_user_message: true,
@@ -516,6 +510,7 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         const { error: aiMessageError } = await supabase
           .from('chat_messages')
           .insert({
+            user_id: null, // Explicitly set to null for guest users
             guest_id: guestId,
             message: responseWithDisclaimer,
             is_user_message: false,
