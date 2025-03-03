@@ -98,7 +98,6 @@ export const ChatMessage = ({
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              was_helpful: true,
               rating: 5
             })
             .eq('id', messageId);
@@ -156,7 +155,6 @@ export const ChatMessage = ({
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              was_helpful: false,
               rating: 1
             })
             .eq('id', messageId);
