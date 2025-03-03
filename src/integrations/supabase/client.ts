@@ -7,7 +7,7 @@ const SUPABASE_URL = "https://brpbznbsynumringaeik.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJycGJ6bmJzeW51bXJpbmdhZWlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzgxMDY5MTksImV4cCI6MjA1MzY4MjkxOX0.B6hrVYaRieZE-VhsyFVP3iv5wLn-fvEkDSSpbgrePyQ";
 
 // Helper function to generate or retrieve a guest ID
-const getGuestId = () => {
+const generateGuestId = () => {
   const storedGuestId = localStorage.getItem('guest_id');
   if (storedGuestId) {
     return storedGuestId;
@@ -25,7 +25,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
 
 // Export functions to manage guest profiles
 export const ensureGuestProfile = async () => {
-  const guestId = getGuestId();
+  const guestId = generateGuestId();
   
   // Check if this guest profile already exists
   const { data: existingProfile } = await supabase
@@ -48,4 +48,5 @@ export const ensureGuestProfile = async () => {
   return guestId;
 };
 
-export const getGuestId = getGuestId;
+// Export the guest ID getter function
+export const getGuestId = generateGuestId;

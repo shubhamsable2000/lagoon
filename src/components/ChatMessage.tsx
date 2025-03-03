@@ -1,4 +1,3 @@
-
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -99,10 +98,8 @@ export const ChatMessage = ({
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              feedback: {
-                action: 'like',
-                timestamp: new Date().toISOString()
-              }
+              was_helpful: true,
+              rating: 5
             })
             .eq('id', messageId);
             
@@ -124,11 +121,7 @@ export const ChatMessage = ({
         .from('chat_messages')
         .update({
           was_helpful: true,
-          rating: 5,
-          feedback: {
-            action: 'like',
-            timestamp: new Date().toISOString()
-          }
+          rating: 5
         })
         .eq('id', messageId);
 
@@ -163,10 +156,8 @@ export const ChatMessage = ({
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              feedback: {
-                action: 'dislike',
-                timestamp: new Date().toISOString()
-              }
+              was_helpful: false,
+              rating: 1
             })
             .eq('id', messageId);
             
@@ -188,11 +179,7 @@ export const ChatMessage = ({
         .from('chat_messages')
         .update({
           was_helpful: false,
-          rating: 1,
-          feedback: {
-            action: 'dislike',
-            timestamp: new Date().toISOString()
-          }
+          rating: 1
         })
         .eq('id', messageId);
 
