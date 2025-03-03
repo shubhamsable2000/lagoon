@@ -13,7 +13,6 @@ interface ChatMessageProps {
   isWelcomeMessage?: boolean;
   sources?: { title: string; url: string }[];
   onRewrite?: () => void;
-  isGuestMode?: boolean;
 }
 
 export const ChatMessage = ({ 
@@ -23,8 +22,7 @@ export const ChatMessage = ({
   messageId,
   isWelcomeMessage,
   sources,
-  onRewrite,
-  isGuestMode
+  onRewrite
 }: ChatMessageProps) => {
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
@@ -88,15 +86,7 @@ export const ChatMessage = ({
   };
 
   const handleLike = async () => {
-    if (!messageId || isGuestMode) {
-      // For guest mode, just show UI feedback without saving to DB
-      setLiked(true);
-      toast({
-        title: "Thanks for your feedback!",
-        description: "We're glad this response was helpful.",
-      });
-      return;
-    }
+    if (!messageId) return;
     
     try {
       const { error } = await supabase
@@ -129,15 +119,7 @@ export const ChatMessage = ({
   };
 
   const handleDislike = async () => {
-    if (!messageId || isGuestMode) {
-      // For guest mode, just show UI feedback without saving to DB
-      setLiked(false);
-      toast({
-        title: "Thanks for your feedback!",
-        description: "We'll work on improving our responses.",
-      });
-      return;
-    }
+    if (!messageId) return;
     
     try {
       const { error } = await supabase
@@ -273,3 +255,4 @@ export const ChatMessage = ({
     </div>
   );
 };
+
