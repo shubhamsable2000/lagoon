@@ -3,7 +3,7 @@ import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lu
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, getGuestId } from "@/integrations/supabase/client";
 
 interface ChatMessageProps {
   message: string;
@@ -86,9 +86,40 @@ export const ChatMessage = ({
   };
 
   const handleLike = async () => {
-    if (!messageId) return;
-    
     try {
+      // Check if this is a guest user
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        // For guest users
+        const guestId = getGuestId();
+        
+        if (messageId) {
+          // If we have a messageId, update the specific message
+          const { error } = await supabase
+            .from('guest_chat_messages')
+            .update({
+              feedback: {
+                action: 'like',
+                timestamp: new Date().toISOString()
+              }
+            })
+            .eq('id', messageId);
+            
+          if (error) throw error;
+        }
+        
+        setLiked(true);
+        toast({
+          title: "Thanks for your feedback!",
+          description: "We're glad this response was helpful.",
+        });
+        return;
+      }
+      
+      // For authenticated users
+      if (!messageId) return;
+      
       const { error } = await supabase
         .from('chat_messages')
         .update({
@@ -119,9 +150,40 @@ export const ChatMessage = ({
   };
 
   const handleDislike = async () => {
-    if (!messageId) return;
-    
     try {
+      // Check if this is a guest user
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        // For guest users
+        const guestId = getGuestId();
+        
+        if (messageId) {
+          // If we have a messageId, update the specific message
+          const { error } = await supabase
+            .from('guest_chat_messages')
+            .update({
+              feedback: {
+                action: 'dislike',
+                timestamp: new Date().toISOString()
+              }
+            })
+            .eq('id', messageId);
+            
+          if (error) throw error;
+        }
+        
+        setLiked(false);
+        toast({
+          title: "Thanks for your feedback!",
+          description: "We'll work on improving our responses.",
+        });
+        return;
+      }
+      
+      // For authenticated users
+      if (!messageId) return;
+      
       const { error } = await supabase
         .from('chat_messages')
         .update({
@@ -255,4 +317,3 @@ export const ChatMessage = ({
     </div>
   );
 };
-

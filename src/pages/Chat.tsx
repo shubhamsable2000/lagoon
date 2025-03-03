@@ -1,3 +1,4 @@
+
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -38,6 +39,8 @@ const Chat = () => {
     handleGetDetailedAnswer,
     handleRewrite,
     isLoadingResponse,
+    isGuestMode,
+    guestId
   } = useChat();
 
   useEffect(() => {
@@ -247,39 +250,49 @@ const Chat = () => {
               onChatSelect={loadChatHistory}
             />
           ) : (
-            <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-[3rem]">
-              <div className="flex flex-col h-screen p-4">
-                <div className="flex-1 flex flex-col items-center justify-center p-4">
-                  <div className="space-y-4 text-center">
-                    <Bot className="h-16 w-16 mx-auto text-chat-primary opacity-60" />
-                    <h3 className="text-xl font-semibold text-white">
-                      Guest Mode
-                    </h3>
-                    <p className="text-white/70 text-sm max-w-[250px] mx-auto">
-                      Sign in to get personalized response, save your
-                      conversations and access your chat history
-                    </p>
-                  </div>
-                  <div className=" pt-4 space-y-3">
-                    <Button
-                      variant="default"
-                      className="w-full bg-[#5D5293] hover:bg-[#7369a8] text-white font-semibold rounded-md py-6"
-                      onClick={() => navigate('/login?signup=true')}
-                    >
-                      Sign Up
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
-                      onClick={() => navigate('/login')}
-                    >
-                      <LogIn className="mr-2 h-4 w-4" />
-                      Log in
-                    </Button>
+            // For guests, show either guest sidebar (if isGuestMode) or login prompt
+            isGuestMode && guestId ? (
+              <ChatSidebar 
+                onNewChat={startNewChat}
+                onChatSelect={loadChatHistory}
+                isGuestMode={isGuestMode}
+                guestId={guestId}
+              />
+            ) : (
+              <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-[3rem]">
+                <div className="flex flex-col h-screen p-4">
+                  <div className="flex-1 flex flex-col items-center justify-center p-4">
+                    <div className="space-y-4 text-center">
+                      <Bot className="h-16 w-16 mx-auto text-chat-primary opacity-60" />
+                      <h3 className="text-xl font-semibold text-white">
+                        Guest Mode
+                      </h3>
+                      <p className="text-white/70 text-sm max-w-[250px] mx-auto">
+                        Sign in to get personalized response, save your
+                        conversations and access your chat history
+                      </p>
+                    </div>
+                    <div className="pt-4 space-y-3">
+                      <Button
+                        variant="default"
+                        className="w-full bg-[#5D5293] hover:bg-[#7369a8] text-white font-semibold rounded-md py-6"
+                        onClick={() => navigate('/login?signup=true')}
+                      >
+                        Sign Up
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
+                        onClick={() => navigate('/login')}
+                      >
+                        <LogIn className="mr-2 h-4 w-4" />
+                        Log in
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )
           )}
         </div>
 
@@ -324,7 +337,7 @@ const Chat = () => {
             <div className="bg-chat-primary/20 border-y border-chat-primary/40 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-chat-primary" />
-                <span className="text-sm font-medium text-white">You're in guest mode. Sign in for personalized help.</span>
+                <span className="text-sm font-medium text-white">Your chats are saved in this browser. Sign in for personalized help.</span>
               </div>
               <Button 
                 variant="default" 
@@ -417,7 +430,7 @@ const Chat = () => {
                   {!isAuthenticated && isMobile && (
                     <div className="bg-black/80 backdrop-blur-sm p-3 border-t border-gray-800">
                       <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs text-white/70">Guest conversations aren't saved</p>
+                        <p className="text-xs text-white/70">Guest conversations are saved for this browser session</p>
                         <Button
                           variant="link"
                           className="text-chat-primary text-xs p-0 h-auto"

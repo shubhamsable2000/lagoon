@@ -25,10 +25,14 @@ interface SavedChat {
 
 export function ChatSidebar({ 
   onNewChat, 
-  onChatSelect 
+  onChatSelect,
+  isGuestMode,
+  guestId 
 }: { 
   onNewChat: () => void;
   onChatSelect: (conversationId: string) => void;
+  isGuestMode?: boolean;
+  guestId?: string;
 }) {
   const [savedChats, setSavedChats] = useState<SavedChat[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -40,7 +44,7 @@ export function ChatSidebar({
   useEffect(() => {
     loadUserProfile();
     loadSavedChats();
-  }, []);
+  }, [isGuestMode, guestId]);
 
   const loadUserProfile = async () => {
     try {
@@ -63,6 +67,36 @@ export function ChatSidebar({
 
   const loadSavedChats = async () => {
     try {
+      if (isGuestMode && guestId) {
+        // Load guest chats
+        const { data: chats, error } = await supabase
+          .from('guest_chat_messages')
+          .select('conversation_id, message, is_user_message')
+          .eq('guest_id', guestId)
+          .eq('is_user_message', true)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error loading guest chats:', error);
+          return;
+        }
+
+        const uniqueChats = Array.from(
+          new Map(
+            chats?.map(chat => [chat.conversation_id, {
+              conversation_id: chat.conversation_id,
+              conversation_title: chat.message?.length > 30 
+                ? chat.message.substring(0, 30) + '...'
+                : chat.message
+            }])
+          ).values()
+        );
+
+        setSavedChats(uniqueChats?.slice(0, 5) || []);
+        return;
+      }
+    
+      // For authenticated users
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -207,7 +241,7 @@ export function ChatSidebar({
               <span>AI Document</span>
             </Button>
 
-            {userProfile && (
+            {(userProfile || (isGuestMode && savedChats.length > 0)) && (
               <div>
                 <Collapsible
                   open={isLibraryOpen}
