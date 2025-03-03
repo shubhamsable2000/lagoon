@@ -95,10 +95,12 @@ export const ChatMessage = ({
         
         if (messageId) {
           // If we have a messageId, update the specific message
+          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              rating: 5
+              // Store feedback in message field with a prefix or suffix to identify it
+              message: message + "\n\n[USER FEEDBACK: LIKED]"
             })
             .eq('id', messageId);
             
@@ -152,10 +154,12 @@ export const ChatMessage = ({
         
         if (messageId) {
           // If we have a messageId, update the specific message
+          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
           const { error } = await supabase
             .from('guest_chat_messages')
             .update({
-              rating: 1
+              // Store feedback in message field with a prefix or suffix to identify it
+              message: message + "\n\n[USER FEEDBACK: DISLIKED]"
             })
             .eq('id', messageId);
             
