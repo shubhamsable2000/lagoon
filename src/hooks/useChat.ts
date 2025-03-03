@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase, getGuestId } from "@/integrations/supabase/client";
@@ -224,14 +225,23 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     setIsLoadingResponse(true);
 
     try {
+      // Set request headers with guest ID when in guest mode
+      const functionOptions = isGuestMode ? {
+        headers: {
+          'x-guest-id': guestId
+        }
+      } : undefined;
+
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: lastUserQuestion,
           userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: true,
-          conversationId: currentConversationId
+          conversationId: currentConversationId,
+          guestId: isGuestMode ? guestId : undefined
         },
+        ...functionOptions
       });
 
       if (response.error) throw response.error;
@@ -289,7 +299,10 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             is_guest: true
           });
 
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Error inserting guest message:', insertError);
+          throw insertError;
+        }
       }
     } catch (error) {
       console.error('Error getting detailed answer:', error);
@@ -315,14 +328,23 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     setIsLoadingResponse(true);
 
     try {
+      // Set request headers with guest ID when in guest mode
+      const functionOptions = isGuestMode ? {
+        headers: {
+          'x-guest-id': guestId
+        }
+      } : undefined;
+
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: lastUserQuestion,
           userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: false,
-          rewrite: true
+          rewrite: true,
+          guestId: isGuestMode ? guestId : undefined
         },
+        ...functionOptions
       });
 
       if (response.error) throw response.error;
@@ -374,7 +396,10 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             is_guest: true
           });
 
-        if (insertError) throw insertError;
+        if (insertError) {
+          console.error('Error inserting guest message:', insertError);
+          throw insertError;
+        }
       }
     } catch (error) {
       console.error('Error rewriting response:', error);
@@ -427,6 +452,9 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     setCurrentConversationId(chatConversationId);
 
     try {
+      console.log("Sending message in " + (isGuestMode ? "guest mode" : "authenticated mode"));
+      console.log("Guest ID:", guestId);
+      
       // Save user message to database
       if (session) {
         // For authenticated user
@@ -440,9 +468,13 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             conversation_title: conversationTitle
           });
 
-        if (userMessageError) throw userMessageError;
+        if (userMessageError) {
+          console.error("Error saving authenticated user message:", userMessageError);
+          throw userMessageError;
+        }
       } else if (isGuestMode && guestId) {
         // For guest user
+        console.log("Inserting guest message with guest_id:", guestId);
         const { error: userMessageError } = await supabase
           .from('chat_messages')
           .insert({
@@ -455,8 +487,18 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             is_guest: true
           });
 
-        if (userMessageError) throw userMessageError;
+        if (userMessageError) {
+          console.error("Error saving guest message:", userMessageError);
+          throw userMessageError;
+        }
       }
+
+      // Set request headers with guest ID when in guest mode
+      const functionOptions = isGuestMode ? {
+        headers: {
+          'x-guest-id': guestId
+        }
+      } : undefined;
 
       const response = await supabase.functions.invoke('chat', {
         body: { 
@@ -464,8 +506,10 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
           userProfile: profile,
           isFirstMessage,
           isDetailedResponse: false,
-          conversationId: chatConversationId
+          conversationId: chatConversationId,
+          guestId: isGuestMode ? guestId : undefined
         },
+        ...functionOptions
       });
 
       if (response.error) throw response.error;
@@ -507,6 +551,7 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         if (aiMessageError) throw aiMessageError;
       } else if (isGuestMode && guestId) {
         // For guest user
+        console.log("Inserting AI response for guest with guest_id:", guestId);
         const { error: aiMessageError } = await supabase
           .from('chat_messages')
           .insert({
@@ -523,7 +568,10 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             is_guest: true
           });
 
-        if (aiMessageError) throw aiMessageError;
+        if (aiMessageError) {
+          console.error("Error saving AI response for guest:", aiMessageError);
+          throw aiMessageError;
+        }
       }
 
       setMessages(prev => [...prev, { 
