@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
+  isGuestMode?: boolean;
 }
 
 interface NewsItem {
@@ -45,7 +46,7 @@ const getFAQsByVisaStatus = (visaStatus: string): string[] => {
   return visaSpecificQuestions[visaStatus] || commonQuestions;
 };
 
-export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
+export const ChatWelcome = ({ onSendMessage, isGuestMode = false }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
   const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -85,6 +86,13 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
   }, []);
 
   useEffect(() => {
+    // Skip profile fetching for guest mode
+    if (isGuestMode) {
+      setIsLoading(false);
+      setFaqs(getFAQsByVisaStatus('unknown'));
+      return;
+    }
+    
     const fetchUserProfileAndNews = async () => {
       try {
         setIsLoading(true);
@@ -92,6 +100,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         
         if (!session) {
           console.error('No session found');
+          setIsLoading(false);
           return;
         }
 
@@ -142,7 +151,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
     };
 
     fetchUserProfileAndNews();
-  }, [toast]);
+  }, [toast, isGuestMode]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,6 +184,11 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         <p className="text-white/70 text-xs sm:text-sm md:text-base px-4">
           Ask me anything about immigration, visas, or legal requirements
         </p>
+        {isGuestMode && (
+          <p className="text-chat-primary/90 text-xs sm:text-sm mt-2 px-4">
+            You're in guest mode. Your conversations will be saved to your browser for this session.
+          </p>
+        )}
       </div>
 
       <div className="w-full max-w-3xl mx-auto px-4">
@@ -243,7 +257,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 sm:mt-8">
-          {userProfile?.visa_status && faqs.length > 0 && (
+          {faqs.length > 0 && (
             <div className="animate-fade-in hidden md:block">
               <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
               <div className="space-y-3">
@@ -260,7 +274,7 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
             </div>
           )}
 
-          {userProfile?.visa_status && (
+          {userProfile?.visa_status && !isGuestMode && (
             <div className="animate-fade-in px-2 sm:px-0">
               <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
               <ImmigrationNewsGrid
@@ -269,6 +283,34 @@ export const ChatWelcome = ({ onSendMessage }: ChatWelcomeProps) => {
                 onAskQuestion={onSendMessage}
                 isLoading={isLoading}
               />
+            </div>
+          )}
+          
+          {isGuestMode && (
+            <div className="animate-fade-in px-2 sm:px-0">
+              <h2 className="text-lg text-white/90 mb-4">Guest Mode Features</h2>
+              <div className="space-y-3">
+                <div className="p-4 rounded-lg bg-black/40 border border-white/10">
+                  <h3 className="text-chat-primary font-medium mb-2">Create an Account</h3>
+                  <p className="text-white/80 text-sm mb-3">
+                    Sign up to save your chat history and get personalized immigration guidance.
+                  </p>
+                  <Button
+                    className="w-full bg-chat-primary hover:bg-chat-primary/90"
+                    onClick={() => window.location.href = '/login'}
+                  >
+                    Sign In / Register
+                  </Button>
+                </div>
+                <div className="p-4 rounded-lg bg-black/40 border border-white/10">
+                  <h3 className="text-white/90 font-medium mb-2">Guest Mode Limitations</h3>
+                  <ul className="text-white/70 text-sm space-y-1 list-disc list-inside">
+                    <li>Limited conversation history</li>
+                    <li>No personalized visa recommendations</li>
+                    <li>No access to document analysis tools</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           )}
         </div>

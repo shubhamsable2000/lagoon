@@ -281,6 +281,53 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_chat_messages: {
+        Row: {
+          comprehensive_mode: boolean | null
+          conversation_id: string | null
+          conversation_title: string | null
+          created_at: string
+          follow_up_questions: Json | null
+          guest_id: string
+          id: string
+          is_user_message: boolean
+          message: string
+          sources: Json | null
+        }
+        Insert: {
+          comprehensive_mode?: boolean | null
+          conversation_id?: string | null
+          conversation_title?: string | null
+          created_at?: string
+          follow_up_questions?: Json | null
+          guest_id: string
+          id?: string
+          is_user_message: boolean
+          message: string
+          sources?: Json | null
+        }
+        Update: {
+          comprehensive_mode?: boolean | null
+          conversation_id?: string | null
+          conversation_title?: string | null
+          created_at?: string
+          follow_up_questions?: Json | null
+          guest_id?: string
+          id?: string
+          is_user_message?: boolean
+          message?: string
+          sources?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_chat_messages_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guest_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       guest_profiles: {
         Row: {
           country_of_origin: string

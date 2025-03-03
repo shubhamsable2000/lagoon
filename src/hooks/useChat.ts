@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, getGuestId } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -25,6 +25,7 @@ export const useChat = () => {
   const [currentConversationId, setCurrentConversationId] = useState<string>();
   const [showWelcome, setShowWelcome] = useState(true);
   const [isGuestMode, setIsGuestMode] = useState(false);
+  const [guestId, setGuestId] = useState<string>("");
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -48,6 +49,12 @@ export const useChat = () => {
     if (!session) {
       console.log("No session found, using guest mode");
       setIsGuestMode(true);
+      
+      // Get or create guest ID
+      const guestIdValue = await getGuestId();
+      setGuestId(guestIdValue);
+      console.log("Guest ID:", guestIdValue);
+      
       initGuestMode();
       return;
     }
@@ -63,6 +70,8 @@ export const useChat = () => {
       if (profileError) {
         console.error("Error fetching profile:", profileError);
         setIsGuestMode(true);
+        const guestIdValue = await getGuestId();
+        setGuestId(guestIdValue);
         initGuestMode();
         return;
       }
@@ -70,6 +79,8 @@ export const useChat = () => {
       if (!profile) {
         console.error("No profile found for user");
         setIsGuestMode(true);
+        const guestIdValue = await getGuestId();
+        setGuestId(guestIdValue);
         initGuestMode();
         return;
       }
@@ -90,6 +101,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
     } catch (error) {
       console.error("Error checking session:", error);
       setIsGuestMode(true);
+      const guestIdValue = await getGuestId();
+      setGuestId(guestIdValue);
       initGuestMode();
     }
   };
@@ -142,6 +155,46 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
       }
     } catch (error) {
       console.error('Error loading chat history:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load chat history",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const loadGuestChatHistory = async (conversationId: string) => {
+    if (!guestId) {
+      console.error("No guest ID found");
+      return;
+    }
+
+    try {
+      const { data: chatMessages, error } = await supabase
+        .from('guest_chat_messages')
+        .select('*')
+        .eq('guest_id', guestId)
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: true });
+
+      if (error) throw error;
+
+      if (chatMessages && chatMessages.length > 0) {
+        const formattedMessages = chatMessages.map(msg => ({
+          text: msg.message,
+          isUser: msg.is_user_message,
+          id: msg.id,
+          sources: msg.sources as { title: string; url: string; }[] | undefined,
+          conversationId: msg.conversation_id,
+          conversationTitle: msg.conversation_title
+        }));
+
+        setMessages(formattedMessages);
+        setCurrentConversationId(conversationId);
+        setShowWelcome(false);
+      }
+    } catch (error) {
+      console.error('Error loading guest chat history:', error);
       toast({
         title: "Error",
         description: "Failed to load chat history",
@@ -203,7 +256,8 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
           userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: true,
-          conversationId: currentConversationId
+          conversationId: currentConversationId,
+          guestId: isGuestMode ? guestId : undefined
         },
       });
 
@@ -232,13 +286,30 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         conversationTitle: messages[0]?.conversationTitle
       }]);
 
-      // Only save to database if authenticated
+      // Save response based on user type
       if (session) {
+        // Save for authenticated users
         const { error: insertError } = await supabase
           .from('chat_messages')
           .insert([
             {
               user_id: session.user.id,
+              message: responseWithDisclaimer,
+              is_user_message: false,
+              sources,
+              conversation_id: currentConversationId,
+              conversation_title: messages[0]?.conversationTitle
+            }
+          ]);
+
+        if (insertError) throw insertError;
+      } else if (isGuestMode && guestId) {
+        // Save for guest users in the guest_chat_messages table
+        const { error: insertError } = await supabase
+          .from('guest_chat_messages')
+          .insert([
+            {
+              guest_id: guestId,
               message: responseWithDisclaimer,
               is_user_message: false,
               sources,
@@ -279,7 +350,8 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
           userProfile: profile,
           isFirstMessage: false,
           isDetailedResponse: false,
-          rewrite: true
+          rewrite: true,
+          guestId: isGuestMode ? guestId : undefined
         },
       });
 
@@ -306,13 +378,28 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         sources
       }]);
 
-      // Only save to database if authenticated
+      // Save response based on user type
       if (session) {
+        // Save for authenticated users
         const { error: insertError } = await supabase
           .from('chat_messages')
           .insert([
             {
               user_id: session.user.id,
+              message: responseWithDisclaimer,
+              is_user_message: false,
+              sources
+            }
+          ]);
+
+        if (insertError) throw insertError;
+      } else if (isGuestMode && guestId) {
+        // Save for guest users in the guest_chat_messages table
+        const { error: insertError } = await supabase
+          .from('guest_chat_messages')
+          .insert([
+            {
+              guest_id: guestId,
               message: responseWithDisclaimer,
               is_user_message: false,
               sources
@@ -372,12 +459,26 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     setCurrentConversationId(chatConversationId);
 
     try {
-      // Only save to database if authenticated
+      // Save the user message based on the user type
       if (session) {
+        // Save for authenticated users
         const { error: userMessageError } = await supabase
           .from('chat_messages')
           .insert({
             user_id: session.user.id,
+            message: message,
+            is_user_message: true,
+            conversation_id: chatConversationId,
+            conversation_title: conversationTitle
+          });
+
+        if (userMessageError) throw userMessageError;
+      } else if (isGuestMode && guestId) {
+        // Save for guest users in the guest_chat_messages table
+        const { error: userMessageError } = await supabase
+          .from('guest_chat_messages')
+          .insert({
+            guest_id: guestId,
             message: message,
             is_user_message: true,
             conversation_id: chatConversationId,
@@ -393,7 +494,8 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
           userProfile: profile,
           isFirstMessage,
           isDetailedResponse: false,
-          conversationId: chatConversationId
+          conversationId: chatConversationId,
+          guestId: isGuestMode ? guestId : undefined
         },
       });
 
@@ -416,8 +518,9 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
 
       const responseWithDisclaimer = `${formattedResponse}${sourcesSection}${LEGAL_DISCLAIMER}`;
 
-      // Only save AI response to database if authenticated
+      // Save the AI response based on user type
       if (session) {
+        // Save for authenticated users
         const { error: aiMessageError } = await supabase
           .from('chat_messages')
           .insert({
@@ -429,6 +532,21 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             conversation_title: conversationTitle,
             comprehensive_mode: false,
             research_sources: sources,
+            follow_up_questions: followUpQuestions
+          });
+
+        if (aiMessageError) throw aiMessageError;
+      } else if (isGuestMode && guestId) {
+        // Save for guest users in the guest_chat_messages table
+        const { error: aiMessageError } = await supabase
+          .from('guest_chat_messages')
+          .insert({
+            guest_id: guestId,
+            message: responseWithDisclaimer,
+            is_user_message: false,
+            sources,
+            conversation_id: chatConversationId,
+            conversation_title: conversationTitle,
             follow_up_questions: followUpQuestions
           });
 
@@ -468,8 +586,11 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     startNewChat,
     handleLogout,
     loadChatHistory,
+    loadGuestChatHistory,
     handleSendMessage,
     handleGetDetailedAnswer,
-    handleRewrite
+    handleRewrite,
+    isGuestMode,
+    guestId
   };
 };
