@@ -1,230 +1,216 @@
 
-// This Edge Function handles chat interactions with Donna
-import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
+// Follow this setup guide to integrate the Deno runtime into your application:
+// https://deno.land/manual/getting_started/setup_your_environment
 
-// Create a Supabase client
-const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
 
-// OpenAI settings
-const openaiApiKey = Deno.env.get("OPENAI_API_KEY") || "";
-const openaiModel = "gpt-4-turbo-preview";  // We can easily switch models here
-
-const LEGAL_DISCLAIMER = "\n\n**** This is not legal advice. Donna is your friendly immigration assistant, but for official legal advice, please consult with a qualified immigration attorney. ****";
-
-async function streamToString(stream) {
-  const reader = stream.getReader();
-  let result = '';
-  
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    result += new TextDecoder().decode(value);
-  }
-  
-  return result;
-}
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-guest-id',
+};
 
 serve(async (req) => {
-  try {
-    // Get the request body
-    const requestData = await req.json();
-    
-    // Extract data from the request
-    const { 
-      message, 
-      userProfile, 
-      isFirstMessage, 
-      isDetailedResponse, 
-      rewrite,
-      conversationId,
-      guestId 
-    } = requestData;
-
-    // Get guest ID from headers if it exists
-    const guestIdFromHeader = req.headers.get('x-guest-id');
-    const actualGuestId = guestId || guestIdFromHeader;
-    
-    console.log("Processing chat request:", { 
-      messageLength: message.length,
-      isFirstMessage,
-      isDetailedResponse,
-      rewrite,
-      conversationId,
-      guestId: actualGuestId
+  console.log("Chat function invoked");
+  
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    console.log("Handling OPTIONS request");
+    return new Response(null, {
+      headers: corsHeaders,
     });
+  }
 
-    if (!message) {
-      return new Response(
-        JSON.stringify({ error: "Message is required" }),
-        { headers: { "Content-Type": "application/json" }, status: 400 }
-      );
-    }
-
-    // Generate system prompt with user profile information
-    let systemPrompt = `You are Donna, a friendly and helpful immigration assistant. You specialize in providing accurate, helpful information about immigration processes, visas, and legal requirements.
-
-Your goal is to help users navigate the complexities of immigration systems, understand their options, and make informed decisions. When responding, be conversational but precise, and always frame your responses in a way that acknowledges you're providing information, not legal advice.
-
-${userProfile.visa_status ? `The user is currently on a ${userProfile.visa_status} visa` : ""}
-${userProfile.country_of_origin ? `and is from ${userProfile.country_of_origin}` : ""}. 
-
-When providing information:
-1. Be specific and concise but friendly
-2. Reference official sources when possible
-3. Clearly separate steps or requirements in your answers
-4. When uncertain, acknowledge the limitations of your information
-5. Always recommend consulting with a qualified immigration attorney for legal advice
-
-The current date is ${new Date().toLocaleDateString()}.`;
-
-    if (isDetailedResponse) {
-      systemPrompt += "\nPlease provide a comprehensive, detailed response that thoroughly covers all aspects of the user's question. Include relevant timelines, requirements, exceptions, and potential challenges.";
-    }
-
-    if (rewrite) {
-      systemPrompt += "\nPlease rewrite your previous response with a different tone and structure, making sure to include any important information that might have been missed.";
-    }
-
-    // Get conversation history if this is not the first message
-    let conversationHistory = [];
+  try {
+    const { message, userProfile, isFirstMessage, isDetailedResponse, rewrite, conversationId, guestId } = await req.json();
+    console.log("Request payload:", { message, userProfile, isFirstMessage, isDetailedResponse, rewrite, conversationId, guestId });
     
-    if (!isFirstMessage && conversationId) {
-      // Fetch conversation history based on the conversation ID
-      // Check if it's a guest or authenticated user
-      let query = supabase
-        .from('chat_messages')
-        .select('message, is_user_message, created_at')
-        .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true });
-      
-      if (actualGuestId) {
-        // Filter by guest ID for guest users
-        query = query.eq('guest_id', actualGuestId).eq('is_guest', true);
-      }
-      
-      const { data: historyData, error: historyError } = await query;
-      
-      if (historyError) {
-        console.error("Error fetching conversation history:", historyError);
-      } else if (historyData && historyData.length > 0) {
-        // Format the conversation history for the AI
-        conversationHistory = historyData.map(item => ({
-          role: item.is_user_message ? "user" : "assistant",
-          content: item.message.replace(LEGAL_DISCLAIMER, "")  // Remove legal disclaimer from history
-        }));
-      }
+    // Also check if we have a guest ID header (for authenticated requests)
+    const guestIdHeader = req.headers.get('x-guest-id');
+    const effectiveGuestId = guestId || guestIdHeader;
+    
+    console.log("Guest ID from header:", guestIdHeader);
+    console.log("Effective guest ID:", effectiveGuestId);
+
+    // Verify required parameters
+    if (!message) {
+      throw new Error('Message is required');
     }
 
-    // Prepare message array for OpenAI
-    const messages = [
-      { role: "system", content: systemPrompt },
-      ...conversationHistory,
-    ];
+    // Initialize Supabase client with service role
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Only add the current message if it's not already in the history
-    if (conversationHistory.length === 0 || 
-        conversationHistory[conversationHistory.length - 1].role !== "user" || 
-        conversationHistory[conversationHistory.length - 1].content !== message) {
-      messages.push({ role: "user", content: message });
+    // Use the Perplexity API to generate a response
+    const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
+    if (!perplexityApiKey) {
+      throw new Error('PERPLEXITY_API_KEY not found in environment variables');
     }
 
-    console.log(`Sending ${messages.length} messages to OpenAI`);
+    // Create system prompt based on user profile and request type
+    let systemPrompt = "You are Donna, a friendly immigration assistant. ";
+    
+    if (userProfile) {
+      systemPrompt += `The user has indicated they are from ${userProfile.country_of_origin} and currently have a ${userProfile.visa_status} status. `;
+    }
+    
+    if (isDetailedResponse) {
+      systemPrompt += "Provide a detailed and comprehensive response with in-depth information. Include specific regulations, requirements, and procedures where applicable. Cite authoritative sources when possible.";
+    } else if (rewrite) {
+      systemPrompt += "Rewrite your previous answer with a different perspective or approach, while maintaining accuracy.";
+    } else {
+      systemPrompt += "Provide a helpful, concise response that addresses the user's query directly. Be warm and encouraging, but prioritize accuracy. Break down complex concepts, and offer actionable next steps when appropriate.";
+    }
 
-    // Call OpenAI API
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
+    console.log("Using system prompt:", systemPrompt);
+
+    // Add search parameters for better context
+    const searchParams = {
+      search_domain_filter: "immigration.gov, uscis.gov, ice.gov, dhs.gov, state.gov, travel.state.gov, education.gov, justice.gov",
+      search_recency_filter: "month",
+    };
+
+    // Prepare the query for Perplexity
+    const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${openaiApiKey}`
+        'Authorization': `Bearer ${perplexityApiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: openaiModel,
-        messages: messages,
-        temperature: 0.7,
-        max_tokens: isDetailedResponse ? 2500 : 1500,
-      })
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt,
+          },
+          {
+            role: 'user',
+            content: message,
+          },
+        ],
+        temperature: 0.2,
+        top_p: 0.9,
+        max_tokens: 1000,
+        ...searchParams,
+      }),
     });
 
-    if (!response.ok) {
-      const errorText = await streamToString(response.body);
-      console.error("OpenAI API error:", errorText);
-      return new Response(
-        JSON.stringify({ error: "Failed to get response from AI service" }),
-        { headers: { "Content-Type": "application/json" }, status: 500 }
-      );
+    if (!perplexityResponse.ok) {
+      const errorText = await perplexityResponse.text();
+      console.error('Perplexity API error:', errorText);
+      throw new Error(`Perplexity API returned ${perplexityResponse.status}: ${errorText}`);
     }
 
-    const data = await response.json();
-    const answer = data.choices[0].message.content;
+    console.log("Received response from Perplexity API");
+    const perplexityData = await perplexityResponse.json();
+    console.log("Perplexity response:", JSON.stringify(perplexityData));
 
-    // Generate some example follow-up questions based on the answer and conversation context
-    // Another approach would be to generate these with another AI call
-    const generateFollowUpQuestions = () => {
-      // This is a simple approach; you might want to use an AI model to generate these
-      const basicQuestions = [
-        "What are the next steps in this process?", 
-        "How long does this typically take?",
-        "What documents do I need for this?",
-        "Are there any alternatives I should consider?",
-        "What are common challenges with this process?",
-        "How much does this typically cost?",
-        "Can I expedite this process?",
-        "What happens if my application is denied?",
-        "Do I need an immigration attorney for this?",
-        "How does my country of origin affect this process?"
-      ];
+    const answer = perplexityData.choices[0].message.content;
+    
+    // Extract sources from the Perplexity response
+    const sources = perplexityData.citations ? perplexityData.citations.map((citation: string) => {
+      let title = citation.split('/').pop() || citation;
+      // Clean up the title
+      title = title.replace(/-/g, ' ').replace(/\.(html|php|aspx)$/, '');
+      title = title.split('?')[0]; // Remove query parameters
+      title = title.charAt(0).toUpperCase() + title.slice(1); // Capitalize first letter
       
-      // Just return a random subset of 3 questions
-      // In a real application, you'd want these to be contextually relevant
-      return basicQuestions
-        .sort(() => 0.5 - Math.random())
-        .slice(0, 3);
-    };
+      return {
+        title: title,
+        url: citation
+      };
+    }) : [];
 
-    // Search for related sources
-    // This is a placeholder function. In a real app, you'd want to use a vector database
-    // or other search mechanism to find relevant sources based on the query and response
-    const findRelevantSources = async () => {
+    // Generate follow-up questions based on the answer and message
+    const followUpQuestionsPrompt = `Based on this conversation about immigration:
+User: "${message}"
+Assistant: "${answer}"
+
+Generate 3 natural follow-up questions that the user might want to ask next. Each question should be directly related to the topic discussed and help the user get more specific information. Format as a simple JSON array of strings. Just return the JSON array, nothing else.`;
+
+    const followUpResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${perplexityApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: [
+          {
+            role: 'system',
+            content: 'You generate follow-up questions based on a conversation. Return only a valid JSON array of strings.',
+          },
+          {
+            role: 'user',
+            content: followUpQuestionsPrompt,
+          },
+        ],
+        temperature: 0.7,
+        max_tokens: 300,
+      }),
+    });
+
+    let followUpQuestions = [];
+    if (followUpResponse.ok) {
+      const followUpData = await followUpResponse.json();
+      console.log("Follow-up questions response:", JSON.stringify(followUpData));
+      
       try {
-        // This is just a simple example of how you might query a database for sources
-        const { data, error } = await supabase
-          .from('legal_sources')
-          .select('title, url, source_type, jurisdiction')
-          .limit(3);
-        
-        if (error) {
-          console.error("Error fetching sources:", error);
-          return [];
+        const content = followUpData.choices[0].message.content;
+        // Try to parse the JSON directly
+        try {
+          followUpQuestions = JSON.parse(content);
+        } catch (e) {
+          // If direct parsing fails, try to extract JSON from text
+          const jsonMatch = content.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            followUpQuestions = JSON.parse(jsonMatch[0]);
+          }
         }
         
-        return data || [];
+        // Ensure followUpQuestions is an array
+        if (!Array.isArray(followUpQuestions)) {
+          followUpQuestions = [];
+        }
       } catch (error) {
-        console.error("Error in findRelevantSources:", error);
-        return [];
+        console.error("Error parsing follow-up questions:", error);
+        followUpQuestions = [];
       }
-    };
-
-    const sources = await findRelevantSources();
-    const followUpQuestions = generateFollowUpQuestions();
+    } else {
+      console.error("Error generating follow-up questions:", await followUpResponse.text());
+    }
 
     // Return the response
     return new Response(
-      JSON.stringify({ 
-        answer, 
-        sources, 
-        followUpQuestions 
+      JSON.stringify({
+        answer,
+        sources,
+        followUpQuestions,
       }),
-      { headers: { "Content-Type": "application/json" } }
+      {
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+        },
+      }
     );
-
   } catch (error) {
-    console.error("Error processing chat request:", error);
+    console.error("Error in chat function:", error);
     return new Response(
-      JSON.stringify({ error: "Failed to process request" }),
-      { headers: { "Content-Type": "application/json" }, status: 500 }
+      JSON.stringify({
+        error: error.message || 'An unknown error occurred',
+      }),
+      {
+        status: 500,
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'application/json',
+        },
+      }
     );
   }
 });

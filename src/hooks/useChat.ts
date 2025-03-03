@@ -50,6 +50,7 @@ export const useChat = () => {
       console.log("No session found, using guest mode");
       setIsGuestMode(true);
       const gId = getGuestId();
+      console.log("Generated guest ID:", gId);
       setGuestId(gId);
       initGuestMode();
       return;
@@ -440,6 +441,7 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
 
     // Generate a unique conversation ID if this is a new conversation
     const chatConversationId = currentConversationId || crypto.randomUUID();
+    console.log("Using conversation ID:", chatConversationId);
 
     const newMessage = { 
       text: message, 
@@ -500,6 +502,15 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         }
       } : undefined;
 
+      console.log("Invoking chat function with options:", {
+        message,
+        isFirstMessage,
+        isDetailedResponse: false,
+        conversationId: chatConversationId,
+        guestId: isGuestMode ? guestId : undefined,
+        functionOptions
+      });
+
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message,
@@ -512,7 +523,12 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
         ...functionOptions
       });
 
-      if (response.error) throw response.error;
+      console.log("Chat function response:", response);
+
+      if (response.error) {
+        console.error("Error from chat function:", response.error);
+        throw response.error;
+      }
 
       const { answer, sources, followUpQuestions } = response.data;
       console.log("Received AI response:", { answer, sources, followUpQuestions });
@@ -548,7 +564,10 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
             follow_up_questions: followUpQuestions
           });
 
-        if (aiMessageError) throw aiMessageError;
+        if (aiMessageError) {
+          console.error("Error saving AI response for authenticated user:", aiMessageError);
+          throw aiMessageError;
+        }
       } else if (isGuestMode && guestId) {
         // For guest user
         console.log("Inserting AI response for guest with guest_id:", guestId);
