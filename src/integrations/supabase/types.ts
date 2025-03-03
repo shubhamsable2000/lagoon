@@ -71,7 +71,7 @@ export type Database = {
           rating: number | null
           research_sources: Json | null
           sources: Json | null
-          user_id: string | null
+          user_id: string
           was_helpful: boolean | null
         }
         Insert: {
@@ -90,7 +90,7 @@ export type Database = {
           rating?: number | null
           research_sources?: Json | null
           sources?: Json | null
-          user_id?: string | null
+          user_id: string
           was_helpful?: boolean | null
         }
         Update: {
@@ -109,7 +109,7 @@ export type Database = {
           rating?: number | null
           research_sources?: Json | null
           sources?: Json | null
-          user_id?: string | null
+          user_id?: string
           was_helpful?: boolean | null
         }
         Relationships: [
