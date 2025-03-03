@@ -67,32 +67,8 @@ export function ChatSidebar({
 
   const loadSavedChats = async () => {
     try {
+      // Skip loading chats for guest users
       if (isGuestMode && guestId) {
-        // Load guest chats
-        const { data: chats, error } = await supabase
-          .from('guest_chat_messages')
-          .select('conversation_id, message, is_user_message')
-          .eq('guest_id', guestId)
-          .eq('is_user_message', true)
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          console.error('Error loading guest chats:', error);
-          return;
-        }
-
-        const uniqueChats = Array.from(
-          new Map(
-            chats?.map(chat => [chat.conversation_id, {
-              conversation_id: chat.conversation_id,
-              conversation_title: chat.message?.length > 30 
-                ? chat.message.substring(0, 30) + '...'
-                : chat.message
-            }])
-          ).values()
-        );
-
-        setSavedChats(uniqueChats?.slice(0, 5) || []);
         return;
       }
     
@@ -241,7 +217,7 @@ export function ChatSidebar({
               <span>AI Document</span>
             </Button>
 
-            {(userProfile || (isGuestMode && savedChats.length > 0)) && (
+            {userProfile && (
               <div>
                 <Collapsible
                   open={isLibraryOpen}
