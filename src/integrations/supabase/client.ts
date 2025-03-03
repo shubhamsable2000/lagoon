@@ -17,6 +17,7 @@ export const getGuestId = async (): Promise<string> => {
   
   if (!guestId) {
     try {
+      console.log('Creating new guest profile...');
       // Create a new guest profile
       const { data, error } = await supabase
         .from('guest_profiles')
@@ -29,17 +30,35 @@ export const getGuestId = async (): Promise<string> => {
         .select('id')
         .single();
       
-      if (error) throw error;
+      if (error) {
+        console.error('Error creating guest profile:', error);
+        throw error;
+      }
       
-      guestId = data.id;
-      localStorage.setItem('guest_id', guestId);
+      if (data) {
+        console.log('Guest profile created with ID:', data.id);
+        guestId = data.id;
+        localStorage.setItem('guest_id', guestId);
+      } else {
+        throw new Error('No data returned when creating guest profile');
+      }
     } catch (error) {
       console.error('Error creating guest profile:', error);
       // Fallback to a client-side UUID if database operation fails
       guestId = crypto.randomUUID();
+      console.log('Generated fallback guest ID:', guestId);
       localStorage.setItem('guest_id', guestId);
     }
+  } else {
+    console.log('Using existing guest ID:', guestId);
   }
   
   return guestId;
+};
+
+// Add a function to set the guest ID in the supabase headers for all requests
+export const setGuestIdHeader = (guestId: string) => {
+  supabase.functions.setHeaders({
+    'x-guest-id': guestId
+  });
 };

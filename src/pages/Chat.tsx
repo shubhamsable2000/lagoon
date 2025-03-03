@@ -38,6 +38,9 @@ const Chat = () => {
     handleGetDetailedAnswer,
     handleRewrite,
     isLoadingResponse,
+    isGuestMode,
+    guestId,
+    loadGuestChatHistory
   } = useChat();
 
   useEffect(() => {
@@ -172,7 +175,7 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-gradient-to-b from-chat-background to-chat-secondary">
-        {/* Mobile Menu Overlay with increased opacity */}
+        {/* Mobile Menu Overlay */}
         {isMobileMenuOpen && (
           <div
             className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
@@ -180,7 +183,7 @@ const Chat = () => {
           />
         )}
 
-        {/* Mobile Sidebar with improved contrast */}
+        {/* Mobile Sidebar */}
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
@@ -193,9 +196,11 @@ const Chat = () => {
                 setIsMobileMenuOpen(false);
               }}
               onChatSelect={(id) => {
-                loadChatHistory(id);
+                isGuestMode ? loadGuestChatHistory(id) : loadChatHistory(id);
                 setIsMobileMenuOpen(false);
               }}
+              isGuestMode={isGuestMode}
+              guestId={guestId}
             />
           ) : (
             <div className="flex flex-col h-full p-4">
@@ -239,12 +244,14 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Desktop Sidebar - always shown but with different content based on auth state */}
+        {/* Desktop Sidebar */}
         <div className="hidden md:block">
           {isAuthenticated ? (
             <ChatSidebar
               onNewChat={startNewChat}
-              onChatSelect={loadChatHistory}
+              onChatSelect={isGuestMode ? loadGuestChatHistory : loadChatHistory}
+              isGuestMode={isGuestMode}
+              guestId={guestId}
             />
           ) : (
             <div className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground h-full mt-[3rem]">
@@ -319,7 +326,7 @@ const Chat = () => {
             </div>
           </div>
 
-          {/* Guest mode notification banner for mobile - enlarged for better visibility */}
+          {/* Guest mode notification banner for mobile */}
           {!isAuthenticated && isMobile && (
             <div className="bg-chat-primary/20 border-y border-chat-primary/40 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
               <div className="flex items-center gap-2">
@@ -340,7 +347,7 @@ const Chat = () => {
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
-                <ChatWelcome onSendMessage={handleSendMessage} />
+                <ChatWelcome onSendMessage={handleSendMessage} isGuestMode={isGuestMode} />
               ) : (
                 <div
                   ref={messagesContainerRef}
@@ -363,6 +370,7 @@ const Chat = () => {
                         }
                         isWelcomeMessage={index === 0}
                         messageId={message.id}
+                        isGuestMode={isGuestMode}
                       />
                       {!message.isUser &&
                         index === messages.length - 1 &&
@@ -414,10 +422,10 @@ const Chat = () => {
                   onScrollBottom={scrollToBottom}
                 />
                 <div className="fixed bottom-0 left-0 right-0 md:left-72">
-                  {!isAuthenticated && isMobile && (
+                  {isGuestMode && isMobile && (
                     <div className="bg-black/80 backdrop-blur-sm p-3 border-t border-gray-800">
                       <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs text-white/70">Guest conversations aren't saved</p>
+                        <p className="text-xs text-white/70">Guest conversations are saved to your browser for this session</p>
                         <Button
                           variant="link"
                           className="text-chat-primary text-xs p-0 h-auto"

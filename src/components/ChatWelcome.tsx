@@ -88,6 +88,7 @@ export const ChatWelcome = ({ onSendMessage, isGuestMode = false }: ChatWelcomeP
   useEffect(() => {
     // Skip profile fetching for guest mode
     if (isGuestMode) {
+      console.log('Using guest mode in ChatWelcome');
       setIsLoading(false);
       setFaqs(getFAQsByVisaStatus('unknown'));
       return;
