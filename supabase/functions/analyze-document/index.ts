@@ -193,22 +193,55 @@ ${analysisText}
 
     console.log('Analysis complete, updating database');
 
-    // Update document status and analysis
-    // Convert insights array to a JSON string first
-    const insights = [...analysis.pros, ...analysis.cons, ...analysis.red_flags];
+    // Check document status - first check if the document table has the status enum constraint
+    const { data: tableInfo, error: tableError } = await supabase
+      .from('documents')
+      .select('status')
+      .limit(1);
     
+    if (tableError) {
+      console.error('Error checking document table structure:', tableError);
+    }
+
+    // Ensure all arrays exist to prevent errors
+    analysis.pros = analysis.pros || [];
+    analysis.cons = analysis.cons || [];
+    analysis.red_flags = analysis.red_flags || [];
+    analysis.benefits = analysis.benefits || [];
+
+    // Convert insights array from objects to strings if needed
+    const insights = [...analysis.pros, ...analysis.cons, ...analysis.red_flags].map(item => 
+      typeof item === 'object' ? JSON.stringify(item) : item
+    );
+    
+    // Update document status and analysis
     const { error: updateError } = await supabase
       .from('documents')
       .update({ 
         status: 'completed',
-        summary: analysis.summary,
+        summary: analysis.summary || '',
         insights: insights
       })
       .eq('id', document_id);
 
     if (updateError) {
-      console.error('Update error:', updateError);
-      throw new Error('Failed to update document status');
+      console.error('Update error details:', updateError);
+      
+      // Try a fallback update without insights if there was an error
+      const { error: fallbackError } = await supabase
+        .from('documents')
+        .update({ 
+          status: 'completed',
+          summary: analysis.summary || ''
+        })
+        .eq('id', document_id);
+        
+      if (fallbackError) {
+        console.error('Fallback update also failed:', fallbackError);
+        throw new Error(`Failed to update document: ${updateError.message}`);
+      } else {
+        console.log('Completed fallback update without insights');
+      }
     }
 
     return new Response(
@@ -228,6 +261,7 @@ ${analysisText}
     console.error('Error in analyze-document function:', error);
     return new Response(
       JSON.stringify({
+        success: false,
         error: error.message || 'An unexpected error occurred',
       }),
       { 

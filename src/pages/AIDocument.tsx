@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase, AlertTriangle } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -16,6 +16,14 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from "@/components/ui/dialog";
 
 interface AnalysisCompensation {
   salary: string;
@@ -55,6 +63,8 @@ const AIDocument = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const [error, setError] = useState<string | null>(null);
+  const [isErrorDialogOpen, setIsErrorDialogOpen] = useState(false);
 
   useEffect(() => {
     checkUser();
@@ -126,6 +136,7 @@ const AIDocument = () => {
         return;
       }
       setFile(selectedFile);
+      setError(null); // Clear any previous errors
     }
   };
 
@@ -143,6 +154,7 @@ const AIDocument = () => {
     setAnalyzing(true);
     setProgress(10);
     setAnalysis(null);
+    setError(null);
 
     try {
       // Sanitize the file name
@@ -158,7 +170,10 @@ const AIDocument = () => {
         .from('documents')
         .upload(filePath, file);
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw new Error(`Failed to upload file: ${uploadError.message}`);
+      }
 
       setProgress(50);
 
@@ -173,7 +188,7 @@ const AIDocument = () => {
           file_name: sanitizedFileName,
           file_path: filePath,
           file_type: file.type,
-          document_category: 'upload',
+          document_category: 'job_offer',
           document_type: 'pdf',
           user_id: session.user.id,
           status: 'pending'
@@ -181,7 +196,10 @@ const AIDocument = () => {
         .select()
         .single();
 
-      if (dbError) throw dbError;
+      if (dbError) {
+        console.error('Database error:', dbError);
+        throw new Error(`Failed to create document record: ${dbError.message}`);
+      }
 
       setProgress(75);
       console.log('Analyzing document:', document.id);
@@ -192,10 +210,24 @@ const AIDocument = () => {
           body: { document_id: document.id }
         });
 
-      if (analysisError) throw analysisError;
+      if (analysisError) {
+        console.error('Analysis error:', analysisError);
+        throw new Error(`Analysis failed: ${analysisError.message}`);
+      }
+
+      if (!analysisData || !analysisData.success) {
+        const errorMessage = analysisData?.error || 'Unknown error during analysis';
+        console.error('Analysis unsuccessful:', errorMessage);
+        throw new Error(errorMessage);
+      }
 
       setProgress(100);
       console.log('Analysis complete:', analysisData);
+      
+      if (!analysisData.analysis) {
+        throw new Error('No analysis data returned from the server');
+      }
+      
       setAnalysis(analysisData.analysis);
       
       toast({
@@ -204,10 +236,12 @@ const AIDocument = () => {
       });
 
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error during document processing:', error);
+      setError(error.message || 'An unexpected error occurred');
+      setIsErrorDialogOpen(true);
       toast({
         title: "Error",
-        description: "Failed to upload and analyze document.",
+        description: "Failed to process document. See details for more information.",
         variant: "destructive",
       });
     } finally {
@@ -215,6 +249,11 @@ const AIDocument = () => {
       setProgress(0);
       setFile(null);
     }
+  };
+
+  const handleRetry = () => {
+    setIsErrorDialogOpen(false);
+    setError(null);
   };
 
   if (isLoading) {
@@ -343,9 +382,13 @@ const AIDocument = () => {
                       </CardHeader>
                       <CardContent>
                         <ul className="list-disc pl-6 space-y-2">
-                          {analysis.pros.map((pro, index) => (
-                            <li key={index} className="text-green-500">{pro}</li>
-                          ))}
+                          {analysis.pros && analysis.pros.length > 0 ? (
+                            analysis.pros.map((pro, index) => (
+                              <li key={index} className="text-green-500">{pro}</li>
+                            ))
+                          ) : (
+                            <li className="text-gray-400">No specific pros mentioned</li>
+                          )}
                         </ul>
                       </CardContent>
                     </Card>
@@ -356,9 +399,13 @@ const AIDocument = () => {
                       </CardHeader>
                       <CardContent>
                         <ul className="list-disc pl-6 space-y-2">
-                          {analysis.cons.map((con, index) => (
-                            <li key={index} className="text-orange-500">{con}</li>
-                          ))}
+                          {analysis.cons && analysis.cons.length > 0 ? (
+                            analysis.cons.map((con, index) => (
+                              <li key={index} className="text-orange-500">{con}</li>
+                            ))
+                          ) : (
+                            <li className="text-gray-400">No specific cons mentioned</li>
+                          )}
                         </ul>
                       </CardContent>
                     </Card>
@@ -445,7 +492,7 @@ const AIDocument = () => {
                     <CardTitle>Expert Recommendation</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-lg">{analysis.recommendation}</p>
+                    <p className="text-lg">{analysis.recommendation || 'No specific recommendation provided'}</p>
                   </CardContent>
                   <CardFooter className="text-sm text-gray-400">
                     Note: This is an AI-generated recommendation based on document analysis. 
@@ -456,6 +503,27 @@ const AIDocument = () => {
             </Tabs>
           </div>
         )}
+
+        {/* Error Dialog */}
+        <Dialog open={isErrorDialogOpen} onOpenChange={setIsErrorDialogOpen}>
+          <DialogContent className="bg-black/90 border border-red-500/50">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-red-500">
+                <AlertTriangle size={20} />
+                Analysis Error
+              </DialogTitle>
+              <DialogDescription>
+                There was a problem analyzing your document:
+              </DialogDescription>
+            </DialogHeader>
+            <div className="bg-black/50 p-4 rounded border border-gray-800 text-red-300 whitespace-pre-wrap">
+              {error}
+            </div>
+            <DialogFooter>
+              <Button onClick={handleRetry}>Try Again</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
