@@ -12,6 +12,7 @@ const corsHeaders = {
 };
 
 // Valid status values based on the database constraint
+// These MUST match exactly what's defined in the database constraint
 const VALID_STATUSES = {
   PENDING: 'pending',
   PROCESSING: 'processing',
