@@ -23,7 +23,13 @@ serve(async (req) => {
   }
 
   try {
-    const { document_id } = await req.json();
+    const reqBody = await req.json();
+    const document_id = reqBody.document_id;
+    
+    if (!document_id) {
+      throw new Error('document_id is required');
+    }
+    
     console.log('Processing document:', document_id);
 
     // Initialize Supabase client
@@ -31,9 +37,14 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     const perplexityKey = Deno.env.get('PERPLEXITY_API_KEY');
 
-    if (!supabaseUrl || !supabaseKey || !perplexityKey) {
-      console.error('Missing required environment variables');
-      throw new Error('Server configuration error: Missing environment variables');
+    if (!supabaseUrl || !supabaseKey) {
+      console.error('Missing required Supabase environment variables');
+      throw new Error('Server configuration error: Missing Supabase environment variables');
+    }
+
+    if (!perplexityKey) {
+      console.error('Missing Perplexity API key');
+      throw new Error('Server configuration error: Missing PERPLEXITY_API_KEY in Edge Function secrets');
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -55,6 +66,24 @@ serve(async (req) => {
     }
 
     console.log('Fetching file:', document.file_path);
+
+    // First, update document status to processing
+    try {
+      const { error: statusUpdateError } = await supabase
+        .from('documents')
+        .update({ status: VALID_STATUSES.PROCESSING })
+        .eq('id', document_id);
+        
+      if (statusUpdateError) {
+        console.error('Error updating document status to processing:', statusUpdateError);
+        // Continue with the process despite the error
+      } else {
+        console.log('Updated document status to processing');
+      }
+    } catch (statusUpdateError) {
+      console.error('Exception updating document status:', statusUpdateError);
+      // Continue with the process despite the error
+    }
 
     // Get the file from storage
     const { data: fileData, error: storageError } = await supabase.storage
@@ -90,22 +119,6 @@ ${fileText}
 `;
 
     console.log('Analyzing document with Perplexity...');
-
-    // First, update document status to processing
-    try {
-      const { error: statusUpdateError } = await supabase
-        .from('documents')
-        .update({ status: VALID_STATUSES.PROCESSING })
-        .eq('id', document_id);
-        
-      if (statusUpdateError) {
-        console.error('Error updating document status to processing:', statusUpdateError);
-        // Continue with the process despite the error
-      }
-    } catch (statusUpdateError) {
-      console.error('Exception updating document status:', statusUpdateError);
-      // Continue with the process despite the error
-    }
 
     // Call Perplexity API
     let perplexityResponse;
@@ -314,13 +327,18 @@ ${analysisText}
     
     // Try to update document status to 'error' if document_id is available
     try {
-      const { document_id } = await req.clone().json();
+      const reqBody = await req.clone().json();
+      const document_id = reqBody.document_id;
+      
       if (document_id) {
         const supabaseUrl = Deno.env.get('SUPABASE_URL');
         const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
         
         if (supabaseUrl && supabaseKey) {
           const supabase = createClient(supabaseUrl, supabaseKey);
+          
+          console.log(`Updating document ${document_id} status to error`);
+          
           await supabase
             .from('documents')
             .update({ 

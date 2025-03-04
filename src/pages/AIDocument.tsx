@@ -213,7 +213,16 @@ const AIDocument = () => {
 
       if (analysisError) {
         console.error('Analysis error:', analysisError);
-        throw new Error(`Analysis failed: ${analysisError.message}`);
+        
+        // Check if we can get more detailed error information
+        let errorMessage = `Analysis failed: ${analysisError.message}`;
+        
+        // Add a helpful suggestion about API keys
+        if (analysisError.message.includes('PERPLEXITY_API_KEY')) {
+          errorMessage += '. Please ensure the Perplexity API key is correctly configured in Supabase Edge Function secrets.';
+        }
+        
+        throw new Error(errorMessage);
       }
 
       if (!analysisData || !analysisData.success) {
