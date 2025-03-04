@@ -8,9 +8,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const CHUNK_SIZE = 3000;
-const MAX_CHUNKS = 5;
-
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -24,9 +21,9 @@ serve(async (req) => {
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const openaiKey = Deno.env.get('OPENAI_API_KEY');
+    const perplexityKey = Deno.env.get('PERPLEXITY_API_KEY');
 
-    if (!supabaseUrl || !supabaseKey || !openaiKey) {
+    if (!supabaseUrl || !supabaseKey || !perplexityKey) {
       console.error('Missing required environment variables');
       throw new Error('Server configuration error');
     }
@@ -61,96 +58,138 @@ serve(async (req) => {
       throw new Error('Failed to download file');
     }
 
-    // Convert file to text chunks
+    // Convert file to text
     const fileBuffer = await fileData.arrayBuffer();
-    const text = new TextDecoder().decode(fileBuffer);
+    const fileText = new TextDecoder().decode(fileBuffer);
     
-    // Split text into chunks
-    const chunks = [];
-    for (let i = 0; i < text.length; i += CHUNK_SIZE) {
-      chunks.push(text.slice(i, i + CHUNK_SIZE));
-      if (chunks.length >= MAX_CHUNKS) break;
-    }
+    // Prepare a prompt for Perplexity API to analyze the job document
+    const prompt = `
+You're a professional employment contract and offer letter analyzer. Analyze the following document and provide:
 
-    console.log(`Processing ${chunks.length} chunks`);
+1. A brief summary of the document (is it an offer letter, employment contract, etc)
+2. Key highlights about the position (job title, company, location, etc)
+3. Compensation details (salary, bonuses, equity, etc)
+4. Benefits mentioned (healthcare, retirement, etc)
+5. Important dates (start date, offer expiration)
+6. Red flags or concerning terms
+7. Positive aspects of the offer
+8. Negative aspects of the offer
+9. Legal concerns or obligations
+10. A final recommendation
 
-    // Process each chunk with OpenAI
-    const chunkAnalyses = await Promise.all(chunks.map(async (chunk, index) => {
-      console.log(`Analyzing chunk ${index + 1}/${chunks.length}`);
-      
-      try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${openaiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: [
-              {
-                role: 'system',
-                content: `You are analyzing part ${index + 1} of ${chunks.length} of a document. Extract key points, concerns, and positive aspects.`
-              },
-              { role: 'user', content: chunk }
-            ],
-            temperature: 0.7,
-            max_tokens: 1000,
-          })
-        });
+Here's the document:
+${fileText}
+`;
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          console.error(`OpenAI API error for chunk ${index + 1}:`, errorData);
-          throw new Error(`OpenAI API error: ${errorData.error?.message || 'Unknown error'}`);
-        }
+    console.log('Analyzing document with Perplexity...');
 
-        const result = await response.json();
-        return result.choices[0].message.content;
-      } catch (error) {
-        console.error(`Error processing chunk ${index + 1}:`, error);
-        throw error;
-      }
-    }));
-
-    console.log('Combining analyses...');
-
-    // Combine chunk analyses
-    const combinationResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+    // Call Perplexity API
+    const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openaiKey}`,
+        'Authorization': `Bearer ${perplexityKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'llama-3.1-sonar-small-128k-online',
         messages: [
           {
-            role: 'system',
-            content: `Combine the following document analysis chunks into a final analysis with this JSON structure:
-              {
-                "summary": "A concise summary of the document",
-                "red_flags": ["List of potential issues or concerns"],
-                "pros": ["List of positive aspects"],
-                "cons": ["List of negative aspects"],
-                "recommendation": "Your professional recommendation"
-              }`
-          },
-          { role: 'user', content: chunkAnalyses.join('\n\n---\n\n') }
+            role: 'user',
+            content: prompt
+          }
         ],
-        temperature: 0.7,
-        max_tokens: 1000,
-      })
+        temperature: 0.2,
+        max_tokens: 4000,
+        frequency_penalty: 1,
+        presence_penalty: 0
+      }),
     });
 
-    if (!combinationResponse.ok) {
-      const errorData = await combinationResponse.json();
-      console.error('Error combining analyses:', errorData);
-      throw new Error('Failed to combine analyses');
+    if (!perplexityResponse.ok) {
+      const errorData = await perplexityResponse.json();
+      console.error('Perplexity API error:', errorData);
+      throw new Error(`Perplexity API error: ${errorData.error?.message || 'Unknown error'}`);
     }
 
-    const finalResult = await combinationResponse.json();
-    const analysis = JSON.parse(finalResult.choices[0].message.content);
+    const perplexityResult = await perplexityResponse.json();
+    const analysisText = perplexityResult.choices[0].message.content;
+
+    console.log('Parsing analysis result...');
+
+    // Make a second call to structure the response in JSON format
+    const structurePrompt = `
+Convert the following document analysis into a structured JSON object with the following format:
+{
+  "summary": "A concise summary of the document",
+  "red_flags": ["List of potential issues or concerns"],
+  "pros": ["List of positive aspects"],
+  "cons": ["List of negative aspects"],
+  "recommendation": "Your professional recommendation",
+  "compensation": {
+    "salary": "Salary information",
+    "bonuses": "Bonus information",
+    "equity": "Equity information"
+  },
+  "benefits": ["List of benefits"],
+  "key_dates": {
+    "start_date": "Start date if specified",
+    "offer_expiration": "Offer expiration date if specified"
+  },
+  "position_details": {
+    "job_title": "Job title",
+    "company": "Company name",
+    "location": "Job location"
+  }
+}
+
+Here's the analysis to convert:
+${analysisText}
+`;
+
+    const structureResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${perplexityKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-sonar-small-128k-online',
+        messages: [
+          {
+            role: 'user',
+            content: structurePrompt
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 4000
+      }),
+    });
+
+    if (!structureResponse.ok) {
+      const errorData = await structureResponse.json();
+      console.error('Structure API error:', errorData);
+      throw new Error(`Structure API error: ${errorData.error?.message || 'Unknown error'}`);
+    }
+
+    const structureResult = await structureResponse.json();
+    let analysis;
+    
+    try {
+      // Try to parse the JSON from the response
+      const responseText = structureResult.choices[0].message.content;
+      // Extract JSON if it's wrapped in ```json and ```
+      const jsonMatch = responseText.match(/```json\n([\s\S]*?)\n```/) || 
+                        responseText.match(/```\n([\s\S]*?)\n```/) ||
+                        [null, responseText];
+      
+      const jsonStr = jsonMatch[1] || responseText;
+      analysis = JSON.parse(jsonStr);
+      
+      console.log('Successfully parsed analysis JSON');
+    } catch (parseError) {
+      console.error('Error parsing analysis JSON:', parseError);
+      throw new Error('Failed to parse analysis result into JSON format');
+    }
 
     console.log('Analysis complete, updating database');
 

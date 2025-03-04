@@ -5,14 +5,34 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Loader2 } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase } from 'lucide-react';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+
+interface AnalysisCompensation {
+  salary: string;
+  bonuses: string;
+  equity: string;
+}
+
+interface AnalysisPositionDetails {
+  job_title: string;
+  company: string;
+  location: string;
+}
+
+interface AnalysisKeyDates {
+  start_date: string;
+  offer_expiration: string;
+}
 
 interface Analysis {
   summary: string;
@@ -20,6 +40,10 @@ interface Analysis {
   pros: string[];
   cons: string[];
   recommendation: string;
+  compensation: AnalysisCompensation;
+  benefits: string[];
+  key_dates: AnalysisKeyDates;
+  position_details: AnalysisPositionDetails;
 }
 
 const AIDocument = () => {
@@ -30,6 +54,7 @@ const AIDocument = () => {
   const [progress, setProgress] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [activeTab, setActiveTab] = useState("overview");
 
   useEffect(() => {
     checkUser();
@@ -203,15 +228,34 @@ const AIDocument = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-8">AI Document Analysis</h1>
+        <h1 className="text-3xl font-bold text-white mb-8">Contract & Offer Analysis</h1>
         
         <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-6 mb-8">
-          <input
-            type="file"
-            accept=".pdf"
-            onChange={handleFileChange}
-            className="block w-full text-sm text-gray-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-chat-primary file:text-white hover:file:bg-chat-primary/90"
-          />
+          <h2 className="text-xl font-semibold text-white mb-4">Upload Your Document</h2>
+          <p className="text-gray-300 mb-4">
+            Upload your job offer, contract, or any employment document for AI analysis.
+            Our system will extract key information and provide you with insights.
+          </p>
+          
+          <div className="flex items-center justify-center w-full">
+            <label htmlFor="dropzone-file" 
+              className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer border-gray-600 hover:border-gray-500 bg-gray-800/30">
+              <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                <svg className="w-10 h-10 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <p className="mb-2 text-sm text-gray-400"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                <p className="text-xs text-gray-400">PDF files only (MAX. 10MB)</p>
+              </div>
+              <Input 
+                id="dropzone-file" 
+                type="file"
+                accept=".pdf"
+                onChange={handleFileChange}
+                className="hidden" 
+              />
+            </label>
+          </div>
           
           {file && (
             <div className="mt-4">
@@ -224,10 +268,10 @@ const AIDocument = () => {
                 {analyzing ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analyzing...
+                    Analyzing document...
                   </>
                 ) : (
-                  'Upload & Analyze'
+                  'Analyze Document'
                 )}
               </Button>
             </div>
@@ -243,67 +287,173 @@ const AIDocument = () => {
 
         {analysis && (
           <div className="space-y-6">
-            <Card>
+            <Card className="border-t-4 border-t-blue-500">
               <CardHeader>
-                <CardTitle>Summary</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <Briefcase className="h-5 w-5 text-blue-500" />
+                  {analysis.position_details?.job_title || 'Job Offer'} at {analysis.position_details?.company || 'Company'}
+                </CardTitle>
+                <CardDescription>
+                  {analysis.position_details?.location && `Location: ${analysis.position_details.location}`}
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <p>{analysis.summary}</p>
+                <p className="text-lg">{analysis.summary}</p>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Red Flags</CardTitle>
-                <CardDescription>Potential issues identified in the document</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc pl-6 space-y-2">
-                  {analysis.red_flags.map((flag, index) => (
-                    <li key={index} className="text-destructive">{flag}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="w-full grid grid-cols-5">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="compensation">Compensation</TabsTrigger>
+                <TabsTrigger value="benefits">Benefits</TabsTrigger>
+                <TabsTrigger value="dates">Key Dates</TabsTrigger>
+                <TabsTrigger value="recommendation">Recommendation</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="overview" className="space-y-4 mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="border-l-4 border-l-red-500">
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
+                        Red Flags
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="list-disc pl-6 space-y-2">
+                        {analysis.red_flags && analysis.red_flags.length > 0 ? (
+                          analysis.red_flags.map((flag, index) => (
+                            <li key={index} className="text-red-500">{flag}</li>
+                          ))
+                        ) : (
+                          <li className="text-gray-400">No significant red flags detected</li>
+                        )}
+                      </ul>
+                    </CardContent>
+                  </Card>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Pros</CardTitle>
-                  <CardDescription>Positive aspects</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc pl-6 space-y-2">
-                    {analysis.pros.map((pro, index) => (
-                      <li key={index} className="text-green-500">{pro}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
+                  <div className="space-y-4">
+                    <Card className="border-l-4 border-l-green-500">
+                      <CardHeader>
+                        <CardTitle className="flex items-center">
+                          <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+                          Pros
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="list-disc pl-6 space-y-2">
+                          {analysis.pros.map((pro, index) => (
+                            <li key={index} className="text-green-500">{pro}</li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Cons</CardTitle>
-                  <CardDescription>Negative aspects</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc pl-6 space-y-2">
-                    {analysis.cons.map((con, index) => (
-                      <li key={index} className="text-destructive">{con}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Recommendation</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p>{analysis.recommendation}</p>
-              </CardContent>
-            </Card>
+                    <Card className="border-l-4 border-l-orange-500">
+                      <CardHeader>
+                        <CardTitle>Cons</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="list-disc pl-6 space-y-2">
+                          {analysis.cons.map((con, index) => (
+                            <li key={index} className="text-orange-500">{con}</li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="compensation" className="space-y-4 mt-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <DollarSign className="h-5 w-5 text-green-500 mr-2" />
+                      Compensation Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {analysis.compensation && (
+                      <>
+                        <div>
+                          <h3 className="text-lg font-medium">Salary</h3>
+                          <p>{analysis.compensation.salary || 'Not specified'}</p>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-medium">Bonuses</h3>
+                          <p>{analysis.compensation.bonuses || 'Not specified'}</p>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-medium">Equity</h3>
+                          <p>{analysis.compensation.equity || 'Not specified'}</p>
+                        </div>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="benefits" className="space-y-4 mt-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Benefits Package</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="list-disc pl-6 space-y-2">
+                      {analysis.benefits && analysis.benefits.length > 0 ? (
+                        analysis.benefits.map((benefit, index) => (
+                          <li key={index}>{benefit}</li>
+                        ))
+                      ) : (
+                        <li className="text-gray-400">No specific benefits mentioned in the document</li>
+                      )}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="dates" className="space-y-4 mt-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <Calendar className="h-5 w-5 text-blue-500 mr-2" />
+                      Important Dates
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {analysis.key_dates && (
+                      <>
+                        <div>
+                          <h3 className="text-lg font-medium">Start Date</h3>
+                          <p>{analysis.key_dates.start_date || 'Not specified'}</p>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-medium">Offer Expiration</h3>
+                          <p>{analysis.key_dates.offer_expiration || 'Not specified'}</p>
+                        </div>
+                      </>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="recommendation" className="space-y-4 mt-4">
+                <Card className="border-t-4 border-t-purple-500">
+                  <CardHeader>
+                    <CardTitle>Expert Recommendation</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-lg">{analysis.recommendation}</p>
+                  </CardContent>
+                  <CardFooter className="text-sm text-gray-400">
+                    Note: This is an AI-generated recommendation based on document analysis. 
+                    Consider consulting with a legal or HR professional for personalized advice.
+                  </CardFooter>
+                </Card>
+              </TabsContent>
+            </Tabs>
           </div>
         )}
       </div>
