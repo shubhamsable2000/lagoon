@@ -194,12 +194,15 @@ ${analysisText}
     console.log('Analysis complete, updating database');
 
     // Update document status and analysis
+    // Convert insights array to a JSON string first
+    const insights = [...analysis.pros, ...analysis.cons, ...analysis.red_flags];
+    
     const { error: updateError } = await supabase
       .from('documents')
       .update({ 
         status: 'completed',
         summary: analysis.summary,
-        insights: [...analysis.pros, ...analysis.cons, ...analysis.red_flags]
+        insights: insights
       })
       .eq('id', document_id);
 
