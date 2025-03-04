@@ -65,6 +65,7 @@ const AIDocument = () => {
   const [activeTab, setActiveTab] = useState("overview");
   const [error, setError] = useState<string | null>(null);
   const [isErrorDialogOpen, setIsErrorDialogOpen] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     checkUser();
@@ -251,9 +252,55 @@ const AIDocument = () => {
     }
   };
 
+  const checkDocumentStatus = async (documentId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('documents')
+        .select('*')
+        .eq('id', documentId)
+        .single();
+        
+      if (error) throw error;
+      
+      return data;
+    } catch (error) {
+      console.error('Error checking document status:', error);
+      return null;
+    }
+  };
+
   const handleRetry = () => {
     setIsErrorDialogOpen(false);
     setError(null);
+    setRetryCount(prev => prev + 1);
+  };
+  
+  const renderErrorDetails = () => {
+    if (!error) return null;
+    
+    // Extract nested error messages for better formatting
+    let detailedError = error;
+    
+    // See if there are common error patterns we can provide more helpful info for
+    if (error.includes('Edge Function')) {
+      return (
+        <div className="space-y-4">
+          <div className="text-red-300">
+            {detailedError}
+          </div>
+          <div className="bg-black/60 p-3 rounded text-gray-300 text-sm">
+            <p>This could be caused by:</p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>Missing configuration for Perplexity API</li>
+              <li>Problems with the Edge Function deployment</li>
+              <li>Issues with the Supabase database schema</li>
+            </ul>
+          </div>
+        </div>
+      );
+    }
+    
+    return <div className="text-red-300">{detailedError}</div>;
   };
 
   if (isLoading) {
@@ -516,11 +563,18 @@ const AIDocument = () => {
                 There was a problem analyzing your document:
               </DialogDescription>
             </DialogHeader>
-            <div className="bg-black/50 p-4 rounded border border-gray-800 text-red-300 whitespace-pre-wrap">
-              {error}
+            <div className="bg-black/50 p-4 rounded border border-gray-800 whitespace-pre-wrap">
+              {renderErrorDetails()}
             </div>
-            <DialogFooter>
-              <Button onClick={handleRetry}>Try Again</Button>
+            <DialogFooter className="flex gap-3 flex-row">
+              <Button onClick={handleRetry} className="flex-1">Try Again</Button>
+              <Button 
+                variant="outline" 
+                onClick={() => setIsErrorDialogOpen(false)} 
+                className="flex-1 border-gray-700"
+              >
+                Close
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

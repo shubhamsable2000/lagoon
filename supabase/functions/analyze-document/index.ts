@@ -25,7 +25,7 @@ serve(async (req) => {
 
     if (!supabaseUrl || !supabaseKey || !perplexityKey) {
       console.error('Missing required environment variables');
-      throw new Error('Server configuration error');
+      throw new Error('Server configuration error: Missing environment variables');
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -39,7 +39,7 @@ serve(async (req) => {
 
     if (dbError) {
       console.error('Database error:', dbError);
-      throw new Error('Failed to fetch document');
+      throw new Error(`Failed to fetch document: ${dbError.message}`);
     }
 
     if (!document) {
@@ -55,7 +55,7 @@ serve(async (req) => {
 
     if (storageError) {
       console.error('Storage error:', storageError);
-      throw new Error('Failed to download file');
+      throw new Error(`Failed to download file: ${storageError.message}`);
     }
 
     // Convert file to text
@@ -83,36 +83,63 @@ ${fileText}
 
     console.log('Analyzing document with Perplexity...');
 
+    // First, update document status to processing
+    try {
+      const { error: statusUpdateError } = await supabase
+        .from('documents')
+        .update({ status: 'processing' })
+        .eq('id', document_id);
+        
+      if (statusUpdateError) {
+        console.error('Error updating document status to processing:', statusUpdateError);
+        // Continue with the process despite the error
+      }
+    } catch (statusUpdateError) {
+      console.error('Exception updating document status:', statusUpdateError);
+      // Continue with the process despite the error
+    }
+
     // Call Perplexity API
-    const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${perplexityKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'user',
-            content: prompt
-          }
-        ],
-        temperature: 0.2,
-        max_tokens: 4000,
-        frequency_penalty: 1,
-        presence_penalty: 0
-      }),
-    });
+    let perplexityResponse;
+    try {
+      perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${perplexityKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-sonar-small-128k-online',
+          messages: [
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          temperature: 0.2,
+          max_tokens: 4000,
+          frequency_penalty: 1,
+          presence_penalty: 0
+        }),
+      });
+    } catch (fetchError) {
+      console.error('Perplexity API fetch error:', fetchError);
+      throw new Error(`Failed to connect to Perplexity API: ${fetchError.message}`);
+    }
 
     if (!perplexityResponse.ok) {
-      const errorData = await perplexityResponse.json();
-      console.error('Perplexity API error:', errorData);
-      throw new Error(`Perplexity API error: ${errorData.error?.message || 'Unknown error'}`);
+      const errorText = await perplexityResponse.text();
+      console.error('Perplexity API error response:', perplexityResponse.status, errorText);
+      throw new Error(`Perplexity API returned error ${perplexityResponse.status}: ${errorText}`);
     }
 
     const perplexityResult = await perplexityResponse.json();
-    const analysisText = perplexityResult.choices[0].message.content;
+    const analysisText = perplexityResult.choices?.[0]?.message?.content;
+    
+    if (!analysisText) {
+      console.error('Perplexity returned invalid response format:', perplexityResult);
+      throw new Error('Invalid response format from Perplexity API');
+    }
 
     console.log('Parsing analysis result...');
 
@@ -146,29 +173,35 @@ Here's the analysis to convert:
 ${analysisText}
 `;
 
-    const structureResponse = await fetch('https://api.perplexity.ai/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${perplexityKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'llama-3.1-sonar-small-128k-online',
-        messages: [
-          {
-            role: 'user',
-            content: structurePrompt
-          }
-        ],
-        temperature: 0.1,
-        max_tokens: 4000
-      }),
-    });
+    let structureResponse;
+    try {
+      structureResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${perplexityKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'llama-3.1-sonar-small-128k-online',
+          messages: [
+            {
+              role: 'user',
+              content: structurePrompt
+            }
+          ],
+          temperature: 0.1,
+          max_tokens: 4000
+        }),
+      });
+    } catch (fetchError) {
+      console.error('Structure API fetch error:', fetchError);
+      throw new Error(`Failed to structure analysis: ${fetchError.message}`);
+    }
 
     if (!structureResponse.ok) {
-      const errorData = await structureResponse.json();
-      console.error('Structure API error:', errorData);
-      throw new Error(`Structure API error: ${errorData.error?.message || 'Unknown error'}`);
+      const errorText = await structureResponse.text();
+      console.error('Structure API error response:', structureResponse.status, errorText);
+      throw new Error(`Structure API returned error ${structureResponse.status}: ${errorText}`);
     }
 
     const structureResult = await structureResponse.json();
@@ -183,25 +216,17 @@ ${analysisText}
                         [null, responseText];
       
       const jsonStr = jsonMatch[1] || responseText;
+      console.log('Attempting to parse JSON:', jsonStr.substring(0, 200) + '...');
       analysis = JSON.parse(jsonStr);
       
       console.log('Successfully parsed analysis JSON');
     } catch (parseError) {
       console.error('Error parsing analysis JSON:', parseError);
-      throw new Error('Failed to parse analysis result into JSON format');
+      console.error('Response content:', structureResult.choices[0].message.content);
+      throw new Error(`Failed to parse analysis result into JSON format: ${parseError.message}`);
     }
 
     console.log('Analysis complete, updating database');
-
-    // Check document status - first check if the document table has the status enum constraint
-    const { data: tableInfo, error: tableError } = await supabase
-      .from('documents')
-      .select('status')
-      .limit(1);
-    
-    if (tableError) {
-      console.error('Error checking document table structure:', tableError);
-    }
 
     // Ensure all arrays exist to prevent errors
     analysis.pros = analysis.pros || [];
@@ -209,39 +234,58 @@ ${analysisText}
     analysis.red_flags = analysis.red_flags || [];
     analysis.benefits = analysis.benefits || [];
 
-    // Convert insights array from objects to strings if needed
-    const insights = [...analysis.pros, ...analysis.cons, ...analysis.red_flags].map(item => 
-      typeof item === 'object' ? JSON.stringify(item) : item
+    // Convert array items to strings if they're objects
+    const sanitizeArray = (arr) => arr.map(item => 
+      typeof item === 'object' ? JSON.stringify(item) : String(item)
     );
+
+    // Convert insights array from objects to strings if needed
+    const insights = [
+      ...sanitizeArray(analysis.pros), 
+      ...sanitizeArray(analysis.cons), 
+      ...sanitizeArray(analysis.red_flags)
+    ];
     
     // Update document status and analysis
-    const { error: updateError } = await supabase
-      .from('documents')
-      .update({ 
-        status: 'completed',
-        summary: analysis.summary || '',
-        insights: insights
-      })
-      .eq('id', document_id);
-
-    if (updateError) {
-      console.error('Update error details:', updateError);
-      
-      // Try a fallback update without insights if there was an error
-      const { error: fallbackError } = await supabase
+    try {
+      const { error: updateError } = await supabase
         .from('documents')
         .update({ 
           status: 'completed',
-          summary: analysis.summary || ''
+          summary: analysis.summary || '',
+          insights: insights
         })
         .eq('id', document_id);
+
+      if (updateError) {
+        console.error('Update error details:', updateError);
         
-      if (fallbackError) {
-        console.error('Fallback update also failed:', fallbackError);
-        throw new Error(`Failed to update document: ${updateError.message}`);
+        // Try a fallback update without insights if there was an error
+        try {
+          const { error: fallbackError } = await supabase
+            .from('documents')
+            .update({ 
+              status: 'completed',
+              summary: analysis.summary || ''
+            })
+            .eq('id', document_id);
+            
+          if (fallbackError) {
+            console.error('Fallback update also failed:', fallbackError);
+            throw new Error(`Failed to update document: ${fallbackError.message}`);
+          } else {
+            console.log('Completed fallback update without insights');
+          }
+        } catch (fallbackErr) {
+          console.error('Error during fallback update:', fallbackErr);
+          throw new Error(`Failed to update document status: ${fallbackErr.message}`);
+        }
       } else {
-        console.log('Completed fallback update without insights');
+        console.log('Successfully updated document with analysis');
       }
+    } catch (updateErr) {
+      console.error('Exception during document update:', updateErr);
+      throw new Error(`Database exception while updating document: ${updateErr.message}`);
     }
 
     return new Response(
@@ -259,10 +303,34 @@ ${analysisText}
 
   } catch (error) {
     console.error('Error in analyze-document function:', error);
+    
+    // Try to update document status to 'error' if document_id is available
+    try {
+      const { document_id } = await req.clone().json();
+      if (document_id) {
+        const supabaseUrl = Deno.env.get('SUPABASE_URL');
+        const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+        
+        if (supabaseUrl && supabaseKey) {
+          const supabase = createClient(supabaseUrl, supabaseKey);
+          await supabase
+            .from('documents')
+            .update({ 
+              status: 'error',
+              text_extraction_error: error.message || 'Unknown error'
+            })
+            .eq('id', document_id);
+        }
+      }
+    } catch (updateError) {
+      console.error('Failed to update document status to error:', updateError);
+    }
+    
     return new Response(
       JSON.stringify({
         success: false,
         error: error.message || 'An unexpected error occurred',
+        details: error.toString()
       }),
       { 
         status: 500,
