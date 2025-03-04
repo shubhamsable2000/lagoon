@@ -1,10 +1,11 @@
+
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase, AlertTriangle, FileText } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle, FileText } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -13,7 +14,6 @@ import {
   CardTitle,
   CardFooter,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { 
   Dialog,
@@ -24,35 +24,6 @@ import {
   DialogFooter
 } from "@/components/ui/dialog";
 
-interface AnalysisCompensation {
-  salary: string;
-  bonuses: string;
-  equity: string;
-}
-
-interface AnalysisPositionDetails {
-  job_title: string;
-  company: string;
-  location: string;
-}
-
-interface AnalysisKeyDates {
-  start_date: string;
-  offer_expiration: string;
-}
-
-interface Analysis {
-  summary: string;
-  red_flags: string[];
-  pros: string[];
-  cons: string[];
-  recommendation: string;
-  compensation: AnalysisCompensation;
-  benefits: string[];
-  key_dates: AnalysisKeyDates;
-  position_details: AnalysisPositionDetails;
-}
-
 const AIDocument = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -60,11 +31,10 @@ const AIDocument = () => {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [documentText, setDocumentText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isErrorDialogOpen, setIsErrorDialogOpen] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
+  const [documentId, setDocumentId] = useState<string | null>(null);
 
   useEffect(() => {
     checkUser();
@@ -153,7 +123,7 @@ const AIDocument = () => {
 
     setAnalyzing(true);
     setProgress(10);
-    setAnalysis(null);
+    setDocumentText("");
     setError(null);
 
     try {
@@ -201,6 +171,7 @@ const AIDocument = () => {
         throw new Error(`Failed to create document record: ${dbError.message}`);
       }
 
+      setDocumentId(document.id);
       setProgress(60);
       console.log('Analyzing document:', document.id);
 
@@ -212,16 +183,7 @@ const AIDocument = () => {
 
       if (analysisError) {
         console.error('Analysis error:', analysisError);
-        
-        // Check if we can get more detailed error information
-        let errorMessage = `Analysis failed: ${analysisError.message}`;
-        
-        // Add a helpful suggestion about API keys
-        if (analysisError.message.includes('PERPLEXITY_API_KEY')) {
-          errorMessage += '. Please ensure the Perplexity API key is correctly configured in Supabase Edge Function secrets.';
-        }
-        
-        throw new Error(errorMessage);
+        throw new Error(`Analysis failed: ${analysisError.message}`);
       }
 
       if (!analysisData || !analysisData.success) {
@@ -230,19 +192,33 @@ const AIDocument = () => {
         throw new Error(errorMessage);
       }
 
-      setProgress(100);
-      console.log('Analysis complete:', analysisData);
+      setProgress(90);
       
-      if (!analysisData.analysis) {
-        throw new Error('No analysis data returned from the server');
+      // Fetch the document with the extracted text
+      const { data: updatedDocument, error: fetchError } = await supabase
+        .from('documents')
+        .select('text_content, status')
+        .eq('id', document.id)
+        .single();
+        
+      if (fetchError) {
+        console.error('Error fetching document text:', fetchError);
+        throw new Error(`Failed to retrieve document text: ${fetchError.message}`);
       }
       
-      setAnalysis(analysisData.analysis);
+      setProgress(100);
       
-      toast({
-        title: "Success!",
-        description: "Document uploaded and analyzed successfully.",
-      });
+      // Display the extracted text
+      if (updatedDocument.text_content) {
+        setDocumentText(updatedDocument.text_content);
+        
+        toast({
+          title: "Success!",
+          description: "Document uploaded and text extracted successfully.",
+        });
+      } else {
+        throw new Error('No text content was extracted from the document');
+      }
 
     } catch (error) {
       console.error('Error during document processing:', error);
@@ -260,19 +236,28 @@ const AIDocument = () => {
     }
   };
 
-  const checkDocumentStatus = async (documentId: string) => {
+  const checkDocumentStatus = async () => {
+    if (!documentId) return;
+    
     try {
       const { data, error } = await supabase
         .from('documents')
-        .select('*')
+        .select('status, text_content')
         .eq('id', documentId)
         .single();
         
       if (error) throw error;
       
+      if (data.status === 'completed' && data.text_content) {
+        setDocumentText(data.text_content);
+      } else if (data.status === 'error') {
+        throw new Error('Document processing failed');
+      }
+      
       return data;
     } catch (error) {
       console.error('Error checking document status:', error);
+      setError(error.message);
       return null;
     }
   };
@@ -280,54 +265,17 @@ const AIDocument = () => {
   const handleRetry = () => {
     setIsErrorDialogOpen(false);
     setError(null);
-    setRetryCount(prev => prev + 1);
+    
+    // Check document status if we have a document ID
+    if (documentId) {
+      checkDocumentStatus();
+    }
   };
   
   const renderErrorDetails = () => {
     if (!error) return null;
     
-    // Extract nested error messages for better formatting
-    let detailedError = error;
-    
-    // See if there are common error patterns we can provide more helpful info for
-    if (error.includes('Edge Function')) {
-      return (
-        <div className="space-y-4">
-          <div className="text-red-300">
-            {detailedError}
-          </div>
-          <div className="bg-black/60 p-3 rounded text-gray-300 text-sm">
-            <p>This could be caused by:</p>
-            <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>Missing configuration for Perplexity API</li>
-              <li>Problems with the Edge Function deployment</li>
-              <li>Issues with the Supabase database schema</li>
-            </ul>
-          </div>
-        </div>
-      );
-    }
-    
-    if (error.includes('Failed to extract text')) {
-      return (
-        <div className="space-y-4">
-          <div className="text-red-300">
-            {detailedError}
-          </div>
-          <div className="bg-black/60 p-3 rounded text-gray-300 text-sm">
-            <p>Text extraction issues could be caused by:</p>
-            <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>PDF is scanned or contains images only</li>
-              <li>PDF is password protected</li>
-              <li>PDF has unusual formatting or encoding</li>
-              <li>The file may be corrupted</li>
-            </ul>
-          </div>
-        </div>
-      );
-    }
-    
-    return <div className="text-red-300">{detailedError}</div>;
+    return <div className="text-red-300">{error}</div>;
   };
 
   if (isLoading) {
@@ -341,13 +289,12 @@ const AIDocument = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary p-8">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-8">Contract & Offer Analysis</h1>
+        <h1 className="text-3xl font-bold text-white mb-8">Document Text Extraction</h1>
         
         <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-6 mb-8">
           <h2 className="text-xl font-semibold text-white mb-4">Upload Your Document</h2>
           <p className="text-gray-300 mb-4">
-            Upload your job offer, contract, or any employment document for AI analysis.
-            Our system will extract key information and provide you with insights.
+            Upload your PDF document to extract the text content.
           </p>
           
           <div className="flex items-center justify-center w-full">
@@ -381,12 +328,12 @@ const AIDocument = () => {
                 {analyzing ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Analyzing document...
+                    Processing document...
                   </>
                 ) : (
                   <>
                     <FileText className="mr-2 h-4 w-4" />
-                    Analyze Document
+                    Extract Text
                   </>
                 )}
               </Button>
@@ -397,191 +344,33 @@ const AIDocument = () => {
             <div className="mt-4">
               <Progress value={progress} className="w-full" />
               <p className="text-sm text-gray-400 mt-2">
-                {progress < 60 ? 'Uploading and extracting text...' : 'Analyzing document content...'}
+                {progress < 60 ? 'Uploading and extracting text...' : 'Processing document content...'}
                 {' '}{progress}%
               </p>
             </div>
           )}
         </div>
 
-        {analysis && (
-          <div className="space-y-6">
-            <Card className="border-t-4 border-t-blue-500">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-blue-500" />
-                  {analysis.position_details?.job_title || 'Job Offer'} at {analysis.position_details?.company || 'Company'}
-                </CardTitle>
-                <CardDescription>
-                  {analysis.position_details?.location && `Location: ${analysis.position_details.location}`}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-lg">{analysis.summary}</p>
-              </CardContent>
-            </Card>
-
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="w-full grid grid-cols-5">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="compensation">Compensation</TabsTrigger>
-                <TabsTrigger value="benefits">Benefits</TabsTrigger>
-                <TabsTrigger value="dates">Key Dates</TabsTrigger>
-                <TabsTrigger value="recommendation">Recommendation</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="overview" className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Card className="border-l-4 border-l-red-500">
-                    <CardHeader>
-                      <CardTitle className="flex items-center">
-                        <AlertCircle className="h-5 w-5 text-red-500 mr-2" />
-                        Red Flags
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <ul className="list-disc pl-6 space-y-2">
-                        {analysis.red_flags && analysis.red_flags.length > 0 ? (
-                          analysis.red_flags.map((flag, index) => (
-                            <li key={index} className="text-red-500">{flag}</li>
-                          ))
-                        ) : (
-                          <li className="text-gray-400">No significant red flags detected</li>
-                        )}
-                      </ul>
-                    </CardContent>
-                  </Card>
-
-                  <div className="space-y-4">
-                    <Card className="border-l-4 border-l-green-500">
-                      <CardHeader>
-                        <CardTitle className="flex items-center">
-                          <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
-                          Pros
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="list-disc pl-6 space-y-2">
-                          {analysis.pros && analysis.pros.length > 0 ? (
-                            analysis.pros.map((pro, index) => (
-                              <li key={index} className="text-green-500">{pro}</li>
-                            ))
-                          ) : (
-                            <li className="text-gray-400">No specific pros mentioned</li>
-                          )}
-                        </ul>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="border-l-4 border-l-orange-500">
-                      <CardHeader>
-                        <CardTitle>Cons</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="list-disc pl-6 space-y-2">
-                          {analysis.cons && analysis.cons.length > 0 ? (
-                            analysis.cons.map((con, index) => (
-                              <li key={index} className="text-orange-500">{con}</li>
-                            ))
-                          ) : (
-                            <li className="text-gray-400">No specific cons mentioned</li>
-                          )}
-                        </ul>
-                      </CardContent>
-                    </Card>
-                  </div>
-                </div>
-              </TabsContent>
-              
-              <TabsContent value="compensation" className="space-y-4 mt-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <DollarSign className="h-5 w-5 text-green-500 mr-2" />
-                      Compensation Details
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {analysis.compensation && (
-                      <>
-                        <div>
-                          <h3 className="text-lg font-medium">Salary</h3>
-                          <p>{analysis.compensation.salary || 'Not specified'}</p>
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-medium">Bonuses</h3>
-                          <p>{analysis.compensation.bonuses || 'Not specified'}</p>
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-medium">Equity</h3>
-                          <p>{analysis.compensation.equity || 'Not specified'}</p>
-                        </div>
-                      </>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="benefits" className="space-y-4 mt-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Benefits Package</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="list-disc pl-6 space-y-2">
-                      {analysis.benefits && analysis.benefits.length > 0 ? (
-                        analysis.benefits.map((benefit, index) => (
-                          <li key={index}>{benefit}</li>
-                        ))
-                      ) : (
-                        <li className="text-gray-400">No specific benefits mentioned in the document</li>
-                      )}
-                    </ul>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="dates" className="space-y-4 mt-4">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <Calendar className="h-5 w-5 text-blue-500 mr-2" />
-                      Important Dates
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {analysis.key_dates && (
-                      <>
-                        <div>
-                          <h3 className="text-lg font-medium">Start Date</h3>
-                          <p>{analysis.key_dates.start_date || 'Not specified'}</p>
-                        </div>
-                        <div>
-                          <h3 className="text-lg font-medium">Offer Expiration</h3>
-                          <p>{analysis.key_dates.offer_expiration || 'Not specified'}</p>
-                        </div>
-                      </>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="recommendation" className="space-y-4 mt-4">
-                <Card className="border-t-4 border-t-purple-500">
-                  <CardHeader>
-                    <CardTitle>Expert Recommendation</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-lg">{analysis.recommendation || 'No specific recommendation provided'}</p>
-                  </CardContent>
-                  <CardFooter className="text-sm text-gray-400">
-                    Note: This is an AI-generated recommendation based on document analysis. 
-                    Consider consulting with a legal or HR professional for personalized advice.
-                  </CardFooter>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          </div>
+        {documentText && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-blue-500" />
+                Extracted Document Text
+              </CardTitle>
+              <CardDescription>
+                Below is the text content extracted from your PDF
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-black/20 p-4 rounded-md max-h-96 overflow-y-auto whitespace-pre-wrap">
+                {documentText}
+              </div>
+            </CardContent>
+            <CardFooter className="text-sm text-gray-400">
+              This is the raw text extracted from your document.
+            </CardFooter>
+          </Card>
         )}
 
         {/* Error Dialog */}
@@ -589,11 +378,11 @@ const AIDocument = () => {
           <DialogContent className="bg-black/90 border border-red-500/50">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-red-500">
-                <AlertTriangle size={20} />
-                Analysis Error
+                <AlertCircle size={20} />
+                Processing Error
               </DialogTitle>
               <DialogDescription>
-                There was a problem analyzing your document:
+                There was a problem processing your document:
               </DialogDescription>
             </DialogHeader>
             <div className="bg-black/50 p-4 rounded border border-gray-800 whitespace-pre-wrap">
