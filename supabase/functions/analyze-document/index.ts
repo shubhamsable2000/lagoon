@@ -2,7 +2,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.js';
+
+// Import pdfjs from npm via ESM.sh which is Deno-compatible
+import * as pdfjs from 'https://esm.sh/pdfjs-dist@3.11.174/build/pdf.min.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -102,7 +104,7 @@ serve(async (req) => {
       console.log('Starting PDF text extraction...');
       
       // Initialize PDF.js worker
-      pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.js';
+      pdfjs.GlobalWorkerOptions.workerSrc = 'https://esm.sh/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
       
       // Convert file to ArrayBuffer
       const fileBuffer = await fileData.arrayBuffer();
