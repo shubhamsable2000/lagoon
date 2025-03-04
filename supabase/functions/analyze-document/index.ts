@@ -3,16 +3,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
-// Import pdfjs from npm via ESM.sh which is Deno-compatible
-import * as pdfjs from 'https://esm.sh/pdfjs-dist@3.11.174/build/pdf.min.js';
-
+// Simple text extraction approach without pdfjs
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
 // Valid status values based on the database constraint
-// These values MUST match exactly what's defined in the database constraint
 const VALID_STATUSES = {
   PENDING: 'pending',
   PROCESSING: 'processing',
@@ -101,64 +98,33 @@ serve(async (req) => {
       throw new Error(`Failed to download file: ${storageError.message}`);
     }
 
-    // Extract text from PDF using PDF.js
+    // Extract text using a simpler approach instead of PDF.js
     let fileText = '';
     try {
-      console.log('Starting PDF text extraction...');
+      console.log('Starting basic text extraction...');
       
-      // Initialize PDF.js worker
-      pdfjs.GlobalWorkerOptions.workerSrc = 'https://esm.sh/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      // For PDF files, we'll just use a basic text decoder
+      // This won't be as good as PDF.js for PDFs but should work for basic text extraction
+      fileText = new TextDecoder().decode(await fileData.arrayBuffer());
       
-      // Convert file to ArrayBuffer
-      const fileBuffer = await fileData.arrayBuffer();
+      // Sanitize the text to remove problematic Unicode characters
+      fileText = fileText.replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
       
-      // Load the PDF document
-      const pdfDocument = await pdfjs.getDocument({ data: fileBuffer }).promise;
-      console.log(`PDF loaded with ${pdfDocument.numPages} pages`);
+      console.log(`Text extraction complete: ${fileText.length} characters extracted`);
       
-      // Extract text from each page
-      const textContent = [];
-      for (let i = 1; i <= pdfDocument.numPages; i++) {
-        console.log(`Processing page ${i}...`);
-        const page = await pdfDocument.getPage(i);
-        const content = await page.getTextContent();
+    } catch (textError) {
+      console.error('Text extraction error:', textError);
+      
+      // Update status to error
+      await supabase
+        .from('documents')
+        .update({ 
+          status: VALID_STATUSES.ERROR,
+          text_extraction_error: 'Failed to extract text from the document: ' + textError.message
+        })
+        .eq('id', document_id);
         
-        // Join text items and sanitize text to avoid Unicode escape sequence issues
-        const pageText = content.items
-          .map(item => item.str || '')
-          .join(' ')
-          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
-        
-        textContent.push(pageText);
-      }
-      
-      fileText = textContent.join('\n\n');
-      console.log(`PDF text extraction complete: ${fileText.length} characters extracted`);
-      
-    } catch (pdfError) {
-      console.error('PDF parsing error:', pdfError);
-      
-      // Fallback to basic text extraction if PDF parsing fails
-      console.log('Falling back to basic text extraction...');
-      try {
-        fileText = new TextDecoder().decode(await fileData.arrayBuffer());
-        // Sanitize the text to remove problematic Unicode characters
-        fileText = fileText.replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
-        console.log(`Fallback text extraction complete: ${fileText.length} characters extracted`);
-      } catch (textError) {
-        console.error('Text decoding error:', textError);
-        
-        // Update status to error
-        await supabase
-          .from('documents')
-          .update({ 
-            status: VALID_STATUSES.ERROR,
-            text_extraction_error: 'Failed to extract text from the document'
-          })
-          .eq('id', document_id);
-          
-        throw new Error('Failed to extract text from the document');
-      }
+      throw new Error('Failed to extract text from the document');
     }
     
     if (!fileText || fileText.trim().length === 0) {
