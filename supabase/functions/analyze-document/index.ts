@@ -12,6 +12,7 @@ const corsHeaders = {
 };
 
 // Valid status values based on the database constraint
+// These values MUST match exactly what's defined in the database constraint
 const VALID_STATUSES = {
   PENDING: 'pending',
   PROCESSING: 'processing',
@@ -67,14 +68,18 @@ serve(async (req) => {
     // Update document status to processing
     const { error: statusUpdateError } = await supabase
       .from('documents')
-      .update({ status: VALID_STATUSES.PROCESSING })
+      .update({ 
+        status: VALID_STATUSES.PROCESSING,
+        text_extraction_error: null // Clear any previous errors
+      })
       .eq('id', document_id);
         
     if (statusUpdateError) {
       console.error('Error updating document status to processing:', statusUpdateError);
-    } else {
-      console.log('Updated document status to processing');
+      throw new Error(`Failed to update document status: ${statusUpdateError.message}`);
     }
+    
+    console.log('Updated document status to processing');
 
     // Get the file from storage
     const { data: fileData, error: storageError } = await supabase.storage
@@ -83,6 +88,16 @@ serve(async (req) => {
 
     if (storageError) {
       console.error('Storage error:', storageError);
+      
+      // Update status to error before throwing
+      await supabase
+        .from('documents')
+        .update({ 
+          status: VALID_STATUSES.ERROR,
+          text_extraction_error: `Failed to download file: ${storageError.message}`
+        })
+        .eq('id', document_id);
+      
       throw new Error(`Failed to download file: ${storageError.message}`);
     }
 
@@ -107,11 +122,13 @@ serve(async (req) => {
         console.log(`Processing page ${i}...`);
         const page = await pdfDocument.getPage(i);
         const content = await page.getTextContent();
+        
         // Join text items and sanitize text to avoid Unicode escape sequence issues
         const pageText = content.items
-          .map(item => item.str)
+          .map(item => item.str || '')
           .join(' ')
-          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, ''); // Remove problematic Unicode characters
+          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
+        
         textContent.push(pageText);
       }
       
@@ -130,11 +147,30 @@ serve(async (req) => {
         console.log(`Fallback text extraction complete: ${fileText.length} characters extracted`);
       } catch (textError) {
         console.error('Text decoding error:', textError);
+        
+        // Update status to error
+        await supabase
+          .from('documents')
+          .update({ 
+            status: VALID_STATUSES.ERROR,
+            text_extraction_error: 'Failed to extract text from the document'
+          })
+          .eq('id', document_id);
+          
         throw new Error('Failed to extract text from the document');
       }
     }
     
     if (!fileText || fileText.trim().length === 0) {
+      // Update status to error
+      await supabase
+        .from('documents')
+        .update({ 
+          status: VALID_STATUSES.ERROR,
+          text_extraction_error: 'No text content extracted from document'
+        })
+        .eq('id', document_id);
+        
       throw new Error('Failed to extract text from the document');
     }
     
@@ -145,7 +181,8 @@ serve(async (req) => {
         .update({ 
           text_content: fileText,
           status: VALID_STATUSES.COMPLETED,
-          summary: "Text extraction successful."
+          summary: "Text extraction successful.",
+          text_extraction_error: null
         })
         .eq('id', document_id);
       
