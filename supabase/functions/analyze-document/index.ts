@@ -8,6 +8,14 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Valid status values based on the database constraint
+const VALID_STATUSES = {
+  PENDING: 'pending',
+  PROCESSING: 'processing',
+  COMPLETED: 'completed',
+  ERROR: 'error'
+};
+
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -35,7 +43,7 @@ serve(async (req) => {
       .from('documents')
       .select('*')
       .eq('id', document_id)
-      .single();
+      .maybeSingle();
 
     if (dbError) {
       console.error('Database error:', dbError);
@@ -87,7 +95,7 @@ ${fileText}
     try {
       const { error: statusUpdateError } = await supabase
         .from('documents')
-        .update({ status: 'processing' })
+        .update({ status: VALID_STATUSES.PROCESSING })
         .eq('id', document_id);
         
       if (statusUpdateError) {
@@ -251,7 +259,7 @@ ${analysisText}
       const { error: updateError } = await supabase
         .from('documents')
         .update({ 
-          status: 'completed',
+          status: VALID_STATUSES.COMPLETED,
           summary: analysis.summary || '',
           insights: insights
         })
@@ -265,7 +273,7 @@ ${analysisText}
           const { error: fallbackError } = await supabase
             .from('documents')
             .update({ 
-              status: 'completed',
+              status: VALID_STATUSES.COMPLETED,
               summary: analysis.summary || ''
             })
             .eq('id', document_id);
@@ -316,7 +324,7 @@ ${analysisText}
           await supabase
             .from('documents')
             .update({ 
-              status: 'error',
+              status: VALID_STATUSES.ERROR,
               text_extraction_error: error.message || 'Unknown error'
             })
             .eq('id', document_id);
