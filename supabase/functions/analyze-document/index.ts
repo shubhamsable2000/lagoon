@@ -12,7 +12,6 @@ const corsHeaders = {
 };
 
 // Valid status values based on the database constraint
-// These MUST match exactly what's defined in the database constraint
 const VALID_STATUSES = {
   PENDING: 'pending',
   PROCESSING: 'processing',
@@ -66,21 +65,15 @@ serve(async (req) => {
     console.log('Fetching file:', document.file_path);
 
     // Update document status to processing
-    try {
-      const { error: statusUpdateError } = await supabase
-        .from('documents')
-        .update({ status: VALID_STATUSES.PROCESSING })
-        .eq('id', document_id);
+    const { error: statusUpdateError } = await supabase
+      .from('documents')
+      .update({ status: VALID_STATUSES.PROCESSING })
+      .eq('id', document_id);
         
-      if (statusUpdateError) {
-        console.error('Error updating document status to processing:', statusUpdateError);
-        // Continue with the process despite the error
-      } else {
-        console.log('Updated document status to processing');
-      }
-    } catch (statusUpdateError) {
-      console.error('Exception updating document status:', statusUpdateError);
-      // Continue with the process despite the error
+    if (statusUpdateError) {
+      console.error('Error updating document status to processing:', statusUpdateError);
+    } else {
+      console.log('Updated document status to processing');
     }
 
     // Get the file from storage
@@ -114,7 +107,11 @@ serve(async (req) => {
         console.log(`Processing page ${i}...`);
         const page = await pdfDocument.getPage(i);
         const content = await page.getTextContent();
-        const pageText = content.items.map(item => item.str).join(' ');
+        // Join text items and sanitize text to avoid Unicode escape sequence issues
+        const pageText = content.items
+          .map(item => item.str)
+          .join(' ')
+          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, ''); // Remove problematic Unicode characters
         textContent.push(pageText);
       }
       
@@ -126,22 +123,29 @@ serve(async (req) => {
       
       // Fallback to basic text extraction if PDF parsing fails
       console.log('Falling back to basic text extraction...');
-      fileText = new TextDecoder().decode(await fileData.arrayBuffer());
-      console.log(`Fallback text extraction complete: ${fileText.length} characters extracted`);
+      try {
+        fileText = new TextDecoder().decode(await fileData.arrayBuffer());
+        // Sanitize the text to remove problematic Unicode characters
+        fileText = fileText.replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
+        console.log(`Fallback text extraction complete: ${fileText.length} characters extracted`);
+      } catch (textError) {
+        console.error('Text decoding error:', textError);
+        throw new Error('Failed to extract text from the document');
+      }
     }
     
     if (!fileText || fileText.trim().length === 0) {
       throw new Error('Failed to extract text from the document');
     }
     
-    // Save extracted text to the document record
+    // Save extracted text to the document record - sanitize before saving
     try {
       const { error: updateError } = await supabase
         .from('documents')
         .update({ 
           text_content: fileText,
           status: VALID_STATUSES.COMPLETED,
-          summary: "Text extraction successful. Text content stored for review."
+          summary: "Text extraction successful."
         })
         .eq('id', document_id);
       
@@ -153,6 +157,16 @@ serve(async (req) => {
       console.log('Successfully saved extracted text to document record');
     } catch (updateError) {
       console.error('Exception saving extracted text:', updateError);
+      
+      // If update fails, try to update just the status to error
+      await supabase
+        .from('documents')
+        .update({ 
+          status: VALID_STATUSES.ERROR,
+          text_extraction_error: updateError.message || 'Unknown error saving text'
+        })
+        .eq('id', document_id);
+        
       throw new Error(`Database exception while updating document: ${updateError.message}`);
     }
 
@@ -161,7 +175,7 @@ serve(async (req) => {
         success: true,
         message: "Text extracted successfully",
         text_length: fileText.length,
-        excerpt: fileText.substring(0, 500) + "..." // Just a short excerpt
+        excerpt: fileText.substring(0, 200) + "..." // Just a short excerpt
       }),
       { 
         headers: { 
