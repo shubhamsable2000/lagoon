@@ -1,11 +1,10 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase, AlertTriangle } from 'lucide-react';
+import { Loader2, CheckCircle, AlertCircle, DollarSign, Calendar, Briefcase, AlertTriangle, FileText } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -202,7 +201,7 @@ const AIDocument = () => {
         throw new Error(`Failed to create document record: ${dbError.message}`);
       }
 
-      setProgress(75);
+      setProgress(60);
       console.log('Analyzing document:', document.id);
 
       // Call the analyze-document function
@@ -309,6 +308,25 @@ const AIDocument = () => {
       );
     }
     
+    if (error.includes('Failed to extract text')) {
+      return (
+        <div className="space-y-4">
+          <div className="text-red-300">
+            {detailedError}
+          </div>
+          <div className="bg-black/60 p-3 rounded text-gray-300 text-sm">
+            <p>Text extraction issues could be caused by:</p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>PDF is scanned or contains images only</li>
+              <li>PDF is password protected</li>
+              <li>PDF has unusual formatting or encoding</li>
+              <li>The file may be corrupted</li>
+            </ul>
+          </div>
+        </div>
+      );
+    }
+    
     return <div className="text-red-300">{detailedError}</div>;
   };
 
@@ -366,7 +384,10 @@ const AIDocument = () => {
                     Analyzing document...
                   </>
                 ) : (
-                  'Analyze Document'
+                  <>
+                    <FileText className="mr-2 h-4 w-4" />
+                    Analyze Document
+                  </>
                 )}
               </Button>
             </div>
@@ -375,7 +396,10 @@ const AIDocument = () => {
           {analyzing && (
             <div className="mt-4">
               <Progress value={progress} className="w-full" />
-              <p className="text-sm text-gray-400 mt-2">Progress: {progress}%</p>
+              <p className="text-sm text-gray-400 mt-2">
+                {progress < 60 ? 'Uploading and extracting text...' : 'Analyzing document content...'}
+                {' '}{progress}%
+              </p>
             </div>
           )}
         </div>

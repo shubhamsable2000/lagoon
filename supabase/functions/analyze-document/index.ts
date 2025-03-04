@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.js';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -95,9 +96,64 @@ serve(async (req) => {
       throw new Error(`Failed to download file: ${storageError.message}`);
     }
 
-    // Convert file to text
-    const fileBuffer = await fileData.arrayBuffer();
-    const fileText = new TextDecoder().decode(fileBuffer);
+    // Extract text from PDF using PDF.js
+    let fileText = '';
+    try {
+      console.log('Starting PDF text extraction...');
+      
+      // Initialize PDF.js worker
+      pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.js';
+      
+      // Convert file to ArrayBuffer
+      const fileBuffer = await fileData.arrayBuffer();
+      
+      // Load the PDF document
+      const pdfDocument = await pdfjs.getDocument({ data: fileBuffer }).promise;
+      console.log(`PDF loaded with ${pdfDocument.numPages} pages`);
+      
+      // Extract text from each page
+      const textContent = [];
+      for (let i = 1; i <= pdfDocument.numPages; i++) {
+        console.log(`Processing page ${i}...`);
+        const page = await pdfDocument.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(item => item.str).join(' ');
+        textContent.push(pageText);
+      }
+      
+      fileText = textContent.join('\n\n');
+      console.log(`PDF text extraction complete: ${fileText.length} characters extracted`);
+      
+      // Save extracted text to the document record
+      try {
+        const { error: updateError } = await supabase
+          .from('documents')
+          .update({ text_content: fileText })
+          .eq('id', document_id);
+        
+        if (updateError) {
+          console.error('Error saving extracted text:', updateError);
+          // Continue despite the error
+        } else {
+          console.log('Saved extracted text to document record');
+        }
+      } catch (updateError) {
+        console.error('Exception saving extracted text:', updateError);
+        // Continue despite the error
+      }
+      
+    } catch (pdfError) {
+      console.error('PDF parsing error:', pdfError);
+      
+      // Fallback to basic text extraction if PDF parsing fails
+      console.log('Falling back to basic text extraction...');
+      fileText = new TextDecoder().decode(await fileData.arrayBuffer());
+      console.log(`Fallback text extraction complete: ${fileText.length} characters extracted`);
+    }
+    
+    if (!fileText || fileText.trim().length === 0) {
+      throw new Error('Failed to extract text from the document');
+    }
     
     // Prepare a prompt for Perplexity API to analyze the job document
     const prompt = `
