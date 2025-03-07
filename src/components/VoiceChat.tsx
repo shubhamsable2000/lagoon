@@ -23,8 +23,18 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   const [steps, setSteps] = useState<string[]>([]);
   const [links, setLinks] = useState<{title: string, url: string}[]>([]);
   const [isMuted, setIsMuted] = useState(false);
+  const [lastUserActivity, setLastUserActivity] = useState<number>(Date.now());
+  const [isReadyToSend, setIsReadyToSend] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const pauseTimerRef = useRef<number | null>(null);
+  const PAUSE_THRESHOLD = 3000; // 3 seconds of silence to trigger sending
+
+  // Initial welcome message
+  useEffect(() => {
+    const welcomeText = "Hello! I'm Donna, your immigration assistant. How can I help you today?";
+    convertTextToSpeech(welcomeText);
+  }, []);
 
   // Effect to start or stop speech recognition
   useEffect(() => {
@@ -49,6 +59,9 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         let interimTranscript = '';
         let finalTranscript = '';
 
+        // Update the last activity timestamp when user speaks
+        setLastUserActivity(Date.now());
+        
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
@@ -59,6 +72,13 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         }
 
         setTranscript(finalTranscript || interimTranscript);
+      };
+
+      recognitionRef.current.onend = () => {
+        // This is triggered when recognition stops for any reason
+        if (isListening) {
+          recognitionRef.current?.start();
+        }
       };
 
       recognitionRef.current.onerror = (event) => {
@@ -78,6 +98,59 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
       }
     };
   }, [toast]);
+
+  // Effect to monitor user pauses and send message automatically
+  useEffect(() => {
+    if (!isListening || transcript.trim() === '' || isProcessing || isSpeaking) {
+      // Clear any existing timer
+      if (pauseTimerRef.current) {
+        window.clearTimeout(pauseTimerRef.current);
+        pauseTimerRef.current = null;
+      }
+      setIsReadyToSend(false);
+      return;
+    }
+
+    // Clear existing timer
+    if (pauseTimerRef.current) {
+      window.clearTimeout(pauseTimerRef.current);
+    }
+
+    // Set a new timer
+    pauseTimerRef.current = window.setTimeout(() => {
+      if (transcript.trim() && isListening) {
+        setIsReadyToSend(true);
+        console.log("User paused for 3 seconds, preparing to send message");
+      }
+    }, PAUSE_THRESHOLD);
+
+    return () => {
+      if (pauseTimerRef.current) {
+        window.clearTimeout(pauseTimerRef.current);
+      }
+    };
+  }, [transcript, isListening, lastUserActivity, isProcessing, isSpeaking]);
+
+  // Effect to send message when ready
+  useEffect(() => {
+    if (isReadyToSend && transcript.trim() && !isProcessing && !isSpeaking) {
+      console.log("Automatically sending message after pause:", transcript);
+      handleSendMessage();
+      setIsReadyToSend(false);
+    }
+  }, [isReadyToSend, isProcessing, isSpeaking]);
+
+  // Effect to auto-start listening when Donna finishes speaking
+  useEffect(() => {
+    if (!isSpeaking && audioSrc && !isListening && !isProcessing) {
+      // Small delay to make it feel more natural
+      const timer = setTimeout(() => {
+        startListening();
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isSpeaking, audioSrc, isListening, isProcessing]);
 
   // Effect to play audio when available
   useEffect(() => {
@@ -141,27 +214,50 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
       }
 
       // Convert text to speech when we get a new AI message
-      convertTextToSpeech(lastMessage.text);
+      if (lastMessage.voiceSummary) {
+        convertTextToSpeech(lastMessage.voiceSummary);
+      } else {
+        convertTextToSpeech(lastMessage.text);
+      }
     }
   }, [lastMessage]);
 
+  const startListening = () => {
+    if (recognitionRef.current && !isListening) {
+      recognitionRef.current.start();
+      setIsListening(true);
+      setLastUserActivity(Date.now());
+      console.log("Started listening");
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current && isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      console.log("Stopped listening");
+    }
+  };
+
   const toggleListening = () => {
     if (isListening) {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-      setIsListening(false);
+      stopListening();
       
-      // Send the transcript if it's not empty
+      // If there's transcript content, send it
       if (transcript.trim()) {
-        onSendMessage(transcript);
-        setTranscript("");
+        handleSendMessage();
       }
     } else {
-      if (recognitionRef.current) {
-        recognitionRef.current.start();
-        setIsListening(true);
-      }
+      startListening();
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (transcript.trim()) {
+      console.log("Sending message:", transcript);
+      onSendMessage(transcript);
+      setTranscript("");
+      stopListening();
     }
   };
 
@@ -191,16 +287,10 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
     if (isMuted) return;
     
     try {
-      // Create a summary for voice playback (extract first 100 words or so)
-      const words = text.split(' ');
-      const summaryText = words.length > 150 
-        ? words.slice(0, 150).join(' ') + '... To hear more details, please read the steps displayed on screen.'
-        : text;
-      
-      console.log("Converting text to speech:", summaryText.substring(0, 50) + "...");
+      console.log("Converting text to speech:", text.substring(0, 50) + "...");
       
       const { data, error } = await supabase.functions.invoke('text-to-speech', {
-        body: { text: summaryText }
+        body: { text: text }
       });
 
       if (error) {
@@ -259,6 +349,9 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
             {isListening && (
               <div className="w-full p-4 rounded-lg bg-black/20 border border-white/10 mb-4 max-h-32 overflow-y-auto">
                 <p className="text-white">{transcript || "Listening..."}</p>
+                {isReadyToSend && transcript && (
+                  <p className="text-xs text-green-400 mt-2">Message ready to send...</p>
+                )}
               </div>
             )}
             
@@ -320,6 +413,16 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
               </div>
             )}
           </div>
+          
+          <div className="mt-4 p-3 bg-black/30 rounded-lg text-sm text-gray-400 max-w-md">
+            <p>
+              {isSpeaking 
+                ? "Donna is speaking... I'll listen when she's done." 
+                : isListening 
+                  ? "I'm listening... I'll automatically respond after you pause for 3 seconds." 
+                  : "Click the microphone to start. I'll respond after you pause for 3 seconds."}
+            </p>
+          </div>
         </div>
         
         {/* Visual guide area */}
@@ -369,11 +472,6 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
             </>
           )}
         </div>
-      </div>
-      
-      {/* Debugging info */}
-      <div className="mt-4 p-3 bg-black/30 rounded text-xs text-gray-400">
-        <p>Audio status: {isSpeaking ? "Playing" : "Not playing"} | Muted: {isMuted ? "Yes" : "No"} | Audio source: {audioSrc ? "Available" : "None"}</p>
       </div>
     </div>
   );

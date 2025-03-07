@@ -1,4 +1,4 @@
-
+import { serve } from "https://deno.land/std@typescript
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -55,6 +55,20 @@ function ensureMessageAlternation(messages: any[]): any[] {
   }
 
   return result;
+}
+
+function extractFirstSentence(text: string): string {
+  // Extract the first 1-2 sentences (using common sentence terminators)
+  const sentenceRegex = /^(.*?[.!?])\s+(.)/;
+  const match = text.match(sentenceRegex);
+  
+  if (match) {
+    // Return first sentence plus a bit of the next for context
+    return match[1] + ' ' + match[2] + '...';
+  }
+  
+  // If no clear sentence break, return the first 150 characters
+  return text.length > 150 ? text.substring(0, 150) + '...' : text;
 }
 
 serve(async (req) => {
@@ -116,7 +130,7 @@ serve(async (req) => {
       role: 'system',
       content: `You are Donna, a legal assistant specializing in immigration law. 
       You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
-      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
+      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a brief, one-sentence summary of your answer, followed by instructions to check the sidebar for more detailed information.'}
       Always provide advice that is specifically relevant to their visa status and situation.
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
@@ -189,10 +203,17 @@ serve(async (req) => {
 
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
+    
+    // For voice responses, create a summarized version
+    let voiceSummary = detailedAnswer;
+    if (!isDetailedResponse) {
+      voiceSummary = extractFirstSentence(detailedAnswer) + " For more information, please check the resources in the sidebar.";
+    }
 
     return new Response(
       JSON.stringify({
         answer: detailedAnswer,
+        voiceSummary: voiceSummary,
         sources: sources
       }),
       {

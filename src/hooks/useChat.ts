@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Message } from "@/types/chat";
 import { supabase } from "@/integrations/supabase/client";
@@ -368,8 +369,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
 
       if (response.error) throw response.error;
 
-      const { answer, sources, followUpQuestions } = response.data;
-      console.log("Received AI response:", { answer, sources, followUpQuestions });
+      const { answer, sources, followUpQuestions, voiceSummary } = response.data;
+      console.log("Received AI response:", { answer, sources, followUpQuestions, voiceSummary });
 
       const formattedResponse = answer
         .split('\n')
@@ -407,7 +408,8 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
         sources,
         conversationId: newMessage.conversationId,
         conversationTitle,
-        followUpQuestions
+        followUpQuestions,
+        voiceSummary
       }]);
 
     } catch (error) {
