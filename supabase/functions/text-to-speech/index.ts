@@ -36,7 +36,14 @@ serve(async (req) => {
     console.log(`API key present: ${elevenLabsApiKey ? "Yes" : "No"}`);
 
     // Make request to ElevenLabs API
-    const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream', {
+    // Voice IDs:
+    // - Aria: 9BWtsMINqrJLrRacOk9x
+    // - Roger: CwhRBWXzGAHq8TQ4Fs17
+    // - Sarah: EXAVITQu4vr4xnSDxMaL
+    // - Nova: oWQhyFpuuyLuWupqFgwf
+    const voiceId = "EXAVITQu4vr4xnSDxMaL"; // Sarah voice by default
+    
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
       method: 'POST',
       headers: {
         'Accept': 'audio/mpeg',

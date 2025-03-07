@@ -83,15 +83,34 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   useEffect(() => {
     if (audioSrc && audioRef.current && !isMuted) {
       console.log("Attempting to play audio...");
-      audioRef.current.play().catch(error => {
-        console.error('Error playing audio:', error);
-        toast({
-          title: "Audio Playback Error",
-          description: "Couldn't play the audio response.",
-          variant: "destructive",
-        });
-        setIsSpeaking(false);
-      });
+      
+      // Create a function to handle play attempt with retry
+      const attemptPlay = async () => {
+        try {
+          await audioRef.current?.play();
+          console.log("Audio playback started successfully");
+        } catch (error) {
+          console.error('Error playing audio:', error);
+          
+          // Handle browser autoplay policy restrictions
+          if (error instanceof DOMException && error.name === 'NotAllowedError') {
+            toast({
+              title: "Autoplay Blocked",
+              description: "Please click the play button to hear the response.",
+              variant: "default",
+            });
+          } else {
+            toast({
+              title: "Audio Playback Error",
+              description: "Couldn't play the audio response automatically.",
+              variant: "destructive",
+            });
+          }
+          setIsSpeaking(false);
+        }
+      };
+      
+      attemptPlay();
     }
   }, [audioSrc, toast, isMuted]);
 
@@ -153,7 +172,9 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         audioRef.current.pause();
         setIsSpeaking(false);
       } else if (audioSrc) {
-        audioRef.current.play().then(() => setIsSpeaking(true));
+        audioRef.current.play().then(() => setIsSpeaking(true)).catch(err => {
+          console.error("Error resuming audio after unmute:", err);
+        });
       }
     }
   };
@@ -224,7 +245,6 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         onPlay={() => setIsSpeaking(true)}
         onPause={() => setIsSpeaking(false)}
         className="hidden"
-        controls // Add controls temporarily for debugging
       />
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
@@ -351,7 +371,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         </div>
       </div>
       
-      {/* Debugging info - remove in production */}
+      {/* Debugging info */}
       <div className="mt-4 p-3 bg-black/30 rounded text-xs text-gray-400">
         <p>Audio status: {isSpeaking ? "Playing" : "Not playing"} | Muted: {isMuted ? "Yes" : "No"} | Audio source: {audioSrc ? "Available" : "None"}</p>
       </div>
