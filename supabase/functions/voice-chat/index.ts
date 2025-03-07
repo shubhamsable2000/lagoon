@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -190,7 +189,6 @@ serve(async (req) => {
           console.error('Profile fetch error:', profileError);
         } else {
           userProfile = profile;
-          console.log('Retrieved profile:', JSON.stringify(userProfile));
         }
       }
     }
@@ -212,7 +210,6 @@ serve(async (req) => {
     // Handle text-to-speech request
     if (body.text) {
       console.log('Processing text-to-speech request');
-      console.log('Text to convert:', body.text.substring(0, 100) + '...');
       
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
@@ -223,7 +220,7 @@ serve(async (req) => {
         body: JSON.stringify({
           model: 'tts-1',
           input: body.text,
-          voice: body.voice || 'alloy',
+          voice: 'alloy',
           response_format: 'mp3',
         }),
       });
@@ -311,14 +308,7 @@ serve(async (req) => {
           throw new Error('Chat function failed to return an answer');
         }
 
-        // Generate a short summary (first 2 sentences)
-        const sentences = data.answer.match(/[^.!?]+[.!?]+/g) || [];
-        const summary = sentences.slice(0, 2).join(' ');
-        const completeMessage = summary + " I have more information available in the resources section.";
-        console.log('Generated summary:', completeMessage);
-
         // Convert response to speech
-        console.log('Converting answer to speech...');
         const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
           method: 'POST',
           headers: {
@@ -327,8 +317,8 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             model: 'tts-1',
-            input: completeMessage,
-            voice: 'nova',
+            input: data.answer,
+            voice: 'alloy',
             response_format: 'mp3',
           }),
         });
@@ -341,7 +331,6 @@ serve(async (req) => {
 
         const audioBuffer = await speechResponse.arrayBuffer();
         const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-        console.log('Speech generation successful. Audio length:', base64Audio.length);
 
         return new Response(
           JSON.stringify({ 

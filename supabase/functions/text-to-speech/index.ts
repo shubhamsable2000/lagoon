@@ -41,25 +41,7 @@ serve(async (req) => {
     // - Roger: CwhRBWXzGAHq8TQ4Fs17
     // - Sarah: EXAVITQu4vr4xnSDxMaL
     // - Nova: oWQhyFpuuyLuWupqFgwf
-    
-    // Map voice name to voice ID
-    let voiceId;
-    switch(voice.toLowerCase()) {
-      case "aria":
-        voiceId = "9BWtsMINqrJLrRacOk9x";
-        break;
-      case "roger":
-        voiceId = "CwhRBWXzGAHq8TQ4Fs17";
-        break;
-      case "sarah":
-        voiceId = "EXAVITQu4vr4xnSDxMaL";
-        break;
-      case "nova":
-        voiceId = "oWQhyFpuuyLuWupqFgwf";
-        break;
-      default:
-        voiceId = "oWQhyFpuuyLuWupqFgwf"; // Default to Nova
-    }
+    const voiceId = "EXAVITQu4vr4xnSDxMaL"; // Sarah voice by default
     
     const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
       method: 'POST',
