@@ -82,6 +82,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   // Effect to play audio when available
   useEffect(() => {
     if (audioSrc && audioRef.current && !isMuted) {
+      console.log("Attempting to play audio...");
       audioRef.current.play().catch(error => {
         console.error('Error playing audio:', error);
         toast({
@@ -175,6 +176,8 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         ? words.slice(0, 150).join(' ') + '... To hear more details, please read the steps displayed on screen.'
         : text;
       
+      console.log("Converting text to speech:", summaryText.substring(0, 50) + "...");
+      
       const { data, error } = await supabase.functions.invoke('text-to-speech', {
         body: { text: summaryText }
       });
@@ -183,13 +186,14 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         console.error('Text-to-speech error:', error);
         toast({
           title: "Speech Generation Error",
-          description: "Could not generate voice response. Please check if the API key is set correctly.",
+          description: "Could not generate voice response. Please check if the ElevenLabs API key is set correctly.",
           variant: "destructive",
         });
         return;
       }
 
       if (data?.audio) {
+        console.log("Received audio data, length:", data.audio.length);
         const audioUrl = `data:audio/mp3;base64,${data.audio}`;
         setAudioSrc(audioUrl);
         setIsSpeaking(true);
@@ -220,6 +224,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         onPlay={() => setIsSpeaking(true)}
         onPause={() => setIsSpeaking(false)}
         className="hidden"
+        controls // Add controls temporarily for debugging
       />
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
@@ -274,7 +279,12 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
                 <Button
                   onClick={() => {
                     if (audioRef.current) {
-                      audioRef.current.play();
+                      audioRef.current.play().then(() => {
+                        console.log("Audio playback started manually");
+                        setIsSpeaking(true);
+                      }).catch(err => {
+                        console.error("Manual playback failed:", err);
+                      });
                     }
                   }}
                   className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600"
@@ -339,6 +349,11 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
             </>
           )}
         </div>
+      </div>
+      
+      {/* Debugging info - remove in production */}
+      <div className="mt-4 p-3 bg-black/30 rounded text-xs text-gray-400">
+        <p>Audio status: {isSpeaking ? "Playing" : "Not playing"} | Muted: {isMuted ? "Yes" : "No"} | Audio source: {audioSrc ? "Available" : "None"}</p>
       </div>
     </div>
   );

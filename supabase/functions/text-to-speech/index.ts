@@ -32,6 +32,8 @@ serve(async (req) => {
     }
 
     console.log(`Converting text to speech: ${text.substring(0, 100)}...`);
+    console.log(`Using voice: ${voice}`);
+    console.log(`API key present: ${elevenLabsApiKey ? "Yes" : "No"}`);
 
     // Make request to ElevenLabs API
     const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream', {
@@ -56,7 +58,7 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('ElevenLabs API error:', errorText);
-      throw new Error(`ElevenLabs API error: ${response.status}`);
+      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
     }
 
     // Get audio as ArrayBuffer
