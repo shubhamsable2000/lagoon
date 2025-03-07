@@ -1,7 +1,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, Play, Square } from 'lucide-react';
+import { Mic, MicOff, Play, Square, Volume2, VolumeX } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -22,6 +22,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
   const [links, setLinks] = useState<{title: string, url: string}[]>([]);
+  const [isMuted, setIsMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
@@ -80,7 +81,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
 
   // Effect to play audio when available
   useEffect(() => {
-    if (audioSrc && audioRef.current) {
+    if (audioSrc && audioRef.current && !isMuted) {
       audioRef.current.play().catch(error => {
         console.error('Error playing audio:', error);
         toast({
@@ -88,9 +89,10 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
           description: "Couldn't play the audio response.",
           variant: "destructive",
         });
+        setIsSpeaking(false);
       });
     }
-  }, [audioSrc, toast]);
+  }, [audioSrc, toast, isMuted]);
 
   // Effect to extract steps and links from response
   useEffect(() => {
@@ -143,6 +145,18 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
     }
   };
 
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
+    if (audioRef.current) {
+      if (!isMuted) {
+        audioRef.current.pause();
+        setIsSpeaking(false);
+      } else if (audioSrc) {
+        audioRef.current.play().then(() => setIsSpeaking(true));
+      }
+    }
+  };
+
   const stopSpeaking = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -152,6 +166,8 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   };
 
   const convertTextToSpeech = async (text: string) => {
+    if (isMuted) return;
+    
     try {
       // Create a summary for voice playback (extract first 100 words or so)
       const words = text.split(' ');
@@ -164,13 +180,26 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
       });
 
       if (error) {
-        throw new Error(error.message);
+        console.error('Text-to-speech error:', error);
+        toast({
+          title: "Speech Generation Error",
+          description: "Could not generate voice response. Please check if the API key is set correctly.",
+          variant: "destructive",
+        });
+        return;
       }
 
       if (data?.audio) {
         const audioUrl = `data:audio/mp3;base64,${data.audio}`;
         setAudioSrc(audioUrl);
         setIsSpeaking(true);
+      } else {
+        console.error('No audio data received:', data);
+        toast({
+          title: "Speech Generation Error",
+          description: "No audio data received from the API.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error converting text to speech:', error);
@@ -221,6 +250,17 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
                 {isListening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
               </Button>
               
+              <Button
+                onClick={toggleMute}
+                className={`w-16 h-16 rounded-full ${
+                  isMuted 
+                    ? 'bg-gray-500 hover:bg-gray-600' 
+                    : 'bg-green-500 hover:bg-green-600'
+                }`}
+              >
+                {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
+              </Button>
+              
               {isSpeaking && (
                 <Button
                   onClick={stopSpeaking}
@@ -230,7 +270,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
                 </Button>
               )}
               
-              {!isSpeaking && audioSrc && (
+              {!isSpeaking && audioSrc && !isMuted && (
                 <Button
                   onClick={() => {
                     if (audioRef.current) {
