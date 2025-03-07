@@ -179,17 +179,14 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
       console.log("Converting text to speech:", summaryText.substring(0, 50) + "...");
       
       const { data, error } = await supabase.functions.invoke('text-to-speech', {
-        body: { 
-          text: summaryText,
-          voice: "en-US-Wavenet-D" // Use Google's Wavenet voice
-        }
+        body: { text: summaryText }
       });
 
       if (error) {
         console.error('Text-to-speech error:', error);
         toast({
           title: "Speech Generation Error",
-          description: "Could not generate voice response. Please check if the Google API key is set correctly.",
+          description: "Could not generate voice response. Please check if the ElevenLabs API key is set correctly.",
           variant: "destructive",
         });
         return;

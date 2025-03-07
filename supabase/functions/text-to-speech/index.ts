@@ -19,53 +19,58 @@ serve(async (req) => {
   }
 
   try {
-    const { text, voice = "en-US-Wavenet-D" } = await req.json();
+    const { text, voice = "nova" } = await req.json();
     
     if (!text) {
       throw new Error("Text is required");
     }
 
     // Get the API key from environment variables
-    const googleApiKey = Deno.env.get('GOOGLE_API_KEY');
-    if (!googleApiKey) {
-      throw new Error("GOOGLE_API_KEY is not configured");
+    const elevenLabsApiKey = Deno.env.get('ELEVEN_LABS_API_KEY');
+    if (!elevenLabsApiKey) {
+      throw new Error("ELEVEN_LABS_API_KEY is not configured");
     }
 
     console.log(`Converting text to speech: ${text.substring(0, 100)}...`);
     console.log(`Using voice: ${voice}`);
-    console.log(`API key present: ${googleApiKey ? "Yes" : "No"}`);
+    console.log(`API key present: ${elevenLabsApiKey ? "Yes" : "No"}`);
 
-    // Make request to Google Text-to-Speech API
-    const response = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${googleApiKey}`, {
+    // Make request to ElevenLabs API
+    const response = await fetch('https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream', {
       method: 'POST',
       headers: {
+        'Accept': 'audio/mpeg',
+        'xi-api-key': elevenLabsApiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        input: { text },
-        voice: {
-          languageCode: voice.split('-')[0] + '-' + voice.split('-')[1],
-          name: voice,
-        },
-        audioConfig: {
-          audioEncoding: 'MP3',
-          pitch: 0,
-          speakingRate: 1,
-        },
+        text: text,
+        model_id: "eleven_turbo_v2",
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75,
+          style: 0.0,
+          use_speaker_boost: true,
+        }
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('Google TTS API error:', errorText);
-      throw new Error(`Google TTS API error: ${response.status} - ${errorText}`);
+      console.error('ElevenLabs API error:', errorText);
+      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
     }
 
-    // Parse the response to get base64 audio data
-    const responseData = await response.json();
+    // Get audio as ArrayBuffer
+    const audioArrayBuffer = await response.arrayBuffer();
     
-    // Google TTS returns base64 audio directly
-    const base64Audio = responseData.audioContent;
+    // Convert ArrayBuffer to base64
+    const uint8Array = new Uint8Array(audioArrayBuffer);
+    let binaryString = '';
+    uint8Array.forEach(byte => {
+      binaryString += String.fromCharCode(byte);
+    });
+    const base64Audio = btoa(binaryString);
 
     return new Response(
       JSON.stringify({ 
