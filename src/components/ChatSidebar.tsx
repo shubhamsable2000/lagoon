@@ -1,5 +1,5 @@
 
-import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown } from "lucide-react";
+import { MessageSquarePlus, Library, ExternalLink, LogOut, Settings, ChevronDown, Mic } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -104,6 +104,15 @@ export function ChatSidebar({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/voice-chat')}
+              className="w-full justify-start gap-2 px-4 py-3 text-sm font-normal text-white hover:bg-chat-primary/20 transition-colors mb-3 border border-white/10 rounded-lg"
+            >
+              <Mic className="h-4 w-4" />
+              <span>Voice Consultation</span>
+            </Button>
+            
             <div>
               <Collapsible
                 open={isLibraryOpen}

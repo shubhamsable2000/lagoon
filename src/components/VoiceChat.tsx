@@ -1,0 +1,302 @@
+
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Mic, MicOff, Play, Square } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Message } from '@/types/chat';
+import { extractStepsFromText } from '@/utils/textProcessing';
+
+interface VoiceChatProps {
+  onSendMessage: (message: string) => void;
+  lastMessage: Message | null;
+  isProcessing: boolean;
+}
+
+export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceChatProps) {
+  const { toast } = useToast();
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
+  const [steps, setSteps] = useState<string[]>([]);
+  const [links, setLinks] = useState<{title: string, url: string}[]>([]);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  // Effect to start or stop speech recognition
+  useEffect(() => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      toast({
+        title: "Speech Recognition Not Available",
+        description: "Your browser doesn't support speech recognition. Try using Chrome.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognitionRef.current = new SpeechRecognition();
+    recognitionRef.current.continuous = true;
+    recognitionRef.current.interimResults = true;
+    recognitionRef.current.lang = 'en-US';
+
+    recognitionRef.current.onresult = (event) => {
+      let interimTranscript = '';
+      let finalTranscript = '';
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript;
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+
+      setTranscript(finalTranscript || interimTranscript);
+    };
+
+    recognitionRef.current.onerror = (event) => {
+      console.error('Speech recognition error', event.error);
+      setIsListening(false);
+      toast({
+        title: "Error",
+        description: `Speech recognition error: ${event.error}`,
+        variant: "destructive",
+      });
+    };
+
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, [toast]);
+
+  // Effect to play audio when available
+  useEffect(() => {
+    if (audioSrc && audioRef.current) {
+      audioRef.current.play().catch(error => {
+        console.error('Error playing audio:', error);
+        toast({
+          title: "Audio Playback Error",
+          description: "Couldn't play the audio response.",
+          variant: "destructive",
+        });
+      });
+    }
+  }, [audioSrc, toast]);
+
+  // Effect to extract steps and links from response
+  useEffect(() => {
+    if (lastMessage && !lastMessage.isUser) {
+      // Extract steps from the message
+      const extractedSteps = extractStepsFromText(lastMessage.text);
+      setSteps(extractedSteps);
+
+      // Extract links from the message
+      if (lastMessage.sources) {
+        setLinks(lastMessage.sources);
+      } else {
+        // Extract links from markdown style links [title](url)
+        const linkRegex = /\[(.*?)\]\((https?:\/\/[^\s\)]+)\)/g;
+        const extractedLinks = [];
+        let match;
+        
+        while ((match = linkRegex.exec(lastMessage.text)) !== null) {
+          extractedLinks.push({
+            title: match[1],
+            url: match[2]
+          });
+        }
+        
+        setLinks(extractedLinks);
+      }
+
+      // Convert text to speech when we get a new AI message
+      convertTextToSpeech(lastMessage.text);
+    }
+  }, [lastMessage]);
+
+  const toggleListening = () => {
+    if (isListening) {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      setIsListening(false);
+      
+      // Send the transcript if it's not empty
+      if (transcript.trim()) {
+        onSendMessage(transcript);
+        setTranscript("");
+      }
+    } else {
+      if (recognitionRef.current) {
+        recognitionRef.current.start();
+        setIsListening(true);
+      }
+    }
+  };
+
+  const stopSpeaking = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsSpeaking(false);
+    }
+  };
+
+  const convertTextToSpeech = async (text: string) => {
+    try {
+      // Create a summary for voice playback (extract first 100 words or so)
+      const words = text.split(' ');
+      const summaryText = words.length > 150 
+        ? words.slice(0, 150).join(' ') + '... To hear more details, please read the steps displayed on screen.'
+        : text;
+      
+      const { data, error } = await supabase.functions.invoke('text-to-speech', {
+        body: { text: summaryText }
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (data?.audio) {
+        const audioUrl = `data:audio/mp3;base64,${data.audio}`;
+        setAudioSrc(audioUrl);
+        setIsSpeaking(true);
+      }
+    } catch (error) {
+      console.error('Error converting text to speech:', error);
+      toast({
+        title: "Speech Generation Error",
+        description: "Could not generate voice response.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  return (
+    <div className="flex flex-col w-full h-full">
+      <audio 
+        ref={audioRef} 
+        src={audioSrc || ''} 
+        onEnded={() => setIsSpeaking(false)}
+        onPlay={() => setIsSpeaking(true)}
+        onPause={() => setIsSpeaking(false)}
+        className="hidden"
+      />
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
+        {/* Voice interaction area */}
+        <div className="flex flex-col items-center justify-center p-6 bg-gradient-to-br from-black/40 to-black/60 rounded-xl border border-white/10 backdrop-blur-md">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl font-bold text-white mb-2">Ask Donna</h2>
+            <p className="text-gray-300">Speak your immigration question</p>
+          </div>
+          
+          <div className="flex flex-col items-center justify-center space-y-4 w-full">
+            {isListening && (
+              <div className="w-full p-4 rounded-lg bg-black/20 border border-white/10 mb-4 max-h-32 overflow-y-auto">
+                <p className="text-white">{transcript || "Listening..."}</p>
+              </div>
+            )}
+            
+            <div className="flex space-x-4">
+              <Button
+                onClick={toggleListening}
+                className={`w-16 h-16 rounded-full ${
+                  isListening 
+                    ? 'bg-red-500 hover:bg-red-600' 
+                    : 'bg-chat-primary hover:bg-chat-primary/90'
+                }`}
+                disabled={isProcessing || isSpeaking}
+              >
+                {isListening ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+              </Button>
+              
+              {isSpeaking && (
+                <Button
+                  onClick={stopSpeaking}
+                  className="w-16 h-16 rounded-full bg-yellow-500 hover:bg-yellow-600"
+                >
+                  <Square className="h-6 w-6" />
+                </Button>
+              )}
+              
+              {!isSpeaking && audioSrc && (
+                <Button
+                  onClick={() => {
+                    if (audioRef.current) {
+                      audioRef.current.play();
+                    }
+                  }}
+                  className="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600"
+                >
+                  <Play className="h-6 w-6" />
+                </Button>
+              )}
+            </div>
+            
+            {isProcessing && (
+              <div className="mt-4">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-chat-primary"></div>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {/* Visual guide area */}
+        <div className="flex flex-col h-full overflow-hidden bg-black/20 rounded-xl border border-white/10 backdrop-blur-md">
+          <div className="p-4 border-b border-white/10">
+            <h2 className="text-xl font-semibold text-white">Step-by-Step Guide</h2>
+          </div>
+          
+          <div className="flex-grow overflow-y-auto p-4">
+            {steps.length > 0 ? (
+              <ol className="list-decimal list-inside space-y-3">
+                {steps.map((step, index) => (
+                  <li key={index} className="text-gray-200 leading-relaxed">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-gray-400 italic">
+                {isProcessing 
+                  ? "Processing your question..." 
+                  : "Ask a question to get step-by-step guidance"}
+              </p>
+            )}
+          </div>
+          
+          {links.length > 0 && (
+            <>
+              <Separator className="bg-white/10" />
+              <div className="p-4">
+                <h3 className="text-lg font-medium text-white mb-2">Helpful Resources</h3>
+                <ul className="space-y-2">
+                  {links.map((link, index) => (
+                    <li key={index}>
+                      <a 
+                        href={link.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-chat-primary hover:text-chat-primary/80 underline flex items-center"
+                      >
+                        {link.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
