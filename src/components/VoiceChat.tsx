@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Play, Square, Volume2, VolumeX } from 'lucide-react';
@@ -199,7 +200,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   // Play intro when component mounts
   useEffect(() => {
     if (!hasIntroPlayed) {
-      const introMessage = "Hello I'm doing well, thank you for asking. How can I assist you today?";
+      const introMessage = "Hi, I'm Donna, your legal assistant. Click the microphone button and ask me any immigration question.";
       convertTextToSpeech(introMessage);
       setHasIntroPlayed(true);
     }
