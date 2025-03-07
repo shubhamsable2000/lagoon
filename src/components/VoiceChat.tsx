@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mic, MicOff, Play, Square, Volume2, VolumeX } from 'lucide-react';
@@ -200,7 +199,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   // Play intro when component mounts
   useEffect(() => {
     if (!hasIntroPlayed) {
-      const introMessage = "Hi, I'm Donna, your legal assistant. Click the microphone button and ask me any immigration question.";
+      const introMessage = "Hello I'm doing well, thank you for asking. How can I assist you today?";
       convertTextToSpeech(introMessage);
       setHasIntroPlayed(true);
     }
@@ -267,15 +266,15 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
     try {
       console.log("Converting text to speech:", text.substring(0, 50) + "...");
       
-      const { data, error } = await supabase.functions.invoke('text-to-speech', {
-        body: { text: text, voice: "nova" }
+      const { data, error } = await supabase.functions.invoke('voice-chat', {
+        body: { text, voice: "nova" }
       });
 
       if (error) {
         console.error('Text-to-speech error:', error);
         toast({
           title: "Speech Generation Error",
-          description: "Could not generate voice response. Please check if the ElevenLabs API key is set correctly.",
+          description: "Could not generate voice response. Please check the Edge Function logs.",
           variant: "destructive",
         });
         return;
