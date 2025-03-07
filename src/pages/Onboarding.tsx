@@ -1,10 +1,11 @@
-import { UserForm } from '@/components/UserForm';
-import { useNavigate } from 'react-router-dom';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { useEffect, useState } from 'react';
-import { AppHeader } from '@/components/AppHeader';
-import { AppFooter } from '@/components/AppFooter';
+
+import { UserForm } from "@/components/UserForm";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
+import { AppHeader } from "@/components/AppHeader";
+import { AppFooter } from "@/components/AppFooter";
 
 const Onboarding = () => {
   const navigate = useNavigate();
@@ -17,18 +18,15 @@ const Onboarding = () => {
 
   const checkUser = async () => {
     try {
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
-      console.log('Session check:', { session, error });
-
+      const { data: { session }, error } = await supabase.auth.getSession();
+      console.log("Session check:", { session, error });
+      
       if (error) {
-        console.error('Session check error:', error);
+        console.error("Session check error:", error);
         toast({
-          title: 'Authentication Error',
-          description: 'Please try signing in again.',
-          variant: 'destructive',
+          title: "Authentication Error",
+          description: "Please try signing in again.",
+          variant: "destructive",
         });
         navigate('/login');
         return;
@@ -46,32 +44,28 @@ const Onboarding = () => {
         .eq('id', session.user.id)
         .single();
 
-      console.log('Profile check:', { profile, profileError });
+      console.log("Profile check:", { profile, profileError });
 
       if (profileError) {
-        console.error('Profile check error:', profileError);
+        console.error("Profile check error:", profileError);
         toast({
-          title: 'Error',
-          description: 'Could not verify profile status.',
-          variant: 'destructive',
+          title: "Error",
+          description: "Could not verify profile status.",
+          variant: "destructive",
         });
         navigate('/login');
         return;
       }
 
       // Only redirect to chat if profile is complete with all required fields
-      if (
-        profile?.is_onboarded &&
-        profile?.visa_status &&
-        profile?.country_of_origin
-      ) {
-        navigate('/');
+      if (profile?.is_onboarded && profile?.visa_status && profile?.country_of_origin) {
+        navigate('/chat');
         return;
       }
 
       setIsLoading(false);
     } catch (error) {
-      console.error('Session check error:', error);
+      console.error("Session check error:", error);
       navigate('/login');
     }
   };
@@ -83,16 +77,14 @@ const Onboarding = () => {
   }) => {
     try {
       setIsLoading(true);
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      console.log('Submit - Current session:', session);
-
+      const { data: { session } } = await supabase.auth.getSession();
+      console.log("Submit - Current session:", session);
+      
       if (!session?.user) {
-        throw new Error('No authenticated user found');
+        throw new Error("No authenticated user found");
       }
 
-      console.log('Updating profile with data:', formData);
+      console.log("Updating profile with data:", formData);
 
       const { data, error: updateError } = await supabase
         .from('profiles')
@@ -100,30 +92,28 @@ const Onboarding = () => {
           visa_status: formData.visa_status,
           country_of_origin: formData.country_of_origin,
           occupation: formData.occupation || null,
-          is_onboarded: true,
+          is_onboarded: true
         })
         .eq('id', session.user.id)
         .select();
 
-      console.log('Profile update result:', { data, updateError });
+      console.log("Profile update result:", { data, updateError });
 
       if (updateError) throw updateError;
 
       toast({
-        title: 'Profile Completed',
-        description: 'Your profile has been completed successfully.',
+        title: "Profile Completed",
+        description: "Your profile has been completed successfully.",
       });
 
-      navigate('/');
+      navigate('/chat');
     } catch (error: any) {
-      console.error('Profile update error:', error);
+      console.error("Profile update error:", error);
       setIsLoading(false);
       toast({
-        title: 'Error',
-        description:
-          error.message ||
-          'An error occurred while updating your profile. Please try again.',
-        variant: 'destructive',
+        title: "Error",
+        description: error.message || "An error occurred while updating your profile. Please try again.",
+        variant: "destructive",
       });
     }
   };

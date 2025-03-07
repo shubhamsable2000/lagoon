@@ -3,19 +3,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
-// Simple text extraction approach without pdfjs
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Valid status values based on the database constraint
-const VALID_STATUSES = {
-  PENDING: 'pending',
-  PROCESSING: 'processing',
-  COMPLETED: 'completed',
-  ERROR: 'error'
-};
+const CHUNK_SIZE = 3000;
+const MAX_CHUNKS = 5;
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -24,22 +18,17 @@ serve(async (req) => {
   }
 
   try {
-    const reqBody = await req.json();
-    const document_id = reqBody.document_id;
-    
-    if (!document_id) {
-      throw new Error('document_id is required');
-    }
-    
+    const { document_id } = await req.json();
     console.log('Processing document:', document_id);
 
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const openaiKey = Deno.env.get('OPENAI_API_KEY');
 
-    if (!supabaseUrl || !supabaseKey) {
-      console.error('Missing required Supabase environment variables');
-      throw new Error('Server configuration error: Missing Supabase environment variables');
+    if (!supabaseUrl || !supabaseKey || !openaiKey) {
+      console.error('Missing required environment variables');
+      throw new Error('Server configuration error');
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -49,11 +38,11 @@ serve(async (req) => {
       .from('documents')
       .select('*')
       .eq('id', document_id)
-      .maybeSingle();
+      .single();
 
     if (dbError) {
       console.error('Database error:', dbError);
-      throw new Error(`Failed to fetch document: ${dbError.message}`);
+      throw new Error('Failed to fetch document');
     }
 
     if (!document) {
@@ -62,22 +51,6 @@ serve(async (req) => {
 
     console.log('Fetching file:', document.file_path);
 
-    // Update document status to processing
-    const { error: statusUpdateError } = await supabase
-      .from('documents')
-      .update({ 
-        status: VALID_STATUSES.PROCESSING,
-        text_extraction_error: null // Clear any previous errors
-      })
-      .eq('id', document_id);
-        
-    if (statusUpdateError) {
-      console.error('Error updating document status to processing:', statusUpdateError);
-      throw new Error(`Failed to update document status: ${statusUpdateError.message}`);
-    }
-    
-    console.log('Updated document status to processing');
-
     // Get the file from storage
     const { data: fileData, error: storageError } = await supabase.storage
       .from('documents')
@@ -85,100 +58,121 @@ serve(async (req) => {
 
     if (storageError) {
       console.error('Storage error:', storageError);
-      
-      // Update status to error before throwing
-      await supabase
-        .from('documents')
-        .update({ 
-          status: VALID_STATUSES.ERROR,
-          text_extraction_error: `Failed to download file: ${storageError.message}`
-        })
-        .eq('id', document_id);
-      
-      throw new Error(`Failed to download file: ${storageError.message}`);
+      throw new Error('Failed to download file');
     }
 
-    // Extract text using a simpler approach instead of PDF.js
-    let fileText = '';
-    try {
-      console.log('Starting basic text extraction...');
-      
-      // For PDF files, we'll just use a basic text decoder
-      // This won't be as good as PDF.js for PDFs but should work for basic text extraction
-      fileText = new TextDecoder().decode(await fileData.arrayBuffer());
-      
-      // Sanitize the text to remove problematic Unicode characters
-      fileText = fileText.replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/g, '');
-      
-      console.log(`Text extraction complete: ${fileText.length} characters extracted`);
-      
-    } catch (textError) {
-      console.error('Text extraction error:', textError);
-      
-      // Update status to error
-      await supabase
-        .from('documents')
-        .update({ 
-          status: VALID_STATUSES.ERROR,
-          text_extraction_error: 'Failed to extract text from the document: ' + textError.message
-        })
-        .eq('id', document_id);
-        
-      throw new Error('Failed to extract text from the document');
-    }
+    // Convert file to text chunks
+    const fileBuffer = await fileData.arrayBuffer();
+    const text = new TextDecoder().decode(fileBuffer);
     
-    if (!fileText || fileText.trim().length === 0) {
-      // Update status to error
-      await supabase
-        .from('documents')
-        .update({ 
-          status: VALID_STATUSES.ERROR,
-          text_extraction_error: 'No text content extracted from document'
-        })
-        .eq('id', document_id);
-        
-      throw new Error('Failed to extract text from the document');
+    // Split text into chunks
+    const chunks = [];
+    for (let i = 0; i < text.length; i += CHUNK_SIZE) {
+      chunks.push(text.slice(i, i + CHUNK_SIZE));
+      if (chunks.length >= MAX_CHUNKS) break;
     }
-    
-    // Save extracted text to the document record - sanitize before saving
-    try {
-      const { error: updateError } = await supabase
-        .from('documents')
-        .update({ 
-          text_content: fileText,
-          status: VALID_STATUSES.COMPLETED,
-          summary: "Text extraction successful.",
-          text_extraction_error: null
-        })
-        .eq('id', document_id);
+
+    console.log(`Processing ${chunks.length} chunks`);
+
+    // Process each chunk with OpenAI
+    const chunkAnalyses = await Promise.all(chunks.map(async (chunk, index) => {
+      console.log(`Analyzing chunk ${index + 1}/${chunks.length}`);
       
-      if (updateError) {
-        console.error('Error saving extracted text:', updateError);
-        throw new Error(`Failed to save extracted text: ${updateError.message}`);
+      try {
+        const response = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openaiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'system',
+                content: `You are analyzing part ${index + 1} of ${chunks.length} of a document. Extract key points, concerns, and positive aspects.`
+              },
+              { role: 'user', content: chunk }
+            ],
+            temperature: 0.7,
+            max_tokens: 1000,
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error(`OpenAI API error for chunk ${index + 1}:`, errorData);
+          throw new Error(`OpenAI API error: ${errorData.error?.message || 'Unknown error'}`);
+        }
+
+        const result = await response.json();
+        return result.choices[0].message.content;
+      } catch (error) {
+        console.error(`Error processing chunk ${index + 1}:`, error);
+        throw error;
       }
-      
-      console.log('Successfully saved extracted text to document record');
-    } catch (updateError) {
-      console.error('Exception saving extracted text:', updateError);
-      
-      // If update fails, try to update just the status to error
-      await supabase
-        .from('documents')
-        .update({ 
-          status: VALID_STATUSES.ERROR,
-          text_extraction_error: updateError.message || 'Unknown error saving text'
-        })
-        .eq('id', document_id);
-        
-      throw new Error(`Database exception while updating document: ${updateError.message}`);
+    }));
+
+    console.log('Combining analyses...');
+
+    // Combine chunk analyses
+    const combinationResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openaiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: `Combine the following document analysis chunks into a final analysis with this JSON structure:
+              {
+                "summary": "A concise summary of the document",
+                "red_flags": ["List of potential issues or concerns"],
+                "pros": ["List of positive aspects"],
+                "cons": ["List of negative aspects"],
+                "recommendation": "Your professional recommendation"
+              }`
+          },
+          { role: 'user', content: chunkAnalyses.join('\n\n---\n\n') }
+        ],
+        temperature: 0.7,
+        max_tokens: 1000,
+      })
+    });
+
+    if (!combinationResponse.ok) {
+      const errorData = await combinationResponse.json();
+      console.error('Error combining analyses:', errorData);
+      throw new Error('Failed to combine analyses');
+    }
+
+    const finalResult = await combinationResponse.json();
+    const analysis = JSON.parse(finalResult.choices[0].message.content);
+
+    console.log('Analysis complete, updating database');
+
+    // Update document status and analysis
+    const { error: updateError } = await supabase
+      .from('documents')
+      .update({ 
+        status: 'completed',
+        summary: analysis.summary,
+        insights: [...analysis.pros, ...analysis.cons, ...analysis.red_flags]
+      })
+      .eq('id', document_id);
+
+    if (updateError) {
+      console.error('Update error:', updateError);
+      throw new Error('Failed to update document status');
     }
 
     return new Response(
       JSON.stringify({ 
         success: true,
-        message: "Text extracted successfully",
-        text_length: fileText.length,
-        excerpt: fileText.substring(0, 200) + "..." // Just a short excerpt
+        analysis: analysis
       }),
       { 
         headers: { 
@@ -190,39 +184,9 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('Error in analyze-document function:', error);
-    
-    // Try to update document status to 'error' if document_id is available
-    try {
-      const reqBody = await req.clone().json();
-      const document_id = reqBody.document_id;
-      
-      if (document_id) {
-        const supabaseUrl = Deno.env.get('SUPABASE_URL');
-        const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-        
-        if (supabaseUrl && supabaseKey) {
-          const supabase = createClient(supabaseUrl, supabaseKey);
-          
-          console.log(`Updating document ${document_id} status to error`);
-          
-          await supabase
-            .from('documents')
-            .update({ 
-              status: VALID_STATUSES.ERROR,
-              text_extraction_error: error.message || 'Unknown error'
-            })
-            .eq('id', document_id);
-        }
-      }
-    } catch (updateError) {
-      console.error('Failed to update document status to error:', updateError);
-    }
-    
     return new Response(
       JSON.stringify({
-        success: false,
         error: error.message || 'An unexpected error occurred',
-        details: error.toString()
       }),
       { 
         status: 500,

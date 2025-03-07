@@ -106,8 +106,8 @@ export const useAuth = () => {
         return true;
       }
 
-      console.log("Profile complete, redirecting to chat at root path");
-      navigate('/');
+      console.log("Profile complete, redirecting to chat");
+      navigate('/chat');
       return true;
     } catch (error) {
       console.error('Session check error:', error);
@@ -145,19 +145,16 @@ export const useAuth = () => {
         throw new Error('Could not verify profile status');
       }
 
-      toast({
-        title: 'Success!',
-        description: 'Logged in successfully.',
-      });
-
       if (!profile || !profile.is_onboarded) {
-        console.log("Redirecting to onboarding after login");
         navigate('/onboarding');
         return;
       }
 
-      console.log("Profile complete, redirecting to chat at root path");
-      navigate('/');
+      toast({
+        title: 'Success!',
+        description: 'Logged in successfully.',
+      });
+      navigate('/chat');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({
@@ -229,57 +226,11 @@ export const useAuth = () => {
     }
   };
 
-  const signOut = async () => {
-    try {
-      setLoading(true);
-      
-      // Add a small delay for UI feedback
-      await new Promise(resolve => setTimeout(resolve, 800));
-      
-      // Clear all local storage items related to auth
-      for (const key in localStorage) {
-        if (key.includes('supabase.auth') || key.includes('sb-')) {
-          localStorage.removeItem(key);
-        }
-      }
-      
-      // Then sign out via Supabase with global scope to invalidate all sessions
-      const { error } = await supabase.auth.signOut({ scope: 'global' });
-      if (error) throw error;
-      
-      toast({
-        title: 'Success',
-        description: 'Logged out successfully',
-      });
-      
-      // Navigate after logout, using replace to prevent back navigation
-      navigate('/', { replace: true });
-      
-      // Force a page reload after a short delay to ensure clean state
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
-      
-      return true;
-    } catch (error: any) {
-      console.error('Logout error:', error);
-      toast({
-        title: 'Error',
-        description: error.message,
-        variant: 'destructive',
-      });
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return {
     loading,
     signIn,
     signUp,
     signInWithGoogle,
-    signOut,
     checkSession,
   };
 };

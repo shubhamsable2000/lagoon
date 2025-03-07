@@ -1,18 +1,17 @@
 
-import { Route, Routes, Navigate } from "react-router-dom";
-import Chat from "@/pages/Chat";
+import { Route, Routes } from "react-router-dom";
+import Index from "@/pages/Index";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
+import Chat from "@/pages/Chat";
 import AIDocument from "@/pages/AIDocument";
-import Index from "@/pages/Index";
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/landing" replace />} />
+      <Route path="/" element={<Index />} />
       <Route path="/chat" element={<Chat />} />
-      <Route path="/landing" element={<Index />} />
       <Route path="/login" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/ai-document" element={<AIDocument />} />
@@ -22,3 +21,4 @@ function App() {
 }
 
 export default App;
+
