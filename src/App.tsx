@@ -5,7 +5,6 @@ import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
 import Chat from "@/pages/Chat";
-import AIDocument from "@/pages/AIDocument";
 
 function App() {
   return (
@@ -14,11 +13,9 @@ function App() {
       <Route path="/chat" element={<Chat />} />
       <Route path="/login" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
-      <Route path="/ai-document" element={<AIDocument />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
 
 export default App;
-
