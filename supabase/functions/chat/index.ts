@@ -56,48 +56,36 @@ function ensureMessageAlternation(messages: any[]): any[] {
   return result;
 }
 
-function extractFirstSentence(text: string): string {
-  // Extract the first sentence (using common sentence terminators)
-  const sentenceRegex = /^(.*?[.!?])\s+/;
+// Creates a concise voice summary following user's requirements
+function createVoiceSummary(text: string): string {
+  // First try to find a clear first sentence
+  const sentenceRegex = /^([^.!?]+[.!?])/;
   const match = text.match(sentenceRegex);
   
   if (match) {
-    // Return first sentence plus context
-    return match[1] + " For more information, please check the resources in the sidebar.";
+    // Found a clear first sentence, use it
+    return match[1] + " For more detailed information, please check the resources in the sidebar.";
   }
   
-  // If no clear sentence break, return the first 100 characters
-  return text.length > 100 ? text.substring(0, 100) + "... For more information, please check the resources in the sidebar." : text;
-}
-
-// Improved function to extract a better voice summary
-function createVoiceSummary(text: string): string {
-  // Try to find the first paragraph that seems like a direct answer
+  // If no clear first sentence, extract the first paragraph that isn't a header/bullet
   const paragraphs = text.split(/\n\n+/);
-  
-  // First, look for a paragraph that doesn't start with a bullet point, number, or special character
   for (const paragraph of paragraphs) {
     const cleaned = paragraph.trim();
     // Skip headers, bullet points, numbered lists, etc.
     if (cleaned && !cleaned.match(/^(#+|\*|\-|\d+\.)/) && cleaned.length > 20) {
-      // If paragraph is short enough, use it entirely
-      if (cleaned.length < 200) {
-        return cleaned;
+      // If paragraph has a sentence break, use just the first sentence
+      const paragraphSentence = cleaned.match(/^([^.!?]+[.!?])/);
+      if (paragraphSentence) {
+        return paragraphSentence[1] + " For more information, please check the resources in the sidebar.";
       }
       
-      // Otherwise, extract the first 1-2 sentences
-      const sentenceMatch = cleaned.match(/^((?:[^.!?]+[.!?]\s*){1,2})/);
-      if (sentenceMatch) {
-        return sentenceMatch[0].trim() + " For more details, please check the sidebar.";
-      }
-      
-      // Fallback to first 150 characters
-      return cleaned.substring(0, 150) + "... For more information, please check the sidebar.";
+      // Otherwise use the first 100 chars
+      return cleaned.substring(0, 100) + "... For more details, please check the sidebar.";
     }
   }
   
-  // Fallback to original first sentence extraction if no suitable paragraph found
-  return extractFirstSentence(text);
+  // Fallback: just get the first 100 chars of the content
+  return text.substring(0, 100) + "... Please check the sidebar for complete information.";
 }
 
 serve(async (req) => {
@@ -159,7 +147,7 @@ serve(async (req) => {
       role: 'system',
       content: `You are Donna, a legal assistant specializing in immigration law. 
       You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
-      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a brief, one-sentence summary of your answer, followed by instructions to check the sidebar for more detailed information.'}
+      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a brief, clear response that can be easily summarized in one sentence.'}
       Always provide advice that is specifically relevant to their visa status and situation.
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
@@ -233,8 +221,9 @@ serve(async (req) => {
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
     
-    // Generate a voice-optimized summary using the improved function
+    // Generate a concise, single-sentence voice summary
     const voiceSummary = createVoiceSummary(detailedAnswer);
+    console.log('Generated voice summary:', voiceSummary);
 
     return new Response(
       JSON.stringify({

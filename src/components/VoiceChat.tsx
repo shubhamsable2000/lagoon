@@ -1,7 +1,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Mic, MicOff, Play, Square, Volume2, VolumeX } from 'lucide-react';
+import { Mic, MicOff, Play, Square, Volume2, VolumeX, Pause, RefreshCw } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +18,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   const { toast } = useToast();
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
@@ -228,16 +229,18 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   }, [lastMessage]);
 
   const extractFirstSentence = (text: string): string => {
-    // Extract the first 1-2 sentences
+    // Extract just one clear sentence and add redirection to sidebar
     const sentenceRegex = /^(.*?[.!?])\s+/;
     const match = text.match(sentenceRegex);
     
     if (match) {
-      return match[1] + " For more information, please check the resources in the sidebar.";
+      return match[1] + " For more detailed information, please check the resources in the sidebar.";
     }
     
-    // If no clear sentence break, return the first 100 characters
-    return text.length > 100 ? text.substring(0, 100) + "... Please check the resources in the sidebar." : text;
+    // If no clear sentence break, return a brief version
+    return text.length > 100 
+      ? text.substring(0, 100) + "... For more detailed information, please check the resources in the sidebar." 
+      : text + " For more information, please check the sidebar.";
   };
 
   const startListening = () => {
@@ -293,11 +296,37 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
     }
   };
 
+  const pausePlayback = () => {
+    if (audioRef.current && !isPaused && isSpeaking) {
+      audioRef.current.pause();
+      setIsPaused(true);
+    } else if (audioRef.current && isPaused) {
+      audioRef.current.play().then(() => {
+        setIsPaused(false);
+      }).catch(err => {
+        console.error("Error resuming audio:", err);
+      });
+    }
+  };
+  
+  const restartPlayback = () => {
+    if (audioRef.current && audioSrc) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().then(() => {
+        setIsSpeaking(true);
+        setIsPaused(false);
+      }).catch(err => {
+        console.error("Error restarting audio:", err);
+      });
+    }
+  };
+
   const stopSpeaking = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
       setIsSpeaking(false);
+      setIsPaused(false);
     }
   };
 
@@ -330,6 +359,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         const audioUrl = `data:audio/mp3;base64,${data.audio}`;
         setAudioSrc(audioUrl);
         setIsSpeaking(true);
+        setIsPaused(false);
       } else {
         console.error('No audio data received:', data);
         toast({
@@ -355,7 +385,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         src={audioSrc || ''} 
         onEnded={() => setIsSpeaking(false)}
         onPlay={() => setIsSpeaking(true)}
-        onPause={() => setIsSpeaking(false)}
+        onPause={() => isSpeaking && setIsPaused(true)}
         className="hidden"
       />
       
@@ -402,12 +432,28 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
               </Button>
               
               {isSpeaking && (
-                <Button
-                  onClick={stopSpeaking}
-                  className="w-16 h-16 rounded-full bg-yellow-500 hover:bg-yellow-600"
-                >
-                  <Square className="h-6 w-6" />
-                </Button>
+                <>
+                  <Button
+                    onClick={stopSpeaking}
+                    className="w-16 h-16 rounded-full bg-yellow-500 hover:bg-yellow-600"
+                  >
+                    <Square className="h-6 w-6" />
+                  </Button>
+                  
+                  <Button
+                    onClick={pausePlayback}
+                    className="w-16 h-16 rounded-full bg-blue-500 hover:bg-blue-600"
+                  >
+                    {isPaused ? <Play className="h-6 w-6" /> : <Pause className="h-6 w-6" />}
+                  </Button>
+                  
+                  <Button
+                    onClick={restartPlayback}
+                    className="w-16 h-16 rounded-full bg-purple-500 hover:bg-purple-600"
+                  >
+                    <RefreshCw className="h-6 w-6" />
+                  </Button>
+                </>
               )}
               
               {!isSpeaking && audioSrc && !isMuted && (
@@ -417,6 +463,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
                       audioRef.current.play().then(() => {
                         console.log("Audio playback started manually");
                         setIsSpeaking(true);
+                        setIsPaused(false);
                       }).catch(err => {
                         console.error("Manual playback failed:", err);
                       });

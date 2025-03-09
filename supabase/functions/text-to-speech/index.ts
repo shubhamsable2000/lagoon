@@ -26,10 +26,14 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    console.log(`Generating ElevenLabs speech for text (${text.length} chars)`);
+    console.log(`Generating ElevenLabs speech for text: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`);
     
     // Use ElevenLabs API with default voice or specified voice
     const voice = voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Sarah voice as default
+    
+    // Limit input text length to stay within API limits (helps with quota)
+    const trimmedText = text.length > 1000 ? text.substring(0, 1000) + "..." : text;
+    
     const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`, {
       method: 'POST',
       headers: {
@@ -38,7 +42,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        text: text,
+        text: trimmedText,
         model_id: 'eleven_multilingual_v2',
         voice_settings: {
           stability: 0.5,
@@ -67,8 +71,17 @@ serve(async (req) => {
     );
   } catch (error) {
     console.error('Error in text-to-speech function:', error);
+    
+    // Provide a more detailed error message
+    const errorMessage = error.message || 'An unexpected error occurred';
+    const isQuotaError = errorMessage.includes('quota_exceeded');
+    
     return new Response(
-      JSON.stringify({ error: error.message || 'An unexpected error occurred' }),
+      JSON.stringify({ 
+        error: errorMessage,
+        isQuotaError: isQuotaError,
+        suggestion: isQuotaError ? "ElevenLabs quota exceeded. Try with a shorter text or upgrade your ElevenLabs plan." : null
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
