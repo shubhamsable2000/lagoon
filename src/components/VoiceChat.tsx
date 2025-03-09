@@ -305,10 +305,14 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
     if (isMuted) return;
     
     try {
-      console.log("Converting text to speech:", text.substring(0, 50) + "...");
+      console.log("Converting text to speech with ElevenLabs:", text.substring(0, 50) + "...");
       
       const { data, error } = await supabase.functions.invoke('text-to-speech', {
-        body: { text: text }
+        body: { 
+          text: text,
+          // Using Sarah voice from ElevenLabs
+          voiceId: 'EXAVITQu4vr4xnSDxMaL'
+        }
       });
 
       if (error) {

@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -69,6 +68,36 @@ function extractFirstSentence(text: string): string {
   
   // If no clear sentence break, return the first 100 characters
   return text.length > 100 ? text.substring(0, 100) + "... For more information, please check the resources in the sidebar." : text;
+}
+
+// Improved function to extract a better voice summary
+function createVoiceSummary(text: string): string {
+  // Try to find the first paragraph that seems like a direct answer
+  const paragraphs = text.split(/\n\n+/);
+  
+  // First, look for a paragraph that doesn't start with a bullet point, number, or special character
+  for (const paragraph of paragraphs) {
+    const cleaned = paragraph.trim();
+    // Skip headers, bullet points, numbered lists, etc.
+    if (cleaned && !cleaned.match(/^(#+|\*|\-|\d+\.)/) && cleaned.length > 20) {
+      // If paragraph is short enough, use it entirely
+      if (cleaned.length < 200) {
+        return cleaned;
+      }
+      
+      // Otherwise, extract the first 1-2 sentences
+      const sentenceMatch = cleaned.match(/^((?:[^.!?]+[.!?]\s*){1,2})/);
+      if (sentenceMatch) {
+        return sentenceMatch[0].trim() + " For more details, please check the sidebar.";
+      }
+      
+      // Fallback to first 150 characters
+      return cleaned.substring(0, 150) + "... For more information, please check the sidebar.";
+    }
+  }
+  
+  // Fallback to original first sentence extraction if no suitable paragraph found
+  return extractFirstSentence(text);
 }
 
 serve(async (req) => {
@@ -204,8 +233,8 @@ serve(async (req) => {
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
     
-    // Generate a voice-optimized summary
-    const voiceSummary = extractFirstSentence(detailedAnswer);
+    // Generate a voice-optimized summary using the improved function
+    const voiceSummary = createVoiceSummary(detailedAnswer);
 
     return new Response(
       JSON.stringify({

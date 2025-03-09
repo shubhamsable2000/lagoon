@@ -14,39 +14,45 @@ serve(async (req) => {
   }
 
   try {
-    const { text } = await req.json();
+    const { text, voiceId } = await req.json();
     
     if (!text) {
       throw new Error('No text provided');
     }
 
-    // Get OpenAI API key from environment
-    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openAIApiKey) {
-      throw new Error('OpenAI API key is not configured');
+    // Get ElevenLabs API key from environment
+    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
+    if (!elevenLabsApiKey) {
+      throw new Error('ElevenLabs API key is not configured');
     }
 
-    console.log(`Generating speech for text (${text.length} chars)`);
+    console.log(`Generating ElevenLabs speech for text (${text.length} chars)`);
     
-    // Use OpenAI's TTS API
-    const response = await fetch('https://api.openai.com/v1/audio/speech', {
+    // Use ElevenLabs API with default voice or specified voice
+    const voice = voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Sarah voice as default
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}`, {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${openAIApiKey}`,
+        'Accept': 'audio/mpeg',
+        'xi-api-key': elevenLabsApiKey,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'tts-1',
-        input: text,
-        voice: 'alloy', // Using a standard OpenAI voice that's guaranteed to exist
-        response_format: 'mp3',
+        text: text,
+        model_id: 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75,
+          style: 0.0,
+          use_speaker_boost: true
+        }
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('OpenAI Speech API error:', errorText);
-      throw new Error(`OpenAI Speech API error: ${response.status} - ${errorText}`);
+      console.error('ElevenLabs API error:', errorText);
+      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
     }
 
     // Convert audio to base64
