@@ -5,102 +5,68 @@ import "https://deno.land/x/xhr@0.1.0/mod.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-  'Access-Control-Max-Age': '86400',
 };
 
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { 
-      status: 204,
-      headers: corsHeaders
-    });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { text, voice = "nova" } = await req.json();
+    const { text } = await req.json();
     
     if (!text) {
-      throw new Error("Text is required");
+      throw new Error('No text provided');
     }
 
-    // Get the API key from environment variables
-    const elevenLabsApiKey = Deno.env.get('ELEVEN_LABS_API_KEY');
-    if (!elevenLabsApiKey) {
-      throw new Error("ELEVEN_LABS_API_KEY is not configured");
+    // Get OpenAI API key from environment
+    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openAIApiKey) {
+      throw new Error('OpenAI API key is not configured');
     }
 
-    console.log(`Converting text to speech: ${text.substring(0, 100)}...`);
-    console.log(`Using voice: ${voice}`);
-    console.log(`API key present: ${elevenLabsApiKey ? "Yes" : "No"}`);
-
-    // Map voice names to IDs
-    const voiceIds = {
-      "aria": "9BWtsMINqrJLrRacOk9x",
-      "roger": "CwhRBWXzGAHq8TQ4Fs17",
-      "sarah": "EXAVITQu4vr4xnSDxMaL",
-      "nova": "oWQhyFpuuyLuWupqFgwf"
-    };
+    console.log(`Generating speech for text (${text.length} chars)`);
     
-    // Get the voice ID or use Sarah as default
-    const voiceId = voiceIds[voice.toLowerCase()] || "EXAVITQu4vr4xnSDxMaL";
-    
-    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
+    // Use OpenAI's TTS API
+    const response = await fetch('https://api.openai.com/v1/audio/speech', {
       method: 'POST',
       headers: {
-        'Accept': 'audio/mpeg',
-        'xi-api-key': elevenLabsApiKey,
+        'Authorization': `Bearer ${openAIApiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        text: text,
-        model_id: "eleven_turbo_v2",
-        voice_settings: {
-          stability: 0.5,
-          similarity_boost: 0.75,
-          style: 0.0,
-          use_speaker_boost: true,
-        }
+        model: 'tts-1',
+        input: text,
+        voice: 'alloy', // Using a standard OpenAI voice that's guaranteed to exist
+        response_format: 'mp3',
       }),
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('ElevenLabs API error:', errorText);
-      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
+      console.error('OpenAI Speech API error:', errorText);
+      throw new Error(`OpenAI Speech API error: ${response.status} - ${errorText}`);
     }
 
-    // Get audio as ArrayBuffer
-    const audioArrayBuffer = await response.arrayBuffer();
-    
-    // Convert ArrayBuffer to base64
-    const uint8Array = new Uint8Array(audioArrayBuffer);
-    let binaryString = '';
-    uint8Array.forEach(byte => {
-      binaryString += String.fromCharCode(byte);
-    });
-    const base64Audio = btoa(binaryString);
+    // Convert audio to base64
+    const audioBuffer = await response.arrayBuffer();
+    const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
 
     return new Response(
-      JSON.stringify({ 
-        audio: base64Audio,
-        format: "mp3" 
-      }),
+      JSON.stringify({ audio: base64Audio }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      }
     );
   } catch (error) {
     console.error('Error in text-to-speech function:', error);
     return new Response(
-      JSON.stringify({ 
-        error: error.message || 'An unexpected error occurred',
-      }),
+      JSON.stringify({ error: error.message || 'An unexpected error occurred' }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      },
+      }
     );
   }
 });

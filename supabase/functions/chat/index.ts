@@ -58,17 +58,17 @@ function ensureMessageAlternation(messages: any[]): any[] {
 }
 
 function extractFirstSentence(text: string): string {
-  // Extract the first 1-2 sentences (using common sentence terminators)
-  const sentenceRegex = /^(.*?[.!?])\s+(.)/;
+  // Extract the first sentence (using common sentence terminators)
+  const sentenceRegex = /^(.*?[.!?])\s+/;
   const match = text.match(sentenceRegex);
   
   if (match) {
-    // Return first sentence plus a bit of the next for context
-    return match[1] + ' ' + match[2] + '...';
+    // Return first sentence plus context
+    return match[1] + " For more information, please check the resources in the sidebar.";
   }
   
-  // If no clear sentence break, return the first 150 characters
-  return text.length > 150 ? text.substring(0, 150) + '...' : text;
+  // If no clear sentence break, return the first 100 characters
+  return text.length > 100 ? text.substring(0, 100) + "... For more information, please check the resources in the sidebar." : text;
 }
 
 serve(async (req) => {
@@ -204,11 +204,8 @@ serve(async (req) => {
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
     
-    // For voice responses, create a summarized version
-    let voiceSummary = detailedAnswer;
-    if (!isDetailedResponse) {
-      voiceSummary = extractFirstSentence(detailedAnswer) + " For more information, please check the resources in the sidebar.";
-    }
+    // Generate a voice-optimized summary
+    const voiceSummary = extractFirstSentence(detailedAnswer);
 
     return new Response(
       JSON.stringify({

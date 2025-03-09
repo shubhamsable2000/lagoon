@@ -25,6 +25,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
   const [isMuted, setIsMuted] = useState(false);
   const [lastUserActivity, setLastUserActivity] = useState<number>(Date.now());
   const [isReadyToSend, setIsReadyToSend] = useState(false);
+  const [introductionPlayed, setIntroductionPlayed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const pauseTimerRef = useRef<number | null>(null);
@@ -32,9 +33,12 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
 
   // Initial welcome message
   useEffect(() => {
-    const welcomeText = "Hello! I'm Donna, your immigration assistant. How can I help you today?";
-    convertTextToSpeech(welcomeText);
-  }, []);
+    if (!introductionPlayed) {
+      const welcomeText = "Hello! I'm Donna, your immigration assistant. How can I help you today?";
+      convertTextToSpeech(welcomeText);
+      setIntroductionPlayed(true);
+    }
+  }, [introductionPlayed]);
 
   // Effect to start or stop speech recognition
   useEffect(() => {
@@ -217,10 +221,24 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
       if (lastMessage.voiceSummary) {
         convertTextToSpeech(lastMessage.voiceSummary);
       } else {
-        convertTextToSpeech(lastMessage.text);
+        const firstSentence = extractFirstSentence(lastMessage.text);
+        convertTextToSpeech(firstSentence);
       }
     }
   }, [lastMessage]);
+
+  const extractFirstSentence = (text: string): string => {
+    // Extract the first 1-2 sentences
+    const sentenceRegex = /^(.*?[.!?])\s+/;
+    const match = text.match(sentenceRegex);
+    
+    if (match) {
+      return match[1] + " For more information, please check the resources in the sidebar.";
+    }
+    
+    // If no clear sentence break, return the first 100 characters
+    return text.length > 100 ? text.substring(0, 100) + "... Please check the resources in the sidebar." : text;
+  };
 
   const startListening = () => {
     if (recognitionRef.current && !isListening) {
@@ -297,7 +315,7 @@ export function VoiceChat({ onSendMessage, lastMessage, isProcessing }: VoiceCha
         console.error('Text-to-speech error:', error);
         toast({
           title: "Speech Generation Error",
-          description: "Could not generate voice response. Please check if the ElevenLabs API key is set correctly.",
+          description: "Could not generate voice response. Please try again later.",
           variant: "destructive",
         });
         return;
