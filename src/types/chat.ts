@@ -12,3 +12,14 @@ export interface Message {
   followUpQuestions?: string[];
   voiceSummary?: string; // Added for concise voice responses
 }
+
+export interface HeaderActionsProps {
+  onNewChat: () => void;
+}
+
+export interface ScrollButtonsProps {
+  showScrollUp: boolean;
+  showScrollDown: boolean;
+  onScrollTop: () => void;
+  onScrollBottom: () => void;
+}
