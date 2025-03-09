@@ -80,7 +80,7 @@ function createVoiceSummary(text: string): string {
       }
       
       // Otherwise use the first 100 chars
-      return cleaned.substring(0, 100) + "... For more details, please check the sidebar.";
+      return cleaned.substring(0, 100) + "... Please check the sidebar for complete information.";
     }
   }
   
