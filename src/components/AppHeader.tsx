@@ -1,4 +1,3 @@
-
 import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -10,6 +9,7 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isGuestMode, setIsGuestMode] = useState(false);
   const location = useLocation();
 
   // Skip auth check for business routes
@@ -23,15 +23,23 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
         if (event === 'SIGNED_IN') {
           setIsAuthenticated(true);
+          setIsGuestMode(false);
         } else if (event === 'SIGNED_OUT') {
           setIsAuthenticated(false);
+          setIsGuestMode(false);
           navigate('/login');
         } else if (event === 'TOKEN_REFRESHED') {
           setIsAuthenticated(true);
+          setIsGuestMode(false);
         } else if (event === 'USER_UPDATED') {
           setIsAuthenticated(true);
+          setIsGuestMode(false);
         }
       });
+
+      // Check for guest mode
+      const guestMode = localStorage.getItem('guestMode') === 'true';
+      setIsGuestMode(guestMode);
 
       // Cleanup subscription
       return () => {
@@ -42,6 +50,13 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
 
   const checkUser = async () => {
     try {
+      // Check for guest mode first
+      const guestMode = localStorage.getItem('guestMode') === 'true';
+      if (guestMode) {
+        setIsGuestMode(true);
+        return;
+      }
+
       const { data: { session }, error } = await supabase.auth.getSession();
       
       if (error) {
@@ -74,6 +89,21 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
 
   const handleLogout = async () => {
     try {
+      // If in guest mode, just clear localStorage
+      if (isGuestMode) {
+        localStorage.removeItem('guestMode');
+        setIsGuestMode(false);
+        
+        toast({
+          title: 'Success',
+          description: 'Exited guest mode successfully',
+        });
+        
+        navigate('/login');
+        return;
+      }
+      
+      // Otherwise perform regular logout
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
 
@@ -106,8 +136,13 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
             <span className="text-2xl font-normal text-white font-caslon">
               Donna
             </span>
+            {isGuestMode && (
+              <span className="text-xs bg-purple-600 text-white px-2 py-0.5 rounded-full">
+                Guest
+              </span>
+            )}
           </div>
-          {showLogout && isAuthenticated && !isBusinessRoute && (
+          {showLogout && (isAuthenticated || isGuestMode) && !isBusinessRoute && (
             <Button
               variant="ghost"
               size="sm"

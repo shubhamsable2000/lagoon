@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(true);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
-  const { loading, signIn, signUp, signInWithGoogle, checkSession } = useAuth();
+  const { loading, signIn, signUp, signInWithGoogle, checkSession, continueAsGuest } = useAuth();
 
   useEffect(() => {
     const checkInitialSession = async () => {
@@ -52,6 +52,10 @@ const Login = () => {
       </div>
     );
   }
+
+  const handleGuestMode = async () => {
+    await continueAsGuest();
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2A1A1F] via-black to-[#1A1F2C] text-white">
@@ -110,6 +114,14 @@ const Login = () => {
               />
             </svg>
             Continue with Google
+          </Button>
+
+          <Button
+            type="button"
+            onClick={handleGuestMode}
+            className="w-full bg-transparent border border-white text-white hover:bg-white/10 transition-colors"
+          >
+            Continue as Guest
           </Button>
 
           <div className="relative">
