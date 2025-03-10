@@ -1,9 +1,8 @@
-
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, getGuestId } from "@/integrations/supabase/client";
 
 interface ChatMessageProps {
   message: string;
@@ -86,18 +85,44 @@ export const ChatMessage = ({
   };
 
   const handleLike = async () => {
-    if (!messageId) return;
-    
     try {
+      // Check if this is a guest user
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        // For guest users
+        const guestId = getGuestId();
+        
+        if (messageId) {
+          // If we have a messageId, update the specific message
+          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
+          const { error } = await supabase
+            .from('guest_chat_messages')
+            .update({
+              // Store feedback in message field with a prefix or suffix to identify it
+              message: message + "\n\n[USER FEEDBACK: LIKED]"
+            })
+            .eq('id', messageId);
+            
+          if (error) throw error;
+        }
+        
+        setLiked(true);
+        toast({
+          title: "Thanks for your feedback!",
+          description: "We're glad this response was helpful.",
+        });
+        return;
+      }
+      
+      // For authenticated users
+      if (!messageId) return;
+      
       const { error } = await supabase
         .from('chat_messages')
         .update({
           was_helpful: true,
-          rating: 5,
-          feedback: {
-            action: 'like',
-            timestamp: new Date().toISOString()
-          }
+          rating: 5
         })
         .eq('id', messageId);
 
@@ -119,18 +144,44 @@ export const ChatMessage = ({
   };
 
   const handleDislike = async () => {
-    if (!messageId) return;
-    
     try {
+      // Check if this is a guest user
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        // For guest users
+        const guestId = getGuestId();
+        
+        if (messageId) {
+          // If we have a messageId, update the specific message
+          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
+          const { error } = await supabase
+            .from('guest_chat_messages')
+            .update({
+              // Store feedback in message field with a prefix or suffix to identify it
+              message: message + "\n\n[USER FEEDBACK: DISLIKED]"
+            })
+            .eq('id', messageId);
+            
+          if (error) throw error;
+        }
+        
+        setLiked(false);
+        toast({
+          title: "Thanks for your feedback!",
+          description: "We'll work on improving our responses.",
+        });
+        return;
+      }
+      
+      // For authenticated users
+      if (!messageId) return;
+      
       const { error } = await supabase
         .from('chat_messages')
         .update({
           was_helpful: false,
-          rating: 1,
-          feedback: {
-            action: 'dislike',
-            timestamp: new Date().toISOString()
-          }
+          rating: 1
         })
         .eq('id', messageId);
 
@@ -255,4 +306,3 @@ export const ChatMessage = ({
     </div>
   );
 };
-

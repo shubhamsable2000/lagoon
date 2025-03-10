@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -309,9 +308,6 @@ serve(async (req) => {
           throw new Error('Chat function failed to return an answer');
         }
 
-        // Use the voiceSummary if available, otherwise use the full answer
-        const textToSpeak = data.voiceSummary || data.answer;
-
         // Convert response to speech
         const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
           method: 'POST',
@@ -321,7 +317,7 @@ serve(async (req) => {
           },
           body: JSON.stringify({
             model: 'tts-1',
-            input: textToSpeak,
+            input: data.answer,
             voice: 'alloy',
             response_format: 'mp3',
           }),
@@ -340,7 +336,6 @@ serve(async (req) => {
           JSON.stringify({ 
             text: userMessage,
             answer: data.answer,
-            voiceSummary: data.voiceSummary,
             audio: base64Audio,
           }),
           {

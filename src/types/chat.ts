@@ -1,20 +1,11 @@
 
 export interface Message {
-  id?: string;
   text: string;
   isUser: boolean;
-  sources?: {
-    title: string;
-    url: string;
-  }[];
+  id?: string;
+  sources?: { title: string; url: string }[];
   conversationId?: string;
   conversationTitle?: string;
-  followUpQuestions?: string[];
-  voiceSummary?: string; // Added for concise voice responses
-}
-
-export interface HeaderActionsProps {
-  onNewChat: () => void;
 }
 
 export interface ScrollButtonsProps {
@@ -22,4 +13,8 @@ export interface ScrollButtonsProps {
   showScrollDown: boolean;
   onScrollTop: () => void;
   onScrollBottom: () => void;
+}
+
+export interface HeaderActionsProps {
+  onNewChat: () => void;
 }

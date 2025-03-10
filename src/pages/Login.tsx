@@ -6,21 +6,31 @@ import { ToggleLeft, ToggleRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthForm } from '@/components/AuthForm';
 import { useAuth } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const [isSignUp, setIsSignUp] = useState(true);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const { loading, signIn, signUp, signInWithGoogle, checkSession } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const checkInitialSession = async () => {
-      const hasSession = await checkSession();
-      if (!hasSession) {
+      try {
+        const hasSession = await checkSession();
+        if (hasSession) {
+          // User is authenticated, redirection is handled by checkSession
+          console.log("User is authenticated, redirection handled by checkSession");
+        } else {
+          setIsCheckingSession(false);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
         setIsCheckingSession(false);
       }
     };
     checkInitialSession();
-  }, []);
+  }, [checkSession]);
 
   const handleSubmit = async (formData: {
     email: string;
@@ -42,6 +52,7 @@ const Login = () => {
       }
     } else {
       await signIn(formData.email, formData.password);
+      // No need to navigate here as signIn will handle the redirect
     }
   };
 

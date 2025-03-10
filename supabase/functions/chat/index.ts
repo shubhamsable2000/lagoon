@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -54,38 +55,6 @@ function ensureMessageAlternation(messages: any[]): any[] {
   }
 
   return result;
-}
-
-// Creates a concise voice summary following user's requirements
-function createVoiceSummary(text: string): string {
-  // First try to find a clear first sentence
-  const sentenceRegex = /^([^.!?]+[.!?])/;
-  const match = text.match(sentenceRegex);
-  
-  if (match) {
-    // Found a clear first sentence, use it
-    return match[1] + " For more detailed information, please check the resources in the sidebar.";
-  }
-  
-  // If no clear first sentence, extract the first paragraph that isn't a header/bullet
-  const paragraphs = text.split(/\n\n+/);
-  for (const paragraph of paragraphs) {
-    const cleaned = paragraph.trim();
-    // Skip headers, bullet points, numbered lists, etc.
-    if (cleaned && !cleaned.match(/^(#+|\*|\-|\d+\.)/) && cleaned.length > 20) {
-      // If paragraph has a sentence break, use just the first sentence
-      const paragraphSentence = cleaned.match(/^([^.!?]+[.!?])/);
-      if (paragraphSentence) {
-        return paragraphSentence[1] + " For more information, please check the resources in the sidebar.";
-      }
-      
-      // Otherwise use the first 100 chars
-      return cleaned.substring(0, 100) + "... Please check the sidebar for complete information.";
-    }
-  }
-  
-  // Fallback: just get the first 100 chars of the content
-  return text.substring(0, 100) + "... Please check the sidebar for complete information.";
 }
 
 serve(async (req) => {
@@ -147,7 +116,7 @@ serve(async (req) => {
       role: 'system',
       content: `You are Donna, a legal assistant specializing in immigration law. 
       You are speaking to a ${userProfile.visa_status} visa holder from ${userProfile.country_of_origin}${userProfile.occupation ? ` who works/studies at ${userProfile.occupation}` : ''}.
-      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a brief, clear response that can be easily summarized in one sentence.'}
+      ${isDetailedResponse ? 'Provide a comprehensive, detailed response with specific examples and references where applicable.' : 'Provide a concise, focused response.'}
       Always provide advice that is specifically relevant to their visa status and situation.
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
@@ -220,15 +189,10 @@ serve(async (req) => {
 
     const detailedAnswer = perplexityData.choices[0].message.content;
     const sources = extractSources(detailedAnswer);
-    
-    // Generate a concise, single-sentence voice summary
-    const voiceSummary = createVoiceSummary(detailedAnswer);
-    console.log('Generated voice summary:', voiceSummary);
 
     return new Response(
       JSON.stringify({
         answer: detailedAnswer,
-        voiceSummary: voiceSummary,
         sources: sources
       }),
       {

@@ -1,20 +1,20 @@
 
 import { Route, Routes } from "react-router-dom";
-import Index from "@/pages/Index";
+import Chat from "@/pages/Chat";
 import Login from "@/pages/Login";
 import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
-import Chat from "@/pages/Chat";
-import VoiceChatPage from "@/pages/VoiceChatPage";
+import AIDocument from "@/pages/AIDocument";
+import Index from "@/pages/Index";
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Index />} />
-      <Route path="/chat" element={<Chat />} />
-      <Route path="/voice-chat" element={<VoiceChatPage />} />
+      <Route path="/" element={<Chat />} />
+      <Route path="/landing" element={<Index />} />
       <Route path="/login" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/ai-document" element={<AIDocument />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
