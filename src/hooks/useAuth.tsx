@@ -18,14 +18,6 @@ export const useAuth = () => {
 
   const checkSession = async () => {
     try {
-      // Check for guest mode in localStorage
-      const isGuestMode = localStorage.getItem('guestMode') === 'true';
-      if (isGuestMode) {
-        console.log('Guest mode active, redirecting to chat');
-        navigate('/chat');
-        return true;
-      }
-      
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
@@ -234,37 +226,11 @@ export const useAuth = () => {
     }
   };
 
-  const continueAsGuest = async () => {
-    setLoading(true);
-    try {
-      // Set guest mode in localStorage
-      localStorage.setItem('guestMode', 'true');
-      
-      toast({
-        title: 'Guest Mode Activated',
-        description: 'You are now using Donna as a guest.',
-      });
-      
-      // Redirect to chat page
-      navigate('/chat');
-    } catch (error: any) {
-      console.error('Guest mode error:', error);
-      toast({
-        title: 'Error',
-        description: error.message || 'An error occurred.',
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return {
     loading,
     signIn,
     signUp,
     signInWithGoogle,
     checkSession,
-    continueAsGuest,
   };
 };
