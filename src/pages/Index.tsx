@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -321,10 +320,10 @@ function Index() {
                     </p>
                     <div className="flex items-center">
                       <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] flex items-center justify-center text-white font-bold text-lg">
-                        M
+                        T
                       </div>
                       <div className="ml-3">
-                        <p className="text-white font-medium">Maria Johnson</p>
+                        <p className="text-white font-medium">Tarj Shah</p>
                         <p className="text-gray-400">Founder, Donna AI</p>
                       </div>
                     </div>
@@ -512,4 +511,3 @@ function Index() {
 }
 
 export default Index;
-
