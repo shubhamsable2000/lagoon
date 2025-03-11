@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -473,7 +474,7 @@ const Index = () => {
 
       <div className="py-24 bg-[#151621] relative overflow-hidden">
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
+        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
@@ -623,4 +624,43 @@ const Index = () => {
                   <div 
                     key={index}
                     className={`bg-[#1e1f2e] rounded-xl p-6 border border-gray-800 transition-all duration-500 relative overflow-hidden ${
-                      activeTestimonialIndex === index
+                      activeTestimonialIndex === index ? 'scale-105 shadow-xl shadow-[#8b5cf6]/10 border-[#8b5cf6]/20' : 'opacity-70'
+                    }`}
+                  >
+                    <div className="absolute top-0 right-0 w-20 h-20 text-[#8b5cf6]/10">
+                      <QuoteIcon className="w-full h-full" />
+                    </div>
+                    
+                    <div className="relative z-10">
+                      <div className="flex items-center mb-6">
+                        <div className={`${testimonial.color} rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3 shadow-lg`}>
+                          {testimonial.avatar}
+                        </div>
+                        <div>
+                          <h3 className="text-white font-medium">{testimonial.name}</h3>
+                          <p className="text-gray-400">{testimonial.role}</p>
+                        </div>
+                      </div>
+                      
+                      <p className="text-gray-300 italic relative">
+                        "{testimonial.content}"
+                      </p>
+                      
+                      <div className="flex items-center mt-4">
+                        {[...Array(testimonial.rating)].map((_, i) => (
+                          <Star key={i} className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Index;
