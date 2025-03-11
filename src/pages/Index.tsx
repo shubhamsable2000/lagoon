@@ -78,7 +78,6 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-[#1a1b26]">
-      {/* Navigation */}
       <nav className="fixed w-full z-50 bg-transparent py-4">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
@@ -120,10 +119,8 @@ const Index = () => {
         </div>
       </nav>
 
-      {/* Hero Section */}
       <div className="container mx-auto px-4 pt-32">
         <div className="flex flex-col lg:flex-row items-center gap-12 py-20">
-          {/* Left Column */}
           <div className="flex-1 space-y-8">
             <h1 className="text-5xl lg:text-6xl font-bold text-white leading-tight">
               Your Personal AI
@@ -153,7 +150,6 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Right Column - Chat Preview */}
           <div className="flex-1">
             <div className="bg-[#1e1f2e] rounded-xl p-6 shadow-xl border border-gray-800">
               <div className="text-center mb-6">
@@ -199,7 +195,6 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Trusted By Section */}
         <div className="text-center py-20 border-t border-gray-800">
           <p className="text-gray-400 mb-8">
             Trusted by thousands of immigrants from top universities and companies
@@ -214,9 +209,7 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Why Choose Donna Section */}
       <div id="features" className="py-24 bg-[#151621] relative overflow-hidden">
-        {/* Background elements */}
         <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         
@@ -251,7 +244,6 @@ const Index = () => {
                       {feature.description}
                     </p>
                     
-                    {/* Hidden content that appears on hover */}
                     <div className={`overflow-hidden transition-all duration-300 ${activeFeature === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
                       <Button variant="outline" className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white">
                         Learn more <ArrowRight className="ml-2 h-4 w-4" />
@@ -260,7 +252,6 @@ const Index = () => {
                   </div>
                 </div>
                 
-                {/* Decorative elements */}
                 <div className={`absolute -z-10 inset-0 bg-gradient-to-r ${feature.color} opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-20' : ''}`}></div>
               </div>
             ))}
@@ -275,9 +266,7 @@ const Index = () => {
         </div>
       </div>
 
-      {/* How Donna Works */}
       <div id="how-it-works" className="py-24 bg-[#1a1b26] relative overflow-hidden">
-        {/* Background decorative elements */}
         <div className="absolute top-0 left-0 w-full h-full">
           <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
           <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
@@ -297,9 +286,6 @@ const Index = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16 relative">
-            {/* Connecting line between steps */}
-            <div className="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-violet-500 via-blue-500 to-amber-500 transform -translate-y-1/2 z-0"></div>
-            
             {workingSteps.map((step, index) => (
               <div 
                 key={index}
@@ -315,7 +301,6 @@ const Index = () => {
                   `}
                 >
                   <div className="flex flex-col items-center text-center space-y-6">
-                    {/* Step number */}
                     <div className={`
                       relative w-16 h-16 rounded-full 
                       bg-gradient-to-r ${step.color}
@@ -332,7 +317,6 @@ const Index = () => {
                       {step.description}
                     </p>
                     
-                    {/* Hidden content that appears on hover */}
                     <div className={`
                       overflow-hidden transition-all duration-300
                       ${activeStep === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}
@@ -353,7 +337,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* See Donna in Action */}
       <div className="py-24 bg-[#151621]">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-white text-center mb-20">See Donna in Action</h2>
@@ -395,13 +378,11 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Latest Immigration Updates */}
       <div className="py-24 bg-[#1a1b26]">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-white text-center mb-20">Latest Immigration Updates</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Update 1 */}
             <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
               <img 
                 src="public/lovable-uploads/792ada04-a19f-4ddf-bd24-f3122cedad14.png" 
@@ -419,7 +400,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* Update 2 */}
             <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
               <img 
                 src="public/lovable-uploads/26c3bb65-7e73-474a-a6e7-291e7e611b05.png" 
@@ -437,7 +417,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* Update 3 */}
             <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
               <img 
                 src="public/lovable-uploads/88cfa39b-e28a-4835-8cd5-227cdfe6a6f8.png" 
@@ -458,13 +437,11 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Testimonials - What Our Users Say */}
       <div className="py-24 bg-[#151621]">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-white text-center mb-20">What Our Users Say</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Testimonial 1 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <div className="flex items-center mb-6">
@@ -482,7 +459,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* Testimonial 2 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <div className="flex items-center mb-6">
@@ -500,7 +476,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* Testimonial 3 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <div className="flex items-center mb-6">
@@ -521,13 +496,11 @@ const Index = () => {
         </div>
       </div>
 
-      {/* FAQ Section */}
       <div id="faq" className="py-24 bg-[#1a1b26]">
         <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-white text-center mb-20">Frequently Asked Questions</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* FAQ Item 1 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">Is Donna a replacement for an immigration lawyer?</h3>
@@ -537,7 +510,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* FAQ Item 2 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">How is Donna different from ChatGPT?</h3>
@@ -547,7 +519,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* FAQ Item 3 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">How up-to-date is Donna's information?</h3>
@@ -557,7 +528,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* FAQ Item 4 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">Is my information secure?</h3>
@@ -567,7 +537,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* FAQ Item 5 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">What visa types does Donna cover?</h3>
@@ -577,7 +546,6 @@ const Index = () => {
               </CardContent>
             </Card>
             
-            {/* FAQ Item 6 */}
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-white mb-3">How do I get connected with a lawyer?</h3>
@@ -590,7 +558,6 @@ const Index = () => {
         </div>
       </div>
 
-      {/* CTA Section */}
       <div className="py-20 bg-gradient-to-r from-[#8b5cf6] to-[#6930c3]">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-4xl font-bold text-white mb-6">Start Your Immigration Journey with Confidence</h2>
@@ -614,11 +581,9 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="bg-[#151621] pt-20 pb-10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-            {/* Column 1 */}
             <div>
               <h3 className="text-2xl font-bold text-white mb-6">Donna</h3>
               <p className="text-gray-400">
@@ -626,7 +591,6 @@ const Index = () => {
               </p>
             </div>
             
-            {/* Column 2 */}
             <div>
               <h4 className="text-lg font-bold text-white mb-6">Product</h4>
               <ul className="space-y-3">
@@ -637,7 +601,6 @@ const Index = () => {
               </ul>
             </div>
             
-            {/* Column 3 */}
             <div>
               <h4 className="text-lg font-bold text-white mb-6">Resources</h4>
               <ul className="space-y-3">
@@ -648,7 +611,6 @@ const Index = () => {
               </ul>
             </div>
             
-            {/* Column 4 */}
             <div>
               <h4 className="text-lg font-bold text-white mb-6">Company</h4>
               <ul className="space-y-3">
@@ -676,4 +638,3 @@ const Index = () => {
 };
 
 export default Index;
-
