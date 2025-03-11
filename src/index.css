@@ -1,4 +1,5 @@
 
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
 
@@ -110,6 +111,41 @@
   .chat-link {
     @apply text-chat-primary hover:text-chat-primary/80 underline;
   }
+  
+  /* New animation classes for the features section */
+  .feature-card {
+    @apply transition-all duration-300 ease-in-out;
+  }
+  
+  .feature-card:hover {
+    @apply transform scale-105 shadow-lg shadow-[#8b5cf6]/20;
+  }
+  
+  .feature-icon {
+    @apply transition-all duration-300 ease-in-out;
+  }
+  
+  .feature-card:hover .feature-icon {
+    @apply transform scale-110 rotate-6;
+  }
+  
+  .feature-button {
+    @apply transition-all duration-300 ease-in-out opacity-0 transform -translate-y-4;
+  }
+  
+  .feature-card:hover .feature-button {
+    @apply opacity-100 transform translate-y-0;
+  }
+  
+  .shimmer {
+    @apply relative overflow-hidden;
+  }
+  
+  .shimmer::before {
+    content: '';
+    @apply absolute top-0 -left-[100%] w-[50%] h-full bg-gradient-to-r from-transparent via-white/10 to-transparent transform skew-x-12;
+    animation: shimmer 2.5s infinite;
+  }
 }
 
 @keyframes fadeIn {
@@ -149,3 +185,28 @@
     width: 100%;
   }
 }
+
+@keyframes shimmer {
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(155, 135, 245, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px 5px rgba(155, 135, 245, 0.3);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+

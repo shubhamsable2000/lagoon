@@ -2,14 +2,55 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap } from 'lucide-react';
+import { useState } from 'react';
 
 const Index = () => {
   const navigate = useNavigate();
+  const [activeFeature, setActiveFeature] = useState<number | null>(null);
 
   const handleGetStarted = () => {
     navigate('/onboarding');
   };
+
+  const features = [
+    {
+      icon: <DollarSign className="h-8 w-8 text-white" />,
+      title: "Save Money",
+      description: "Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.",
+      color: "from-purple-500 to-indigo-600"
+    },
+    {
+      icon: <Clock className="h-8 w-8 text-white" />,
+      title: "Instant Answers",
+      description: "No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.",
+      color: "from-pink-500 to-rose-500"
+    },
+    {
+      icon: <BrainCircuit className="h-8 w-8 text-white" />,
+      title: "More Accurate Than ChatGPT",
+      description: "Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.",
+      color: "from-blue-500 to-cyan-500"
+    },
+    {
+      icon: <Globe className="h-8 w-8 text-white" />,
+      title: "Comprehensive Coverage",
+      description: "Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.",
+      color: "from-green-500 to-emerald-500"
+    },
+    {
+      icon: <MessageSquare className="h-8 w-8 text-white" />,
+      title: "Immigration Roadmaps",
+      description: "Get personalized step-by-step guidance for your specific immigration journey and goals.",
+      color: "from-amber-500 to-yellow-500"
+    },
+    {
+      icon: <Users className="h-8 w-8 text-white" />,
+      title: "Lawyer Backup Available",
+      description: "Connect with top immigration lawyers when you need more personalized advice.",
+      color: "from-orange-500 to-red-500"
+    }
+  ];
 
   return (
     <div className="min-h-screen bg-[#1a1b26]">
@@ -150,75 +191,61 @@ const Index = () => {
       </div>
 
       {/* Why Choose Donna Section */}
-      <div id="features" className="py-24 bg-[#151621]">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-20">Why Choose Donna?</h2>
+      <div id="features" className="py-24 bg-[#151621] relative overflow-hidden">
+        {/* Background elements */}
+        <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-20">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Why Donna is Different
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Why Choose Donna?</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Donna is specifically designed for the complexities of immigration law, saving you time, money, and stress.
+            </p>
+          </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {/* Feature 1 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <DollarSign className="h-8 w-8 text-white" />
+            {features.map((feature, index) => (
+              <div 
+                key={index}
+                className="relative group"
+                onMouseEnter={() => setActiveFeature(index)}
+                onMouseLeave={() => setActiveFeature(null)}
+              >
+                <div className={`h-full transform transition-all duration-300 ${activeFeature === index ? 'scale-105' : ''}`}>
+                  <div className="flex flex-col items-center text-center space-y-5 p-8 rounded-xl bg-[#1e1f2e] border border-gray-800 h-full transition-all duration-300 hover:shadow-xl hover:shadow-[#8b5cf6]/10">
+                    <div className={`bg-gradient-to-r ${feature.color} rounded-lg p-5 mb-2 transform transition-all duration-300 ${activeFeature === index ? 'scale-110 rotate-3' : ''}`}>
+                      {feature.icon}
+                    </div>
+                    <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
+                    <p className="text-gray-400">
+                      {feature.description}
+                    </p>
+                    
+                    {/* Hidden content that appears on hover */}
+                    <div className={`overflow-hidden transition-all duration-300 ${activeFeature === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+                      <Button variant="outline" className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white">
+                        Learn more <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Decorative elements */}
+                <div className={`absolute -z-10 inset-0 bg-gradient-to-r ${feature.color} opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-20' : ''}`}></div>
               </div>
-              <h3 className="text-2xl font-bold text-white">Save Money</h3>
-              <p className="text-gray-400">
-                Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.
-              </p>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <Clock className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">Instant Answers</h3>
-              <p className="text-gray-400">
-                No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.
-              </p>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <BrainCircuit className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">More Accurate Than ChatGPT</h3>
-              <p className="text-gray-400">
-                Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <Globe className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">Comprehensive Coverage</h3>
-              <p className="text-gray-400">
-                Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <MessageSquare className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">Immigration Roadmaps</h3>
-              <p className="text-gray-400">
-                Get personalized step-by-step guidance for your specific immigration journey and goals.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="flex flex-col items-center text-center space-y-5">
-              <div className="bg-[#8b5cf6] rounded-lg p-5 mb-2">
-                <Users className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="text-2xl font-bold text-white">Lawyer Backup Available</h3>
-              <p className="text-gray-400">
-                Connect with top immigration lawyers when you need more personalized advice.
-              </p>
+            ))}
+          </div>
+          
+          <div className="mt-16 text-center">
+            <div className="inline-flex items-center bg-[#1e1f2e] rounded-full px-6 py-3 border border-gray-800">
+              <Award className="text-[#8b5cf6] h-5 w-5 mr-2" />
+              <span className="text-white">Trusted by thousands of immigrants for accurate information</span>
             </div>
           </div>
         </div>
