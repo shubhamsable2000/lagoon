@@ -1,11 +1,10 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap } from 'lucide-react';
 import { useState } from 'react';
 
-const Index = () => {
+function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
@@ -441,65 +440,6 @@ const Index = () => {
 
       <div className="py-24 bg-[#1a1b26]">
         <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-20">Latest Immigration Updates</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
-              <img 
-                src="public/lovable-uploads/792ada04-a19f-4ddf-bd24-f3122cedad14.png" 
-                alt="Person" 
-                className="w-full h-48 object-cover"
-              />
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-2">USCIS Updates O-1 Visa Policy: Key Changes in 2025</h3>
-                <p className="text-gray-400 mb-4">
-                  New guidelines make it easier for STEM professionals to qualify for O-1 visas with expanded criteria for "extraordinary ability."
-                </p>
-                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
-                  Read more <ExternalLink className="h-4 w-4 ml-1" />
-                </a>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
-              <img 
-                src="public/lovable-uploads/26c3bb65-7e73-474a-a6e7-291e7e611b05.png" 
-                alt="Abstract" 
-                className="w-full h-48 object-cover"
-              />
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-2">New H-1B Registration Process Announced for 2026</h3>
-                <p className="text-gray-400 mb-4">
-                  USCIS introduces changes to the H-1B registration system, affecting how employers submit candidates for the annual lottery.
-                </p>
-                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
-                  Read more <ExternalLink className="h-4 w-4 ml-1" />
-                </a>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
-              <img 
-                src="public/lovable-uploads/88cfa39b-e28a-4835-8cd5-227cdfe6a6f8.png" 
-                alt="Code" 
-                className="w-full h-48 object-cover"
-              />
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-2">Extended STEM OPT Eligibility for New Majors</h3>
-                <p className="text-gray-400 mb-4">
-                  Department of Homeland Security adds new fields of study to the STEM OPT extension eligibility list, benefiting more international students.
-                </p>
-                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
-                  Read more <ExternalLink className="h-4 w-4 ml-1" />
-                </a>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-
-      <div className="py-24 bg-[#151621]">
-        <div className="container mx-auto px-4">
           <h2 className="text-4xl font-bold text-white text-center mb-20">What Our Users Say</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -620,6 +560,6 @@ const Index = () => {
       </div>
     </div>
   );
-};
+}
 
 export default Index;
