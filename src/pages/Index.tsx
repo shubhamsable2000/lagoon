@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -8,6 +7,7 @@ import { useState } from 'react';
 const Index = () => {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
 
   const handleGetStarted = () => {
     navigate('/onboarding');
@@ -49,6 +49,30 @@ const Index = () => {
       title: "Lawyer Backup Available",
       description: "Connect with top immigration lawyers when you need more personalized advice.",
       color: "from-orange-500 to-red-500"
+    }
+  ];
+
+  const workingSteps = [
+    {
+      icon: <MessageSquare className="h-8 w-8 text-white" />,
+      title: "Ask Your Question",
+      description: "Type any immigration-related question in natural language. No need for legal jargon.",
+      color: "from-violet-500 to-purple-600",
+      animation: "floating-element"
+    },
+    {
+      icon: <BrainCircuit className="h-8 w-8 text-white" />,
+      title: "Get Accurate Answers",
+      description: "Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.",
+      color: "from-blue-500 to-cyan-500",
+      animation: "animate-pulse"
+    },
+    {
+      icon: <Zap className="h-8 w-8 text-white" />,
+      title: "Take Action",
+      description: "Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.",
+      color: "from-amber-500 to-orange-500",
+      animation: "animate-bounce"
     }
   ];
 
@@ -252,43 +276,79 @@ const Index = () => {
       </div>
 
       {/* How Donna Works */}
-      <div id="how-it-works" className="py-24 bg-[#1a1b26]">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-20">How Donna Works</h2>
+      <div id="how-it-works" className="py-24 bg-[#1a1b26] relative overflow-hidden">
+        {/* Background decorative elements */}
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
+          <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
+        </div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-20">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Simple Process
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">How Donna Works</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Get started in minutes with our intuitive AI-powered immigration assistant
+            </p>
+          </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
-            {/* Step 1 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="bg-[#8b5cf6] rounded-full w-16 h-16 flex items-center justify-center mb-8 text-white text-xl font-bold">
-                1
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 relative">
+            {/* Connecting line between steps */}
+            <div className="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gradient-to-r from-violet-500 via-blue-500 to-amber-500 transform -translate-y-1/2 z-0"></div>
+            
+            {workingSteps.map((step, index) => (
+              <div 
+                key={index}
+                className="relative z-10"
+                onMouseEnter={() => setActiveStep(index)}
+                onMouseLeave={() => setActiveStep(null)}
+              >
+                <div 
+                  className={`
+                    transform transition-all duration-500 ease-in-out
+                    ${activeStep === index ? 'scale-105' : ''}
+                    ${step.animation}
+                  `}
+                >
+                  <div className="flex flex-col items-center text-center space-y-6">
+                    {/* Step number */}
+                    <div className={`
+                      relative w-16 h-16 rounded-full 
+                      bg-gradient-to-r ${step.color}
+                      flex items-center justify-center
+                      transition-all duration-300
+                      ${activeStep === index ? 'scale-110 shadow-lg shadow-[#8b5cf6]/20' : ''}
+                    `}>
+                      <div className="absolute inset-0 rounded-full bg-gradient-to-r ${step.color} animate-pulse opacity-50"></div>
+                      {step.icon}
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold text-white">{step.title}</h3>
+                    <p className="text-gray-400">
+                      {step.description}
+                    </p>
+                    
+                    {/* Hidden content that appears on hover */}
+                    <div className={`
+                      overflow-hidden transition-all duration-300
+                      ${activeStep === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}
+                    `}>
+                      <Button 
+                        variant="outline" 
+                        className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white"
+                        onClick={handleGetStarted}
+                      >
+                        Try Now <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold text-white mb-4">Ask Your Question</h3>
-              <p className="text-gray-400">
-                Type any immigration-related question in natural language. No need for legal jargon.
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="bg-[#8b5cf6] rounded-full w-16 h-16 flex items-center justify-center mb-8 text-white text-xl font-bold">
-                2
-              </div>
-              <h3 className="text-2xl font-bold text-white mb-4">Get Accurate Answers</h3>
-              <p className="text-gray-400">
-                Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="flex flex-col items-center text-center">
-              <div className="bg-[#8b5cf6] rounded-full w-16 h-16 flex items-center justify-center mb-8 text-white text-xl font-bold">
-                3
-              </div>
-              <h3 className="text-2xl font-bold text-white mb-4">Take Action</h3>
-              <p className="text-gray-400">
-                Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -616,3 +676,4 @@ const Index = () => {
 };
 
 export default Index;
+
