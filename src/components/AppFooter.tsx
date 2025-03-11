@@ -1,5 +1,6 @@
+
 import React from "react";
-import { Github, Twitter, Linkedin, Mail, Heart } from "lucide-react";
+import { Github, Twitter, Linkedin, Mail, Heart, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const AppFooter = () => {
