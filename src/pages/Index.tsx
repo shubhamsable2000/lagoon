@@ -280,19 +280,6 @@ function Index() {
             </div>
           </div>
         </div>
-
-        <div className="text-center py-20 border-t border-gray-800">
-          <p className="text-gray-400 mb-8">
-            Trusted by thousands of immigrants from top universities and companies
-          </p>
-          <div className="flex justify-center items-center gap-12 flex-wrap">
-            {['Stanford', 'MIT', 'Google', 'Microsoft', 'Amazon', 'Meta'].map((company) => (
-              <span key={company} className="text-gray-500 text-xl">
-                {company}
-              </span>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div id="features" className="py-24 bg-[#151621] relative overflow-hidden">
