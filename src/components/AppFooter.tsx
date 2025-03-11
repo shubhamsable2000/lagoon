@@ -1,7 +1,7 @@
 
 export const AppFooter = () => {
   // Check if we're on the landing page - if so, don't render the footer
-  if (window.location.pathname === '/' || window.location.pathname === '') {
+  if (window.location.pathname === '/landing' || window.location.pathname === '/') {
     return null;
   }
   
