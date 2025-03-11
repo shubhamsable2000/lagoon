@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -137,7 +138,8 @@ export const ChatWelcome = ({
   const exampleQuestions = [
     "Am I eligible for a green card?",
     "What are the requirements for an O-1 visa?",
-    "How can I transition from H1B to green card?"
+    "How can I transition from H1B to green card?",
+    "What visa do I need to start a business in the US?"
   ];
 
   const handleQuestionClick = (question: string) => {
