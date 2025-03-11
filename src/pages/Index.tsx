@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
@@ -149,6 +149,27 @@ function Index() {
     }
   ];
 
+  const foundersStory = [
+    {
+      title: "The Problem We Saw",
+      content: "As immigrants ourselves, we spent countless hours and thousands of dollars on immigration lawyers, only to receive outdated information and wait days for simple answers. We realized the system was broken.",
+      icon: <Lightbulb className="h-8 w-8 text-white" />,
+      color: "from-amber-500 to-orange-500"
+    },
+    {
+      title: "Our Vision",
+      content: "We imagined a world where accurate immigration information would be available instantly, affordably, and to everyone - regardless of their background or financial status.",
+      icon: <Globe className="h-8 w-8 text-white" />,
+      color: "from-blue-500 to-cyan-500"
+    },
+    {
+      title: "The Donna Solution",
+      content: "We built Donna to combine the most up-to-date immigration databases with cutting-edge AI, creating a legal assistant that understands complex immigration pathways better than any general AI.",
+      icon: <BrainCircuit className="h-8 w-8 text-white" />,
+      color: "from-purple-500 to-indigo-600"
+    }
+  ];
+
   useEffect(() => {
     if (!autoRotate) return;
     
@@ -276,6 +297,58 @@ function Index() {
                   <path d="M9 12l2 2 4-4" />
                 </svg>
                 <span className="text-sm">Accurate, up-to-date immigration information</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="our-story" className="py-24 bg-[#151621] relative overflow-hidden">
+        <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-20">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Heart className="h-4 w-4 mr-2" /> Our Mission
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Why We Started Donna</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Our journey began with a simple question: Why is immigration advice so expensive and hard to access?
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            {foundersStory.map((story, index) => (
+              <div key={index} className="bg-[#1e1f2e] rounded-xl p-8 border border-gray-800 transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-[#8b5cf6]/10">
+                <div className={`bg-gradient-to-r ${story.color} rounded-lg p-4 mb-6 transform transition-all duration-300 hover:rotate-3`}>
+                  {story.icon}
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-4">{story.title}</h3>
+                <p className="text-gray-400">{story.content}</p>
+              </div>
+            ))}
+          </div>
+          
+          <div className="bg-[#1e1f2e] rounded-xl p-8 border border-gray-800 max-w-4xl mx-auto">
+            <div className="flex flex-col md:flex-row gap-8 items-center">
+              <div className="md:w-1/3">
+                <div className="bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] rounded-full w-40 h-40 mx-auto flex items-center justify-center text-white font-bold text-4xl animate-pulse">
+                  D
+                </div>
+              </div>
+              <div className="md:w-2/3">
+                <h3 className="text-3xl font-bold text-white mb-4">Meet Our Founder</h3>
+                <p className="text-gray-400 mb-6">
+                  "As someone who navigated the complex U.S. immigration system for over a decade, I created Donna to be the guide I wish I had. Immigration shouldn't be a luxury - it should be accessible to everyone with dreams of a better future."
+                </p>
+                <div className="flex items-center">
+                  <p className="text-[#8b5cf6] font-bold">Maya Chen</p>
+                  <div className="w-px h-4 bg-gray-700 mx-3"></div>
+                  <p className="text-gray-500">Founder & CEO</p>
+                </div>
               </div>
             </div>
           </div>
