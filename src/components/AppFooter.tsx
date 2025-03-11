@@ -7,7 +7,7 @@ export const AppFooter = () => {
   const currentYear = new Date().getFullYear();
   
   return (
-    <footer className="bg-[#1A1F2C] border-t border-gray-800 text-gray-400 pt-10 pb-6 z-10">
+    <footer className="relative bg-[#1A1F2C] border-t border-gray-800 text-gray-400 pt-10 pb-6 z-10">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}

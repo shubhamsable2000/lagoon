@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
+import { AppFooter } from '@/components/AppFooter';
 
 function Index() {
   const navigate = useNavigate();
@@ -606,6 +607,7 @@ function Index() {
       </div>
 
       <FAQ />
+      <AppFooter />
     </div>
   );
 }
