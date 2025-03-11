@@ -229,7 +229,7 @@ function Index() {
               </Button>
               <Button
                 variant="outline"
-                className="border-gray-600 text-gray-300 hover:text-white px-8 py-6 text-lg"
+                className="bg-[#2a2b3d] border-[#8b5cf6] text-white hover:bg-[#3a3b4d] hover:border-[#7c3aed] px-8 py-6 text-lg"
               >
                 See how it works
               </Button>
