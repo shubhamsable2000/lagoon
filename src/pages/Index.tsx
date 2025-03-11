@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import FAQ from '@/components/FAQ';
 
 function Index() {
   const navigate = useNavigate();
@@ -604,67 +605,7 @@ function Index() {
         </div>
       </div>
 
-      <div id="faq" className="py-24 bg-[#1a1b26]">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-20">Frequently Asked Questions</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">Is Donna a replacement for an immigration lawyer?</h3>
-                <p className="text-gray-400">
-                  Donna is designed to provide accurate information and guidance, but for complex cases or final legal review, we recommend consulting with an immigration attorney. Donna can help you prepare and save money on initial consultations.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">How is Donna different from ChatGPT?</h3>
-                <p className="text-gray-400">
-                  Donna is specifically trained on immigration law, policies, and case histories with constant updates. Unlike ChatGPT, Donna doesn't provide outdated or generalized information that could jeopardize your immigration status.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">How up-to-date is Donna's information?</h3>
-                <p className="text-gray-400">
-                  Donna's database is updated daily with the latest USCIS policies, immigration law changes, and processing times to ensure you receive the most current information for your situation.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">Is my information secure?</h3>
-                <p className="text-gray-400">
-                  Yes, we take privacy seriously. All conversations are encrypted, and we don't share your information with third parties. You can ask questions anonymously without creating an account.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">What visa types does Donna cover?</h3>
-                <p className="text-gray-400">
-                  Donna covers all major U.S. visa types including F-1, J-1, H-1B, L-1, O-1, EB-1, EB-2, EB-3, and family-based immigration processes like marriage-based green cards and citizenship applications.
-                </p>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-[#1e1f2e] border-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">How do I get started with Donna?</h3>
-                <p className="text-gray-400">
-                  Simply click the "Try Donna Free" button, create an account, and start asking your immigration questions. No credit card required to get started.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
+      <FAQ />
     </div>
   );
 }
