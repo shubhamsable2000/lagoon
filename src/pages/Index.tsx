@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
@@ -339,7 +339,84 @@ function Index() {
         </div>
       </div>
 
-      <div id="how-it-works" className="py-24 bg-[#1a1b26] relative overflow-hidden">
+      <div id="why-we-started" className="py-24 bg-[#1a1b26] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-radial from-[#8b5cf6]/5 via-transparent to-transparent opacity-70"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-20 right-10 w-80 h-80 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-16">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Heart className="h-4 w-4 mr-2" /> Our Story
+              </span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-6">Why We Built Donna</h2>
+          </div>
+          
+          <div className="max-w-4xl mx-auto">
+            <div className="space-y-12">
+              <div className="space-y-6">
+                <h3 className="text-2xl font-bold text-white">The Problem We Saw</h3>
+                <p className="text-gray-300 text-lg leading-relaxed">
+                  Immigration is complicated, expensive, and often frustrating. Millions of people face barriers when trying to navigate the complex immigration system - spending thousands on legal consultations, waiting weeks for appointments, and receiving outdated or conflicting information.
+                </p>
+              </div>
+              
+              <div className="space-y-6">
+                <h3 className="text-2xl font-bold text-white">Our Vision</h3>
+                <p className="text-gray-300 text-lg leading-relaxed">
+                  We believe that everyone deserves access to accurate, affordable immigration guidance. That's why we created Donna - not to replace immigration lawyers, but to democratize access to reliable information and make the process more transparent and accessible for everyone.
+                </p>
+              </div>
+              
+              <div className="space-y-6">
+                <h3 className="text-2xl font-bold text-white">The Solution</h3>
+                <p className="text-gray-300 text-lg leading-relaxed">
+                  Donna is an AI assistant specifically designed for immigration law, providing instant answers that are always up-to-date with the latest policies and procedures. We've built her to support immigrants at every step of their journey, whether they're applying for a student visa, transitioning to work status, or pursuing permanent residency.
+                </p>
+              </div>
+              
+              <div className="mt-12 rounded-xl bg-gradient-to-r from-[#1e1f2e] to-[#2a2b3d] p-8 border border-[#8b5cf6]/20 relative group overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6]/10 to-[#d946ef]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                
+                <div className="flex items-start">
+                  <Quote className="text-[#8b5cf6] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
+                  <div>
+                    <p className="text-gray-300 text-xl italic leading-relaxed mb-6">
+                      "Immigration shouldn't be a privilege for the few who can afford expensive legal advice. We built Donna to be the guide, advocate, and support system that every immigrant deserves - available 24/7 at a fraction of the cost of traditional legal services."
+                    </p>
+                    <div className="flex items-center">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] flex items-center justify-center text-white font-bold text-lg">
+                        M
+                      </div>
+                      <div className="ml-3">
+                        <p className="text-white font-medium">Maria Johnson</p>
+                        <p className="text-gray-400">Founder, Donna AI</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="mt-16 text-center">
+            <Button 
+              className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group relative overflow-hidden"
+              onClick={handleGetStarted}
+            >
+              <span className="relative z-10 flex items-center">
+                Join Our Mission
+                <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div id="how-it-works" className="py-24 bg-[#151621] relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full">
           <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
           <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
@@ -410,7 +487,7 @@ function Index() {
         </div>
       </div>
 
-      <div className="py-24 bg-[#151621] relative overflow-hidden">
+      <div className="py-24 bg-[#1a1b26] relative overflow-hidden">
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
         
