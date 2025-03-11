@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -13,8 +14,6 @@ function Index() {
   
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
-  const [activeTestimonial, setActiveTestimonial] = useState<number | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
 
   const demoQuestions = [
     'How can I transition from F-1 OPT to an H-1B visa?',
@@ -32,59 +31,6 @@ function Index() {
   const handleGetStarted = () => {
     navigate('/onboarding');
   };
-
-  const testimonials = [
-    {
-      initial: 'M',
-      name: 'Mei L.',
-      role: 'F-1 Student',
-      text: "Donna saved me $300 by answering my OPT extension questions in minutes. The information was clear and exactly what I needed for my application!",
-      rating: 5,
-      bgColor: "from-purple-500 to-indigo-600",
-      highlightWords: ["saved me $300", "clear", "exactly"],
-      likes: 248
-    },
-    {
-      initial: 'R',
-      name: 'Rahul P.',
-      role: 'H-1B Visa Holder',
-      text: "I was confused about my green card options as an H-1B holder. Donna provided me with a clear roadmap for EB-2 NIW that my lawyer later confirmed was 100% accurate!",
-      rating: 5,
-      bgColor: "from-pink-500 to-rose-500",
-      highlightWords: ["clear roadmap", "100% accurate"],
-      likes: 193
-    },
-    {
-      initial: 'A',
-      name: 'Ana S.',
-      role: 'O-1 Applicant',
-      text: "ChatGPT gave me outdated information about O-1 requirements that would have ruined my application. Donna had the latest criteria and helped me build a successful case!",
-      rating: 5,
-      bgColor: "from-blue-500 to-cyan-500",
-      highlightWords: ["outdated information", "latest criteria", "successful"],
-      likes: 312
-    },
-    {
-      initial: 'J',
-      name: 'James K.',
-      role: 'Green Card Applicant',
-      text: "After spending hours reading forums with conflicting advice, Donna clarified my adjustment of status questions in minutes. Worth every penny!",
-      rating: 5,
-      bgColor: "from-amber-500 to-orange-500",
-      highlightWords: ["conflicting advice", "clarified", "worth every penny"],
-      likes: 176
-    },
-    {
-      initial: 'S',
-      name: 'Sofia D.',
-      role: 'Entrepreneur',
-      text: "As a startup founder, I needed to understand E-2 visa requirements quickly. Donna explained everything clearly and saved me thousands in initial legal fees!",
-      rating: 5, 
-      bgColor: "from-green-500 to-emerald-500",
-      highlightWords: ["explained everything clearly", "saved me thousands"],
-      likes: 285
-    }
-  ];
 
   const features = [
     {
@@ -148,19 +94,6 @@ function Index() {
       animation: "animate-bounce"
     }
   ];
-
-  useEffect(() => {
-    if (!autoRotate) return;
-    
-    const interval = setInterval(() => {
-      setActiveTestimonial(prev => 
-        prev === null ? 0 : 
-        prev === testimonials.length - 1 ? 0 : prev + 1
-      );
-    }, 5000);
-    
-    return () => clearInterval(interval);
-  }, [autoRotate]);
 
   return (
     <div className="min-h-screen bg-[#1a1b26]">
@@ -572,104 +505,6 @@ function Index() {
         </div>
       </div>
 
-      <div id="testimonials" className="py-24 bg-[#1a1b26] relative overflow-hidden">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
-        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
-              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> Real User Experiences
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">What Our Users Say</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Discover how Donna has helped thousands of immigrants navigate their visa journeys with confidence
-            </p>
-          </div>
-          
-          <div className="relative max-w-5xl mx-auto">
-            <div className="relative flex overflow-x-hidden">
-              <div className="flex transition-transform duration-700 ease-in-out" 
-                   style={{ transform: `translateX(-${activeTestimonial === null ? 0 : activeTestimonial * 100}%)` }}>
-                {testimonials.map((testimonial, index) => (
-                  <div key={index} className="w-full flex-shrink-0 px-4">
-                    <div 
-                      className={`bg-[#1e1f2e] border border-gray-800 rounded-xl p-8 h-full transform transition-all duration-500 ${
-                        activeTestimonial === index ? 'scale-105 shadow-xl shadow-[#8b5cf6]/20' : ''
-                      }`}
-                      onMouseEnter={() => { setActiveTestimonial(index); setAutoRotate(false); }}
-                      onMouseLeave={() => setAutoRotate(true)}
-                    >
-                      <div className="flex items-start justify-between mb-6">
-                        <div className="flex items-center">
-                          <div className={`bg-gradient-to-r ${testimonial.bgColor} rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3 animate-pulse`}>
-                            {testimonial.initial}
-                          </div>
-                          <div>
-                            <h3 className="text-white font-medium">{testimonial.name}</h3>
-                            <p className="text-gray-400">{testimonial.role}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center text-yellow-400">
-                          {[...Array(testimonial.rating)].map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-current" />
-                          ))}
-                        </div>
-                      </div>
-                      <div className="relative mb-6">
-                        <Quote className="h-6 w-6 text-[#8b5cf6]/30 absolute -top-2 -left-2" />
-                        <p className="text-gray-300 pl-4">
-                          {testimonial.text.split(' ').map((word, i) => (
-                            testimonial.highlightWords.some(hw => word.includes(hw)) ? 
-                              <span key={i} className="text-[#8b5cf6] font-semibold animate-pulse"> {word} </span> : 
-                              <span key={i}> {word} </span>
-                          ))}
-                        </p>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <button className="flex items-center text-gray-400 hover:text-[#8b5cf6] transition-colors">
-                          <ThumbsUp className="h-4 w-4 mr-1" />
-                          <span>{testimonial.likes}</span>
-                        </button>
-                        <p className="text-xs text-gray-500">Verified User</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex justify-center mt-10 space-x-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => { setActiveTestimonial(index); setAutoRotate(false); }}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    activeTestimonial === index ? 'bg-[#8b5cf6] w-6' : 'bg-gray-600 hover:bg-gray-500'
-                  }`}
-                  aria-label={`View testimonial ${index + 1}`}
-                />
-              ))}
-            </div>
-
-            <div className="mt-16 text-center">
-              <Button 
-                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group overflow-hidden relative"
-                onClick={handleGetStarted}
-              >
-                <span className="relative z-10 flex items-center">
-                  Join Thousands of Happy Users
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <FAQ />
       <AppFooter />
     </div>
@@ -677,3 +512,4 @@ function Index() {
 }
 
 export default Index;
+
