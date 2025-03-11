@@ -36,6 +36,27 @@ function extractSources(text: string): { title: string; url: string }[] {
   return sources;
 }
 
+function formatResponseForReadability(text: string): string {
+  // First clean up any excessive newlines
+  let formattedText = text.replace(/\n{3,}/g, "\n\n");
+  
+  // Make headings stand out
+  formattedText = formattedText.replace(/^(#+)\s*(.*?)$/gm, (match, hashes, content) => {
+    return `\n${hashes} ${content}\n`;
+  });
+  
+  // Add spacing after paragraphs
+  formattedText = formattedText.replace(/(.+)(\n)(?!\n)/g, "$1\n\n");
+  
+  // Ensure consistent spacing for lists
+  formattedText = formattedText.replace(/^[•*-]\s+(.+)$/gm, "• $1");
+  
+  // Add extra spacing before the Learn More section
+  formattedText = formattedText.replace(/(learn more:?)/gi, "\n\n**Learn More:**\n");
+  
+  return formattedText;
+}
+
 function ensureMessageAlternation(messages: any[]): any[] {
   const result: any[] = [];
   const systemMessages = messages.filter(msg => msg.role === 'system');
@@ -121,14 +142,21 @@ serve(async (req) => {
       Be precise and cite sources when possible.
       Format sources as markdown links: [Title](URL)
       
+      IMPORTANT FORMATTING INSTRUCTIONS:
+      1. Use clear headings with ## for main sections and ### for subsections
+      2. Use bullet points • for lists of information
+      3. Keep paragraphs short (3-5 lines maximum)
+      4. Use bold for important information with **text**
+      5. Add extra line breaks between sections for better readability
+      6. Use simple, clear language
+      7. Always include a "Learn More" section at the end with the most relevant links
+      
       IMPORTANT: Always include at least 2-3 relevant official website links for users to learn more. Prioritize these sources:
       1. USCIS official website (www.uscis.gov)
       2. Travel.State.Gov for visa information (travel.state.gov)
       3. Department of Homeland Security (www.dhs.gov)
       4. Official embassy websites
       
-      Format your response with proper spacing and paragraphs.
-      Include a "Learn More" section at the end with the most relevant links.
       Tailor your responses to address specific implications and requirements for ${userProfile.visa_status} visa holders.`
     }];
 
@@ -187,7 +215,11 @@ serve(async (req) => {
       throw new Error('Invalid response format from Perplexity');
     }
 
-    const detailedAnswer = perplexityData.choices[0].message.content;
+    let detailedAnswer = perplexityData.choices[0].message.content;
+    
+    // Apply additional formatting for better readability
+    detailedAnswer = formatResponseForReadability(detailedAnswer);
+    
     const sources = extractSources(detailedAnswer);
 
     return new Response(

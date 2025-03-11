@@ -1,3 +1,4 @@
+
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -27,17 +28,100 @@ export const ChatMessage = ({
   const { toast } = useToast();
 
   const renderMessageWithLinks = (text: string) => {
-    const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-    const parts = text.split(markdownLinkRegex);
+    // Process markdown-style formatting
+    let processedText = text;
     
+    // Split by lines to process each paragraph/section
+    const lines = processedText.split('\n');
+    
+    return lines.map((line, lineIndex) => {
+      // Process the line for markdown links
+      const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+      const parts = line.split(markdownLinkRegex);
+      
+      // Check for headers (## and ###)
+      if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
+        return (
+          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-white/90">
+            {line.replace(/^##\s+/, '')}
+          </h2>
+        );
+      }
+      
+      if (line.trim().startsWith('###')) {
+        return (
+          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-white/90">
+            {line.replace(/^###\s+/, '')}
+          </h3>
+        );
+      }
+      
+      // Check for bullet points
+      if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
+        return (
+          <div key={`line-${lineIndex}`} className="flex ml-2 my-1">
+            <span className="mr-2 text-chat-primary">•</span>
+            <div>
+              {renderLineParts(parts, lineIndex)}
+            </div>
+          </div>
+        );
+      }
+      
+      // Check for bold text
+      if (line.includes('**')) {
+        return (
+          <p key={`line-${lineIndex}`} className="my-2">
+            {processTextWithBold(line, parts, lineIndex)}
+          </p>
+        );
+      }
+      
+      // Handle empty lines as spacing
+      if (line.trim() === '') {
+        return <div key={`line-${lineIndex}`} className="h-2"></div>;
+      }
+      
+      // Regular paragraph
+      return (
+        <p key={`line-${lineIndex}`} className="my-2">
+          {renderLineParts(parts, lineIndex)}
+        </p>
+      );
+    });
+  };
+  
+  const processTextWithBold = (line: string, parts: string[], lineIndex: number) => {
+    const boldRegex = /\*\*(.*?)\*\*/g;
+    const textParts = line.split(boldRegex);
+    
+    return textParts.map((part, index) => {
+      if (index % 2 === 1) { // This is content within **...**
+        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-white">{part}</strong>;
+      } else {
+        // Check if this part contains markdown links
+        const linkParts = part.split(/\[([^\]]+)\]\(([^)]+)\)/g);
+        if (linkParts.length > 1) {
+          return renderLineParts(linkParts, lineIndex, index);
+        }
+        return part;
+      }
+    });
+  };
+  
+  const renderLineParts = (parts: string[], lineIndex: number, partPrefix?: number) => {
     return parts.map((part, index) => {
       if (index % 3 === 0) {
+        // Check for bold text in text segments
+        if (part.includes('**')) {
+          return processTextWithBold(part, [], lineIndex);
+        }
         return part;
       } else if (index % 3 === 1) {
         const url = parts[index + 1];
         return (
           <a
-            key={index}
+            key={`link-${lineIndex}-${partPrefix || ''}-${index}`}
             href={url}
             target="_blank"
             rel="noopener noreferrer"
@@ -217,14 +301,14 @@ export const ChatMessage = ({
       </div>
       <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
         <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base break-words text-left ${
+          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base break-words text-left ${
             isUser
               ? "bg-chat-primary text-white"
-              : "bg-black/40 backdrop-blur-xl border border-white/10 text-chat-foreground"
+              : "bg-black/40 backdrop-blur-xl border border-white/10 text-white/80"
           }`}
         >
-          <div className="whitespace-pre-line leading-relaxed prose prose-invert max-w-none">
-            {renderMessageWithLinks(message)}
+          <div className={`whitespace-pre-line leading-relaxed max-w-none ${isUser ? "" : "prose-headings:text-white prose-headings:font-bold prose-p:text-white/80 prose-strong:text-white"}`}>
+            {isUser ? message : renderMessageWithLinks(message)}
           </div>
           {!isUser && (
             <>

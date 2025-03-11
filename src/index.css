@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
 
@@ -79,6 +80,35 @@
     overflow: hidden;
     width: 0;
     display: inline-block;
+  }
+  
+  /* Enhanced formatting styles for chat messages */
+  .chat-header {
+    @apply text-xl font-bold text-white/90 mt-4 mb-2;
+  }
+  
+  .chat-subheader {
+    @apply text-lg font-semibold text-white/90 mt-3 mb-2;
+  }
+  
+  .chat-paragraph {
+    @apply my-2 text-white/80;
+  }
+  
+  .chat-list-item {
+    @apply flex my-1;
+  }
+  
+  .chat-bullet {
+    @apply mr-2 text-chat-primary;
+  }
+  
+  .chat-bold {
+    @apply font-semibold text-white;
+  }
+  
+  .chat-link {
+    @apply text-chat-primary hover:text-chat-primary/80 underline;
   }
 }
 
