@@ -75,6 +75,34 @@ export const TestimonialSlider = ({ testimonials }: TestimonialSliderProps) => {
       ));
   };
 
+  // Format testimonial text to highlight emojis and exclamations
+  const formatTestimonialText = (text: string) => {
+    // Split by emojis, exclamation marks, or question marks to add styling
+    const parts = text.split(/([😊😃🎓💻🏥🧪💃👍✨❤️🚀👏🌟!?]+)/g);
+    
+    return parts.map((part, index) => {
+      // Check if part contains emoji or exclamation
+      if (/[😊😃🎓💻🏥🧪💃👍✨❤️🚀👏🌟!?]/.test(part)) {
+        return (
+          <motion.span 
+            key={index}
+            className="text-chat-primary font-semibold"
+            initial={{ scale: 0.8 }}
+            animate={{ scale: 1.1 }}
+            transition={{ 
+              duration: 0.3,
+              repeat: Infinity,
+              repeatType: "reverse"
+            }}
+          >
+            {part}
+          </motion.span>
+        );
+      }
+      return <span key={index}>{part}</span>;
+    });
+  };
+
   const currentTestimonial = testimonials[currentIndex];
 
   return (
@@ -83,7 +111,7 @@ export const TestimonialSlider = ({ testimonials }: TestimonialSliderProps) => {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="relative overflow-hidden h-[320px] sm:h-[280px] flex items-center justify-center">
+      <div className="relative overflow-hidden h-[360px] sm:h-[320px] flex items-center justify-center">
         <AnimatePresence initial={false} custom={direction} mode="wait">
           <motion.div
             key={currentIndex}
@@ -117,7 +145,9 @@ export const TestimonialSlider = ({ testimonials }: TestimonialSliderProps) => {
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ delay: 0.2 }}
-                  className="h-10 w-10 rounded-full bg-chat-primary/20 flex items-center justify-center text-chat-primary font-bold">
+                  className="h-10 w-10 rounded-full bg-chat-primary/20 flex items-center justify-center text-chat-primary font-bold"
+                  whileHover={{ scale: 1.1 }}
+                >
                   {currentTestimonial.name.charAt(0)}
                 </motion.div>
               </div>
@@ -128,7 +158,7 @@ export const TestimonialSlider = ({ testimonials }: TestimonialSliderProps) => {
                 transition={{ delay: 0.1 }}
                 className="text-white text-lg sm:text-xl italic mb-4"
               >
-                "{currentTestimonial.text}"
+                "{formatTestimonialText(currentTestimonial.text)}"
               </motion.blockquote>
               
               <div className="pt-4 border-t border-gray-800">

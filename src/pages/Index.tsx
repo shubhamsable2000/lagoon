@@ -11,12 +11,12 @@ export default function Index() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
 
-  // Define the testimonials
+  // Define the testimonials with more engaging and creative content
   const testimonials = [
     {
       name: "Sarah Johnson",
       role: "International Student (F-1 Visa)",
-      text: "Donna made my visa extension process so much easier! The explanations were clear and I felt confident every step of the way.",
+      text: "OMG! Donna literally saved my academic future! 🎓 My visa was about to expire during finals week, and I was panicking. Donna walked me through every step at 2 AM when no one else could help! Not only did I get my extension, but I also aced my exams. Best. Tool. Ever!",
       rating: 5,
       country: "India",
       visa: "F-1 Student"
@@ -24,7 +24,7 @@ export default function Index() {
     {
       name: "Miguel Rodriguez",
       role: "Tech Worker (H-1B Visa)",
-      text: "As someone navigating the complex H-1B process, Donna has been a lifesaver. The personalized guidance saved me hours of research!",
+      text: "Working in Silicon Valley while navigating H-1B renewals was a NIGHTMARE until I found Donna! 💻 My company's lawyers couldn't answer my questions for weeks, but Donna gave me precise answers in seconds. I've shared it with my entire team - we're all Donna converts now!",
       rating: 5,
       country: "Brazil",
       visa: "H-1B"
@@ -32,10 +32,26 @@ export default function Index() {
     {
       name: "Aisha Patel",
       role: "Healthcare Professional (J-1 Visa)",
-      text: "The detailed explanations about my J-1 visa requirements were incredibly helpful. Donna is now my go-to resource for all immigration questions!",
+      text: "As a doctor in a rural hospital, I couldn't take time off to deal with visa issues. Donna was like having an immigration expert in my pocket! 🏥 During my night shifts, I'd chat with Donna and by morning I had all my paperwork sorted. Literally life-changing for healthcare workers!",
       rating: 5,
       country: "Pakistan",
       visa: "J-1 Exchange"
+    },
+    {
+      name: "Li Wei",
+      role: "Researcher (O-1 Visa)",
+      text: "The O-1 visa process is INTENSELY complicated for scientists like me! 🧪 Donna explained exactly what evidence I needed for 'extraordinary ability' status. My application was approved in half the usual time! My colleagues at the lab couldn't believe it. Donna understands the scientific community's unique challenges!",
+      rating: 5,
+      country: "China",
+      visa: "O-1 Extraordinary Ability"
+    },
+    {
+      name: "Elena Petrova",
+      role: "Arts Professional (P-3 Visa)",
+      text: "As a ballet dancer touring with international companies, visa issues used to keep me up at night! 💃 Donna understood the unique requirements for performing artists instantly. I could focus on my art instead of paperwork. Now our entire dance company uses Donna before every international tour!",
+      rating: 5,
+      country: "Russia",
+      visa: "P-3 Artist"
     }
   ];
 
