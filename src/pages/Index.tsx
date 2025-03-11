@@ -8,6 +8,22 @@ const Index = () => {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
+  
+  const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
+  const [isTyping, setIsTyping] = useState(false);
+
+  const demoQuestions = [
+    'How can I transition from F-1 OPT to an H-1B visa?',
+    'What are the requirements for an O-1 visa?',
+    'Can I work while my green card is pending?',
+    'How long does H-1B processing take?'
+  ];
+
+  const handleQuestionClick = (question: string) => {
+    setIsTyping(true);
+    setSelectedQuestion(question);
+    setTimeout(() => setIsTyping(false), 1500);
+  };
 
   const handleGetStarted = () => {
     navigate('/onboarding');
@@ -337,42 +353,86 @@ const Index = () => {
         </div>
       </div>
 
-      <div className="py-24 bg-[#151621]">
-        <div className="container mx-auto px-4">
-          <h2 className="text-4xl font-bold text-white text-center mb-20">See Donna in Action</h2>
+      <div className="py-24 bg-[#151621] relative overflow-hidden">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
+        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-16">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Live Demo
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">See Donna in Action</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Experience how Donna provides accurate, instant answers to your immigration questions
+            </p>
+          </div>
           
-          <div className="max-w-3xl mx-auto bg-[#1e1f2e] rounded-xl p-8 border border-gray-800">
-            <div className="mb-6">
-              <p className="text-lg font-medium text-gray-400 mb-3">Question:</p>
-              <div className="bg-[#2a2b3d] rounded-lg p-4 text-white">
-                How can I transition from F-1 OPT to an H-1B visa?
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-[#1e1f2e] rounded-xl p-8 border border-gray-800 transform hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:shadow-[#8b5cf6]/10">
+              <div className="flex flex-wrap gap-3 mb-8">
+                {demoQuestions.map((question, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleQuestionClick(question)}
+                    className={`px-4 py-2 rounded-full text-sm transition-all duration-300 ${
+                      selectedQuestion === question
+                        ? 'bg-[#8b5cf6] text-white'
+                        : 'bg-[#2a2b3d] text-gray-400 hover:bg-[#3a3b4d] hover:text-white'
+                    }`}
+                  >
+                    {question}
+                  </button>
+                ))}
               </div>
-            </div>
-            
-            <div>
-              <p className="text-lg font-medium text-gray-400 mb-3">Donna's Answer:</p>
-              <div className="bg-[#2a2b3d]/50 rounded-lg p-6 text-white space-y-4">
-                <p>To transition from F-1 OPT to H-1B, follow these steps:</p>
-                
-                <ol className="list-decimal pl-5 space-y-2">
-                  <li>Find an employer willing to sponsor your H-1B petition</li>
-                  <li>Employer must register you for the H-1B lottery during the registration period (typically March)</li>
-                  <li>If selected, your employer files a complete H-1B petition by June 30th</li>
-                  <li>If approved, your H-1B status begins on October 1st</li>
-                  <li>You may benefit from "cap-gap" extension if your OPT expires between lottery selection and October 1st</li>
-                </ol>
-                
-                <p>Would you like more information about the cap-gap extension or H-1B requirements?</p>
-              </div>
-            </div>
 
-            <div className="mt-10 text-center">
-              <Button 
-                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-6 py-3 text-lg mx-auto"
-                onClick={handleGetStarted}
-              >
-                Try Donna With Your Question
-              </Button>
+              <div className="space-y-6">
+                <div className="bg-[#2a2b3d] rounded-lg p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                      <MessageSquare className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="ml-3 text-white font-medium">Your Question:</p>
+                  </div>
+                  <p className="text-gray-300">{selectedQuestion}</p>
+                </div>
+
+                <div className="bg-[#2a2b3d]/50 rounded-lg p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] flex items-center justify-center animate-pulse">
+                      <BrainCircuit className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="ml-3 text-white font-medium flex items-center">
+                      Donna's Answer {isTyping && <span className="ml-2 animate-typing">...</span>}
+                    </p>
+                  </div>
+                  <div className={`space-y-4 transition-opacity duration-300 ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
+                    <p className="text-gray-300">To transition from F-1 OPT to H-1B, follow these steps:</p>
+                    <ol className="list-decimal pl-5 space-y-2 text-gray-300">
+                      <li className="animate-fade-in" style={{ animationDelay: '0.1s' }}>Find an employer willing to sponsor your H-1B petition</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.2s' }}>Employer must register you for the H-1B lottery during the registration period (typically March)</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.3s' }}>If selected, your employer files a complete H-1B petition by June 30th</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.4s' }}>If approved, your H-1B status begins on October 1st</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.5s' }}>You may benefit from "cap-gap" extension if your OPT expires between lottery selection and October 1st</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 flex justify-center">
+                <Button 
+                  className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group relative overflow-hidden"
+                  onClick={handleGetStarted}
+                >
+                  <span className="relative z-10 flex items-center">
+                    Try Donna With Your Question
+                    <Zap className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -548,93 +608,4 @@ const Index = () => {
             
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-white mb-3">How do I get connected with a lawyer?</h3>
-                <p className="text-gray-400">
-                  Premium subscribers can request lawyer referrals directly through Donna. We'll connect you with experienced immigration attorneys who offer discounted rates to our members.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-
-      <div className="py-20 bg-gradient-to-r from-[#8b5cf6] to-[#6930c3]">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">Start Your Immigration Journey with Confidence</h2>
-          <p className="text-white text-xl max-w-3xl mx-auto mb-10">
-            Get accurate answers to your immigration questions now. Try Donna for free and see the difference.
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button
-              className="bg-white text-[#8b5cf6] hover:bg-gray-100 px-8 py-3 text-lg"
-              onClick={handleGetStarted}
-            >
-              Try Donna Free
-            </Button>
-            <Button
-              variant="outline"
-              className="border-white text-white hover:bg-white/10 px-8 py-3 text-lg"
-            >
-              See All Features
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <footer className="bg-[#151621] pt-20 pb-10">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-6">Donna</h3>
-              <p className="text-gray-400">
-                Your AI immigration legal assistant available 24/7 to guide your journey.
-              </p>
-            </div>
-            
-            <div>
-              <h4 className="text-lg font-bold text-white mb-6">Product</h4>
-              <ul className="space-y-3">
-                <li><a href="#" className="text-gray-400 hover:text-white">Features</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Pricing</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Immigration Updates</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Lawyer Network</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="text-lg font-bold text-white mb-6">Resources</h4>
-              <ul className="space-y-3">
-                <li><a href="#" className="text-gray-400 hover:text-white">Immigration Guides</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Visa Checklists</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Blog</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">FAQs</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="text-lg font-bold text-white mb-6">Company</h4>
-              <ul className="space-y-3">
-                <li><a href="#" className="text-gray-400 hover:text-white">About Us</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Careers</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Contact</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Legal</a></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p className="text-gray-500 mb-4 md:mb-0">© 2025 Donna AI. All rights reserved.</p>
-            
-            <div className="flex space-x-6">
-              <a href="#" className="text-gray-500 hover:text-white">Privacy Policy</a>
-              <a href="#" className="text-gray-500 hover:text-white">Terms of Service</a>
-              <a href="#" className="text-gray-500 hover:text-white">Cookie Policy</a>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-};
-
-export default Index;
+                <h3 className="text-xl font
