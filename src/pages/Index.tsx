@@ -2,468 +2,619 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ImmigrationNewsGrid } from '@/components/ImmigrationNewsGrid';
-import { Star, MessageSquare, CheckCircle, ArrowRight, ChevronRight, User, Clock, FileText, QuoteIcon } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
-import Donna from '/lovable-uploads/f5acb244-d3ba-4ba0-b111-2e157179b24d.png';
-import { ChatWithDonna } from '@/components/ChatWithDonna';
-import { AppFooter } from '@/components/AppFooter';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap } from 'lucide-react';
+import { useState } from 'react';
 
 const Index = () => {
   const navigate = useNavigate();
-  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
-  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
-  const [activeFAQIndex, setActiveFAQIndex] = useState(null);
-  const featuresTimerRef = useRef(null);
-  const testimonialTimerRef = useRef(null);
+  const [activeFeature, setActiveFeature] = useState<number | null>(null);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
+  
+  const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
+  const [isTyping, setIsTyping] = useState(false);
+
+  const demoQuestions = [
+    'How can I transition from F-1 OPT to an H-1B visa?',
+    'What are the requirements for an O-1 visa?',
+    'Can I work while my green card is pending?',
+    'How long does H-1B processing take?'
+  ];
+
+  const handleQuestionClick = (question: string) => {
+    setIsTyping(true);
+    setSelectedQuestion(question);
+    setTimeout(() => setIsTyping(false), 1500);
+  };
+
+  const handleGetStarted = () => {
+    navigate('/onboarding');
+  };
 
   const features = [
     {
-      title: "Immigration Expertise at Your Fingertips",
-      description: "Get 24/7 access to AI-powered immigration guidance tailored to your specific visa status and needs.",
-      icon: <MessageSquare className="w-12 h-12 text-[#8b5cf6]" />
+      icon: <DollarSign className="h-8 w-8 text-white" />,
+      title: "Save Money",
+      description: "Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.",
+      color: "from-purple-500 to-indigo-600"
     },
     {
-      title: "Personalized Guidance",
-      description: "Receive custom advice based on your country of origin, visa status, and specific immigration journey.",
-      icon: <User className="w-12 h-12 text-[#8b5cf6]" />
+      icon: <Clock className="h-8 w-8 text-white" />,
+      title: "Instant Answers",
+      description: "No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.",
+      color: "from-pink-500 to-rose-500"
     },
     {
-      title: "Stay Updated on Immigration Changes",
-      description: "Get the latest updates on immigration policies, law changes, and processing times relevant to your case.",
-      icon: <Clock className="w-12 h-12 text-[#8b5cf6]" />
+      icon: <BrainCircuit className="h-8 w-8 text-white" />,
+      title: "More Accurate Than ChatGPT",
+      description: "Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.",
+      color: "from-blue-500 to-cyan-500"
     },
     {
-      title: "Document Analysis & Guidance",
-      description: "Upload your immigration documents for AI-assisted analysis and personalized recommendations.",
-      icon: <FileText className="w-12 h-12 text-[#8b5cf6]" />
+      icon: <Globe className="h-8 w-8 text-white" />,
+      title: "Comprehensive Coverage",
+      description: "Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.",
+      color: "from-green-500 to-emerald-500"
+    },
+    {
+      icon: <MessageSquare className="h-8 w-8 text-white" />,
+      title: "Immigration Roadmaps",
+      description: "Get personalized step-by-step guidance for your specific immigration journey and goals.",
+      color: "from-amber-500 to-yellow-500"
+    },
+    {
+      icon: <Users className="h-8 w-8 text-white" />,
+      title: "Lawyer Backup Available",
+      description: "Connect with top immigration lawyers when you need more personalized advice.",
+      color: "from-orange-500 to-red-500"
     }
   ];
 
-  const testimonials = [
+  const workingSteps = [
     {
-      name: "Carlos M.",
-      role: "International Student, Brazil",
-      content: "Donna helped me understand the complex F-1 visa requirements and guided me through my OPT application. Saved me hours of research!",
-      avatar: "CM",
-      color: "bg-pink-500",
-      rating: 5
+      icon: <MessageSquare className="h-8 w-8 text-white" />,
+      title: "Ask Your Question",
+      description: "Type any immigration-related question in natural language. No need for legal jargon.",
+      color: "from-violet-500 to-purple-600",
+      animation: "floating-element"
     },
     {
-      name: "Aisha K.",
-      role: "H-1B Visa Holder",
-      content: "When my work visa was approaching expiration, Donna provided clear steps for extension and answered all my specific questions immediately.",
-      avatar: "AK",
-      color: "bg-purple-500",
-      rating: 5
+      icon: <BrainCircuit className="h-8 w-8 text-white" />,
+      title: "Get Accurate Answers",
+      description: "Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.",
+      color: "from-blue-500 to-cyan-500",
+      animation: "animate-pulse"
     },
     {
-      name: "Raj P.",
-      role: "Green Card Applicant",
-      content: "The document analysis feature helped me identify missing evidence for my marriage-based green card application. Incredibly helpful!",
-      avatar: "RP",
-      color: "bg-blue-500",
-      rating: 4
+      icon: <Zap className="h-8 w-8 text-white" />,
+      title: "Take Action",
+      description: "Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.",
+      color: "from-amber-500 to-orange-500",
+      animation: "animate-bounce"
     }
   ];
-  
-  const faqs = [
-    {
-      question: "How accurate is Donna's immigration advice?",
-      answer: "Donna is trained on the latest immigration laws and policies from official government sources. While Donna provides highly accurate information, we recommend using it as a starting point and consulting with an immigration attorney for complex cases or final decisions."
-    },
-    {
-      question: "Is my information kept confidential?",
-      answer: "Yes, we take your privacy seriously. All of your personal information and conversations with Donna are encrypted and stored securely. We do not share your data with third parties without your explicit consent. You can review our privacy policy for complete details."
-    },
-    {
-      question: "Can Donna help with document preparation?",
-      answer: "Yes! Donna can guide you through document requirements for various immigration applications, help you understand what evidence you need to provide, analyze your existing documents, and provide suggestions for improvement. However, Donna cannot file forms on your behalf."
-    },
-    {
-      question: "How current is Donna's immigration knowledge?",
-      answer: "Donna is regularly updated with the latest immigration policies, law changes, and processing times. Our team works to ensure that Donna provides the most current information available from official government sources."
-    },
-    {
-      question: "Can Donna help with my specific visa type or immigration situation?",
-      answer: "Yes, Donna is trained to assist with a wide range of visa categories and immigration pathways, including student visas, work visas, family-based immigration, humanitarian programs, and naturalization. Just tell Donna about your specific situation to get tailored guidance."
-    }
-  ];
-
-  useEffect(() => {
-    // Auto-rotate features
-    featuresTimerRef.current = setInterval(() => {
-      setActiveFeatureIndex(prev => (prev + 1) % features.length);
-    }, 5000);
-    
-    // Auto-rotate testimonials
-    testimonialTimerRef.current = setInterval(() => {
-      setActiveTestimonialIndex(prev => (prev + 1) % testimonials.length);
-    }, 8000);
-    
-    return () => {
-      clearInterval(featuresTimerRef.current);
-      clearInterval(testimonialTimerRef.current);
-    };
-  }, []);
-  
-  const toggleFAQ = (index) => {
-    setActiveFAQIndex(activeFAQIndex === index ? null : index);
-  };
 
   return (
-    <div className="bg-[#030711] text-white">
-      {/* Hero Section */}
-      <section className="relative pt-24 pb-32 overflow-hidden">
-        <div className="absolute inset-0 bg-mesh-pattern mix-blend-overlay opacity-10"></div>
-        <div className="absolute right-0 bottom-0 w-1/2 h-1/2 bg-gradient-to-l from-[#8b5cf6]/20 to-transparent rounded-full filter blur-3xl"></div>
-        <div className="absolute left-0 top-20 w-1/3 h-1/3 bg-gradient-to-r from-[#8b5cf6]/20 to-transparent rounded-full filter blur-3xl"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="md:w-1/2 mb-12 md:mb-0 space-y-8">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold font-caslon leading-tight tracking-tight animate-slide-up">
-                Your AI Immigration Assistant
-              </h1>
-              <p className="text-xl md:text-2xl text-gray-400 leading-relaxed max-w-xl animate-slide-up animate-delay-100">
-                Get instant answers to your immigration questions and personalized guidance for your visa journey.
-              </p>
-              <div className="flex flex-wrap gap-4 animate-slide-up animate-delay-200">
-                <Button 
-                  className="bg-[#5D5293] hover:bg-[#6E62AB] text-white px-8 py-6 rounded-lg text-lg font-semibold transition-all"
-                  onClick={() => navigate('/chat')}
-                >
-                  Chat with Donna
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-                <Button 
-                  variant="outline" 
-                  className="bg-transparent border-gray-700 hover:bg-gray-800 text-white px-8 py-6 rounded-lg text-lg font-semibold"
-                  onClick={() => navigate('/login?signup=true')}
-                >
-                  Create Free Account
-                </Button>
-              </div>
-              <div className="flex items-center gap-3 text-gray-400 animate-slide-up animate-delay-300">
-                <CheckCircle className="h-5 w-5 text-green-500" />
-                <span>No credit card required</span>
-              </div>
-            </div>
-            
-            <div className="md:w-1/2 relative">
-              <div className="relative rounded-xl overflow-hidden shadow-2xl border border-gray-800 bg-[#0A0D17]">
-                <ChatWithDonna />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      
-      {/* Features Section */}
-      <section className="py-24 bg-gradient-to-b from-[#030711] to-[#0A0D17]">
+    <div className="min-h-screen bg-[#1a1b26]">
+      <nav className="fixed w-full z-50 bg-transparent py-4">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 font-caslon">How Donna Can Help You</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Navigate the complex immigration process with an AI assistant that understands your specific needs
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              {features.map((feature, index) => (
-                <div 
-                  key={index}
-                  className={`p-6 rounded-xl transition-all duration-300 cursor-pointer border ${
-                    activeFeatureIndex === index 
-                      ? 'bg-[#0A0D17]/80 border-[#8b5cf6]/30 shadow-lg' 
-                      : 'bg-transparent border-gray-800 hover:bg-[#0A0D17]/50'
-                  }`}
-                  onClick={() => setActiveFeatureIndex(index)}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="mt-1">{feature.icon}</div>
-                    <div>
-                      <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                      <p className="text-gray-400">{feature.description}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="flex items-center justify-between">
+            <a href="/" className="text-2xl font-bold text-white">
+              Donna
+            </a>
             
-            <div className="bg-[#0A0D17] rounded-xl p-6 border border-gray-800 shadow-xl">
-              <div className="aspect-video rounded-lg overflow-hidden mb-4 bg-black/50 flex items-center justify-center">
-                <div className="p-8 w-full">
-                  {/* Feature Showcase Content */}
-                  <div className="space-y-4 animate-fade-in">
-                    {activeFeatureIndex === 0 && (
-                      <div>
-                        <div className="flex items-start gap-3 mb-4">
-                          <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">
-                            <User className="w-4 h-4 text-gray-400" />
-                          </div>
-                          <div className="bg-gray-800 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">What documents do I need for an H-1B visa extension?</p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                            <img src={Donna} alt="Donna" className="w-full h-full object-cover" />
-                          </div>
-                          <div className="bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">For your H-1B extension, you'll need:</p>
-                            <ul className="list-disc pl-5 mt-2 text-sm text-gray-300 space-y-1">
-                              <li>Form I-129</li>
-                              <li>Updated employer letter</li>
-                              <li>Current pay stubs</li>
-                              <li>Copy of current I-94</li>
-                              <li>Copies of previous approval notices</li>
-                            </ul>
-                            <p className="text-sm text-gray-300 mt-2">Would you like me to explain each document in more detail?</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {activeFeatureIndex === 1 && (
-                      <div>
-                        <div className="flex items-start gap-3 mb-4">
-                          <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">
-                            <User className="w-4 h-4 text-gray-400" />
-                          </div>
-                          <div className="bg-gray-800 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">I'm from India on an F-1 visa. How long can I stay after graduation?</p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                            <img src={Donna} alt="Donna" className="w-full h-full object-cover" />
-                          </div>
-                          <div className="bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">As an Indian student on an F-1 visa, you have a 60-day grace period after completing your program.</p>
-                            <p className="text-sm text-gray-300 mt-2">However, since you're likely in a STEM field, you're eligible for:</p>
-                            <ul className="list-disc pl-5 mt-2 text-sm text-gray-300 space-y-1">
-                              <li>12 months of initial OPT</li>
-                              <li>Additional 24-month STEM OPT extension</li>
-                            </ul>
-                            <p className="text-sm text-gray-300 mt-2">Would you like me to explain the OPT application process?</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {activeFeatureIndex === 2 && (
-                      <div>
-                        <div className="flex items-start gap-3 mb-4">
-                          <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">
-                            <User className="w-4 h-4 text-gray-400" />
-                          </div>
-                          <div className="bg-gray-800 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">Are there any recent changes to the H-1B visa program I should know about?</p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                            <img src={Donna} alt="Donna" className="w-full h-full object-cover" />
-                          </div>
-                          <div className="bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">Yes, there have been several recent updates to the H-1B program:</p>
-                            <ul className="list-disc pl-5 mt-2 text-sm text-gray-300 space-y-1">
-                              <li>New registration process for the H-1B lottery</li>
-                              <li>Wage-based selection prioritizing higher salaries</li>
-                              <li>Increased site visits and enforcement</li>
-                              <li>Updated prevailing wage requirements</li>
-                            </ul>
-                            <p className="text-sm text-gray-300 mt-2">The most significant change is the new electronic registration system. Would you like more details on any of these changes?</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {activeFeatureIndex === 3 && (
-                      <div>
-                        <div className="flex items-start gap-3 mb-4">
-                          <div className="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center flex-shrink-0">
-                            <User className="w-4 h-4 text-gray-400" />
-                          </div>
-                          <div className="bg-gray-800 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">Can you analyze my job offer letter for my L-1 visa application?</p>
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
-                            <img src={Donna} alt="Donna" className="w-full h-full object-cover" />
-                          </div>
-                          <div className="bg-[#8b5cf6]/10 border border-[#8b5cf6]/20 rounded-lg p-3 rounded-tl-none max-w-[80%]">
-                            <p className="text-sm text-gray-300">I've analyzed your job offer letter and found several important elements for your L-1 visa:</p>
-                            <ul className="list-disc pl-5 mt-2 text-sm text-gray-300 space-y-1">
-                              <li className="text-green-400">✓ Position title and duties clearly defined</li>
-                              <li className="text-green-400">✓ Managerial authority clearly established</li>
-                              <li className="text-red-400">✗ Missing specific details about your role at the foreign entity</li>
-                              <li className="text-red-400">✗ Insufficient information about the relationship between companies</li>
-                            </ul>
-                            <p className="text-sm text-gray-300 mt-2">I recommend requesting an updated letter that addresses these missing elements for a stronger application.</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+            <div className="hidden md:flex items-center space-x-8">
+              <a href="#features" className="text-gray-300 hover:text-white transition-colors">
+                Features
+              </a>
+              <a href="#how-it-works" className="text-gray-300 hover:text-white transition-colors">
+                How it works
+              </a>
+              <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
+                Pricing
+              </a>
+              <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
+                FAQ
+              </a>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                className="text-gray-300 hover:text-white"
+                onClick={() => navigate('/login')}
+              >
+                Log in
+              </Button>
+              <Button 
+                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
+                onClick={() => navigate('/onboarding')}
+              >
+                Try Donna
+              </Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="container mx-auto px-4 pt-32">
+        <div className="flex flex-col lg:flex-row items-center gap-12 py-20">
+          <div className="flex-1 space-y-8">
+            <h1 className="text-5xl lg:text-6xl font-bold text-white leading-tight">
+              Your Personal AI
+              <br />
+              <span className="text-[#8b5cf6]">Immigration Legal Assistant</span>
+            </h1>
+            
+            <p className="text-lg text-gray-400 max-w-2xl">
+              Get instant, accurate answers to all your immigration questions for F-1,
+              H-1B, Green Card, and other visa types at a fraction of lawyer
+              consultation costs.
+            </p>
+
+            <div className="flex flex-wrap gap-4">
+              <Button
+                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg"
+                onClick={handleGetStarted}
+              >
+                Try Donna Free <ArrowRight className="ml-2" />
+              </Button>
+              <Button
+                variant="outline"
+                className="border-gray-600 text-gray-300 hover:text-white px-8 py-6 text-lg"
+              >
+                See how it works
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex-1">
+            <div className="bg-[#1e1f2e] rounded-xl p-6 shadow-xl border border-gray-800">
+              <div className="text-center mb-6">
+                <h2 className="text-3xl font-bold text-white mb-2">I'M DONNA!</h2>
+                <p className="text-gray-400">
+                  Ask me anything about immigration, visas, or legal requirements
+                </p>
               </div>
-              
-              <div className="flex justify-center gap-2 mt-2">
-                {features.map((_, index) => (
-                  <button
-                    key={index}
-                    className={`w-2.5 h-2.5 rounded-full transition-all ${
-                      activeFeatureIndex === index ? 'bg-[#8b5cf6]' : 'bg-gray-700'
-                    }`}
-                    onClick={() => setActiveFeatureIndex(index)}
-                  ></button>
-                ))}
+
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Ask Donna about visa extensions..."
+                  className="w-full bg-[#2a2b3d] text-gray-300 rounded-lg px-4 py-3 pr-12 border border-gray-700 focus:outline-none focus:border-[#8b5cf6]"
+                />
+                <Button
+                  size="icon"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed]"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap gap-2 mt-4">
+                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
+                  How to get a Green Card?
+                </Button>
+                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
+                  F-1 to H-1B transition
+                </Button>
+                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
+                  EB-1 requirements
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 mt-6 text-gray-400">
+                <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#8b5cf6]" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                <span className="text-sm">Accurate, up-to-date immigration information</span>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      <div className="py-24 bg-[#151621] relative overflow-hidden">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 font-caslon">How It Works</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Start getting personalized immigration guidance in minutes
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="bg-gradient-to-b from-[#1e1f2e] to-[#161723] border-gray-800 shadow-xl">
-              <CardContent className="p-6">
-                <div className="rounded-full bg-[#8b5cf6]/20 w-12 h-12 flex items-center justify-center mb-4">
-                  <span className="text-xl font-bold text-[#8b5cf6]">1</span>
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Create Your Profile</h3>
-                <p className="text-gray-400 mb-4">
-                  Tell us about your country of origin, current visa status, and immigration goals.
-                </p>
-                <Button 
-                  variant="link" 
-                  className="text-[#8b5cf6] p-0 h-auto hover:text-[#a78bfa]"
-                  onClick={() => navigate('/login?signup=true')}
-                >
-                  Sign up now <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-b from-[#1e1f2e] to-[#161723] border-gray-800 shadow-xl">
-              <CardContent className="p-6">
-                <div className="rounded-full bg-[#8b5cf6]/20 w-12 h-12 flex items-center justify-center mb-4">
-                  <span className="text-xl font-bold text-[#8b5cf6]">2</span>
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Ask Donna Anything</h3>
-                <p className="text-gray-400 mb-4">
-                  Get instant answers to your immigration questions, document analysis, and personalized guidance.
-                </p>
-                <Button 
-                  variant="link" 
-                  className="text-[#8b5cf6] p-0 h-auto hover:text-[#a78bfa]"
-                  onClick={() => navigate('/chat')}
-                >
-                  Try it now <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-b from-[#1e1f2e] to-[#161723] border-gray-800 shadow-xl">
-              <CardContent className="p-6">
-                <div className="rounded-full bg-[#8b5cf6]/20 w-12 h-12 flex items-center justify-center mb-4">
-                  <span className="text-xl font-bold text-[#8b5cf6]">3</span>
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Stay Updated</h3>
-                <p className="text-gray-400 mb-4">
-                  Receive the latest immigration news and policy changes relevant to your situation.
-                </p>
-                <Button 
-                  variant="link" 
-                  className="text-[#8b5cf6] p-0 h-auto hover:text-[#a78bfa]"
-                  onClick={() => navigate('/ai-document')}
-                >
-                  Learn more <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-          
-          <div className="mt-16 text-center">
-            <Button 
-              className="bg-[#5D5293] hover:bg-[#6E62AB] text-white px-8 py-6 rounded-lg text-lg font-semibold transition-all"
-              onClick={() => navigate('/chat')}
-            >
-              Chat with Donna Now
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
+        <div className="text-center py-20 border-t border-gray-800">
+          <p className="text-gray-400 mb-8">
+            Trusted by thousands of immigrants from top universities and companies
+          </p>
+          <div className="flex justify-center items-center gap-12 flex-wrap">
+            {['Stanford', 'MIT', 'Google', 'Microsoft', 'Amazon', 'Meta'].map((company) => (
+              <span key={company} className="text-gray-500 text-xl">
+                {company}
+              </span>
+            ))}
           </div>
         </div>
       </div>
-      
-      <div className="py-24 bg-[#030711]">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 font-caslon">What Users Are Saying</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Join thousands of immigrants who trust Donna for their immigration guidance
+
+      <div id="features" className="py-24 bg-[#151621] relative overflow-hidden">
+        <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-20">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Why Donna is Different
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Why Choose Donna?</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Donna is specifically designed for the complexities of immigration law, saving you time, money, and stress.
             </p>
           </div>
           
-          <div className="max-w-3xl mx-auto">
-            <div className="relative">
-              <div className="overflow-hidden">
-                <div 
-                  className="flex transition-transform duration-500"
-                  style={{ transform: `translateX(-${activeTestimonialIndex * 100}%)` }}
-                >
-                  {testimonials.map((testimonial, index) => (
-                    <div 
-                      key={index}
-                      className={`bg-[#1e1f2e] rounded-xl p-6 border border-gray-800 transition-all duration-500 relative overflow-hidden ${
-                        activeTestimonialIndex === index ? 'scale-105 shadow-xl shadow-[#8b5cf6]/10 border-[#8b5cf6]/20' : 'opacity-70'
-                      }`}
-                    >
-                      <div className="absolute top-0 right-0 w-20 h-20 text-[#8b5cf6]/10">
-                        <QuoteIcon className="w-full h-full" />
-                      </div>
-                      
-                      <div className="relative z-10">
-                        <div className="flex items-center mb-6">
-                          <div className={`${testimonial.color} rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3 shadow-lg`}>
-                            {testimonial.avatar}
-                          </div>
-                          <div>
-                            <h3 className="text-white font-medium">{testimonial.name}</h3>
-                            <p className="text-gray-400">{testimonial.role}</p>
-                          </div>
-                        </div>
-                        
-                        <p className="text-gray-300 italic relative">
-                          "{testimonial.content}"
-                        </p>
-                        
-                        <div className="flex items-center mt-4">
-                          {[...Array(testimonial.rating)].map((_, i) => (
-                            <Star key={i} className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          ))}
-                        </div>
-                      </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            {features.map((feature, index) => (
+              <div 
+                key={index}
+                className="relative group"
+                onMouseEnter={() => setActiveFeature(index)}
+                onMouseLeave={() => setActiveFeature(null)}
+              >
+                <div className={`h-full transform transition-all duration-300 ${activeFeature === index ? 'scale-105' : ''}`}>
+                  <div className="flex flex-col items-center text-center space-y-5 p-8 rounded-xl bg-[#1e1f2e] border border-gray-800 h-full transition-all duration-300 hover:shadow-xl hover:shadow-[#8b5cf6]/10">
+                    <div className={`bg-gradient-to-r ${feature.color} rounded-lg p-5 mb-2 transform transition-all duration-300 ${activeFeature === index ? 'scale-110 rotate-3' : ''}`}>
+                      {feature.icon}
                     </div>
-                  ))}
+                    <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
+                    <p className="text-gray-400">
+                      {feature.description}
+                    </p>
+                    
+                    <div className={`overflow-hidden transition-all duration-300 ${activeFeature === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
+                      <Button variant="outline" className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white">
+                        Learn more <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className={`absolute -z-10 inset-0 bg-gradient-to-r ${feature.color} opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-20' : ''}`}></div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="mt-16 text-center">
+            <div className="inline-flex items-center bg-[#1e1f2e] rounded-full px-6 py-3 border border-gray-800">
+              <Award className="text-[#8b5cf6] h-5 w-5 mr-2" />
+              <span className="text-white">Trusted by thousands of immigrants for accurate information</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="how-it-works" className="py-24 bg-[#1a1b26] relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
+          <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
+        </div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-20">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Simple Process
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">How Donna Works</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Get started in minutes with our intuitive AI-powered immigration assistant
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 relative">
+            {workingSteps.map((step, index) => (
+              <div 
+                key={index}
+                className="relative z-10"
+                onMouseEnter={() => setActiveStep(index)}
+                onMouseLeave={() => setActiveStep(null)}
+              >
+                <div 
+                  className={`
+                    transform transition-all duration-500 ease-in-out
+                    ${activeStep === index ? 'scale-105' : ''}
+                    ${step.animation}
+                  `}
+                >
+                  <div className="flex flex-col items-center text-center space-y-6">
+                    <div className={`
+                      relative w-16 h-16 rounded-full 
+                      bg-gradient-to-r ${step.color}
+                      flex items-center justify-center
+                      transition-all duration-300
+                      ${activeStep === index ? 'scale-110 shadow-lg shadow-[#8b5cf6]/20' : ''}
+                    `}>
+                      <div className="absolute inset-0 rounded-full bg-gradient-to-r ${step.color} animate-pulse opacity-50"></div>
+                      {step.icon}
+                    </div>
+                    
+                    <h3 className="text-2xl font-bold text-white">{step.title}</h3>
+                    <p className="text-gray-400">
+                      {step.description}
+                    </p>
+                    
+                    <div className={`
+                      overflow-hidden transition-all duration-300
+                      ${activeStep === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}
+                    `}>
+                      <Button 
+                        variant="outline" 
+                        className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white"
+                        onClick={handleGetStarted}
+                      >
+                        Try Now <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="py-24 bg-[#151621] relative overflow-hidden">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
+        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-16">
+            <div className="inline-block bg-[#8b5cf6]/20 px-4 py-1 rounded-full mb-4">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Live Demo
+              </span>
             </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">See Donna in Action</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Experience how Donna provides accurate, instant answers to your immigration questions
+            </p>
+          </div>
+          
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-[#1e1f2e] rounded-xl p-8 border border-gray-800 transform hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:shadow-[#8b5cf6]/10">
+              <div className="flex flex-wrap gap-3 mb-8">
+                {demoQuestions.map((question, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleQuestionClick(question)}
+                    className={`px-4 py-2 rounded-full text-sm transition-all duration-300 ${
+                      selectedQuestion === question
+                        ? 'bg-[#8b5cf6] text-white'
+                        : 'bg-[#2a2b3d] text-gray-400 hover:bg-[#3a3b4d] hover:text-white'
+                    }`}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-6">
+                <div className="bg-[#2a2b3d] rounded-lg p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+                      <MessageSquare className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="ml-3 text-white font-medium">Your Question:</p>
+                  </div>
+                  <p className="text-gray-300">{selectedQuestion}</p>
+                </div>
+
+                <div className="bg-[#2a2b3d]/50 rounded-lg p-6">
+                  <div className="flex items-center mb-4">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] flex items-center justify-center animate-pulse">
+                      <BrainCircuit className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="ml-3 text-white font-medium flex items-center">
+                      Donna's Answer {isTyping && <span className="ml-2 animate-typing">...</span>}
+                    </p>
+                  </div>
+                  <div className={`space-y-4 transition-opacity duration-300 ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
+                    <p className="text-gray-300">To transition from F-1 OPT to H-1B, follow these steps:</p>
+                    <ol className="list-decimal pl-5 space-y-2 text-gray-300">
+                      <li className="animate-fade-in" style={{ animationDelay: '0.1s' }}>Find an employer willing to sponsor your H-1B petition</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.2s' }}>Employer must register you for the H-1B lottery during the registration period (typically March)</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.3s' }}>If selected, your employer files a complete H-1B petition by June 30th</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.4s' }}>If approved, your H-1B status begins on October 1st</li>
+                      <li className="animate-fade-in" style={{ animationDelay: '0.5s' }}>You may benefit from "cap-gap" extension if your OPT expires between lottery selection and October 1st</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 flex justify-center">
+                <Button 
+                  className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group relative overflow-hidden"
+                  onClick={handleGetStarted}
+                >
+                  <span className="relative z-10 flex items-center">
+                    Try Donna With Your Question
+                    <Zap className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
+                  </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="py-24 bg-[#1a1b26]">
+        <div className="container mx-auto px-4">
+          <h2 className="text-4xl font-bold text-white text-center mb-20">Latest Immigration Updates</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
+              <img 
+                src="public/lovable-uploads/792ada04-a19f-4ddf-bd24-f3122cedad14.png" 
+                alt="Person" 
+                className="w-full h-48 object-cover"
+              />
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-2">USCIS Updates O-1 Visa Policy: Key Changes in 2025</h3>
+                <p className="text-gray-400 mb-4">
+                  New guidelines make it easier for STEM professionals to qualify for O-1 visas with expanded criteria for "extraordinary ability."
+                </p>
+                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
+                  Read more <ExternalLink className="h-4 w-4 ml-1" />
+                </a>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
+              <img 
+                src="public/lovable-uploads/26c3bb65-7e73-474a-a6e7-291e7e611b05.png" 
+                alt="Abstract" 
+                className="w-full h-48 object-cover"
+              />
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-2">New H-1B Registration Process Announced for 2026</h3>
+                <p className="text-gray-400 mb-4">
+                  USCIS introduces changes to the H-1B registration system, affecting how employers submit candidates for the annual lottery.
+                </p>
+                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
+                  Read more <ExternalLink className="h-4 w-4 ml-1" />
+                </a>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800 overflow-hidden">
+              <img 
+                src="public/lovable-uploads/88cfa39b-e28a-4835-8cd5-227cdfe6a6f8.png" 
+                alt="Code" 
+                className="w-full h-48 object-cover"
+              />
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-2">Extended STEM OPT Eligibility for New Majors</h3>
+                <p className="text-gray-400 mb-4">
+                  Department of Homeland Security adds new fields of study to the STEM OPT extension eligibility list, benefiting more international students.
+                </p>
+                <a href="#" className="text-[#8b5cf6] hover:text-[#7c3aed] inline-flex items-center">
+                  Read more <ExternalLink className="h-4 w-4 ml-1" />
+                </a>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <div className="py-24 bg-[#151621]">
+        <div className="container mx-auto px-4">
+          <h2 className="text-4xl font-bold text-white text-center mb-20">What Our Users Say</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <div className="flex items-center mb-6">
+                  <div className="bg-[#8b5cf6] rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3">
+                    M
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium">Mei L.</h3>
+                    <p className="text-gray-400">F-1 Student</p>
+                  </div>
+                </div>
+                <p className="text-gray-300">
+                  "Donna saved me $300 by answering my OPT extension questions in minutes. The information was clear and exactly what I needed for my application."
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <div className="flex items-center mb-6">
+                  <div className="bg-[#8b5cf6] rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3">
+                    R
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium">Rahul P.</h3>
+                    <p className="text-gray-400">H-1B Visa Holder</p>
+                  </div>
+                </div>
+                <p className="text-gray-300">
+                  "I was confused about my green card options as an H-1B holder. Donna provided me with a clear roadmap for EB-2 NIW that my lawyer later confirmed was 100% accurate."
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <div className="flex items-center mb-6">
+                  <div className="bg-[#8b5cf6] rounded-full w-12 h-12 flex items-center justify-center text-white font-bold text-lg mr-3">
+                    A
+                  </div>
+                  <div>
+                    <h3 className="text-white font-medium">Ana S.</h3>
+                    <p className="text-gray-400">O-1 Applicant</p>
+                  </div>
+                </div>
+                <p className="text-gray-300">
+                  "ChatGPT gave me outdated information about O-1 requirements that would have ruined my application. Donna had the latest criteria and helped me build a successful case."
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+
+      <div id="faq" className="py-24 bg-[#1a1b26]">
+        <div className="container mx-auto px-4">
+          <h2 className="text-4xl font-bold text-white text-center mb-20">Frequently Asked Questions</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">Is Donna a replacement for an immigration lawyer?</h3>
+                <p className="text-gray-400">
+                  Donna is designed to provide accurate information and guidance, but for complex cases or final legal review, we recommend consulting with an immigration attorney. Donna can help you prepare and save money on initial consultations.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">How is Donna different from ChatGPT?</h3>
+                <p className="text-gray-400">
+                  Donna is specifically trained on immigration law, policies, and case histories with constant updates. Unlike ChatGPT, Donna doesn't provide outdated or generalized information that could jeopardize your immigration status.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">How up-to-date is Donna's information?</h3>
+                <p className="text-gray-400">
+                  Donna's database is updated daily with the latest USCIS policies, immigration law changes, and processing times to ensure you receive the most current information for your situation.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">Is my information secure?</h3>
+                <p className="text-gray-400">
+                  Yes, we take privacy seriously. All conversations are encrypted, and we don't share your information with third parties. You can ask questions anonymously without creating an account.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">What visa types does Donna cover?</h3>
+                <p className="text-gray-400">
+                  Donna covers all major U.S. visa types including F-1, J-1, H-1B, L-1, O-1, EB-1, EB-2, EB-3, and family-based immigration processes like marriage-based green cards and citizenship applications.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-[#1e1f2e] border-gray-800">
+              <CardContent className="p-6">
+                <h3 className="text-xl font-bold text-white mb-3">How do I get started with Donna?</h3>
+                <p className="text-gray-400">
+                  Simply click the "Try Donna Free" button, create an account, and start asking your immigration questions. No credit card required to get started.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </div>
