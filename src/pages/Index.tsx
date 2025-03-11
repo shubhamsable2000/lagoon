@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -608,4 +609,17 @@ const Index = () => {
             
             <Card className="bg-[#1e1f2e] border-gray-800">
               <CardContent className="p-6">
-                <h3 className="text-xl font
+                <h3 className="text-xl font-bold text-white mb-3">How do I get started with Donna?</h3>
+                <p className="text-gray-400">
+                  Simply click the "Try Donna Free" button, create an account, and start asking your immigration questions. No credit card required to get started.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Index;
