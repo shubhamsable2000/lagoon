@@ -4,15 +4,18 @@ import { useState, useEffect } from "react";
 import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
 }
+
 interface NewsItem {
   title: string;
   description: string;
   url: string;
   imageUrl?: string;
 }
+
 const getFAQsByVisaStatus = (visaStatus: string): string[] => {
   const commonQuestions = ["How to extend my visa?", "Can I work on my visa?"];
   const visaSpecificQuestions: Record<string, string[]> = {
@@ -23,6 +26,7 @@ const getFAQsByVisaStatus = (visaStatus: string): string[] => {
   };
   return visaSpecificQuestions[visaStatus] || commonQuestions;
 };
+
 export const ChatWelcome = ({
   onSendMessage
 }: ChatWelcomeProps) => {
@@ -37,6 +41,7 @@ export const ChatWelcome = ({
   const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
   const [isTyping, setIsTyping] = useState(true);
   const messages = ["Ask Donna about visa extensions...", "Ask Donna about work permits...", "Ask Donna about immigration updates..."];
+
   useEffect(() => {
     let currentIndex = 0;
     const startNewTyping = () => {
@@ -44,19 +49,19 @@ export const ChatWelcome = ({
       setPlaceholderMessage(messages[currentIndex]);
       currentIndex = (currentIndex + 1) % messages.length;
 
-      // Wait for typing animation to complete before starting fade out
       setTimeout(() => {
         setIsTyping(false);
       }, 3000);
     };
     const interval = setInterval(() => {
       startNewTyping();
-    }, 4000); // Total cycle time (3s typing + 1s pause)
+    }, 4000);
 
-    startNewTyping(); // Start first typing animation immediately
+    startNewTyping();
 
     return () => clearInterval(interval);
   }, []);
+
   useEffect(() => {
     const fetchUserProfileAndNews = async () => {
       try {
@@ -116,6 +121,7 @@ export const ChatWelcome = ({
     };
     fetchUserProfileAndNews();
   }, [toast]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
@@ -123,13 +129,21 @@ export const ChatWelcome = ({
       setMessage("");
     }
   };
+
   const handleFAQClick = (question: string) => {
     onSendMessage(question);
   };
-  const exampleQuestions = ["How can I extend my visa?", "What are the requirements for a work permit?", "Can my spouse work on my visa?"];
+
+  const exampleQuestions = [
+    "Am I eligible for a green card?",
+    "What are the requirements for an O-1 visa?",
+    "How can I transition from H1B to green card?"
+  ];
+
   const handleQuestionClick = (question: string) => {
     onSendMessage(question);
   };
+
   return <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
@@ -170,16 +184,28 @@ export const ChatWelcome = ({
 
         <div className="relative w-full overflow-hidden h-8 mb-8">
           <div className="absolute whitespace-nowrap animate-marquee">
-            {exampleQuestions.map((question, index) => <button key={`first-${index}`} onClick={() => handleQuestionClick(question)} className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer">
+            {exampleQuestions.map((question, index) => (
+              <button
+                key={`first-${index}`}
+                onClick={() => handleQuestionClick(question)}
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
+              >
                 {question}
-              </button>)}
+              </button>
+            ))}
           </div>
           <div className="absolute whitespace-nowrap animate-marquee2" style={{
-          left: '100%'
-        }}>
-            {exampleQuestions.map((question, index) => <button key={`second-${index}`} onClick={() => handleQuestionClick(question)} className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer">
+            left: '100%'
+          }}>
+            {exampleQuestions.map((question, index) => (
+              <button
+                key={`second-${index}`}
+                onClick={() => handleQuestionClick(question)}
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
+              >
                 {question}
-              </button>)}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -201,3 +227,4 @@ export const ChatWelcome = ({
       </div>
     </div>;
 };
+
