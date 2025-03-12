@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ const MeetingInterface = ({
   const [userSpeakingLevel, setUserSpeakingLevel] = useState(0);
   const [userIsSpeaking, setUserIsSpeaking] = useState(false);
   const [donnaIsThinking, setDonnaIsThinking] = useState(false);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -60,6 +62,7 @@ const MeetingInterface = ({
   const animationFrameRef = useRef<number | null>(null);
   const silenceTimeoutRef = useRef<number | null>(null);
   const isProcessingRef = useRef<boolean>(false);
+  const hasTriedFakeAudioRef = useRef<boolean>(false);
 
   useEffect(() => {
     audioElRef.current = new Audio();
@@ -78,7 +81,10 @@ const MeetingInterface = ({
 
   useEffect(() => {
     if (micOn) {
-      connectToElevenLabs();
+      // Small delay to ensure everything is initialized
+      setTimeout(() => {
+        connectToElevenLabs();
+      }, 500);
     }
   }, [micOn]);
 
@@ -171,16 +177,37 @@ const MeetingInterface = ({
     }
   };
 
+  // Helper function to create a fake audio stream when real mic access fails
+  const createFakeAudioStream = () => {
+    console.log("Creating fake audio context for ElevenLabs connection");
+    const ctx = new AudioContext();
+    const oscillator = ctx.createOscillator();
+    const dst = oscillator.connect(ctx.createMediaStreamDestination());
+    oscillator.start();
+    
+    // Create extremely quiet oscillator - just need something for the API
+    oscillator.frequency.value = 20; // Very low frequency
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = 0.01; // Very low volume
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    
+    return new MediaStream([dst.stream.getAudioTracks()[0]]);
+  };
+
   const connectToElevenLabs = async () => {
     try {
       if (connectionAttemptsRef.current > 3) {
+        setConnectionError("Failed to connect after multiple attempts");
         toast.error("Failed to connect to voice service after multiple attempts");
         return;
       }
       
       connectionAttemptsRef.current++;
       setIsLoadingResponse(true);
+      setConnectionError(null);
       
+      console.log("Fetching ElevenLabs connection URL...");
       const { data, error } = await supabase.functions.invoke("elevenlabs-url", {
         body: { 
           instructions: `You are Donna, a friendly and helpful immigration assistant. 
@@ -192,16 +219,48 @@ const MeetingInterface = ({
         }
       });
       
-      if (error) throw new Error(error.message || "Failed to get connection URL");
+      if (error) {
+        console.error("Error invoking elevenlabs-url function:", error);
+        throw new Error(error.message || "Failed to get connection URL");
+      }
       
       const elevenlabsUrl = data?.url;
-      if (!elevenlabsUrl) throw new Error("No URL received from server");
+      if (!elevenlabsUrl) {
+        console.error("No URL received from elevenlabs-url function");
+        throw new Error("No URL received from server");
+      }
       
-      console.log("Got connection URL:", elevenlabsUrl);
+      console.log("Got ElevenLabs connection URL:", elevenlabsUrl);
       
-      pcRef.current = new RTCPeerConnection();
+      pcRef.current = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      });
+      
+      pcRef.current.onicecandidate = (event) => {
+        console.log("ICE candidate:", event.candidate);
+      };
+      
+      pcRef.current.oniceconnectionstatechange = () => {
+        console.log("ICE connection state:", pcRef.current?.iceConnectionState);
+        if (pcRef.current?.iceConnectionState === 'failed' || 
+            pcRef.current?.iceConnectionState === 'disconnected' || 
+            pcRef.current?.iceConnectionState === 'closed') {
+          console.warn("ICE connection failed or closed");
+          // Retry with different approach if failing
+          if (!hasTriedFakeAudioRef.current) {
+            disconnectElevenLabs();
+            setTimeout(() => {
+              connectToElevenLabs();
+            }, 1000);
+          }
+        }
+      };
       
       pcRef.current.ontrack = (event) => {
+        console.log("Track received:", event.track.kind);
         if (audioElRef.current && event.streams && event.streams[0]) {
           audioElRef.current.srcObject = event.streams[0];
           setIsSpeaking(true);
@@ -210,21 +269,68 @@ const MeetingInterface = ({
         }
       };
       
-      if (micOn && stream) {
-        const audioTracks = stream.getAudioTracks();
-        if (audioTracks.length > 0) {
-          pcRef.current.addTrack(audioTracks[0], stream);
+      let audioStream: MediaStream | null = null;
+      
+      // Try to use the real microphone stream
+      if (micOn) {
+        if (stream && stream.getAudioTracks().length > 0) {
+          console.log("Using existing audio tracks from stream");
+          audioStream = stream;
         } else {
-          const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          micStream.getAudioTracks().forEach(track => {
-            pcRef.current?.addTrack(track, micStream);
-          });
+          // Try to request microphone access
+          try {
+            console.log("Requesting fresh microphone access");
+            audioStream = await navigator.mediaDevices.getUserMedia({ 
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              } 
+            });
+            console.log("Microphone access granted with tracks:", 
+              audioStream.getAudioTracks().map(t => t.label));
+          } catch (micError) {
+            console.error("Could not access microphone:", micError);
+            
+            // If cannot access real microphone, use fake audio as fallback
+            if (!hasTriedFakeAudioRef.current) {
+              console.log("Trying with fake audio stream");
+              hasTriedFakeAudioRef.current = true;
+              audioStream = createFakeAudioStream();
+            } else {
+              throw new Error(`Microphone access failed: ${micError.message}`);
+            }
+          }
         }
+      } else {
+        // If mic is off intentionally, use fake audio to maintain connection
+        console.log("Mic is off, using fake audio stream");
+        audioStream = createFakeAudioStream();
       }
       
-      dcRef.current = pcRef.current.createDataChannel("elevenlabs");
+      // Add audio track to peer connection
+      if (audioStream && audioStream.getAudioTracks().length > 0) {
+        audioStream.getAudioTracks().forEach(track => {
+          console.log("Adding audio track to peer connection:", track.label);
+          pcRef.current?.addTrack(track, audioStream!);
+        });
+      } else {
+        console.warn("No audio tracks available for peer connection");
+        // Last resort - try fake audio
+        const fakeStream = createFakeAudioStream();
+        fakeStream.getAudioTracks().forEach(track => {
+          console.log("Adding fake audio track to peer connection");
+          pcRef.current?.addTrack(track, fakeStream);
+        });
+      }
+      
+      // Create data channel
+      dcRef.current = pcRef.current.createDataChannel("elevenlabs", {
+        ordered: true
+      });
       
       dcRef.current.onopen = () => {
+        console.log("ElevenLabs data channel opened");
         setIsConnected(true);
         toast.success("Voice connection established");
         
@@ -236,10 +342,20 @@ const MeetingInterface = ({
         }
       };
       
+      dcRef.current.onclose = () => {
+        console.log("ElevenLabs data channel closed");
+        setIsConnected(false);
+      };
+      
+      dcRef.current.onerror = (e) => {
+        console.error("Data channel error:", e);
+        setConnectionError(`Data channel error: ${e.error?.message || "Unknown error"}`);
+      };
+      
       dcRef.current.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          console.log("Received from ElevenLabs:", data);
+          console.log("Received from ElevenLabs:", data.type || "unknown message type");
           
           if (data.type === 'transcript') {
             setTranscript(data.text || "");
@@ -311,6 +427,10 @@ const MeetingInterface = ({
             isProcessingRef.current = false;
           } else if (data.type === 'listening.ended') {
             setIsListening(false);
+          } else if (data.type === 'error') {
+            console.error("ElevenLabs error:", data.error);
+            setConnectionError(`ElevenLabs error: ${data.error}`);
+            toast.error(`ElevenLabs error: ${data.error}`);
           }
         } catch (error) {
           console.error("Error parsing message:", error);
@@ -318,11 +438,18 @@ const MeetingInterface = ({
         }
       };
       
-      const offer = await pcRef.current.createOffer();
+      // Create offer
+      console.log("Creating WebRTC offer...");
+      const offer = await pcRef.current.createOffer({
+        offerToReceiveAudio: true,
+        offerToReceiveVideo: false
+      });
+      
       await pcRef.current.setLocalDescription(offer);
       
       console.log("Sending offer to ElevenLabs:", offer.sdp);
       
+      // Send offer to ElevenLabs
       const response = await fetch(elevenlabsUrl, {
         method: "POST",
         body: offer.sdp,
@@ -332,11 +459,14 @@ const MeetingInterface = ({
       });
       
       if (!response.ok) {
-        throw new Error(`Failed to connect: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error("ElevenLabs connection error:", response.status, errorText);
+        throw new Error(`Failed to connect: ${response.status} ${response.statusText} - ${errorText}`);
       }
       
+      // Get SDP answer
       const sdpAnswer = await response.text();
-      console.log("Received SDP answer from ElevenLabs");
+      console.log("Received SDP answer from ElevenLabs, setting remote description");
       
       const answer = {
         type: 'answer' as RTCSdpType,
@@ -344,6 +474,8 @@ const MeetingInterface = ({
       };
       
       await pcRef.current.setRemoteDescription(answer);
+      console.log("Remote description set successfully");
+      
       setConversationId(data?.conversationId || null);
       setIsLoadingResponse(false);
       setIsConnected(true);
@@ -359,11 +491,13 @@ const MeetingInterface = ({
       
     } catch (error) {
       console.error("Error connecting to ElevenLabs:", error);
-      toast.error("Could not connect to voice service");
+      setConnectionError(`Connection error: ${error.message}`);
+      toast.error(`Could not connect to voice service: ${error.message}`);
       setIsLoadingResponse(false);
       isProcessingRef.current = false;
       
       if (connectionAttemptsRef.current < 3) {
+        console.log(`Retrying connection (attempt ${connectionAttemptsRef.current + 1}/3)...`);
         setTimeout(() => {
           connectToElevenLabs();
         }, 2000);
@@ -376,21 +510,25 @@ const MeetingInterface = ({
       isProcessingRef.current = false;
       
       if (dcRef.current) {
+        console.log("Closing data channel");
         dcRef.current.close();
         dcRef.current = null;
       }
       
       if (pcRef.current) {
+        console.log("Closing peer connection");
         pcRef.current.close();
         pcRef.current = null;
       }
       
       if (audioContextRef.current) {
+        console.log("Closing audio context");
         audioContextRef.current.close();
         audioContextRef.current = null;
       }
       
       if (audioSourceRef.current) {
+        console.log("Disconnecting audio source");
         audioSourceRef.current.disconnect();
         audioSourceRef.current = null;
       }
@@ -406,11 +544,28 @@ const MeetingInterface = ({
 
   const sendTextMessage = (text: string) => {
     if (!dcRef.current || dcRef.current.readyState !== 'open') {
-      console.error("Data channel not ready");
+      console.error("Data channel not ready, readyState:", dcRef.current?.readyState);
       toast.error("Voice connection not ready");
+      
+      // Try to reconnect if channel is closed
+      if (!isConnected || (dcRef.current && dcRef.current.readyState === 'closed')) {
+        connectToElevenLabs();
+        
+        // Store message to send after reconnection
+        setTimeout(() => {
+          if (dcRef.current && dcRef.current.readyState === 'open') {
+            const message = {
+              text: text,
+              conversationId: conversationId || undefined
+            };
+            dcRef.current.send(JSON.stringify(message));
+          }
+        }, 3000);
+      }
       return;
     }
     
+    console.log("Sending text message to ElevenLabs:", text);
     const message = {
       text: text,
       conversationId: conversationId || undefined
@@ -421,6 +576,7 @@ const MeetingInterface = ({
 
   const handleMicToggle = () => {
     if (!isConnected) {
+      console.log("Not connected, starting connection");
       connectToElevenLabs();
       return;
     }
@@ -434,15 +590,20 @@ const MeetingInterface = ({
     
     if (dcRef.current && dcRef.current.readyState === 'open') {
       if (!isListening) {
+        console.log("Starting listening...");
         if (silenceTimeoutRef.current) {
           clearTimeout(silenceTimeoutRef.current);
           silenceTimeoutRef.current = null;
         }
         dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
       } else {
+        console.log("Stopping listening...");
         isProcessingRef.current = true;
         dcRef.current.send(JSON.stringify({ type: 'stop_listening' }));
       }
+    } else {
+      console.warn("Data channel not ready for mic toggle, attempting to reconnect");
+      connectToElevenLabs();
     }
   };
 
@@ -470,6 +631,15 @@ const MeetingInterface = ({
         }
       }, 500);
     }
+  };
+
+  const handleReconnect = () => {
+    disconnectElevenLabs();
+    connectionAttemptsRef.current = 0;
+    hasTriedFakeAudioRef.current = false;
+    setTimeout(() => {
+      connectToElevenLabs();
+    }, 1000);
   };
 
   return (
@@ -503,6 +673,11 @@ const MeetingInterface = ({
             <div className="text-yellow-500 text-sm flex items-center">
               <span className="h-2 w-2 rounded-full bg-yellow-500 mr-2 animate-pulse"></span>
               Connecting Voice...
+              {connectionError && (
+                <Button variant="ghost" size="sm" onClick={handleReconnect} className="ml-2 text-xs text-yellow-400 hover:text-yellow-300">
+                  Retry
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -523,6 +698,16 @@ const MeetingInterface = ({
               {transcript && (
                 <div className="absolute top-4 left-4 right-4 bg-black/50 px-3 py-2 rounded-md text-white text-sm max-h-36 overflow-y-auto">
                   {transcript}
+                </div>
+              )}
+              
+              {connectionError && (
+                <div className="absolute top-4 left-4 right-4 bg-red-900/70 px-3 py-2 rounded-md text-white text-sm">
+                  <p className="font-medium">Connection Error:</p>
+                  <p>{connectionError}</p>
+                  <Button variant="secondary" size="sm" onClick={handleReconnect} className="mt-2">
+                    Reconnect
+                  </Button>
                 </div>
               )}
             </div>

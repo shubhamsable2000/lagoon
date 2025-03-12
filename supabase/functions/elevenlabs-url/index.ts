@@ -32,6 +32,7 @@ serve(async (req) => {
     }
     
     console.log('Creating connection with voice ID:', voiceId);
+    console.log('Agent ID configured:', agentId ? 'Yes' : 'No');
     
     // Generate conversation ID
     const conversationId = crypto.randomUUID();
@@ -42,6 +43,9 @@ serve(async (req) => {
       
       // Get the signed URL from ElevenLabs for agent
       try {
+        // Make the request with more detailed logging
+        console.log(`Making request to ElevenLabs API: https://api.elevenlabs.io/v1/conversation/get_signed_url?agent_id=${agentId}`);
+        
         const response = await fetch(`https://api.elevenlabs.io/v1/conversation/get_signed_url?agent_id=${agentId}`, {
           headers: {
             "xi-api-key": apiKey,
@@ -57,7 +61,10 @@ serve(async (req) => {
         }
         
         const data = await response.json();
-        console.log('Connection created successfully', data);
+        console.log('Connection created successfully', {
+          conversation_id: data.conversation_id,
+          has_url: !!data.signed_url
+        });
         
         if (!data.signed_url) {
           throw new Error('No valid connection URL received from ElevenLabs API');
@@ -84,7 +91,7 @@ serve(async (req) => {
           model_id: "eleven_turbo_v2"
         };
         
-        console.log('Making request to ElevenLabs API for stream-input');
+        console.log('Making request to ElevenLabs API for stream-input with voice ID:', voiceId);
         const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream-input`, {
           method: "POST",
           headers: {
@@ -103,7 +110,10 @@ serve(async (req) => {
         }
         
         const data = await response.json();
-        console.log('Connection created successfully', data);
+        console.log('Connection created successfully', {
+          connection_id: data.connection_id,
+          has_url: !!data.connection_url
+        });
         
         if (!data.connection_id || !data.connection_url) {
           throw new Error('No valid connection data received from ElevenLabs API');

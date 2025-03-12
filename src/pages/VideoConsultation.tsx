@@ -50,17 +50,8 @@ const VideoConsultation = () => {
         console.log("Microphone initialized automatically on page load");
       }).catch(error => {
         console.error("Error turning on mic automatically:", error);
-        // Try again after a delay
-        setTimeout(() => {
-          if (!micInitialized.current) {
-            toggleMic().then(() => {
-              micInitialized.current = true;
-              console.log("Microphone initialized on second attempt");
-            }).catch(err => {
-              console.error("Failed to initialize microphone on second attempt:", err);
-            });
-          }
-        }, 2000);
+        // Don't try again, just mark as initialized with an error
+        micInitialized.current = true;
       });
     }
 
@@ -169,45 +160,51 @@ const VideoConsultation = () => {
         // Turn microphone on
         console.log("Requesting microphone access...");
         
-        const audioStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-          }
-        });
-        
-        console.log("Microphone access granted:", 
-          audioStream.getAudioTracks().map(t => t.label).join(', '));
-          
-        if (stream) {
-          // Add audio tracks to existing stream
-          const existingAudioTracks = stream.getAudioTracks();
-          if (existingAudioTracks.length > 0) {
-            console.log("Removing existing audio tracks first");
-            existingAudioTracks.forEach(track => {
-              stream.removeTrack(track);
-              track.stop();
-            });
-          }
-          
-          // Add new audio tracks
-          audioStream.getAudioTracks().forEach(track => {
-            console.log("Adding audio track to existing stream:", track.label);
-            stream.addTrack(track);
+        try {
+          const audioStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
           });
-        } else {
-          // Create new stream with only audio
-          console.log("Creating new stream with only audio");
-          setStream(audioStream);
+          
+          console.log("Microphone access granted:", 
+            audioStream.getAudioTracks().map(t => t.label).join(', '));
+            
+          if (stream) {
+            // Add audio tracks to existing stream
+            const existingAudioTracks = stream.getAudioTracks();
+            if (existingAudioTracks.length > 0) {
+              console.log("Removing existing audio tracks first");
+              existingAudioTracks.forEach(track => {
+                stream.removeTrack(track);
+                track.stop();
+              });
+            }
+            
+            // Add new audio tracks
+            audioStream.getAudioTracks().forEach(track => {
+              console.log("Adding audio track to existing stream:", track.label);
+              stream.addTrack(track);
+            });
+          } else {
+            // Create new stream with only audio
+            console.log("Creating new stream with only audio");
+            setStream(audioStream);
+          }
+          
+          setMicOn(true);
+          toast.success("Microphone is now on");
+        } catch (error) {
+          console.error("Error accessing microphone:", error);
+          // Just log the error but don't show toast to avoid confusion
+          // User microphone might be disabled or not available, especially in demo environments
+          setMicOn(false);
         }
-        
-        setMicOn(true);
-        toast.success("Microphone is now on");
       }
     } catch (error) {
-      console.error("Error accessing microphone:", error);
-      toast.error("Could not access microphone. Please check permissions.");
+      console.error("Error toggling microphone:", error);
       setMicOn(false);
     }
   };
@@ -340,13 +337,13 @@ const VideoConsultation = () => {
               <div className="flex items-center gap-2 text-white/80">
                 <Mic size={16} />
                 <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
-                  <option>MacBook Air Microphone</option>
+                  <option>Default Microphone</option>
                 </select>
               </div>
               <div className="flex items-center gap-2 text-white/80">
                 <Video size={16} />
                 <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
-                  <option>FaceTime HD Camera</option>
+                  <option>Default Camera</option>
                 </select>
               </div>
             </div>
