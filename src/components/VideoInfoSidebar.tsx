@@ -1,15 +1,21 @@
 
 import React from 'react';
-import { FileText, Download } from 'lucide-react';
+import { FileText, Download, ExternalLink } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from '@/components/ui/button';
 
 interface VideoInfoSidebarProps {
   visaType?: string;
   stage?: 'intro' | 'questions' | 'assessment';
+  resources?: {
+    title: string;
+    description?: string;
+    url?: string;
+    downloadable?: boolean;
+  }[];
 }
 
-export function VideoInfoSidebar({ visaType, stage = 'intro' }: VideoInfoSidebarProps) {
+export function VideoInfoSidebar({ visaType, stage = 'intro', resources = [] }: VideoInfoSidebarProps) {
   const renderContent = () => {
     // If we're in the assessment stage and have a visa type, show specific resources
     if (stage === 'assessment' && visaType === 'O-1') {
@@ -25,10 +31,40 @@ export function VideoInfoSidebar({ visaType, stage = 'intro' }: VideoInfoSidebar
               <FileText className="mr-2 h-4 w-4" />
               Save consultation recording
             </Button>
-            <Button variant="outline" className="w-full mb-2 text-white/80 border-white/20 hover:bg-white/5">
-              <Download className="mr-2 h-4 w-4" />
-              Download O-1 Checklist
-            </Button>
+            
+            {resources.length > 0 ? (
+              <div className="mt-4 space-y-2">
+                {resources.map((resource, index) => (
+                  <div key={index} className="p-3 border border-white/10 rounded-md bg-white/5 hover:bg-white/10 transition-colors">
+                    <h4 className="font-medium text-chat-primary">{resource.title}</h4>
+                    {resource.description && (
+                      <p className="text-sm text-white/70 mt-1">{resource.description}</p>
+                    )}
+                    <div className="mt-2 flex gap-2">
+                      {resource.url && (
+                        <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" asChild>
+                          <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="mr-1 h-3 w-3" />
+                            View
+                          </a>
+                        </Button>
+                      )}
+                      {resource.downloadable && (
+                        <Button variant="ghost" size="sm" className="h-8 px-2 text-xs">
+                          <Download className="mr-1 h-3 w-3" />
+                          Download
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Button variant="outline" className="w-full mb-2 text-white/80 border-white/20 hover:bg-white/5">
+                <Download className="mr-2 h-4 w-4" />
+                Download O-1 Checklist
+              </Button>
+            )}
           </div>
 
           <div className="mt-6 p-3 border border-chat-primary/20 rounded-md bg-chat-primary/5">
