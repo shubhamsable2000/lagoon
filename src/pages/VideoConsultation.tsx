@@ -7,17 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
-import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
-  const meetingVideoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isInMeeting, setIsInMeeting] = useState(false);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -58,9 +55,6 @@ const VideoConsultation = () => {
         if (videoRef.current) {
           videoRef.current.srcObject = null;
         }
-        if (meetingVideoRef.current) {
-          meetingVideoRef.current.srcObject = null;
-        }
         setStream(null);
         setCameraOn(false);
       } else {
@@ -75,22 +69,21 @@ const VideoConsultation = () => {
         if (videoTracks.length === 0) {
           throw new Error("No video tracks found in the media stream");
         }
-        
         console.log("Video tracks:", videoTracks);
-        const activeVideoRef = isInMeeting ? meetingVideoRef : videoRef;
-        
-        if (activeVideoRef.current) {
+        if (videoRef.current) {
           console.log("Setting video source");
-          activeVideoRef.current.srcObject = mediaStream;
+          videoRef.current.srcObject = mediaStream;
+
           try {
-            await activeVideoRef.current.play();
+            await videoRef.current.play();
             console.log("Video is now playing");
           } catch (e) {
             console.error("Error playing video:", e);
             toast.error("Could not play video. Please try again.");
           }
+        } else {
+          console.error("Video reference is null");
         }
-        
         setStream(mediaStream);
         setCameraOn(true);
       }
@@ -135,33 +128,7 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
-    setIsInMeeting(true);
   };
-
-  const endMeeting = () => {
-    setIsInMeeting(false);
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-      setStream(null);
-    }
-    setCameraOn(false);
-    setMicOn(false);
-  };
-
-  if (isInMeeting) {
-    return (
-      <MeetingInterface
-        stream={stream}
-        videoRef={meetingVideoRef}
-        cameraOn={cameraOn}
-        micOn={micOn}
-        toggleCamera={toggleCamera}
-        toggleMic={toggleMic}
-        userName={userName}
-        onEndCall={endMeeting}
-      />
-    );
-  }
 
   return (
     <>
