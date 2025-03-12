@@ -1,10 +1,12 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Camera, CameraOff, Mic, MicOff, PhoneOff, MoreVertical, Share, MessageSquare, Users } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, PhoneOff, MoreVertical, Share, MessageSquare, Users, VolumeX, Volume2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { ChatInput } from "@/components/ChatInput";
+import { supabase } from "@/integrations/supabase/client";
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -28,13 +30,166 @@ const MeetingInterface = ({
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [donnaMessages, setDonnaMessages] = useState<{text: string, isUser: boolean}[]>([]);
+  const [isListening, setIsListening] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
   // Set stream to video element when component mounts or stream changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
+
+  // Initialize audio element
+  useEffect(() => {
+    const audioElement = new Audio();
+    audioElement.onplay = () => setAudioPlaying(true);
+    audioElement.onended = () => setAudioPlaying(false);
+    audioElement.onerror = () => {
+      setAudioPlaying(false);
+      toast.error("Error playing audio response");
+    };
+    audioElementRef.current = audioElement;
+
+    return () => {
+      if (audioElementRef.current) {
+        audioElementRef.current.pause();
+        audioElementRef.current = null;
+      }
+    };
+  }, []);
+
+  const startVoiceRecording = async () => {
+    try {
+      if (!micOn) {
+        toast.error("Please turn on your microphone first");
+        return;
+      }
+      
+      setIsListening(true);
+      audioChunksRef.current = [];
+      
+      if (!stream) {
+        throw new Error("No microphone access");
+      }
+      
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = mediaRecorder;
+      
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+      
+      mediaRecorder.onstop = processVoiceInput;
+      
+      mediaRecorder.start();
+      toast.info("Listening to your question...");
+    } catch (error) {
+      console.error("Error starting voice recording:", error);
+      setIsListening(false);
+      toast.error(`Could not start recording: ${error instanceof Error ? error.message : "Unknown error"}`);
+    }
+  };
+  
+  const stopVoiceRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+      setIsListening(false);
+      toast.info("Processing your question...");
+      setIsProcessing(true);
+    }
+  };
+
+  const processVoiceInput = async () => {
+    try {
+      const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+      
+      // Convert blob to base64
+      const reader = new FileReader();
+      reader.readAsDataURL(audioBlob);
+      
+      reader.onloadend = async () => {
+        const base64Audio = reader.result?.toString().split(',')[1];
+        
+        if (!base64Audio) {
+          throw new Error("Failed to convert audio to base64");
+        }
+        
+        // Send to voice-chat function
+        const { data, error } = await supabase.functions.invoke("voice-chat", {
+          body: { audio: base64Audio }
+        });
+        
+        if (error) {
+          throw error;
+        }
+        
+        if (data) {
+          // Update chat with user message
+          if (data.text) {
+            setDonnaMessages(prev => [...prev, { text: data.text, isUser: true }]);
+          }
+          
+          // Update chat with Donna's response
+          if (data.answer) {
+            setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
+          }
+          
+          // Play audio response
+          if (data.audio && audioElementRef.current) {
+            const audioSrc = `data:audio/mp3;base64,${data.audio}`;
+            audioElementRef.current.src = audioSrc;
+            audioElementRef.current.play();
+          }
+        }
+      };
+    } catch (error) {
+      console.error("Error processing voice:", error);
+      toast.error(`Processing error: ${error instanceof Error ? error.message : "Unknown error"}`);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleSendTextMessage = async (message: string) => {
+    try {
+      setDonnaMessages(prev => [...prev, { text: message, isUser: true }]);
+      
+      // Send text to voice-chat function
+      const { data, error } = await supabase.functions.invoke("voice-chat", {
+        body: { text: message }
+      });
+      
+      if (error) {
+        throw error;
+      }
+      
+      if (data) {
+        // Update chat with Donna's response
+        if (data.answer) {
+          setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
+        }
+        
+        // Play audio response
+        if (data.audio && audioElementRef.current) {
+          const audioSrc = `data:audio/mp3;base64,${data.audio}`;
+          audioElementRef.current.src = audioSrc;
+          audioElementRef.current.play();
+        }
+      }
+    } catch (error) {
+      console.error("Error sending text message:", error);
+      toast.error(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
+    }
+  };
 
   return (
     <div className="flex flex-col h-screen w-full bg-black">
@@ -69,6 +224,20 @@ const MeetingInterface = ({
                 <span>Donna</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
+              {/* Donna's voice controls */}
+              <div className="absolute bottom-4 right-4 flex space-x-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className={cn("bg-black/50 border-white/20 text-white rounded-full h-10 w-10 p-0", 
+                    isListening && "bg-red-500 hover:bg-red-600 border-transparent"
+                  )}
+                  onClick={isListening ? stopVoiceRecording : startVoiceRecording}
+                  disabled={isProcessing || audioPlaying}
+                >
+                  {isListening ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                </Button>
+              </div>
             </div>
 
             {/* User's video */}
@@ -99,18 +268,48 @@ const MeetingInterface = ({
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
-                <div className="p-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-white font-medium">Chat</h3>
+                <div className="flex flex-col h-full">
+                  <div className="flex justify-between items-center p-4 border-b border-white/10">
+                    <h3 className="text-white font-medium">Chat with Donna</h3>
                     <Button variant="ghost" size="sm" onClick={() => setChatOpen(false)}>
                       <MoreVertical size={18} />
                     </Button>
                   </div>
-                  <div className="flex flex-col space-y-4">
-                    <div className="bg-gray-800 p-3 rounded-lg">
-                      <div className="text-sm text-gray-400 mb-1">Donna</div>
-                      <div className="text-white">Hello! How can I assist you with your immigration questions today?</div>
-                    </div>
+                  
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                    {donnaMessages.map((msg, index) => (
+                      <div 
+                        key={index} 
+                        className={cn(
+                          "p-3 rounded-lg max-w-[80%]",
+                          msg.isUser 
+                            ? "bg-blue-600 ml-auto" 
+                            : "bg-gray-800"
+                        )}
+                      >
+                        <div className="text-sm text-gray-400 mb-1">
+                          {msg.isUser ? userName : 'Donna'}
+                        </div>
+                        <div className="text-white">{msg.text}</div>
+                      </div>
+                    ))}
+                    {(isListening || isProcessing || audioPlaying) && (
+                      <div className="bg-gray-800 p-3 rounded-lg">
+                        <div className="text-sm text-gray-400 mb-1">Donna</div>
+                        <div className="text-white">
+                          {isListening && "Listening..."}
+                          {isProcessing && "Processing..."}
+                          {audioPlaying && "Speaking..."}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="p-4 border-t border-white/10">
+                    <ChatInput 
+                      onSendMessage={handleSendTextMessage} 
+                      disabled={isListening || isProcessing || audioPlaying}
+                    />
                   </div>
                 </div>
               )}

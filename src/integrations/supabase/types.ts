@@ -464,6 +464,7 @@ export type Database = {
           name: string
           occupation: string | null
           visa_status: string
+          voice_id: string | null
         }
         Insert: {
           country_of_origin: string
@@ -474,6 +475,7 @@ export type Database = {
           name: string
           occupation?: string | null
           visa_status: string
+          voice_id?: string | null
         }
         Update: {
           country_of_origin?: string
@@ -484,6 +486,7 @@ export type Database = {
           name?: string
           occupation?: string | null
           visa_status?: string
+          voice_id?: string | null
         }
         Relationships: []
       }
