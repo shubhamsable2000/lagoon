@@ -52,6 +52,7 @@ const MeetingInterface = ({
   const [hasIntroduced, setHasIntroduced] = useState(false);
   const [introTimeout, setIntroTimeout] = useState<number | null>(null);
   const [hasSentIntroMessage, setHasSentIntroMessage] = useState(false);
+  const introSentRef = useRef(false);
   const { 
     connect, 
     disconnect, 
@@ -98,8 +99,10 @@ const MeetingInterface = ({
   }, []);
 
   useEffect(() => {
-    if (isConnected && !hasSentIntroMessage) {
-      console.log('Voice connected, preparing to send introduction...');
+    if (isConnected && !hasSentIntroMessage && !introSentRef.current) {
+      console.log('Voice connected, preparing to send introduction (single attempt)');
+      
+      introSentRef.current = true;
       
       if (introTimeout) {
         clearTimeout(introTimeout);
@@ -119,7 +122,6 @@ const MeetingInterface = ({
           ]);
           
           sendTextMessage(introMessage);
-          
           setHasIntroduced(true);
           setHasSentIntroMessage(true);
           
@@ -127,8 +129,10 @@ const MeetingInterface = ({
         } catch (error) {
           console.error('Error sending introduction message:', error);
           toast.error('Could not send welcome message. Please try refreshing the page.');
+          introSentRef.current = false;
+          setHasSentIntroMessage(false);
         }
-      }, 1000);
+      }, 1500);
       
       setIntroTimeout(timer);
       

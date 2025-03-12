@@ -92,6 +92,7 @@ class SimpleVoiceConversation {
   private audioPlayer: HTMLAudioElement | null = null;
   private currentTranscript = '';
   private voiceId: string;
+  private audioInitialized = false;
   
   constructor(
     onIsSpeakingChange: (isSpeaking: boolean) => void,
@@ -132,11 +133,17 @@ class SimpleVoiceConversation {
         toast.error(`Audio playback error: Unknown error`);
       }
     };
+    this.audioInitialized = true;
   }
   
   async connect() {
     try {
       console.log('Connecting to voice service with voice ID:', this.voiceId);
+      
+      // Ensure audio player is created
+      if (!this.audioInitialized) {
+        this.createAudioPlayer();
+      }
       
       // Set as connected - we don't have a persistent connection in the simplified version
       this.isConnected = true;
@@ -203,8 +210,20 @@ class SimpleVoiceConversation {
           if (this.audioPlayer) {
             console.log('Setting audio source and playing...');
             this.audioPlayer.src = audioSrc;
-            await this.audioPlayer.play();
-            console.log('Audio playback started successfully');
+            
+            try {
+              await this.audioPlayer.play();
+              console.log('Audio playback started successfully');
+            } catch (playError) {
+              console.error('Error playing audio:', playError);
+              
+              // Handle autoplay restrictions
+              if (playError.name === 'NotAllowedError') {
+                toast.error('Audio playback was blocked. Please interact with the page first.');
+              } else {
+                throw playError;
+              }
+            }
           } else {
             console.error('Audio player is null');
             throw new Error('Audio player not initialized');
