@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -132,10 +133,10 @@ const VideoConsultation = () => {
   return (
     <>
       <AppHeader />
-      <div className="min-h-screen bg-[#221F26] flex justify-center items-center p-6 pt-16">
+      <div className="min-h-screen bg-gradient-to-b from-[#1A1F2C] to-[#6E59A5]/10 flex justify-center items-center p-6 pt-16">
         <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-2/3">
-            <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px] border border-white/10">
+            <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px] border border-white/10 shadow-lg">
               <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10">
                 <span className="text-white text-sm">{userName}</span>
                 <button className="text-white">
@@ -193,7 +194,7 @@ const VideoConsultation = () => {
                   <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
                   <AvatarFallback className="bg-primary text-white text-xl">D</AvatarFallback>
                 </Avatar>
-                <p className="text-gray-600 font-medium text-lg">Donna is in this call</p>
+                <p className="text-gray-400 font-medium text-lg">Donna is in this call</p>
               </div>
               <div>
                 <Button className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" onClick={joinMeeting} disabled={isLoading}>
