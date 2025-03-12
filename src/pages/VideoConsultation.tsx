@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Video, Mic, MicOff, VideoOff, Phone, MessageSquare } from 'lucide-react';
@@ -271,7 +270,10 @@ export default function VideoConsultation() {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="flex flex-col items-center">
                       <div className={`mb-2 ${isSpeaking ? 'glow-effect' : ''}`}>
-                        <DonnaAvatar className="w-32 h-32" />
+                        <DonnaAvatar 
+                          state={isSpeaking ? "speaking" : "idle"} 
+                          className="w-32 h-32" 
+                        />
                       </div>
                       <p className="text-lg font-medium">Donna AI</p>
                       <p className="text-sm text-gray-400">Immigration Legal Assistant</p>
