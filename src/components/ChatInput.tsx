@@ -1,76 +1,56 @@
-import { useState, useRef, useEffect } from "react";
+
+import React, { useState, KeyboardEvent } from "react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
   disabled?: boolean;
+  placeholder?: string;
 }
 
-export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
-  const [message, setMessage] = useState("");
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+export const ChatInput: React.FC<ChatInputProps> = ({ 
+  onSendMessage, 
+  disabled = false,
+  placeholder = "Type a message..." 
+}) => {
+  const [inputValue, setInputValue] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (message.trim()) {
-      onSendMessage(message.trim());
-      setMessage("");
-      if (textareaRef.current) {
-        textareaRef.current.style.height = 'auto';
-      }
+  const handleSend = () => {
+    const trimmedMessage = inputValue.trim();
+    if (trimmedMessage && !disabled) {
+      onSendMessage(trimmedMessage);
+      setInputValue("");
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e);
+      handleSend();
     }
   };
-
-  const adjustTextareaHeight = () => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${textarea.scrollHeight}px`;
-    }
-  };
-
-  useEffect(() => {
-    adjustTextareaHeight();
-  }, [message]);
 
   return (
-    <form 
-      onSubmit={handleSubmit}
-      className="fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10"
-    >
-      <div className="max-w-[100%] mx-auto px-4 py-4">
-        <div className="relative flex items-center">
-          <textarea
-            ref={textareaRef}
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-            }}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask me anything..."
-            disabled={disabled}
-            rows={1}
-            className="w-full bg-black/40 text-white rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden placeholder:text-white/60"
-            style={{ lineHeight: '1.5' }}
-          />
-          <Button
-            type="submit"
-            size="icon"
-            disabled={!message.trim() || disabled}
-            className="absolute right-2 p-1 h-8 w-8 bg-chat-primary hover:bg-chat-primary/90"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
-    </form>
+    <div className="flex items-center gap-2">
+      <Input
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        disabled={disabled}
+        className="bg-gray-800 border-gray-700 focus-visible:ring-blue-500 text-white placeholder:text-gray-400"
+      />
+      <Button
+        onClick={handleSend}
+        disabled={!inputValue.trim() || disabled}
+        size="icon"
+        variant="ghost"
+        className="h-10 w-10 p-0 text-blue-500 hover:text-blue-400 hover:bg-gray-800 disabled:opacity-50"
+      >
+        <Send size={18} />
+      </Button>
+    </div>
   );
 };

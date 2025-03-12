@@ -75,7 +75,7 @@ export const encodeAudioForAPI = (float32Array: Float32Array): string => {
   
   for (let i = 0; i < uint8Array.length; i += chunkSize) {
     const chunk = uint8Array.subarray(i, Math.min(i + chunkSize, uint8Array.length));
-    binary += String.fromCharCode.apply(null, chunk);
+    binary += String.fromCharCode.apply(null, Array.from(chunk));
   }
   
   return btoa(binary);
@@ -92,6 +92,7 @@ class ElevenLabsConversation {
   private onConnectedChange: (isConnected: boolean) => void;
   private reconnectTimeoutRef: number | null = null;
   private transcriptBuffer = '';
+  private voiceInput = true; // Track if voice input is enabled
   
   constructor(
     onIsSpeakingChange: (isSpeaking: boolean) => void,
@@ -139,8 +140,10 @@ class ElevenLabsConversation {
         this.onConnectedChange(true);
         toast.success('Connected to Donna');
         
-        // Start the microphone
-        this.startRecording();
+        // Start the microphone if voice input is enabled
+        if (this.voiceInput) {
+          this.startRecording();
+        }
       };
       
       this.ws.onclose = (event) => {
@@ -251,12 +254,30 @@ class ElevenLabsConversation {
   
   sendTextMessage(text: string) {
     if (this.ws?.readyState === WebSocket.OPEN) {
+      console.log('Sending text message to ElevenLabs:', text);
       this.ws.send(JSON.stringify({
         text: text
       }));
     } else {
+      console.error('Cannot send message - WebSocket not open');
       toast.error('Not connected to voice service');
     }
+  }
+  
+  // Enable or disable voice input
+  setVoiceInput(enabled: boolean) {
+    this.voiceInput = enabled;
+    
+    if (enabled && this.isConnected && !this.recorderRef) {
+      this.startRecording();
+    } else if (!enabled && this.recorderRef) {
+      this.stopRecording();
+    }
+  }
+  
+  // Get current voice input status
+  getVoiceInputStatus(): boolean {
+    return this.voiceInput;
   }
 }
 
@@ -264,6 +285,7 @@ export const useVoiceChat = () => {
   const [isConnected, setIsConnected] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [voiceInputEnabled, setVoiceInputEnabled] = useState(true);
   const conversationRef = useRef<ElevenLabsConversation | null>(null);
 
   useEffect(() => {
@@ -291,13 +313,22 @@ export const useVoiceChat = () => {
   const sendTextMessage = (text: string) => {
     conversationRef.current?.sendTextMessage(text);
   };
+  
+  const toggleVoiceInput = (enabled: boolean) => {
+    if (conversationRef.current) {
+      conversationRef.current.setVoiceInput(enabled);
+      setVoiceInputEnabled(enabled);
+    }
+  };
 
   return {
     connect,
     disconnect,
     sendTextMessage,
+    toggleVoiceInput,
     isConnected,
     isSpeaking,
-    transcript
+    transcript,
+    voiceInputEnabled
   };
 };

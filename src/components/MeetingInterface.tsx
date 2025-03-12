@@ -8,6 +8,13 @@ import { ChatInput } from "@/components/ChatInput";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/types/chat";
 import { useVoiceChat } from '@/hooks/useVoiceChat';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -38,8 +45,18 @@ const MeetingInterface = ({
     }
   ]);
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
+  const [inputMode, setInputMode] = useState<"voice" | "both">("both");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { connect, disconnect, isConnected, isSpeaking, transcript, sendTextMessage } = useVoiceChat();
+  const { 
+    connect, 
+    disconnect, 
+    isConnected, 
+    isSpeaking, 
+    transcript, 
+    sendTextMessage,
+    toggleVoiceInput,
+    voiceInputEnabled
+  } = useVoiceChat();
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -84,6 +101,16 @@ const MeetingInterface = ({
       }
     }
   }, [transcript, isLoadingResponse, messages]);
+
+  const handleInputModeChange = (value: string) => {
+    if (value === "voice") {
+      toggleVoiceInput(true);
+      setInputMode("voice");
+    } else if (value === "both") {
+      toggleVoiceInput(true);
+      setInputMode("both");
+    }
+  };
 
   const handleSendMessage = async (text: string) => {
     const userMessage = {
@@ -142,6 +169,22 @@ const MeetingInterface = ({
               REC
             </div>
           </Button>
+          
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <span className="text-white text-sm">Input Mode:</span>
+              <Select value={inputMode} onValueChange={handleInputModeChange}>
+                <SelectTrigger className="w-[120px] bg-gray-800 border-gray-700 text-white">
+                  <SelectValue placeholder="Input Mode" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                  <SelectItem value="voice">Voice Only</SelectItem>
+                  <SelectItem value="both">Voice & Text</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
           {isConnected ? (
             <div className="text-green-500 text-sm flex items-center">
               <span className="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
@@ -228,8 +271,14 @@ const MeetingInterface = ({
                   <div className="p-3 border-t border-white/10">
                     <ChatInput 
                       onSendMessage={handleSendMessage} 
-                      disabled={isLoadingResponse}
+                      disabled={isLoadingResponse || inputMode === "voice"}
+                      placeholder={inputMode === "voice" ? "Voice input only" : "Type a message..."}
                     />
+                    {inputMode === "voice" && (
+                      <div className="text-center text-gray-400 text-xs mt-2">
+                        Voice input only mode. Switch to "Voice & Text" to enable text input.
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
