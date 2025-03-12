@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -167,7 +166,7 @@ export const ChatWelcome = ({
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-3 mb-6 border-2 border-chat-primary shadow-[0_0_15px_rgba(52,211,153,0.4)] glow-effect">
+        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-3 mb-6 border-2 border-chat-primary">
           <div className="flex items-center gap-2">
             <textarea 
               value={message} 
