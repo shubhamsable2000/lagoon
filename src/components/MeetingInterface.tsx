@@ -1,4 +1,3 @@
-
 import React, { useEffect } from "react";
 import { File, Link, Share, Download, Camera, CameraOff, Mic, MicOff } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -43,9 +42,9 @@ const MeetingInterface: React.FC<MeetingInterfaceProps> = ({
     { title: "Embassy Appointment Portal", icon: Link, type: "link" },
   ];
 
-  // Set the video srcObject when component mounts or when stream changes
   useEffect(() => {
-    if (videoRef.current && stream && cameraOn) {
+    if (videoRef.current && stream) {
+      console.log("Setting meeting video stream");
       videoRef.current.srcObject = stream;
       
       const playVideo = async () => {
@@ -59,7 +58,7 @@ const MeetingInterface: React.FC<MeetingInterfaceProps> = ({
       
       playVideo();
     }
-  }, [stream, videoRef, cameraOn]);
+  }, [stream, videoRef]);
 
   return (
     <div className="h-screen bg-gradient-to-b from-[#1A1F2C] to-[#6E59A5]/10 flex overflow-hidden">
@@ -107,7 +106,6 @@ const MeetingInterface: React.FC<MeetingInterfaceProps> = ({
         </Sidebar>
 
         <div className="flex-1 flex flex-col">
-          {/* Reduced height video grid container */}
           <div className="flex-1 p-4 flex justify-center items-center">
             <div className="w-full max-w-4xl grid grid-cols-2 gap-4 h-[240px]">
               <div className="relative rounded-lg overflow-hidden bg-black shadow-lg">

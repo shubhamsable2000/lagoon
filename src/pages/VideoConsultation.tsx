@@ -74,14 +74,13 @@ const VideoConsultation = () => {
         if (videoTracks.length === 0) {
           throw new Error("No video tracks found in the media stream");
         }
+        
         console.log("Video tracks:", videoTracks);
-
         const activeVideoRef = isInMeeting ? meetingVideoRef : videoRef;
         
         if (activeVideoRef.current) {
           console.log("Setting video source");
           activeVideoRef.current.srcObject = mediaStream;
-
           try {
             await activeVideoRef.current.play();
             console.log("Video is now playing");
@@ -89,8 +88,6 @@ const VideoConsultation = () => {
             console.error("Error playing video:", e);
             toast.error("Could not play video. Please try again.");
           }
-        } else {
-          console.error("Video reference is null");
         }
         
         setStream(mediaStream);
@@ -137,11 +134,15 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
-    setIsInMeeting(true);
     
-    if (cameraOn && stream && meetingVideoRef.current) {
-      meetingVideoRef.current.srcObject = stream;
+    if (cameraOn && stream) {
+      console.log("Transferring stream to meeting interface");
+      if (meetingVideoRef.current) {
+        meetingVideoRef.current.srcObject = stream;
+      }
     }
+    
+    setIsInMeeting(true);
   };
 
   const endMeeting = () => {
