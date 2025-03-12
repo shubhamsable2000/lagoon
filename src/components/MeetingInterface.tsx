@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { toast } from "sonner";
 import { ChatInput } from "@/components/ChatInput";
 import { supabase } from "@/integrations/supabase/client";
 import { Message } from "@/types/chat";
+import { useVoiceChat } from '@/hooks/useVoiceChat';
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -39,15 +39,22 @@ const MeetingInterface = ({
   ]);
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { connect, disconnect, isConnected, isSpeaking, transcript } = useVoiceChat();
 
-  // Set stream to video element when component mounts or stream changes
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  // Scroll to the bottom of the chat when new messages are added
+  useEffect(() => {
+    connect();
+
+    return () => {
+      disconnect();
+    };
+  }, []);
+
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -55,18 +62,14 @@ const MeetingInterface = ({
   }, [messages]);
 
   const handleSendMessage = async (text: string) => {
-    // Add user message to chat
     const userMessage = {
       text,
       isUser: true
     };
     setMessages(prev => [...prev, userMessage]);
-    
-    // Show loading state
     setIsLoadingResponse(true);
     
     try {
-      // Call the chat function with the user's message
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: text,
@@ -83,7 +86,6 @@ const MeetingInterface = ({
       
       const { answer } = response.data;
       
-      // Add Donna's response to chat
       const donnaMessage = {
         text: answer,
         isUser: false
@@ -92,15 +94,6 @@ const MeetingInterface = ({
       setMessages(prev => [...prev, donnaMessage]);
     } catch (error) {
       console.error('Error getting response:', error);
-      
-      // Fallback response if the API call fails
-      const fallbackMessage = {
-        text: "I'm sorry, I'm having trouble processing your request at the moment. Could you try again?",
-        isUser: false
-      };
-      
-      setMessages(prev => [...prev, fallbackMessage]);
-      
       toast.error("Failed to get response from Donna");
     } finally {
       setIsLoadingResponse(false);
@@ -109,7 +102,6 @@ const MeetingInterface = ({
 
   return (
     <div className="flex flex-col h-screen w-full bg-black">
-      {/* Meeting header */}
       <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
@@ -125,24 +117,25 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting content */}
       <div className="flex flex-1 h-full">
-        {/* Main video area */}
         <div className="flex-1 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-            {/* Donna's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video flex items-center justify-center">
-              <Avatar className="h-32 w-32">
+              <Avatar className={cn("h-32 w-32", isSpeaking && "animate-pulse")}>
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
                 <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
-                <span>Donna</span>
+                <span>Donna {isSpeaking && '(Speaking...)'}</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
+              {transcript && (
+                <div className="absolute top-4 left-4 right-4 bg-black/50 px-3 py-2 rounded-md text-white text-sm">
+                  {transcript}
+                </div>
+              )}
             </div>
 
-            {/* User's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video">
               {cameraOn ? (
                 <video
@@ -166,7 +159,6 @@ const MeetingInterface = ({
             </div>
           </div>
 
-          {/* Side panel (chat or participants) */}
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
@@ -243,7 +235,6 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting controls */}
       <div className="bg-gray-900 px-4 py-3 flex justify-between items-center border-t border-white/10">
         <div className="flex items-center gap-2 text-gray-400 text-sm">
           <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
