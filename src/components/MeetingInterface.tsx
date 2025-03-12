@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -46,7 +45,8 @@ const MeetingInterface = ({
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const audioProcessorRef = useRef<ScriptProcessorNode | null>(null);
-
+  const currentTranscriptRef = useRef<string>("");
+  
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
@@ -57,7 +57,8 @@ const MeetingInterface = ({
     const audioElement = new Audio();
     audioElement.onplay = () => setAudioPlaying(true);
     audioElement.onended = () => setAudioPlaying(false);
-    audioElement.onerror = () => {
+    audioElement.onerror = (e) => {
+      console.error("Audio error:", e);
       setAudioPlaying(false);
       toast.error("Error playing audio response");
     };
@@ -74,17 +75,34 @@ const MeetingInterface = ({
       if (elevenLabsWebSocket) {
         elevenLabsWebSocket.close();
       }
+
+      if (audioSourceRef.current) {
+        audioSourceRef.current.disconnect();
+        audioSourceRef.current = null;
+      }
+      
+      if (audioProcessorRef.current) {
+        audioProcessorRef.current.disconnect();
+        audioProcessorRef.current = null;
+      }
+      
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+        audioContextRef.current = null;
+      }
     };
   }, []);
 
   const initializeElevenLabsConnection = async () => {
     try {
       setElevenLabsConnecting(true);
+      console.log("Initializing Eleven Labs connection...");
       const { data, error } = await supabase.functions.invoke("voice-chat", {
         body: { startConversation: true }
       });
       
       if (error) {
+        console.error("Supabase function error:", error);
         throw error;
       }
       
@@ -93,6 +111,7 @@ const MeetingInterface = ({
         setElevenLabsAgentId(data.agentId);
         connectToElevenLabs(data.signedUrl);
       } else {
+        console.error("No signed URL received from Eleven Labs");
         throw new Error("No signed URL received from Eleven Labs");
       }
     } catch (error) {
@@ -106,6 +125,7 @@ const MeetingInterface = ({
 
   const connectToElevenLabs = (signedUrl: string) => {
     try {
+      console.log("Connecting to Eleven Labs WebSocket:", signedUrl);
       const ws = new WebSocket(signedUrl);
       
       ws.onopen = () => {
@@ -113,7 +133,7 @@ const MeetingInterface = ({
         setElevenLabsEnabled(true);
         setElevenLabsWebSocket(ws);
         
-        ws.send(JSON.stringify({
+        const sessionConfig = {
           type: "session.update",
           session: {
             modalities: ["text", "audio"],
@@ -131,33 +151,69 @@ const MeetingInterface = ({
               silence_duration_ms: 1000
             }
           }
-        }));
+        };
+        
+        console.log("Sending session config:", sessionConfig);
+        ws.send(JSON.stringify(sessionConfig));
         
         toast.success("Connected to Eleven Labs for enhanced voice chat");
+        
+        setTimeout(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+              type: "conversation.item.create",
+              item: {
+                type: "message",
+                role: "user",
+                content: [
+                  {
+                    type: "input_text",
+                    text: "Hello, I'd like some help with my immigration case."
+                  }
+                ]
+              }
+            }));
+            
+            ws.send(JSON.stringify({
+              type: "response.create"
+            }));
+            
+            setDonnaMessages(prev => [...prev, { 
+              text: "Hello, I'd like some help with my immigration case.", 
+              isUser: true 
+            }]);
+            setDonnaMessages(prev => [...prev, { text: "Speaking...", isUser: false }]);
+          }
+        }, 1000);
       };
       
       ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        console.log("Eleven Labs message:", data);
-        
-        if (data.type === "session.created") {
-          console.log("Eleven Labs session created successfully");
-        } else if (data.type === "response.audio.delta") {
-          if (data.delta) {
-            playAudioChunk(data.delta);
+        try {
+          const data = JSON.parse(event.data);
+          console.log("Eleven Labs message:", data);
+          
+          if (data.type === "session.created") {
+            console.log("Eleven Labs session created successfully");
+          } else if (data.type === "response.audio.delta") {
+            if (data.delta) {
+              playAudioChunk(data.delta);
+            }
+          } else if (data.type === "response.transcript.delta") {
+            if (data.delta) {
+              updateTranscript(data.delta);
+            }
+          } else if (data.type === "agent_response") {
+            console.log("Received agent response:", data.agent_response_event?.agent_response);
+            if (data.agent_response_event?.agent_response) {
+              currentTranscriptRef.current = data.agent_response_event.agent_response;
+              setDonnaMessages(prev => [
+                ...prev, 
+                { text: data.agent_response_event.agent_response, isUser: false }
+              ]);
+            }
           }
-        } else if (data.type === "response.transcript.delta") {
-          if (data.delta) {
-            updateTranscript(data.delta);
-          }
-        } else if (data.type === "agent_response") {
-          if (data.agent_response_event?.agent_response) {
-            currentTranscriptRef.current = data.agent_response_event.agent_response;
-            setDonnaMessages(prev => [
-              ...prev, 
-              { text: data.agent_response_event.agent_response, isUser: false }
-            ]);
-          }
+        } catch (error) {
+          console.error("Error parsing WebSocket message:", error, event.data);
         }
       };
       
@@ -167,8 +223,8 @@ const MeetingInterface = ({
         toast.error("Error with Eleven Labs connection. Falling back to standard voice chat.");
       };
       
-      ws.onclose = () => {
-        console.log("Eleven Labs WebSocket closed");
+      ws.onclose = (event) => {
+        console.log("Eleven Labs WebSocket closed:", event.code, event.reason);
         setElevenLabsEnabled(false);
       };
     } catch (error) {
@@ -178,8 +234,6 @@ const MeetingInterface = ({
     }
   };
 
-  const currentTranscriptRef = useRef<string>("");
-  
   const updateTranscript = (delta: string) => {
     currentTranscriptRef.current += delta;
     
@@ -201,9 +255,13 @@ const MeetingInterface = ({
   };
 
   const playAudioChunk = async (base64Audio: string) => {
-    if (!audioElementRef.current) return;
+    if (!audioElementRef.current) {
+      console.error("Audio element ref is null");
+      return;
+    }
     
     try {
+      console.log("Playing audio chunk of length:", base64Audio.length);
       setAudioPlaying(true);
       
       const binaryString = atob(base64Audio);
@@ -216,10 +274,21 @@ const MeetingInterface = ({
       const blob = new Blob([wavBuffer], { type: 'audio/wav' });
       const url = URL.createObjectURL(blob);
       
+      console.log("Setting up audio element with URL:", url);
       audioElementRef.current.src = url;
-      await audioElementRef.current.play();
+      const playPromise = audioElementRef.current.play();
       
-      URL.revokeObjectURL(url);
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.error("Error playing audio:", error);
+          setAudioPlaying(false);
+        });
+      }
+      
+      audioElementRef.current.onended = () => {
+        URL.revokeObjectURL(url);
+        setAudioPlaying(false);
+      };
     } catch (error) {
       console.error("Error playing audio chunk:", error);
       setAudioPlaying(false);
@@ -227,6 +296,7 @@ const MeetingInterface = ({
   };
 
   const createWavFromPCM = (pcmData: Uint8Array): ArrayBuffer => {
+    console.log("Creating WAV from PCM data of length:", pcmData.length);
     const numChannels = 1;
     const sampleRate = 24000;
     const bitsPerSample = 16;
@@ -237,6 +307,12 @@ const MeetingInterface = ({
     
     const buffer = new ArrayBuffer(totalLength);
     const view = new DataView(buffer);
+    
+    const writeString = (view: DataView, offset: number, string: string) => {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    };
     
     writeString(view, 0, 'RIFF');
     view.setUint32(4, 36 + dataLength, true);
@@ -258,12 +334,6 @@ const MeetingInterface = ({
     pcmDataView.set(pcmData);
     
     return buffer;
-  };
-
-  const writeString = (view: DataView, offset: number, string: string) => {
-    for (let i = 0; i < string.length; i++) {
-      view.setUint8(offset + i, string.charCodeAt(i));
-    }
   };
 
   const startVoiceRecording = async () => {

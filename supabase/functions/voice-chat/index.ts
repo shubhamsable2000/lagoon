@@ -212,8 +212,9 @@ serve(async (req) => {
       console.log('Starting Eleven Labs conversation');
       
       try {
-        // Define the Donna agent ID for Eleven Labs using the provided ID
+        // Use the fixed Donna agent ID
         const donnaAgentId = "sWXa6D2xZKJmplRCZUjm";
+        console.log(`Using Donna agent ID: ${donnaAgentId}`);
         
         // Generate a signed URL for Eleven Labs conversation with agent_id
         const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${donnaAgentId}`, {
@@ -231,6 +232,8 @@ serve(async (req) => {
         }
 
         const data = await response.json();
+        console.log('Received signed URL:', data.signed_url);
+        
         return new Response(
           JSON.stringify({ 
             signedUrl: data.signed_url,
