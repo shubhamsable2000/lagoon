@@ -84,13 +84,6 @@ const MeetingInterface = ({
       try {
         const connected = await connect();
         console.log('Voice connection initiated, connected:', connected);
-        
-        if (connected) {
-          setTimeout(() => {
-            console.log('Sending test message to verify voice is working');
-            sendTextMessage("Hello, I'm connecting the voice system now.");
-          }, 2000);
-        }
       } catch (error) {
         console.error('Error starting voice connection:', error);
         toast.error('Could not connect to voice service. Will retry automatically.');
@@ -125,9 +118,7 @@ const MeetingInterface = ({
             }
           ]);
           
-          setTimeout(() => {
-            sendTextMessage(introMessage);
-          }, 500);
+          sendTextMessage(introMessage);
           
           setHasIntroduced(true);
           setHasSentIntroMessage(true);
@@ -137,7 +128,7 @@ const MeetingInterface = ({
           console.error('Error sending introduction message:', error);
           toast.error('Could not send welcome message. Please try refreshing the page.');
         }
-      }, 3000);
+      }, 1000);
       
       setIntroTimeout(timer);
       

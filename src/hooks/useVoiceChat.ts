@@ -179,7 +179,7 @@ class SimpleVoiceConversation {
     try {
       console.log('Processing text:', text, 'with voice ID:', this.voiceId);
       
-      // Try direct elevenlabs-url first for better speech quality
+      // Try direct elevenlabs-url for better speech quality
       try {
         console.log('Calling elevenlabs-url directly with voice ID:', this.voiceId);
         
@@ -279,11 +279,9 @@ export const useVoiceChat = (voiceId?: string) => {
       console.log('Not connected, connecting first before sending message');
       connect().then((success) => {
         if (success) {
-          // Small delay to ensure connection is established
-          setTimeout(() => {
-            console.log('Connection attempt finished, now sending message');
-            conversationRef.current?.sendTextMessage(text);
-          }, 1000);
+          // Immediately send the message after connection
+          console.log('Connection attempt finished, now sending message');
+          conversationRef.current?.sendTextMessage(text);
         }
       });
     } else {
