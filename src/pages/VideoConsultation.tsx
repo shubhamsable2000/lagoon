@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
+import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
@@ -15,6 +16,7 @@ const VideoConsultation = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isInMeeting, setIsInMeeting] = useState(false);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -128,7 +130,33 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
+    setIsInMeeting(true);
   };
+
+  const endMeeting = () => {
+    setIsInMeeting(false);
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+    setCameraOn(false);
+    setMicOn(false);
+  };
+
+  if (isInMeeting) {
+    return (
+      <MeetingInterface
+        stream={stream}
+        videoRef={videoRef}
+        cameraOn={cameraOn}
+        micOn={micOn}
+        toggleCamera={toggleCamera}
+        toggleMic={toggleMic}
+        userName={userName}
+        onEndCall={endMeeting}
+      />
+    );
+  }
 
   return (
     <>
