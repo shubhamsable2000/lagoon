@@ -129,22 +129,42 @@ export const useVoiceChat = () => {
   const recorderRef = useRef<AudioRecorder | null>(null);
   const audioQueueRef = useRef<AudioQueue | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const reconnectTimeoutRef = useRef<number | null>(null);
+  const wsUrlRef = useRef<string>('');
 
   useEffect(() => {
     audioContextRef.current = new AudioContext({ sampleRate: 24000 });
     audioQueueRef.current = new AudioQueue(audioContextRef.current);
 
+    // Get the Supabase project ref from the URL
+    const getProjectRef = () => {
+      const supabaseUrl = supabase.supabaseUrl;
+      const regex = /https:\/\/(.*?)\.supabase\.co/;
+      const match = regex.exec(supabaseUrl);
+      return match ? match[1] : 'brpbznbsynumringaeik'; // Fallback to your project ref
+    };
+
+    const projectRef = getProjectRef();
+    wsUrlRef.current = `wss://${projectRef}.functions.supabase.co/realtime-chat`;
+    console.log('WebSocket URL:', wsUrlRef.current);
+
     return () => {
       audioContextRef.current?.close();
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
     };
   }, []);
 
   const connect = async () => {
     try {
-      const projectRef = 'brpbznbsynumringaeik';
-      wsRef.current = new WebSocket(
-        `wss://${projectRef}.functions.supabase.co/functions/v1/realtime-chat`
-      );
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        console.log('WebSocket already connected');
+        return;
+      }
+
+      console.log('Connecting to WebSocket at', wsUrlRef.current);
+      wsRef.current = new WebSocket(wsUrlRef.current);
 
       wsRef.current.onopen = () => {
         console.log('WebSocket connected');
@@ -152,45 +172,119 @@ export const useVoiceChat = () => {
       };
 
       wsRef.current.onmessage = async (event) => {
-        const data = JSON.parse(event.data);
-        console.log('Received message:', data);
+        try {
+          const data = JSON.parse(event.data);
+          console.log('Received message:', data);
 
-        if (data.type === 'session.created') {
-          setIsConnected(true);
-          startRecording();
-        }
-
-        if (data.type === 'response.audio.delta') {
-          const binaryString = atob(data.delta);
-          const bytes = new Uint8Array(binaryString.length);
-          for (let i = 0; i < binaryString.length; i++) {
-            bytes[i] = binaryString.charCodeAt(i);
+          if (data.type === 'session.created') {
+            setIsConnected(true);
+            startRecording();
+            
+            // Configure the session immediately after it's created
+            wsRef.current?.send(JSON.stringify({
+              type: 'session.update',
+              session: {
+                modalities: ['text', 'audio'],
+                instructions: "You are Donna, a friendly and knowledgeable immigration legal assistant. Help users with immigration-related questions and engage in natural conversation. Your knowledge cutoff is 2023-10.",
+                voice: "alloy",
+                input_audio_format: "pcm16",
+                output_audio_format: "pcm16",
+                input_audio_transcription: {
+                  model: "whisper-1"
+                },
+                turn_detection: {
+                  type: "server_vad",
+                  threshold: 0.5,
+                  prefix_padding_ms: 300,
+                  silence_duration_ms: 1000
+                },
+                tools: [
+                  {
+                    type: "function",
+                    name: "get_information",
+                    description: "Get relevant immigration information for a query",
+                    parameters: {
+                      type: "object",
+                      properties: {
+                        query: { type: "string" }
+                      },
+                      required: ["query"]
+                    }
+                  }
+                ],
+                tool_choice: "auto",
+                temperature: 0.8,
+                max_response_output_tokens: 400
+              }
+            }));
           }
-          await audioQueueRef.current?.addToQueue(bytes);
-        }
 
-        if (data.type === 'response.audio_transcript.delta') {
-          setTranscript(prev => prev + data.delta);
-        }
+          if (data.type === 'response.audio.delta') {
+            setIsSpeaking(true);
+            const binaryString = atob(data.delta);
+            const bytes = new Uint8Array(binaryString.length);
+            for (let i = 0; i < binaryString.length; i++) {
+              bytes[i] = binaryString.charCodeAt(i);
+            }
+            await audioQueueRef.current?.addToQueue(bytes);
+          }
 
-        if (data.type === 'response.audio.start') {
-          setIsSpeaking(true);
-        }
+          if (data.type === 'response.audio_transcript.delta') {
+            setTranscript(prev => prev + data.delta);
+          }
 
-        if (data.type === 'response.audio.done') {
-          setIsSpeaking(false);
+          if (data.type === 'response.audio.done') {
+            setIsSpeaking(false);
+          }
+
+          if (data.type === 'response.function_call_arguments.done') {
+            try {
+              const args = JSON.parse(data.arguments);
+              console.log('Function call arguments:', args);
+              
+              // Make a call to perplexity for information
+              wsRef.current?.send(JSON.stringify({
+                type: 'response.function_call_result',
+                call_id: data.call_id,
+                result: `I'm searching for information about ${args.query}...`
+              }));
+              
+              // Actually fetch the information (this will be handled by the Edge Function)
+            } catch (error) {
+              console.error('Error processing function call:', error);
+            }
+          }
+
+          if (data.type === 'error') {
+            console.error('WebSocket error from server:', data.error);
+            toast.error(`Error: ${data.error}`);
+          }
+        } catch (parseError) {
+          console.error('Error parsing WebSocket message:', parseError, event.data);
         }
       };
 
       wsRef.current.onerror = (error) => {
         console.error('WebSocket error:', error);
-        toast.error('Connection error occurred');
+        toast.error('Connection error occurred. Trying to reconnect...');
+        // We'll handle reconnection in onclose
       };
 
-      wsRef.current.onclose = () => {
-        console.log('WebSocket closed');
+      wsRef.current.onclose = (event) => {
+        console.log('WebSocket closed, code:', event.code, 'reason:', event.reason);
         setIsConnected(false);
         stopRecording();
+        
+        // Attempt to reconnect after a delay
+        if (reconnectTimeoutRef.current) {
+          clearTimeout(reconnectTimeoutRef.current);
+        }
+        
+        // Only auto-reconnect if we're still on the page
+        reconnectTimeoutRef.current = window.setTimeout(() => {
+          toast.info('Attempting to reconnect...');
+          connect();
+        }, 3000);
       };
     } catch (error) {
       console.error('Error connecting:', error);
@@ -199,8 +293,14 @@ export const useVoiceChat = () => {
   };
 
   const disconnect = () => {
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+    
     wsRef.current?.close();
     stopRecording();
+    setTranscript('');
   };
 
   const startRecording = async () => {
@@ -218,7 +318,7 @@ export const useVoiceChat = () => {
       await recorderRef.current.start();
     } catch (error) {
       console.error('Error starting recording:', error);
-      toast.error('Failed to start recording');
+      toast.error('Failed to start recording. Please make sure your microphone is connected and permissions are granted.');
     }
   };
 

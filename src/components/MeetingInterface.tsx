@@ -48,9 +48,13 @@ const MeetingInterface = ({
   }, [localVideoRef, stream, cameraOn]);
 
   useEffect(() => {
-    connect();
+    console.log('Starting voice chat connection...');
+    const timer = setTimeout(() => {
+      connect();
+    }, 1000);
 
     return () => {
+      clearTimeout(timer);
       disconnect();
     };
   }, []);
@@ -60,6 +64,26 @@ const MeetingInterface = ({
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (isConnected) {
+      toast.success("Voice connection established with Donna");
+    }
+  }, [isConnected]);
+
+  useEffect(() => {
+    if (transcript && transcript.trim() !== '' && !isLoadingResponse) {
+      if (transcript.length > 30 && !messages.some(m => m.text.includes(transcript))) {
+        setMessages(prev => [
+          ...prev, 
+          {
+            text: transcript,
+            isUser: false
+          }
+        ]);
+      }
+    }
+  }, [transcript, isLoadingResponse, messages]);
 
   const handleSendMessage = async (text: string) => {
     const userMessage = {
@@ -114,6 +138,17 @@ const MeetingInterface = ({
               REC
             </div>
           </Button>
+          {isConnected ? (
+            <div className="text-green-500 text-sm flex items-center">
+              <span className="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+              Voice Connected
+            </div>
+          ) : (
+            <div className="text-yellow-500 text-sm flex items-center">
+              <span className="h-2 w-2 rounded-full bg-yellow-500 mr-2"></span>
+              Connecting Voice...
+            </div>
+          )}
         </div>
       </div>
 
@@ -126,11 +161,11 @@ const MeetingInterface = ({
                 <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
-                <span>Donna {isSpeaking && '(Speaking...)'}</span>
+                <span>Donna {isSpeaking ? '(Speaking...)' : isConnected ? '(Listening...)' : '(Connecting...)'}</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
               {transcript && (
-                <div className="absolute top-4 left-4 right-4 bg-black/50 px-3 py-2 rounded-md text-white text-sm">
+                <div className="absolute top-4 left-4 right-4 bg-black/50 px-3 py-2 rounded-md text-white text-sm max-h-36 overflow-y-auto">
                   {transcript}
                 </div>
               )}

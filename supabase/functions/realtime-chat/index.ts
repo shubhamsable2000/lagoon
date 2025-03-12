@@ -8,151 +8,211 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
+  console.log('Realtime chat function received request:', req.method);
+  
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
+    console.log('Handling CORS preflight request');
     return new Response(null, { headers: corsHeaders })
   }
 
-  // Upgrade the request to a WebSocket connection
-  const { socket, response } = Deno.upgradeWebSocket(req)
+  try {
+    // Upgrade the request to a WebSocket connection
+    console.log('Upgrading request to WebSocket');
+    const { socket, response } = Deno.upgradeWebSocket(req)
 
-  let perplexityResponse = ''
-  let currentSessionId = ''
+    let perplexityResponse = ''
+    let currentSessionId = ''
 
-  socket.onopen = () => {
-    console.log('WebSocket connection established')
-  }
-
-  socket.onmessage = async (event) => {
-    try {
-      const data = JSON.parse(event.data)
-      console.log('Received message:', data)
-
-      if (data.type === 'session.create') {
-        const response = await fetch('https://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-10-01', {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
-          },
-        })
-
-        if (!response.ok) {
-          throw new Error('Failed to create session')
-        }
-
-        const sessionData = await response.json()
-        currentSessionId = sessionData.session_id
-        
-        socket.send(JSON.stringify({
-          type: 'session.created',
-          session_id: currentSessionId
-        }))
-
-        // Send session configuration after session is created
-        socket.send(JSON.stringify({
-          type: 'session.update',
-          session: {
-            modalities: ['text', 'audio'],
-            instructions: "You are Donna, a friendly and knowledgeable immigration legal assistant. Help users with immigration-related questions and engage in natural conversation. Your knowledge cutoff is 2023-10.",
-            voice: "alloy",
-            input_audio_format: "pcm16",
-            output_audio_format: "pcm16",
-            input_audio_transcription: {
-              model: "whisper-1"
-            },
-            turn_detection: {
-              type: "server_vad",
-              threshold: 0.5,
-              prefix_padding_ms: 300,
-              silence_duration_ms: 1000
-            },
-            tools: [
-              {
-                type: "function",
-                name: "get_information",
-                description: "Get relevant immigration information for a query",
-                parameters: {
-                  type: "object",
-                  properties: {
-                    query: { type: "string" }
-                  },
-                  required: ["query"]
-                }
-              }
-            ],
-            tool_choice: "auto",
-            temperature: 0.8,
-            max_response_output_tokens: 400
-          }
-        }))
-      }
-
-      // Handle audio data from client
-      if (data.type === 'input_audio_buffer.append') {
-        const audioData = data.audio
-        // Forward audio data to OpenAI realtime API
-        socket.send(JSON.stringify({
-          type: 'input_audio_buffer.append',
-          audio: audioData
-        }))
-      }
-
-      // Handle function calls from OpenAI
-      if (data.type === 'response.function_call_arguments.done') {
-        const args = JSON.parse(data.arguments)
-        
-        // Get information from Perplexity
-        const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${Deno.env.get('PERPLEXITY_API_KEY')}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'llama-3.1-sonar-small-128k-online',
-            messages: [
-              {
-                role: 'system',
-                content: 'You are an expert in immigration law and procedures. Provide accurate and current information.'
-              },
-              {
-                role: 'user',
-                content: args.query
-              }
-            ],
-            temperature: 0.2,
-          }),
-        })
-
-        if (!perplexityResponse.ok) {
-          throw new Error('Failed to get information from Perplexity')
-        }
-
-        const result = await perplexityResponse.json()
-        
-        // Send function result back to OpenAI
-        socket.send(JSON.stringify({
-          type: 'response.function_call_result',
-          call_id: data.call_id,
-          result: result.choices[0].message.content
-        }))
-      }
-    } catch (error) {
-      console.error('Error in WebSocket message handler:', error)
-      socket.send(JSON.stringify({
-        type: 'error',
-        error: error.message
-      }))
+    socket.onopen = () => {
+      console.log('WebSocket connection established')
     }
-  }
 
-  socket.onerror = (e) => {
-    console.error('WebSocket error:', e)
-  }
+    socket.onmessage = async (event) => {
+      try {
+        const data = JSON.parse(event.data)
+        console.log('Received message:', data.type)
 
-  socket.onclose = () => {
-    console.log('WebSocket connection closed')
-  }
+        if (data.type === 'session.create') {
+          console.log('Creating session with OpenAI')
+          
+          try {
+            const response = await fetch('https://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview-2024-10-01', {
+              method: 'GET',
+              headers: {
+                'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+              },
+            })
 
-  return response
+            if (!response.ok) {
+              const errorText = await response.text()
+              console.error('Failed to create session:', response.status, errorText)
+              throw new Error(`Failed to create session: ${response.status} ${errorText}`)
+            }
+
+            const sessionData = await response.json()
+            currentSessionId = sessionData.session_id
+            console.log('Session created with ID:', currentSessionId)
+            
+            socket.send(JSON.stringify({
+              type: 'session.created',
+              session_id: currentSessionId
+            }))
+          } catch (error) {
+            console.error('Error creating session:', error)
+            socket.send(JSON.stringify({
+              type: 'error',
+              error: `Failed to create session: ${error.message}`
+            }))
+          }
+        }
+
+        // Handle session configuration
+        if (data.type === 'session.update' && currentSessionId) {
+          console.log('Updating session configuration')
+          
+          try {
+            await fetch(`https://api.openai.com/v1/realtime/sessions/${currentSessionId}`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                session: data.session
+              }),
+            })
+            
+            socket.send(JSON.stringify({
+              type: 'session.updated'
+            }))
+          } catch (error) {
+            console.error('Error updating session:', error)
+            socket.send(JSON.stringify({
+              type: 'error',
+              error: `Failed to update session: ${error.message}`
+            }))
+          }
+        }
+
+        // Handle audio data from client
+        if (data.type === 'input_audio_buffer.append' && currentSessionId) {
+          try {
+            await fetch(`https://api.openai.com/v1/realtime/sessions/${currentSessionId}/input_audio_buffer`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                audio: data.audio
+              }),
+            })
+          } catch (error) {
+            console.error('Error sending audio data:', error)
+          }
+        }
+
+        // Handle function calls from OpenAI
+        if (data.type === 'response.function_call_arguments.done' && currentSessionId) {
+          try {
+            console.log('Function call from OpenAI:', data.call_id)
+            const args = JSON.parse(data.arguments)
+            console.log('Arguments:', args)
+            
+            // Get information from Perplexity
+            console.log('Fetching info from Perplexity')
+            const perplexityResponse = await fetch('https://api.perplexity.ai/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${Deno.env.get('PERPLEXITY_API_KEY')}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                model: 'llama-3.1-sonar-small-128k-online',
+                messages: [
+                  {
+                    role: 'system',
+                    content: 'You are an expert in immigration law and procedures. Provide accurate and current information about immigration topics. Be concise and focus on the most important information.'
+                  },
+                  {
+                    role: 'user',
+                    content: args.query
+                  }
+                ],
+                temperature: 0.2,
+                max_tokens: 800,
+              }),
+            })
+
+            if (!perplexityResponse.ok) {
+              const errorText = await perplexityResponse.text()
+              console.error('Failed to get information from Perplexity:', perplexityResponse.status, errorText)
+              throw new Error(`Perplexity API error: ${errorText}`)
+            }
+
+            const result = await perplexityResponse.json()
+            const informationContent = result.choices[0].message.content
+            console.log('Perplexity response received', informationContent.substring(0, 100) + '...')
+            
+            // Send function result back to OpenAI
+            await fetch(`https://api.openai.com/v1/realtime/sessions/${currentSessionId}/function_results`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                call_id: data.call_id,
+                result: informationContent
+              }),
+            })
+            
+            console.log('Sent function result to OpenAI')
+          } catch (error) {
+            console.error('Error processing function call:', error)
+            socket.send(JSON.stringify({
+              type: 'error',
+              error: `Function call error: ${error.message}`
+            }))
+          }
+        }
+      } catch (error) {
+        console.error('Error in WebSocket message handler:', error)
+        socket.send(JSON.stringify({
+          type: 'error',
+          error: error.message
+        }))
+      }
+    }
+
+    socket.onerror = (e) => {
+      console.error('WebSocket error:', e)
+    }
+
+    socket.onclose = () => {
+      console.log('WebSocket connection closed')
+      // Clean up OpenAI session if needed
+      if (currentSessionId) {
+        try {
+          fetch(`https://api.openai.com/v1/realtime/sessions/${currentSessionId}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
+            },
+          }).catch(err => console.error('Error deleting session:', err))
+        } catch (err) {
+          console.error('Error in session cleanup:', err)
+        }
+      }
+    }
+
+    return response
+  } catch (error) {
+    console.error('Error in WebSocket handling:', error)
+    return new Response(JSON.stringify({ error: error.message }), { 
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    })
+  }
 })
