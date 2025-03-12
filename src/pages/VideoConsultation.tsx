@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -134,14 +135,6 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
-    
-    if (cameraOn && stream) {
-      console.log("Transferring stream to meeting interface");
-      if (meetingVideoRef.current) {
-        meetingVideoRef.current.srcObject = stream;
-      }
-    }
-    
     setIsInMeeting(true);
   };
 
