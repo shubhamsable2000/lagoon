@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,7 +5,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
@@ -14,18 +12,16 @@ const VideoConsultation = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
   useEffect(() => {
     const getUserName = async () => {
       try {
-        const { data } = await supabase.auth.getSession();
+        const {
+          data
+        } = await supabase.auth.getSession();
         if (data.session?.user) {
-          const { data: profileData } = await supabase
-            .from("profiles")
-            .select("name")
-            .eq("id", data.session.user.id)
-            .single();
-          
+          const {
+            data: profileData
+          } = await supabase.from("profiles").select("name").eq("id", data.session.user.id).single();
           if (profileData?.name) {
             setUserName(profileData.name);
           }
@@ -34,7 +30,6 @@ const VideoConsultation = () => {
         console.error("Error fetching user name:", error);
       }
     };
-    
     getUserName();
 
     // Cleanup function to ensure all tracks are stopped when component unmounts
@@ -44,11 +39,9 @@ const VideoConsultation = () => {
       }
     };
   }, []);
-
   const toggleCamera = async () => {
     try {
       setIsLoading(true);
-      
       if (cameraOn && stream) {
         // Turn off camera
         stream.getTracks().forEach(track => {
@@ -56,11 +49,9 @@ const VideoConsultation = () => {
             track.stop();
           }
         });
-        
         if (videoRef.current) {
           videoRef.current.srcObject = null;
         }
-        
         setStream(null);
         setCameraOn(false);
       } else {
@@ -68,22 +59,20 @@ const VideoConsultation = () => {
         console.log("Requesting camera access...");
         const mediaStream = await navigator.mediaDevices.getUserMedia({
           video: true,
-          audio: micOn,
+          audio: micOn
         });
         console.log("Camera access granted", mediaStream);
-        
+
         // Check if stream has video tracks
         const videoTracks = mediaStream.getVideoTracks();
         if (videoTracks.length === 0) {
           throw new Error("No video tracks found in the media stream");
         }
-        
         console.log("Video tracks:", videoTracks);
-        
         if (videoRef.current) {
           console.log("Setting video source");
           videoRef.current.srcObject = mediaStream;
-          
+
           // Play the video immediately and handle any potential errors
           try {
             await videoRef.current.play();
@@ -95,7 +84,6 @@ const VideoConsultation = () => {
         } else {
           console.error("Video reference is null");
         }
-        
         setStream(mediaStream);
         setCameraOn(true);
       }
@@ -107,7 +95,6 @@ const VideoConsultation = () => {
       setIsLoading(false);
     }
   };
-
   const toggleMic = async () => {
     try {
       if (micOn) {
@@ -123,9 +110,8 @@ const VideoConsultation = () => {
       } else {
         // Turn on mic
         const audioStream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
+          audio: true
         });
-        
         if (stream) {
           // Add audio tracks to existing stream if we have video already
           audioStream.getAudioTracks().forEach(track => {
@@ -134,7 +120,6 @@ const VideoConsultation = () => {
         } else {
           setStream(audioStream);
         }
-        
         setMicOn(true);
       }
     } catch (error) {
@@ -142,13 +127,10 @@ const VideoConsultation = () => {
       toast.error("Could not access microphone. Please check permissions.");
     }
   };
-
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
   };
-
-  return (
-    <div className="min-h-screen bg-white flex justify-center items-center p-6">
+  return <div className="min-h-screen bg-white flex justify-center items-center p-6">
       <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
         {/* Left section - Video preview */}
         <div className="w-full md:w-2/3">
@@ -162,68 +144,38 @@ const VideoConsultation = () => {
             </div>
             
             {/* Video element - always present but conditionally visible */}
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className={cn(
-                "w-full h-full object-cover absolute inset-0",
-                !cameraOn && "hidden"
-              )}
-            />
+            <video ref={videoRef} autoPlay playsInline muted className={cn("w-full h-full object-cover absolute inset-0", !cameraOn && "hidden")} />
             
             {/* Camera off message */}
-            {!cameraOn && (
-              <div className="flex items-center justify-center h-full">
+            {!cameraOn && <div className="flex items-center justify-center h-full">
                 <p className="text-white text-xl">Camera is off</p>
-              </div>
-            )}
+              </div>}
             
             {/* Loading indicator */}
-            {isLoading && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
+            {isLoading && <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-              </div>
-            )}
+              </div>}
             
             {/* Controls at bottom */}
             <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4 z-10">
-              <button 
-                onClick={toggleMic}
-                disabled={isLoading}
-                className={cn(
-                  "rounded-full p-3 flex items-center justify-center",
-                  micOn 
-                    ? "bg-gray-700 hover:bg-gray-600" 
-                    : "bg-red-500 hover:bg-red-600",
-                  isLoading && "opacity-50 cursor-not-allowed"
-                )}
-                style={{ width: "48px", height: "48px" }}
-              >
+              <button onClick={toggleMic} disabled={isLoading} className={cn("rounded-full p-3 flex items-center justify-center", micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600", isLoading && "opacity-50 cursor-not-allowed")} style={{
+              width: "48px",
+              height: "48px"
+            }}>
                 {micOn ? <Mic size={20} className="text-white" /> : <MicOff size={20} className="text-white" />}
               </button>
               
-              <button 
-                onClick={toggleCamera}
-                disabled={isLoading}
-                className={cn(
-                  "rounded-full p-3 flex items-center justify-center",
-                  cameraOn 
-                    ? "bg-gray-700 hover:bg-gray-600" 
-                    : "bg-red-500 hover:bg-red-600",
-                  isLoading && "opacity-50 cursor-not-allowed"
-                )}
-                style={{ width: "48px", height: "48px" }}
-              >
+              <button onClick={toggleCamera} disabled={isLoading} className={cn("rounded-full p-3 flex items-center justify-center", cameraOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600", isLoading && "opacity-50 cursor-not-allowed")} style={{
+              width: "48px",
+              height: "48px"
+            }}>
                 {cameraOn ? <Camera size={20} className="text-white" /> : <CameraOff size={20} className="text-white" />}
               </button>
               
-              <button 
-                className="rounded-full p-3 flex items-center justify-center bg-gray-700 hover:bg-gray-600"
-                style={{ width: "48px", height: "48px" }}
-                disabled={isLoading}
-              >
+              <button className="rounded-full p-3 flex items-center justify-center bg-gray-700 hover:bg-gray-600" style={{
+              width: "48px",
+              height: "48px"
+            }} disabled={isLoading}>
                 <Video size={20} className="text-white" />
               </button>
             </div>
@@ -255,26 +207,20 @@ const VideoConsultation = () => {
             {/* Donna profile section */}
             <div className="flex flex-col items-center justify-center py-4">
               <Avatar className="h-20 w-20 mb-3">
-                <AvatarImage src="/lovable-uploads/f5acb244-d3ba-4ba0-b111-2e157179b24d.png" alt="Donna" />
+                <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
                 <AvatarFallback className="bg-primary text-white text-xl">D</AvatarFallback>
               </Avatar>
               <p className="text-gray-600 font-medium text-lg">Donna is in this call</p>
             </div>
             
             <div>
-              <Button 
-                className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full"
-                onClick={joinMeeting}
-                disabled={isLoading}
-              >
+              <Button className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" onClick={joinMeeting} disabled={isLoading}>
                 Join now
               </Button>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default VideoConsultation;
