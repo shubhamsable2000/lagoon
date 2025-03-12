@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +13,6 @@ const VideoConsultation = () => {
   const [stream, setStream] = useState<MediaStream | null>(null);
 
   useEffect(() => {
-    // Get user name if available
     const getUserName = async () => {
       try {
         const { data } = await supabase.auth.getSession();
@@ -38,32 +36,37 @@ const VideoConsultation = () => {
   }, []);
 
   const toggleCamera = async () => {
-    if (cameraOn) {
-      // Turn off camera
-      if (stream) {
+    try {
+      if (cameraOn && stream) {
+        // Turn off camera
         stream.getTracks().forEach(track => {
           if (track.kind === 'video') {
             track.stop();
           }
         });
-      }
-      setCameraOn(false);
-    } else {
-      // Turn on camera
-      try {
+        if (videoRef.current) {
+          videoRef.current.srcObject = null;
+        }
+        setStream(null);
+        setCameraOn(false);
+      } else {
+        // Turn on camera
+        console.log("Requesting camera access...");
         const mediaStream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: micOn,
         });
+        console.log("Camera access granted", mediaStream);
         
         if (videoRef.current) {
           videoRef.current.srcObject = mediaStream;
+          await videoRef.current.play().catch(e => console.error("Error playing video:", e));
         }
         setStream(mediaStream);
         setCameraOn(true);
-      } catch (error) {
-        console.error("Error accessing camera:", error);
       }
+    } catch (error) {
+      console.error("Error accessing camera:", error);
     }
   };
 
@@ -120,14 +123,18 @@ const VideoConsultation = () => {
             </div>
             
             {/* Video content */}
-            {cameraOn ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : (
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className={cn(
+                "w-full h-full object-cover",
+                !cameraOn && "hidden"
+              )}
+            />
+            
+            {!cameraOn && (
               <div className="flex items-center justify-center h-full">
                 <p className="text-white text-xl">Camera is off</p>
               </div>
