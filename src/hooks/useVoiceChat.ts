@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
@@ -142,7 +141,11 @@ class SimpleVoiceConversation {
       // Set as connected - we don't have a persistent connection in the simplified version
       this.isConnected = true;
       this.onConnectedChange(true);
-      toast.success('Voice service ready');
+      
+      // Delay the success toast to avoid UI clutter
+      setTimeout(() => {
+        toast.success('Voice service ready');
+      }, 500);
       
       return true;
     } catch (error) {
@@ -173,10 +176,6 @@ class SimpleVoiceConversation {
   async sendTextMessage(text: string) {
     if (!text || text.trim() === '') return;
     
-    if (!this.isConnected) {
-      await this.connect();
-    }
-    
     try {
       console.log('Processing text:', text, 'with voice ID:', this.voiceId);
       
@@ -204,89 +203,22 @@ class SimpleVoiceConversation {
           if (this.audioPlayer) {
             console.log('Setting audio source and playing...');
             this.audioPlayer.src = audioSrc;
-            // Test if audio data is valid
-            const testAudio = new Audio(audioSrc);
-            testAudio.preload = 'metadata';
-            
-            testAudio.onloadedmetadata = async () => {
-              console.log('Audio metadata loaded, duration:', testAudio.duration);
-              if (testAudio.duration > 0) {
-                try {
-                  await this.audioPlayer?.play();
-                  console.log('Audio playback started successfully');
-                } catch (e) {
-                  console.error('Error starting audio playback:', e);
-                  toast.error('Could not play audio response. Please check your audio settings.');
-                }
-              } else {
-                console.error('Invalid audio: duration is 0');
-                toast.error('Received invalid audio data (duration 0)');
-              }
-            };
-            
-            testAudio.onerror = (e) => {
-              console.error('Error loading test audio:', e);
-              toast.error('Failed to load audio data. Please try again.');
-            };
+            await this.audioPlayer.play();
+            console.log('Audio playback started successfully');
           } else {
             console.error('Audio player is null');
+            throw new Error('Audio player not initialized');
           }
           
-          // Set transcript to the original text
+          // Set transcript
           this.currentTranscript = text;
           this.onTranscriptChange(this.currentTranscript);
           
           return; // Exit early if direct TTS worked
-        } else {
-          console.error('No audio_data in elevenlabs-url response:', directTtsResponse.data);
-          throw new Error('No audio data received from ElevenLabs');
         }
       } catch (directTtsError) {
-        console.error('Error with direct TTS, falling back to voice-chat:', directTtsError);
-        // Continue to voice-chat fallback
-      }
-      
-      // Fallback: Use voice-chat edge function
-      console.log('Falling back to voice-chat with voice ID:', this.voiceId);
-      const response = await supabase.functions.invoke('voice-chat', {
-        method: 'POST',
-        body: { 
-          text,
-          voice_id: this.voiceId 
-        }
-      });
-      
-      if (response.error) {
-        console.error('Error from voice-chat:', response.error);
-        throw new Error(response.error.message || 'Error processing text');
-      }
-      
-      if (response.data?.audio) {
-        console.log('Received audio response from voice-chat');
-        
-        // Play the audio
-        const audioData = response.data.audio;
-        const audioSrc = `data:audio/mp3;base64,${audioData}`;
-        
-        if (this.audioPlayer) {
-          this.audioPlayer.src = audioSrc;
-          try {
-            await this.audioPlayer.play();
-            console.log('Audio playback started');
-          } catch (e) {
-            console.error('Error playing audio:', e);
-            toast.error('Could not play audio response. Please check your audio settings.');
-          }
-        }
-        
-        // Set transcript if available
-        if (response.data.answer) {
-          this.currentTranscript = response.data.answer;
-          this.onTranscriptChange(this.currentTranscript);
-        }
-      } else {
-        console.error('No audio from voice-chat response:', response.data);
-        throw new Error('No audio data received from voice-chat');
+        console.error('Error with direct TTS:', directTtsError);
+        throw directTtsError;
       }
     } catch (error) {
       console.error('Error sending text message:', error);
