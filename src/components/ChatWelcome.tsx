@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -172,7 +173,7 @@ export const ChatWelcome = ({
               value={message} 
               onChange={e => setMessage(e.target.value)} 
               placeholder={placeholderMessage} 
-              className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`} 
+              className={`flex-1 bg-black/40 text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base rounded-lg ${isTyping ? 'animate-typing' : ''}`} 
               rows={1} 
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
