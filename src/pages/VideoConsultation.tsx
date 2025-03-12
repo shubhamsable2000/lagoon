@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, VideoOff } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
@@ -49,7 +49,7 @@ const VideoConsultation = () => {
 
   // Effect to set the video stream to the video element whenever stream or camera ref changes
   useEffect(() => {
-    if (videoRef.current && stream && cameraOn) {
+    if (videoRef.current && stream && cameraOn && !inMeeting) {
       console.log("Setting video source object to videoRef:", videoRef.current);
       
       try {
@@ -73,13 +73,13 @@ const VideoConsultation = () => {
         console.error("Error setting video source:", err);
         setVideoError(`Error setting video: ${err instanceof Error ? err.message : "Unknown error"}`);
       }
-    } else if (!stream && cameraOn) {
+    } else if (!stream && cameraOn && !inMeeting) {
       console.log("Stream is null but camera is on - possible initialization issue");
-    } else if (!videoRef.current && cameraOn) {
+    } else if (!videoRef.current && cameraOn && !inMeeting) {
       console.error("Video reference is null when trying to set stream");
       setVideoError("Video element not found");
     }
-  }, [stream, videoRef, cameraOn]);
+  }, [stream, videoRef, cameraOn, inMeeting]);
 
   const toggleCamera = async () => {
     try {
@@ -156,8 +156,32 @@ const VideoConsultation = () => {
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
+    toast.success("You've joined the meeting!");
   };
 
+  const endCall = () => {
+    setInMeeting(false);
+    toast.info("Call ended");
+  };
+
+  // If the user is in a meeting, show the meeting interface
+  if (inMeeting) {
+    return (
+      <div className="min-h-screen bg-black">
+        <MeetingInterface
+          stream={stream}
+          userName={userName}
+          onEndCall={endCall}
+          micOn={micOn}
+          cameraOn={cameraOn}
+          toggleMic={toggleMic}
+          toggleCamera={toggleCamera}
+        />
+      </div>
+    );
+  }
+
+  // Otherwise, show the pre-call setup interface
   return (
     <>
       <AppHeader />
