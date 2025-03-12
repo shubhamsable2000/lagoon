@@ -57,8 +57,20 @@ const VideoConsultation = () => {
     if (!micInitialized.current) {
       toggleMic().then(() => {
         micInitialized.current = true;
+        console.log("Microphone initialized automatically on page load");
       }).catch(error => {
         console.error("Error turning on mic automatically:", error);
+        // Try again after a delay
+        setTimeout(() => {
+          if (!micInitialized.current) {
+            toggleMic().then(() => {
+              micInitialized.current = true;
+              console.log("Microphone initialized on second attempt");
+            }).catch(err => {
+              console.error("Failed to initialize microphone on second attempt:", err);
+            });
+          }
+        }, 2000);
       });
     }
 
@@ -168,7 +180,11 @@ const VideoConsultation = () => {
         console.log("Requesting microphone access...");
         
         const audioStream = await navigator.mediaDevices.getUserMedia({
-          audio: true
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
         });
         
         console.log("Microphone access granted:", 
@@ -241,9 +257,13 @@ const VideoConsultation = () => {
     
     // Make sure microphone is on when joining the meeting
     if (!micOn) {
-      toggleMic().catch(error => {
+      toggleMic().then(() => {
+        console.log("Microphone turned on before joining meeting");
+      }).catch(error => {
         console.error("Error turning on microphone before joining meeting:", error);
       });
+    } else {
+      console.log("Microphone is already on before joining meeting");
     }
     
     setInMeeting(true);

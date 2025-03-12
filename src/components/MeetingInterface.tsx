@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { AudioRecorder, encodeAudioForAPI } from '@/hooks/useVoiceChat';
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -44,9 +45,13 @@ const MeetingInterface = ({
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [inputMode, setInputMode] = useState<"voice" | "both">("both");
+  const [isRecording, setIsRecording] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const introMessageSent = useRef(false);
   const connectionAttemptRef = useRef(0);
+  const audioChunksRef = useRef<Float32Array[]>([]);
+  const recordingTimeoutRef = useRef<number | null>(null);
+  const audioRecorderRef = useRef<AudioRecorder | null>(null);
   
   const { 
     connect, 
@@ -116,11 +121,188 @@ const MeetingInterface = ({
     // Start the connection
     initConnection();
     
+    // Initialize audio recording capability
+    setupAudioRecording();
+    
     // Cleanup on unmount
     return () => {
       disconnect();
+      stopRecording();
     };
   }, []);
+
+  // Setup audio recording
+  const setupAudioRecording = () => {
+    if (!audioRecorderRef.current && micOn) {
+      console.log('Setting up audio recorder');
+      audioRecorderRef.current = new AudioRecorder((audioData) => {
+        if (isRecording) {
+          audioChunksRef.current.push(audioData);
+        }
+      });
+    }
+  };
+
+  // Start recording user's voice
+  const startRecording = async () => {
+    if (isRecording) return;
+    
+    try {
+      console.log('Starting audio recording');
+      
+      if (!audioRecorderRef.current) {
+        setupAudioRecording();
+      }
+      
+      if (audioRecorderRef.current) {
+        await audioRecorderRef.current.start();
+        setIsRecording(true);
+        audioChunksRef.current = [];
+        
+        // Auto-stop recording after 10 seconds of silence
+        recordingTimeoutRef.current = window.setTimeout(() => {
+          stopRecordingAndProcess();
+        }, 10000);
+        
+        toast.success('Listening...', { duration: 2000 });
+      }
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      toast.error('Could not start listening. Please check microphone permissions.');
+    }
+  };
+
+  // Stop recording and process the audio
+  const stopRecordingAndProcess = async () => {
+    if (!isRecording) return;
+    
+    try {
+      console.log('Stopping recording and processing audio');
+      
+      if (recordingTimeoutRef.current) {
+        clearTimeout(recordingTimeoutRef.current);
+        recordingTimeoutRef.current = null;
+      }
+      
+      setIsRecording(false);
+      
+      if (audioRecorderRef.current) {
+        audioRecorderRef.current.stop();
+      }
+      
+      if (audioChunksRef.current.length === 0) {
+        console.log('No audio recorded, skipping processing');
+        return;
+      }
+      
+      // Concatenate audio chunks
+      let totalLength = 0;
+      for (const chunk of audioChunksRef.current) {
+        totalLength += chunk.length;
+      }
+      
+      const mergedAudio = new Float32Array(totalLength);
+      let offset = 0;
+      
+      for (const chunk of audioChunksRef.current) {
+        mergedAudio.set(chunk, offset);
+        offset += chunk.length;
+      }
+      
+      // Encode and send audio
+      const base64Audio = encodeAudioForAPI(mergedAudio);
+      processAudioInput(base64Audio);
+      
+    } catch (error) {
+      console.error('Error processing recording:', error);
+      toast.error('Error processing your voice. Please try again.');
+    } finally {
+      audioChunksRef.current = [];
+    }
+  };
+
+  // Process and send audio to backend
+  const processAudioInput = async (base64Audio: string) => {
+    if (!base64Audio) return;
+    
+    // Add user thinking message
+    setMessages(prev => [
+      ...prev, 
+      {
+        text: '🎤 Processing voice...',
+        isUser: true
+      }
+    ]);
+    
+    setIsLoadingResponse(true);
+    
+    try {
+      console.log('Sending audio to voice-chat function, length:', base64Audio.length);
+      
+      const response = await supabase.functions.invoke('voice-chat', {
+        body: { 
+          audio: base64Audio,
+          voice_id: voiceId
+        }
+      });
+      
+      if (response.error) {
+        throw new Error(response.error.message);
+      }
+      
+      const { text, answer, audio } = response.data;
+      
+      if (text) {
+        // Update user message with actual transcription
+        setMessages(prev => prev.map((msg, i) => 
+          i === prev.length - 1 && msg.text === '🎤 Processing voice...' 
+            ? { ...msg, text } 
+            : msg
+        ));
+        
+        // Add AI response if not already added via transcript
+        if (answer && !transcript.includes(answer)) {
+          setMessages(prev => [
+            ...prev,
+            {
+              text: answer,
+              isUser: false
+            }
+          ]);
+        }
+        
+        // Play audio if available
+        if (audio) {
+          const audioSrc = `data:audio/mpeg;base64,${audio}`;
+          const audioEl = new Audio(audioSrc);
+          audioEl.play().catch(e => {
+            console.error('Error playing audio:', e);
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error processing audio input:', error);
+      toast.error('Could not process voice. Please try again or use text input.');
+      
+      // Remove the processing message
+      setMessages(prev => prev.filter(msg => msg.text !== '🎤 Processing voice...'));
+    } finally {
+      setIsLoadingResponse(false);
+    }
+  };
+
+  // Stop recording
+  const stopRecording = () => {
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
+      recordingTimeoutRef.current = null;
+    }
+    
+    if (isRecording && audioRecorderRef.current) {
+      audioRecorderRef.current.stop();
+      setIsRecording(false);
+    }
+  };
 
   // Function to send introduction message
   const sendIntroMessage = () => {
@@ -184,13 +366,32 @@ const MeetingInterface = ({
     }
   }, [transcript, isLoadingResponse, messages]);
 
+  // Handle microphone toggle for voice input
+  useEffect(() => {
+    if (micOn) {
+      setupAudioRecording();
+    } else if (audioRecorderRef.current) {
+      stopRecording();
+      audioRecorderRef.current.stop();
+      audioRecorderRef.current = null;
+    }
+  }, [micOn]);
+
   const handleInputModeChange = (value: string) => {
     if (value === "voice") {
       toggleVoiceInput(true);
       setInputMode("voice");
+      // Start listening when voice-only mode is activated
+      if (micOn && !isRecording) {
+        startRecording();
+      }
     } else if (value === "both") {
       toggleVoiceInput(true);
       setInputMode("both");
+      // Stop auto-listening when in both mode
+      if (isRecording) {
+        stopRecordingAndProcess();
+      }
     }
   };
 
@@ -239,6 +440,21 @@ const MeetingInterface = ({
     }
   };
 
+  // Toggle mic button handler with voice recording
+  const handleMicToggle = () => {
+    if (!micOn) {
+      // When turning mic on, just toggle the mic
+      toggleMic();
+    } else {
+      // When mic is already on, toggle recording
+      if (isRecording) {
+        stopRecordingAndProcess();
+      } else {
+        startRecording();
+      }
+    }
+  };
+
   return (
     <div className="flex flex-col h-screen w-full bg-black">
       <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
@@ -271,8 +487,8 @@ const MeetingInterface = ({
           
           {isConnected ? (
             <div className="text-green-500 text-sm flex items-center">
-              <span className="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
-              Voice Connected
+              <span className={cn("h-2 w-2 rounded-full bg-green-500 mr-2", isRecording && "animate-pulse")}></span>
+              {isRecording ? "Listening..." : "Voice Connected"}
             </div>
           ) : (
             <div className="text-yellow-500 text-sm flex items-center">
@@ -292,7 +508,7 @@ const MeetingInterface = ({
                 <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
-                <span>Donna {isSpeaking ? '(Speaking...)' : isConnected ? '(Listening...)' : '(Connecting...)'}</span>
+                <span>Donna {isSpeaking ? '(Speaking...)' : isRecording ? '(Listening...)' : isConnected ? '(Ready...)' : '(Connecting...)'}</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
               {transcript && (
@@ -414,17 +630,19 @@ const MeetingInterface = ({
         
         <div className="flex items-center gap-3">
           <button 
-            onClick={toggleMic} 
+            onClick={handleMicToggle} 
             className={cn(
               "rounded-full p-3 flex items-center justify-center", 
-              micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
+              micOn && !isRecording ? "bg-gray-700 hover:bg-gray-600" : 
+              isRecording ? "bg-green-600 hover:bg-green-700 animate-pulse" :
+              "bg-red-500 hover:bg-red-600"
             )} 
             style={{
               width: "48px",
               height: "48px"
             }}
           >
-            {micOn ? <Mic size={20} className="text-white" /> : <MicOff size={20} className="text-white" />}
+            {micOn ? (isRecording ? <Mic size={20} className="text-white" /> : <Mic size={20} className="text-white" />) : <MicOff size={20} className="text-white" />}
           </button>
           
           <button 
