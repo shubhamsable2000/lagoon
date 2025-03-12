@@ -40,12 +40,7 @@ const MeetingInterface = ({
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      text: "Hello! I'm Donna, your immigration legal assistant. How can I help you today?",
-      isUser: false
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [inputMode, setInputMode] = useState<"voice" | "both">("both");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -53,6 +48,8 @@ const MeetingInterface = ({
   const [introTimeout, setIntroTimeout] = useState<number | null>(null);
   const [hasSentIntroMessage, setHasSentIntroMessage] = useState(false);
   const introSentRef = useRef(false);
+  const connectionAttemptRef = useRef(0);
+  
   const { 
     connect, 
     disconnect, 
@@ -83,11 +80,21 @@ const MeetingInterface = ({
     console.log('Starting voice chat connection with voice ID:', voiceId || 'default');
     const initConnection = async () => {
       try {
+        connectionAttemptRef.current += 1;
+        console.log('Connection attempt:', connectionAttemptRef.current);
+        
         const connected = await connect();
         console.log('Voice connection initiated, connected:', connected);
       } catch (error) {
         console.error('Error starting voice connection:', error);
         toast.error('Could not connect to voice service. Will retry automatically.');
+        
+        // Retry connection once more after a delay if it failed
+        if (connectionAttemptRef.current < 2) {
+          setTimeout(() => {
+            initConnection();
+          }, 2000);
+        }
       }
     };
     
@@ -132,7 +139,7 @@ const MeetingInterface = ({
           introSentRef.current = false;
           setHasSentIntroMessage(false);
         }
-      }, 1500);
+      }, 2000);
       
       setIntroTimeout(timer);
       

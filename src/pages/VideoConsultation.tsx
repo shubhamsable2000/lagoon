@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
-  const [micOn, setMicOn] = useState(false);
+  const [micOn, setMicOn] = useState(true); // Default to microphone ON 
   const [userName, setUserName] = useState("shubham sable");
   const [voiceId, setVoiceId] = useState("EXAVITQu4vr4xnSDxMaL"); // Default voice ID
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -51,6 +51,11 @@ const VideoConsultation = () => {
     };
     
     initUser();
+    
+    // Automatically turn on microphone on page load
+    toggleMic().catch(error => {
+      console.error("Error turning on mic automatically:", error);
+    });
 
     return () => {
       if (stream) {
