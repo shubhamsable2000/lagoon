@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import MeetingInterface from "@/components/MeetingInterface";
+import VoiceAgentConnection from "@/components/VoiceAgentConnection";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
@@ -19,6 +19,7 @@ const VideoConsultation = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [inMeeting, setInMeeting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [donnaMessage, setDonnaMessage] = useState<string>("");
 
   useEffect(() => {
     const getUserName = async () => {
@@ -156,6 +157,15 @@ const VideoConsultation = () => {
     }
   };
 
+  const handleVoiceAgentMessage = (message: string) => {
+    setDonnaMessage(message);
+  };
+
+  const handleVoiceAgentError = (error: string) => {
+    console.error("Voice agent error:", error);
+    toast.error(error);
+  };
+
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
@@ -169,15 +179,23 @@ const VideoConsultation = () => {
 
   if (inMeeting) {
     return (
-      <MeetingInterface
-        stream={stream}
-        userName={userName || "Guest User"}
-        onEndCall={endCall}
-        micOn={micOn}
-        cameraOn={cameraOn}
-        toggleMic={toggleMic}
-        toggleCamera={toggleCamera}
-      />
+      <div>
+        <MeetingInterface
+          stream={stream}
+          userName={userName || "Guest User"}
+          onEndCall={endCall}
+          micOn={micOn}
+          cameraOn={cameraOn}
+          toggleMic={toggleMic}
+          toggleCamera={toggleCamera}
+        />
+        <VoiceAgentConnection
+          onMessage={handleVoiceAgentMessage}
+          onError={handleVoiceAgentError}
+          userName={userName}
+          isActive={inMeeting}
+        />
+      </div>
     );
   }
 

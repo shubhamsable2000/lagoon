@@ -6,6 +6,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
 
 // Initialize Supabase client
@@ -139,14 +141,19 @@ function processBase64Chunks(base64String: string): Uint8Array {
 }
 
 serve(async (req) => {
-  console.log('Request received:', {
+  console.log('Voice chat function received request:', {
     method: req.method,
     url: req.url,
+    headers: Object.fromEntries(req.headers.entries())
   });
-
+  
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    console.log('Handling OPTIONS preflight request');
+    return new Response(null, { 
+      status: 204,
+      headers: corsHeaders
+    });
   }
 
   try {
@@ -157,8 +164,9 @@ serve(async (req) => {
       throw new Error('Eleven Labs API key is not configured');
     }
 
-    // Use custom agent ID or fall back to environment variable
-    const donnaAgentId = Deno.env.get('ELEVENLABS_AGENT_ID') || "sWXa6D2xZKJmplRCZUjm";
+    // Use the correct agent ID for Donna
+    // This is the correct agent ID for your assistant
+    const donnaAgentId = "sWXa6D2xZKJmplRCZUjm";
     console.log(`Using Donna agent ID: ${donnaAgentId}`);
 
     // Parse request body with validation
