@@ -1,5 +1,5 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,106 +13,76 @@ serve(async (req) => {
   }
 
   try {
-    // Get ElevenLabs API key from environment
     const apiKey = Deno.env.get('ELEVENLABS_API_KEY');
     if (!apiKey) {
-      console.error('ELEVENLABS_API_KEY is not set');
-      throw new Error('ElevenLabs API key is not configured');
+      throw new Error('ELEVENLABS_API_KEY environment variable is not set');
     }
 
-    console.log('Using ElevenLabs API key (first 4 chars):', apiKey.substring(0, 4) + '...');
+    // Parse request
+    const body = await req.json();
+    const { text, voice_id } = body;
 
-    // Parse the request to get the voice ID and text
-    let voiceId = 'EXAVITQu4vr4xnSDxMaL'; // Default voice
-    let text = "Hello, I'm Donna, your virtual assistant. How can I help you today?";
-    
-    try {
-      if (req.method === 'POST') {
-        const body = await req.json();
-        if (body.voice_id) {
-          voiceId = body.voice_id;
-          console.log('Using custom voice ID:', voiceId);
-        }
-        if (body.text) {
-          text = body.text;
-        }
-      }
-    } catch (e) {
-      console.log('No body provided or error parsing it, using defaults');
+    // Validate request
+    if (!text) {
+      throw new Error('Text is required');
     }
 
-    // Use the specified or default voice ID
-    console.log(`Making request to ElevenLabs with voice ID: ${voiceId}`);
-    const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?optimize_streaming_latency=4`,
-      {
-        method: 'POST',
-        headers: {
-          'xi-api-key': apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text: text,
-          model_id: "eleven_monolingual_v1",
-          voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.75
-          }
-        }),
-      }
-    );
+    // Default voice ID if not provided
+    const voiceId = voice_id || 'EXAVITQu4vr4xnSDxMaL';
+    console.log(`Using voice ID: ${voiceId}`);
+
+    // Make request to ElevenLabs
+    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'audio/mpeg',
+        'xi-api-key': apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        text,
+        model_id: 'eleven_monolingual_v1',
+        voice_settings: {
+          stability: 0.5,
+          similarity_boost: 0.75,
+        }
+      }),
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('ElevenLabs error:', response.status, errorText);
-      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
+      console.error('ElevenLabs API error:', errorText);
+      throw new Error(`ElevenLabs API error: ${errorText}`);
     }
 
-    const responseText = await response.text();
-    console.log('ElevenLabs response status:', response.status);
-    console.log('ElevenLabs response headers:', JSON.stringify(Object.fromEntries([...response.headers])));
+    // Get binary audio data
+    const audioData = await response.arrayBuffer();
     
-    // If the response is audio, we'll handle it directly
-    if (response.headers.get('content-type')?.includes('audio')) {
-      console.log('Received audio response from ElevenLabs');
-      const audioBuffer = await response.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-      
-      return new Response(JSON.stringify({ 
-        audio_data: base64Audio, 
-        content_type: response.headers.get('content-type'),
-        success: true
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    
-    // Otherwise try to parse as JSON
-    let data;
-    try {
-      data = JSON.parse(responseText);
-      console.log('ElevenLabs response parsed successfully');
-    } catch (e) {
-      console.error('Failed to parse ElevenLabs response:', responseText);
-      throw new Error(`Failed to process ElevenLabs response: ${responseText}`);
-    }
+    // Convert to base64
+    const base64 = btoa(String.fromCharCode(...new Uint8Array(audioData)));
 
-    return new Response(JSON.stringify({ 
-      success: true,
-      data: data
-    }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  } catch (error) {
-    console.error('Error in elevenlabs-url function:', error);
+    // Return base64 encoded audio data
     return new Response(
-      JSON.stringify({
-        error: error.message || 'An unexpected error occurred',
-        stack: error.stack,
+      JSON.stringify({ 
+        audio_data: base64
       }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      { 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json' 
+        } 
+      }
+    );
+  } catch (error) {
+    console.error('Error:', error.message);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { 
+        status: 400, 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json' 
+        } 
       }
     );
   }

@@ -342,29 +342,12 @@ const VideoConsultation = () => {
               </div>
               
               <div className="space-y-3 w-full">
-                <div className="space-y-2">
-                  <Label htmlFor="voiceId" className="text-white text-left">Voice ID (ElevenLabs)</Label>
-                  <div className="flex gap-2">
-                    <Input 
-                      id="voiceId" 
-                      value={voiceId} 
-                      onChange={handleVoiceIdChange} 
-                      placeholder="Enter ElevenLabs Voice ID" 
-                      className="bg-[#242424] border-gray-700 text-white"
-                    />
-                    <Button 
-                      onClick={saveVoiceIdToProfile} 
-                      variant="outline" 
-                      className="whitespace-nowrap border-gray-700 hover:bg-gray-700"
-                      disabled={isLoading}
-                    >
-                      Save ID
-                    </Button>
-                  </div>
-                  <p className="text-xs text-gray-400 text-left">
-                    Default: EXAVITQu4vr4xnSDxMaL (Rachel voice)
-                  </p>
-                </div>
+                {/* Voice ID field is now hidden but still functional */}
+                <input 
+                  type="hidden" 
+                  value={voiceId} 
+                  onChange={handleVoiceIdChange} 
+                />
                 
                 <Button 
                   className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" 

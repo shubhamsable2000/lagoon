@@ -1,5 +1,5 @@
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
 
@@ -105,6 +105,7 @@ class SimpleVoiceConversation {
     this.onConnectedChange = onConnectedChange;
     this.voiceId = voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Default voice ID
     this.createAudioPlayer();
+    console.log("SimpleVoiceConversation initialized with voice ID:", this.voiceId);
   }
   
   private createAudioPlayer() {
@@ -126,7 +127,7 @@ class SimpleVoiceConversation {
   
   async connect() {
     try {
-      console.log('Connecting to voice service...');
+      console.log('Connecting to voice service with voice ID:', this.voiceId);
       
       // Set as connected - we don't have a persistent connection in the simplified version
       this.isConnected = true;
@@ -154,6 +155,7 @@ class SimpleVoiceConversation {
   }
   
   setVoiceId(voiceId: string) {
+    if (!voiceId) return;
     this.voiceId = voiceId;
     console.log('Voice ID set to:', voiceId);
   }
@@ -166,12 +168,15 @@ class SimpleVoiceConversation {
     }
     
     try {
-      console.log('Processing text:', text);
+      console.log('Processing text:', text, 'with voice ID:', this.voiceId);
       
       // Use voice-chat edge function to process the text
       const response = await supabase.functions.invoke('voice-chat', {
         method: 'POST',
-        body: { text }
+        body: { 
+          text,
+          voice_id: this.voiceId 
+        }
       });
       
       if (response.error) {
@@ -187,7 +192,10 @@ class SimpleVoiceConversation {
         
         if (this.audioPlayer) {
           this.audioPlayer.src = audioSrc;
-          await this.audioPlayer.play();
+          await this.audioPlayer.play().catch(e => {
+            console.error('Error playing audio:', e);
+            toast.error('Could not play audio response. Please check your audio settings.');
+          });
         }
         
         // Set transcript if available
@@ -196,9 +204,9 @@ class SimpleVoiceConversation {
           this.onTranscriptChange(this.currentTranscript);
         }
       } else {
+        console.log('No audio from voice-chat, trying elevenlabs-url directly with voice ID:', this.voiceId);
         // If we got text but no audio, try the elevenlabs-url function directly
         try {
-          console.log('No audio from voice-chat, trying elevenlabs-url directly with voice ID:', this.voiceId);
           const ttsResponse = await supabase.functions.invoke('elevenlabs-url', {
             method: 'POST',
             body: { 
@@ -212,15 +220,22 @@ class SimpleVoiceConversation {
           }
           
           if (ttsResponse.data?.audio_data) {
+            console.log('Received audio from elevenlabs-url');
             const audioSrc = `data:audio/mpeg;base64,${ttsResponse.data.audio_data}`;
             
             if (this.audioPlayer) {
               this.audioPlayer.src = audioSrc;
-              await this.audioPlayer.play();
+              await this.audioPlayer.play().catch(e => {
+                console.error('Error playing audio from elevenlabs:', e);
+                toast.error('Could not play audio response from ElevenLabs. Please check your audio settings.');
+              });
             }
+          } else {
+            console.error('No audio data in elevenlabs-url response:', ttsResponse.data);
           }
         } catch (ttsError) {
           console.error('Error with direct TTS:', ttsError);
+          toast.error('Failed to generate speech. Please try again.');
         }
       }
     } catch (error) {
@@ -248,6 +263,7 @@ export const useVoiceChat = (voiceId?: string) => {
   const conversationRef = useRef<SimpleVoiceConversation | null>(null);
 
   useEffect(() => {
+    console.log("useVoiceChat initialized with voice ID:", voiceId || "default");
     // Create the conversation instance
     conversationRef.current = new SimpleVoiceConversation(
       (speaking) => setIsSpeaking(speaking),
@@ -289,7 +305,7 @@ export const useVoiceChat = (voiceId?: string) => {
         }
       });
     } else {
-      console.log('Sending text message directly');
+      console.log('Sending text message directly with voice ID:', currentVoiceId);
       conversationRef.current?.sendTextMessage(text);
     }
   };
@@ -301,13 +317,14 @@ export const useVoiceChat = (voiceId?: string) => {
     }
   };
 
-  const updateVoiceId = (newVoiceId: string) => {
+  const updateVoiceId = useCallback((newVoiceId: string) => {
+    if (!newVoiceId) return;
     console.log('Updating voice ID to:', newVoiceId);
     setCurrentVoiceId(newVoiceId);
     if (conversationRef.current) {
       conversationRef.current.setVoiceId(newVoiceId);
     }
-  };
+  }, []);
 
   return {
     connect,

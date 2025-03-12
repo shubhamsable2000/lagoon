@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -66,12 +65,12 @@ const MeetingInterface = ({
     currentVoiceId
   } = useVoiceChat(voiceId);
 
-  // Add voice ID info for debugging
   useEffect(() => {
     if (voiceId) {
       console.log('MeetingInterface received voiceId:', voiceId);
+      updateVoiceId(voiceId);
     }
-  }, [voiceId]);
+  }, [voiceId, updateVoiceId]);
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -246,14 +245,6 @@ const MeetingInterface = ({
               </Select>
             </div>
           </div>
-          
-          {/* Show voice ID if provided */}
-          {voiceId && (
-            <div className="text-white text-sm hidden md:flex items-center">
-              <span className="mr-2">Voice ID:</span>
-              <code className="bg-gray-800 px-2 py-1 rounded text-xs">{voiceId}</code>
-            </div>
-          )}
           
           {isConnected ? (
             <div className="text-green-500 text-sm flex items-center">
