@@ -166,13 +166,13 @@ export const ChatWelcome = ({
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-3 mb-6">
+        <form onSubmit={handleSubmit} className="relative w-full max-w-3xl mx-auto rounded-lg bg-[#1A1F2C] p-3 mb-6">
           <div className="flex items-center gap-2">
             <textarea 
               value={message} 
               onChange={e => setMessage(e.target.value)} 
               placeholder={placeholderMessage} 
-              className={`flex-1 bg-black/40 text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base rounded-lg ${isTyping ? 'animate-typing' : ''}`} 
+              className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`} 
               rows={1} 
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
