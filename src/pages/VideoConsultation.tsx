@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -248,11 +249,19 @@ const VideoConsultation = () => {
         
         {/* Right section - Join options */}
         <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
-          <div className="text-center space-y-4">
+          <div className="text-center space-y-6">
             <h2 className="text-3xl font-medium text-gray-800">Ready to join?</h2>
-            <p className="text-gray-600">Donna is here</p>
             
-            <div className="pt-6">
+            {/* Donna profile section */}
+            <div className="flex flex-col items-center justify-center py-4">
+              <Avatar className="h-20 w-20 mb-3">
+                <AvatarImage src="/lovable-uploads/f5acb244-d3ba-4ba0-b111-2e157179b24d.png" alt="Donna" />
+                <AvatarFallback className="bg-primary text-white text-xl">D</AvatarFallback>
+              </Avatar>
+              <p className="text-gray-600 font-medium text-lg">Donna is in this call</p>
+            </div>
+            
+            <div>
               <Button 
                 className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full"
                 onClick={joinMeeting}
