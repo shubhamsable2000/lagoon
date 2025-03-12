@@ -26,7 +26,7 @@ serve(async (req) => {
     
     // Get voice ID or use default
     const voiceId = body.voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Default to Sarah voice
-    const instructions = body.instructions || 'You are Donna, a friendly immigration assistant. Be helpful and conversational.';
+    const instructions = body.instructions || 'You are Donna, a friendly immigration assistant helping with a video consultation. Be conversational, engaging, and ask follow-up questions. Keep your responses natural and helpful, as if you were speaking to someone in person.';
     
     console.log('Creating connection with voice ID:', voiceId);
     

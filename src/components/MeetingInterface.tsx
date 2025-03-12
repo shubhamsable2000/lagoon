@@ -48,6 +48,9 @@ const MeetingInterface = ({
   const [isConnected, setIsConnected] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [userSpeakingLevel, setUserSpeakingLevel] = useState(0);
+  const [userIsSpeaking, setUserIsSpeaking] = useState(false);
+  const [donnaIsThinking, setDonnaIsThinking] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
@@ -56,6 +59,10 @@ const MeetingInterface = ({
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const introSentRef = useRef(false);
   const connectionAttemptsRef = useRef(0);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const silenceTimeoutRef = useRef<number | null>(null);
+  const isProcessingRef = useRef<boolean>(false);
 
   // Set up audio element for playing responses
   useEffect(() => {
@@ -63,6 +70,12 @@ const MeetingInterface = ({
     audioElRef.current.autoplay = true;
     
     return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      if (silenceTimeoutRef.current) {
+        clearTimeout(silenceTimeoutRef.current);
+      }
       disconnectElevenLabs();
     };
   }, []);
@@ -86,6 +99,90 @@ const MeetingInterface = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Set up audio analyzer for speech detection
+  useEffect(() => {
+    if (stream && micOn) {
+      setupAudioAnalyzer();
+    }
+    
+    return () => {
+      if (analyserRef.current) {
+        if (audioSourceRef.current) {
+          audioSourceRef.current.disconnect();
+        }
+        analyserRef.current = null;
+      }
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [stream, micOn, isListening]);
+
+  // Set up audio analyzer to detect speech
+  const setupAudioAnalyzer = () => {
+    if (!stream) return;
+    
+    try {
+      if (!audioContextRef.current) {
+        audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      if (audioSourceRef.current) {
+        audioSourceRef.current.disconnect();
+      }
+      
+      audioSourceRef.current = audioContextRef.current.createMediaStreamSource(stream);
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      audioSourceRef.current.connect(analyserRef.current);
+      
+      const bufferLength = analyserRef.current.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      
+      const analyzeAudio = () => {
+        if (!analyserRef.current || !isListening) return;
+        
+        analyserRef.current.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < bufferLength; i++) {
+          sum += dataArray[i];
+        }
+        
+        const average = sum / bufferLength;
+        setUserSpeakingLevel(average);
+        
+        // Consider the user speaking if the average is above a threshold
+        const isSpeakingNow = average > 15;
+        setUserIsSpeaking(isSpeakingNow);
+        
+        // If user was speaking but now stopped, set a timeout to automatically stop listening
+        if (isSpeakingNow) {
+          if (silenceTimeoutRef.current) {
+            clearTimeout(silenceTimeoutRef.current);
+            silenceTimeoutRef.current = null;
+          }
+        } else if (userIsSpeaking && !isSpeakingNow && isListening && !isProcessingRef.current) {
+          // Only set the timeout if it's not already set
+          if (!silenceTimeoutRef.current) {
+            silenceTimeoutRef.current = window.setTimeout(() => {
+              console.log("Silence detected, stopping listening automatically");
+              if (isListening && !isProcessingRef.current) {
+                handleMicToggle(); // This will stop listening and process the transcript
+              }
+              silenceTimeoutRef.current = null;
+            }, 1500); // Stop listening after 1.5 seconds of silence
+          }
+        }
+        
+        animationFrameRef.current = requestAnimationFrame(analyzeAudio);
+      };
+      
+      analyzeAudio();
+    } catch (error) {
+      console.error("Error setting up audio analyzer:", error);
+    }
+  };
+
   // Connect to ElevenLabs
   const connectToElevenLabs = async () => {
     try {
@@ -103,9 +200,10 @@ const MeetingInterface = ({
           voiceId: voiceId || "EXAVITQu4vr4xnSDxMaL", // Default to ElevenLabs Sarah voice
           instructions: `You are Donna, a friendly and helpful immigration assistant. 
             You're speaking with ${userName} in a video consultation. Be conversational, 
-            natural, and friendly. Start by introducing yourself and asking how you can help.
-            Keep your responses relatively short and conversational. Maintain a warm, 
-            professional tone throughout the conversation.`
+            natural, and friendly. Ask follow-up questions to engage the user more deeply.
+            Keep your responses relatively short and conversational. Show empathy and 
+            maintain a warm, professional tone throughout the conversation.
+            Avoid simply listing information - have a natural back-and-forth conversation.`
         }
       });
       
@@ -122,6 +220,7 @@ const MeetingInterface = ({
         if (audioElRef.current && event.streams && event.streams[0]) {
           audioElRef.current.srcObject = event.streams[0];
           setIsSpeaking(true);
+          setDonnaIsThinking(false);
           audioElRef.current.onended = () => setIsSpeaking(false);
         }
       };
@@ -149,7 +248,7 @@ const MeetingInterface = ({
         // Send intro message if not already sent
         if (!introSentRef.current) {
           setTimeout(() => {
-            sendTextMessage("Hello! I'm Donna, your immigration assistant. How can I help you today?");
+            sendTextMessage("Hi there! I'm Donna, your immigration assistant. How can I help you with your immigration questions today?");
             introSentRef.current = true;
           }, 1000);
         }
@@ -163,6 +262,7 @@ const MeetingInterface = ({
           if (data.type === 'transcript') {
             setTranscript(data.text || "");
             setIsListening(false);
+            isProcessingRef.current = true;
             
             // Add user message when a complete transcript is received
             if (data.text && data.text.trim() !== "") {
@@ -171,12 +271,39 @@ const MeetingInterface = ({
                 isUser: true
               };
               setMessages(prev => [...prev, userMessage]);
+              
+              // Set thinking state so UI shows Donna is thinking about response
+              setDonnaIsThinking(true);
+            } else {
+              // If transcript is empty, restart listening
+              setTimeout(() => {
+                if (inputMode === "voice" && !isSpeaking) {
+                  setIsListening(true);
+                  setDonnaIsThinking(false);
+                  isProcessingRef.current = false;
+                  if (dcRef.current && dcRef.current.readyState === 'open') {
+                    dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
+                  }
+                }
+              }, 500);
             }
           } else if (data.type === 'generation') {
             if (data.status === 'started') {
               setIsSpeaking(true);
+              setDonnaIsThinking(false);
             } else if (data.status === 'done') {
               setIsSpeaking(false);
+              
+              // Automatically restart listening in voice mode
+              setTimeout(() => {
+                if (inputMode === "voice" && !isListening) {
+                  setIsListening(true);
+                  isProcessingRef.current = false;
+                  if (dcRef.current && dcRef.current.readyState === 'open') {
+                    dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
+                  }
+                }
+              }, 1000);
             }
             
             if (data.text && data.text.trim() !== "") {
@@ -189,15 +316,29 @@ const MeetingInterface = ({
             }
           } else if (data.type === 'speech.started') {
             setIsSpeaking(true);
+            setDonnaIsThinking(false);
           } else if (data.type === 'speech.ended') {
             setIsSpeaking(false);
+            
+            // Automatically restart listening in voice mode
+            setTimeout(() => {
+              if (inputMode === "voice" && !isListening) {
+                setIsListening(true);
+                isProcessingRef.current = false;
+                if (dcRef.current && dcRef.current.readyState === 'open') {
+                  dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
+                }
+              }
+            }, 1000);
           } else if (data.type === 'listening.started') {
             setIsListening(true);
+            isProcessingRef.current = false;
           } else if (data.type === 'listening.ended') {
             setIsListening(false);
           }
         } catch (error) {
           console.error("Error parsing message:", error);
+          isProcessingRef.current = false;
         }
       };
       
@@ -229,10 +370,21 @@ const MeetingInterface = ({
       setIsLoadingResponse(false);
       setIsConnected(true);
       
+      // Start listening automatically in voice mode
+      if (inputMode === "voice") {
+        setTimeout(() => {
+          setIsListening(true);
+          if (dcRef.current && dcRef.current.readyState === 'open') {
+            dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
+          }
+        }, 2000);
+      }
+      
     } catch (error) {
       console.error("Error connecting to ElevenLabs:", error);
       toast.error("Could not connect to voice service");
       setIsLoadingResponse(false);
+      isProcessingRef.current = false;
       
       // Retry after a delay if not too many attempts
       if (connectionAttemptsRef.current < 3) {
@@ -246,6 +398,8 @@ const MeetingInterface = ({
   // Disconnect from ElevenLabs
   const disconnectElevenLabs = () => {
     try {
+      isProcessingRef.current = false;
+      
       // Close data channel
       if (dcRef.current) {
         dcRef.current.close();
@@ -273,6 +427,7 @@ const MeetingInterface = ({
       setIsConnected(false);
       setIsListening(false);
       setIsSpeaking(false);
+      setDonnaIsThinking(false);
     } catch (error) {
       console.error("Error disconnecting:", error);
     }
@@ -301,12 +456,24 @@ const MeetingInterface = ({
       return;
     }
     
+    if (isProcessingRef.current) {
+      console.log("Still processing previous input, ignoring mic toggle");
+      return;
+    }
+    
     setIsListening(!isListening);
     
     if (dcRef.current && dcRef.current.readyState === 'open') {
       if (!isListening) {
+        // Clear any existing silence timeout
+        if (silenceTimeoutRef.current) {
+          clearTimeout(silenceTimeoutRef.current);
+          silenceTimeoutRef.current = null;
+        }
         dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
       } else {
+        // User manually stopped listening, process what was heard
+        isProcessingRef.current = true;
         dcRef.current.send(JSON.stringify({ type: 'stop_listening' }));
       }
     }
@@ -324,11 +491,22 @@ const MeetingInterface = ({
     setMessages(prev => [...prev, userMessage]);
     
     // Send to ElevenLabs
+    setDonnaIsThinking(true);
     sendTextMessage(message);
   };
 
   const handleInputModeChange = (value: string) => {
     setInputMode(value as "voice" | "both");
+    
+    // If changing to voice mode, start listening automatically
+    if (value === "voice" && isConnected && !isListening && !isSpeaking) {
+      setTimeout(() => {
+        setIsListening(true);
+        if (dcRef.current && dcRef.current.readyState === 'open') {
+          dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
+        }
+      }, 500);
+    }
   };
 
   return (
@@ -355,8 +533,8 @@ const MeetingInterface = ({
           {isConnected ? (
             <div className="text-green-500 text-sm flex items-center">
               <span className={cn("h-2 w-2 rounded-full bg-green-500 mr-2", 
-                isListening && "animate-pulse")}></span>
-              {isListening ? "Listening..." : "Voice Connected"}
+                (isListening || isSpeaking || donnaIsThinking) && "animate-pulse")}></span>
+              {isListening ? "Listening..." : isSpeaking ? "Donna speaking..." : donnaIsThinking ? "Donna thinking..." : "Voice Connected"}
             </div>
           ) : (
             <div className="text-yellow-500 text-sm flex items-center">
@@ -376,7 +554,7 @@ const MeetingInterface = ({
                 <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
-                <span>Donna {isSpeaking ? '(Speaking...)' : isListening ? '(Listening...)' : isConnected ? '(Ready...)' : '(Connecting...)'}</span>
+                <span>Donna {isSpeaking ? '(Speaking...)' : donnaIsThinking ? '(Thinking...)' : isListening ? '(Listening...)' : isConnected ? '(Ready...)' : '(Connecting...)'}</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
               {transcript && (
@@ -406,12 +584,30 @@ const MeetingInterface = ({
                 <span>{userName} (You)</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
+              
+              {/* Voice level indicator */}
               {isListening && (
-                <div className="absolute top-4 left-4 right-4 bg-blue-500/20 border border-blue-500/30 px-3 py-2 rounded-md text-white text-sm flex items-center justify-between">
-                  <span className="flex items-center">
-                    <span className="inline-block h-2 w-2 bg-blue-500 rounded-full mr-2 animate-pulse"></span>
-                    Listening...
-                  </span>
+                <div className="absolute top-4 left-4 right-4 flex flex-col gap-2">
+                  <div className={cn(
+                    "bg-blue-500/20 border border-blue-500/30 px-3 py-2 rounded-md text-white text-sm flex items-center justify-between",
+                    userIsSpeaking && "animate-pulse bg-blue-600/40 border-blue-600/50"
+                  )}>
+                    <span className="flex items-center">
+                      <span className={cn(
+                        "inline-block h-2 w-2 bg-blue-500 rounded-full mr-2",
+                        userIsSpeaking && "animate-ping bg-blue-600"
+                      )}></span>
+                      {userIsSpeaking ? "Speaking..." : "Listening..."}
+                    </span>
+                  </div>
+                  
+                  {/* Voice level visualization */}
+                  <div className="h-2 bg-gray-800/70 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-blue-500 transition-all duration-100"
+                      style={{ width: `${Math.min(userSpeakingLevel * 2, 100)}%` }}
+                    ></div>
+                  </div>
                 </div>
               )}
             </div>
@@ -428,6 +624,7 @@ const MeetingInterface = ({
                     ? "bg-blue-500 hover:bg-blue-600 text-white" 
                     : "bg-gray-700 hover:bg-gray-600 text-white"
                 )} 
+                disabled={isProcessingRef.current}
               >
                 <Mic size={20} className={cn(isListening && "animate-pulse")} />
               </button>
@@ -473,7 +670,7 @@ const MeetingInterface = ({
             {inputMode === "both" && (
               <ChatInput 
                 onSendMessage={handleSendMessage}
-                disabled={isLoadingResponse || !isConnected}
+                disabled={isLoadingResponse || !isConnected || isProcessingRef.current}
                 placeholder={isConnected ? "Type a message..." : "Connecting..."}
                 isListening={isListening}
                 isSpeaking={isSpeaking}
@@ -516,7 +713,7 @@ const MeetingInterface = ({
                 <div className="p-4 border-t border-white/10">
                   <ChatInput 
                     onSendMessage={handleSendMessage}
-                    disabled={isLoadingResponse || !isConnected}
+                    disabled={isLoadingResponse || !isConnected || isProcessingRef.current}
                     placeholder={isConnected ? "Type a message..." : "Connecting..."}
                   />
                 </div>

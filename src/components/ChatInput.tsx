@@ -57,6 +57,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           className={`h-10 w-10 p-0 ${isListening 
             ? "bg-blue-500 text-white hover:bg-blue-600" 
             : "text-blue-500 hover:text-blue-400 hover:bg-gray-800"} ${isListening && "animate-pulse"}`}
+          aria-label={isListening ? "Stop listening" : "Start listening"}
         >
           <Mic size={18} />
         </Button>
@@ -68,6 +69,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         size="icon"
         variant="ghost"
         className="h-10 w-10 p-0 text-blue-500 hover:text-blue-400 hover:bg-gray-800 disabled:opacity-50"
+        aria-label="Send message"
       >
         <Send size={18} />
       </Button>
