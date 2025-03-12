@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -251,19 +250,7 @@ const VideoConsultation = () => {
         <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
           <div className="text-center space-y-4">
             <h2 className="text-3xl font-medium text-gray-800">Ready to join?</h2>
-            
-            {/* Donna is in the call indicator */}
-            <div className="bg-white rounded-md shadow-sm border border-gray-200 p-4 mx-auto mt-4">
-              <div className="flex items-center space-x-3">
-                <Avatar className="h-12 w-12 bg-green-600">
-                  <AvatarImage src="/lovable-uploads/7cf02e89-ce13-4912-aad3-16d5b981bf33.png" alt="Donna" />
-                  <AvatarFallback className="bg-primary text-white text-lg">D</AvatarFallback>
-                </Avatar>
-                <div className="text-left">
-                  <p className="text-md font-medium text-gray-800">Donna is in this call</p>
-                </div>
-              </div>
-            </div>
+            <p className="text-gray-600">Donna is here</p>
             
             <div className="pt-6">
               <Button 
