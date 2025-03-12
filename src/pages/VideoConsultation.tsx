@@ -171,17 +171,6 @@ const VideoConsultation = () => {
     }
   };
 
-  const joinMeeting = () => {
-    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn, "and voice ID:", voiceId);
-    setInMeeting(true);
-    toast.success("You've joined the meeting!");
-  };
-
-  const endCall = () => {
-    setInMeeting(false);
-    toast.info("Call ended");
-  };
-
   const handleVoiceIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setVoiceId(e.target.value);
   };
