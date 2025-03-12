@@ -1,9 +1,11 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
@@ -11,6 +13,7 @@ const VideoConsultation = () => {
   const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -33,10 +36,19 @@ const VideoConsultation = () => {
     };
     
     getUserName();
+
+    // Cleanup function to ensure all tracks are stopped when component unmounts
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
   }, []);
 
   const toggleCamera = async () => {
     try {
+      setIsLoading(true);
+      
       if (cameraOn && stream) {
         // Turn off camera
         stream.getTracks().forEach(track => {
@@ -44,9 +56,11 @@ const VideoConsultation = () => {
             track.stop();
           }
         });
+        
         if (videoRef.current) {
           videoRef.current.srcObject = null;
         }
+        
         setStream(null);
         setCameraOn(false);
       } else {
@@ -58,32 +72,56 @@ const VideoConsultation = () => {
         });
         console.log("Camera access granted", mediaStream);
         
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-          await videoRef.current.play().catch(e => console.error("Error playing video:", e));
+        // Check if stream has video tracks
+        const videoTracks = mediaStream.getVideoTracks();
+        if (videoTracks.length === 0) {
+          throw new Error("No video tracks found in the media stream");
         }
+        
+        console.log("Video tracks:", videoTracks);
+        
+        if (videoRef.current) {
+          console.log("Setting video source");
+          videoRef.current.srcObject = mediaStream;
+          
+          // Play the video immediately and handle any potential errors
+          try {
+            await videoRef.current.play();
+            console.log("Video is now playing");
+          } catch (e) {
+            console.error("Error playing video:", e);
+            toast.error("Could not play video. Please try again.");
+          }
+        } else {
+          console.error("Video reference is null");
+        }
+        
         setStream(mediaStream);
         setCameraOn(true);
       }
     } catch (error) {
-      console.error("Error accessing camera:", error);
+      console.error("Error toggling camera:", error);
+      toast.error(`Camera error: ${error instanceof Error ? error.message : "Unknown error"}`);
+      setCameraOn(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const toggleMic = async () => {
-    if (micOn) {
-      // Turn off mic
-      if (stream) {
-        stream.getTracks().forEach(track => {
-          if (track.kind === 'audio') {
-            track.stop();
-          }
-        });
-      }
-      setMicOn(false);
-    } else {
-      // Turn on mic
-      try {
+    try {
+      if (micOn) {
+        // Turn off mic
+        if (stream) {
+          stream.getTracks().forEach(track => {
+            if (track.kind === 'audio') {
+              track.stop();
+            }
+          });
+        }
+        setMicOn(false);
+      } else {
+        // Turn on mic
         const audioStream = await navigator.mediaDevices.getUserMedia({
           audio: true,
         });
@@ -98,9 +136,10 @@ const VideoConsultation = () => {
         }
         
         setMicOn(true);
-      } catch (error) {
-        console.error("Error accessing microphone:", error);
       }
+    } catch (error) {
+      console.error("Error accessing microphone:", error);
+      toast.error("Could not access microphone. Please check permissions.");
     }
   };
 
@@ -115,40 +154,50 @@ const VideoConsultation = () => {
         <div className="w-full md:w-2/3">
           <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px]">
             {/* User name and settings button */}
-            <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
+            <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10">
               <span className="text-white text-sm">{userName}</span>
               <button className="text-white">
                 <MoreVertical size={20} />
               </button>
             </div>
             
-            {/* Video content */}
+            {/* Video element - always present but conditionally visible */}
             <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
               className={cn(
-                "w-full h-full object-cover",
+                "w-full h-full object-cover absolute inset-0",
                 !cameraOn && "hidden"
               )}
             />
             
+            {/* Camera off message */}
             {!cameraOn && (
               <div className="flex items-center justify-center h-full">
                 <p className="text-white text-xl">Camera is off</p>
               </div>
             )}
             
+            {/* Loading indicator */}
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+              </div>
+            )}
+            
             {/* Controls at bottom */}
-            <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4">
+            <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4 z-10">
               <button 
                 onClick={toggleMic}
+                disabled={isLoading}
                 className={cn(
                   "rounded-full p-3 flex items-center justify-center",
                   micOn 
                     ? "bg-gray-700 hover:bg-gray-600" 
-                    : "bg-red-500 hover:bg-red-600"
+                    : "bg-red-500 hover:bg-red-600",
+                  isLoading && "opacity-50 cursor-not-allowed"
                 )}
                 style={{ width: "48px", height: "48px" }}
               >
@@ -157,11 +206,13 @@ const VideoConsultation = () => {
               
               <button 
                 onClick={toggleCamera}
+                disabled={isLoading}
                 className={cn(
                   "rounded-full p-3 flex items-center justify-center",
                   cameraOn 
                     ? "bg-gray-700 hover:bg-gray-600" 
-                    : "bg-red-500 hover:bg-red-600"
+                    : "bg-red-500 hover:bg-red-600",
+                  isLoading && "opacity-50 cursor-not-allowed"
                 )}
                 style={{ width: "48px", height: "48px" }}
               >
@@ -171,6 +222,7 @@ const VideoConsultation = () => {
               <button 
                 className="rounded-full p-3 flex items-center justify-center bg-gray-700 hover:bg-gray-600"
                 style={{ width: "48px", height: "48px" }}
+                disabled={isLoading}
               >
                 <Video size={20} className="text-white" />
               </button>
@@ -199,12 +251,13 @@ const VideoConsultation = () => {
         <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
           <div className="text-center space-y-4">
             <h2 className="text-3xl font-medium text-gray-800">Ready to join?</h2>
-            <p className="text-gray-600">No one else is here</p>
+            <p className="text-gray-600">Donna is here</p>
             
             <div className="pt-6">
               <Button 
                 className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full"
                 onClick={joinMeeting}
+                disabled={isLoading}
               >
                 Join now
               </Button>
@@ -212,6 +265,7 @@ const VideoConsultation = () => {
               <Button 
                 variant="outline" 
                 className="w-full py-3 mt-4 text-sm border-gray-300 bg-transparent text-gray-700 hover:bg-gray-100 rounded-full flex items-center justify-between"
+                disabled={isLoading}
               >
                 <span>Other ways to join</span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
