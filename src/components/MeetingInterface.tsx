@@ -1,10 +1,13 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Camera, CameraOff, Mic, MicOff, PhoneOff, MoreVertical, Share, MessageSquare, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { ChatInput } from "@/components/ChatInput";
+import { supabase } from "@/integrations/supabase/client";
+import { Message } from "@/types/chat";
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -28,13 +31,81 @@ const MeetingInterface = ({
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      text: "Hello! I'm Donna, your immigration legal assistant. How can I help you today?",
+      isUser: false
+    }
+  ]);
+  const [isLoadingResponse, setIsLoadingResponse] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Set stream to video element when component mounts or stream changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
+
+  // Scroll to the bottom of the chat when new messages are added
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
+  const handleSendMessage = async (text: string) => {
+    // Add user message to chat
+    const userMessage = {
+      text,
+      isUser: true
+    };
+    setMessages(prev => [...prev, userMessage]);
+    
+    // Show loading state
+    setIsLoadingResponse(true);
+    
+    try {
+      // Call the chat function with the user's message
+      const response = await supabase.functions.invoke('chat', {
+        body: { 
+          message: text,
+          userProfile: { 
+            visa_status: "unknown", 
+            country_of_origin: "unknown"
+          },
+          isFirstMessage: false,
+          isDetailedResponse: false
+        },
+      });
+      
+      if (response.error) throw response.error;
+      
+      const { answer } = response.data;
+      
+      // Add Donna's response to chat
+      const donnaMessage = {
+        text: answer,
+        isUser: false
+      };
+      
+      setMessages(prev => [...prev, donnaMessage]);
+    } catch (error) {
+      console.error('Error getting response:', error);
+      
+      // Fallback response if the API call fails
+      const fallbackMessage = {
+        text: "I'm sorry, I'm having trouble processing your request at the moment. Could you try again?",
+        isUser: false
+      };
+      
+      setMessages(prev => [...prev, fallbackMessage]);
+      
+      toast.error("Failed to get response from Donna");
+    } finally {
+      setIsLoadingResponse(false);
+    }
+  };
 
   return (
     <div className="flex flex-col h-screen w-full bg-black">
@@ -99,18 +170,35 @@ const MeetingInterface = ({
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
-                <div className="p-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-white font-medium">Chat</h3>
+                <div className="flex flex-col h-full">
+                  <div className="flex justify-between items-center p-4 border-b border-white/10">
+                    <h3 className="text-white font-medium">Chat with Donna</h3>
                     <Button variant="ghost" size="sm" onClick={() => setChatOpen(false)}>
                       <MoreVertical size={18} />
                     </Button>
                   </div>
-                  <div className="flex flex-col space-y-4">
-                    <div className="bg-gray-800 p-3 rounded-lg">
-                      <div className="text-sm text-gray-400 mb-1">Donna</div>
-                      <div className="text-white">Hello! How can I assist you with your immigration questions today?</div>
-                    </div>
+                  
+                  <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                    {messages.map((message, index) => (
+                      <div 
+                        key={index} 
+                        className={cn(
+                          "p-3 rounded-lg max-w-[85%]",
+                          message.isUser ? "bg-blue-600 ml-auto" : "bg-gray-800"
+                        )}
+                      >
+                        <div className="text-sm text-gray-400 mb-1">{message.isUser ? userName : "Donna"}</div>
+                        <div className="text-white whitespace-pre-wrap">{message.text}</div>
+                      </div>
+                    ))}
+                    <div ref={messagesEndRef} />
+                  </div>
+                  
+                  <div className="p-3 border-t border-white/10">
+                    <ChatInput 
+                      onSendMessage={handleSendMessage} 
+                      disabled={isLoadingResponse}
+                    />
                   </div>
                 </div>
               )}
