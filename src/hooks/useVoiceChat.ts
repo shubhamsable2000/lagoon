@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
@@ -123,8 +124,14 @@ class SimpleVoiceConversation {
       console.error('Audio playback error:', e);
       this.isSpeaking = false;
       this.onIsSpeakingChange(false);
-      // Display a toast with the error
-      toast.error(`Audio playback error: ${(e.target as HTMLAudioElement).error?.message || 'Unknown error'}`);
+      
+      // Fixed type error here: Use proper type checking
+      if (e && typeof e === 'object' && 'target' in e) {
+        const errorMessage = (e.target as HTMLAudioElement).error?.message || 'Unknown error';
+        toast.error(`Audio playback error: ${errorMessage}`);
+      } else {
+        toast.error(`Audio playback error: Unknown error`);
+      }
     };
   }
   
