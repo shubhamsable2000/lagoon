@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,9 @@ const MeetingInterface = ({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const audioProcessorRef = useRef<ScriptProcessorNode | null>(null);
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -146,6 +150,14 @@ const MeetingInterface = ({
           if (data.delta) {
             updateTranscript(data.delta);
           }
+        } else if (data.type === "agent_response") {
+          if (data.agent_response_event?.agent_response) {
+            currentTranscriptRef.current = data.agent_response_event.agent_response;
+            setDonnaMessages(prev => [
+              ...prev, 
+              { text: data.agent_response_event.agent_response, isUser: false }
+            ]);
+          }
         }
       };
       
@@ -230,6 +242,7 @@ const MeetingInterface = ({
     view.setUint32(4, 36 + dataLength, true);
     writeString(view, 8, 'WAVE');
     
+    writeString(view, 12, 'fmt ');
     view.setUint32(16, 16, true);
     view.setUint16(20, 1, true);
     view.setUint16(22, numChannels, true);
@@ -238,7 +251,8 @@ const MeetingInterface = ({
     view.setUint16(32, numChannels * (bitsPerSample / 8), true);
     view.setUint16(34, bitsPerSample, true);
     
-    view.setUint32(36, dataLength, true);
+    writeString(view, 36, 'data');
+    view.setUint32(40, dataLength, true);
     
     const pcmDataView = new Uint8Array(buffer, headerLength);
     pcmDataView.set(pcmData);
