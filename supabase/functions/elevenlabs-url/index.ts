@@ -34,8 +34,8 @@ serve(async (req) => {
     const conversationId = crypto.randomUUID();
     
     try {
-      // Get a signed URL for WebRTC connection
-      const response = await fetch("https://api.elevenlabs.io/v1/conversation/start", {
+      // Fixed API endpoint - Using V2 endpoint which is the current version
+      const response = await fetch("https://api.elevenlabs.io/v2/conversation/start", {
         method: "POST",
         headers: {
           "xi-api-key": elevenLabsApiKey,
