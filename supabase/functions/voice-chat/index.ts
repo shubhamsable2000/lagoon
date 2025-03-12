@@ -354,6 +354,7 @@ serve(async (req) => {
         formData.append('model', 'whisper-1');
         formData.append('language', 'en'); // Specify language for better accuracy
         formData.append('response_format', 'json');
+        formData.append('temperature', '0.2'); // Lower temperature for more accurate transcription
 
         console.log('Sending request to Whisper API...');
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
@@ -371,15 +372,16 @@ serve(async (req) => {
         }
 
         const transcription = await transcriptionResponse.json();
-        const userMessage = transcription.text;
+        let userMessage = transcription.text || '';
         console.log('Transcribed text:', userMessage);
         
-        if (!userMessage || userMessage.trim() === '') {
-          console.warn('Empty transcription received');
+        // Handle empty or very short transcriptions more gracefully
+        if (!userMessage || userMessage.trim().length < 2) {
+          console.warn('Empty or very short transcription received');
           return new Response(
             JSON.stringify({ 
               text: "",
-              answer: "I couldn't hear anything. Could you please speak again?",
+              answer: "I couldn't hear you clearly. Could you please speak again?",
               audio: "" 
             }),
             {
@@ -416,7 +418,7 @@ serve(async (req) => {
         // Use ElevenLabs for higher quality voice with the specified or default voice ID
         try {
           console.log(`Using ElevenLabs with voice ID: ${voiceId}`);
-          const speechResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
+          const speechResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
             method: 'POST',
             headers: {
               'xi-api-key': elevenLabsApiKey,

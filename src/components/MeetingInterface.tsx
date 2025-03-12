@@ -54,6 +54,9 @@ const MeetingInterface = ({
   const audioRecorderRef = useRef<AudioRecorder | null>(null);
   const silenceTimeoutRef = useRef<number | null>(null);
   const lastAudioLevelTimeRef = useRef<number>(Date.now());
+  const silenceDetectionIntervalRef = useRef<number | null>(null);
+  const processingAudioRef = useRef<boolean>(false);
+  const consecutiveSilenceCountRef = useRef<number>(0);
   
   const { 
     connect, 
@@ -106,7 +109,7 @@ const MeetingInterface = ({
           // Add sufficient delay before sending the intro message
           setTimeout(() => {
             sendIntroMessage();
-          }, 3000);
+          }, 2000);
         }
       } catch (error) {
         console.error('Error starting voice connection:', error);
@@ -126,10 +129,20 @@ const MeetingInterface = ({
     // Initialize audio recording capability
     setupAudioRecording();
     
+    // Start listening immediately if in voice mode
+    if (inputMode === "voice" && micOn) {
+      setTimeout(() => {
+        startRecording();
+      }, 3000);
+    }
+    
     // Cleanup on unmount
     return () => {
       disconnect();
       stopRecording();
+      if (silenceDetectionIntervalRef.current) {
+        clearInterval(silenceDetectionIntervalRef.current);
+      }
     };
   }, []);
 
@@ -144,15 +157,36 @@ const MeetingInterface = ({
           
           if (audioLevel > 0.01) { // Threshold for speech detection
             lastAudioLevelTimeRef.current = Date.now();
+            consecutiveSilenceCountRef.current = 0;
             if (silenceTimeoutRef.current) {
               clearTimeout(silenceTimeoutRef.current);
               silenceTimeoutRef.current = null;
             }
+          } else {
+            // Count consecutive silent chunks
+            consecutiveSilenceCountRef.current++;
           }
           
           audioChunksRef.current.push(audioData);
         }
       });
+      
+      // Set up more aggressive silence detection
+      if (silenceDetectionIntervalRef.current) {
+        clearInterval(silenceDetectionIntervalRef.current);
+      }
+      
+      silenceDetectionIntervalRef.current = window.setInterval(() => {
+        if (isRecording && !processingAudioRef.current) {
+          const timeSinceLastAudio = Date.now() - lastAudioLevelTimeRef.current;
+          
+          // If 1.2 seconds of silence or 5 consecutive silent chunks, stop recording
+          if (timeSinceLastAudio > 1200 || consecutiveSilenceCountRef.current >= 5) {
+            console.log(`Silence detected for ${timeSinceLastAudio}ms or ${consecutiveSilenceCountRef.current} consecutive silent chunks, processing audio`);
+            stopRecordingAndProcess();
+          }
+        }
+      }, 300);
     }
   };
 
@@ -167,7 +201,7 @@ const MeetingInterface = ({
 
   // Start recording user's voice
   const startRecording = async () => {
-    if (isRecording) return;
+    if (isRecording || processingAudioRef.current) return;
     
     try {
       console.log('Starting audio recording');
@@ -181,36 +215,41 @@ const MeetingInterface = ({
         setIsRecording(true);
         audioChunksRef.current = [];
         lastAudioLevelTimeRef.current = Date.now();
+        consecutiveSilenceCountRef.current = 0;
         
-        // Set up silence detection - if no significant audio for 2 seconds, stop recording
-        silenceTimeoutRef.current = window.setInterval(() => {
-          const timeSinceLastAudio = Date.now() - lastAudioLevelTimeRef.current;
-          if (timeSinceLastAudio > 2000) { // 2 seconds of silence
-            console.log('Silence detected for 2 seconds, stopping recording');
-            stopRecordingAndProcess();
-          }
-        }, 500);
+        // Also set a maximum recording time of 8 seconds
+        if (recordingTimeoutRef.current) {
+          clearTimeout(recordingTimeoutRef.current);
+        }
         
-        // Also set a maximum recording time of 10 seconds
         recordingTimeoutRef.current = window.setTimeout(() => {
           console.log('Maximum recording time reached, stopping recording');
           stopRecordingAndProcess();
-        }, 10000);
+        }, 8000);
         
-        toast.success('Listening...', { duration: 2000 });
+        toast.success('Listening...', { duration: 1500 });
       }
     } catch (error) {
       console.error('Error starting recording:', error);
       toast.error('Could not start listening. Please check microphone permissions.');
+      setIsRecording(false);
+      
+      // Try again after a short delay
+      setTimeout(() => {
+        if (inputMode === "voice" && micOn) {
+          startRecording();
+        }
+      }, 2000);
     }
   };
 
   // Stop recording and process the audio
   const stopRecordingAndProcess = async () => {
-    if (!isRecording) return;
+    if (!isRecording || processingAudioRef.current || audioChunksRef.current.length === 0) return;
     
     try {
       console.log('Stopping recording and processing audio');
+      processingAudioRef.current = true;
       
       if (recordingTimeoutRef.current) {
         clearTimeout(recordingTimeoutRef.current);
@@ -218,7 +257,7 @@ const MeetingInterface = ({
       }
       
       if (silenceTimeoutRef.current) {
-        clearInterval(silenceTimeoutRef.current);
+        clearTimeout(silenceTimeoutRef.current);
         silenceTimeoutRef.current = null;
       }
       
@@ -230,6 +269,14 @@ const MeetingInterface = ({
       
       if (audioChunksRef.current.length === 0) {
         console.log('No audio recorded, skipping processing');
+        processingAudioRef.current = false;
+        
+        // Auto-restart recording in voice mode
+        if (inputMode === "voice" && micOn) {
+          setTimeout(() => {
+            startRecording();
+          }, 500);
+        }
         return;
       }
       
@@ -249,13 +296,21 @@ const MeetingInterface = ({
       
       // Encode and send audio
       const base64Audio = encodeAudioForAPI(mergedAudio);
-      processAudioInput(base64Audio);
+      await processAudioInput(base64Audio);
       
     } catch (error) {
       console.error('Error processing recording:', error);
       toast.error('Error processing your voice. Please try again.');
     } finally {
       audioChunksRef.current = [];
+      processingAudioRef.current = false;
+      
+      // Auto-restart recording in voice mode after a short delay
+      if (inputMode === "voice" && micOn) {
+        setTimeout(() => {
+          startRecording();
+        }, 1000);
+      }
     }
   };
 
@@ -297,12 +352,12 @@ const MeetingInterface = ({
         // Update user message with actual transcription
         setMessages(prev => prev.map((msg, i) => 
           i === prev.length - 1 && msg.text === '🎤 Processing voice...' 
-            ? { ...msg, text } 
+            ? { ...msg, text: text || '(Could not transcribe audio)' } 
             : msg
         ));
         
-        // Add AI response if not already added via transcript
-        if (answer && !transcript.includes(answer)) {
+        // Add AI response
+        if (answer) {
           setMessages(prev => [
             ...prev,
             {
@@ -316,10 +371,29 @@ const MeetingInterface = ({
         if (audio) {
           const audioSrc = `data:audio/mpeg;base64,${audio}`;
           const audioEl = new Audio(audioSrc);
-          audioEl.play().catch(e => {
+          try {
+            await audioEl.play();
+          } catch (e) {
             console.error('Error playing audio:', e);
-          });
+            // Try again with user interaction
+            document.addEventListener('click', () => audioEl.play(), { once: true });
+          }
         }
+      } else {
+        // Handle empty transcription
+        setMessages(prev => prev.map((msg, i) => 
+          i === prev.length - 1 && msg.text === '🎤 Processing voice...' 
+            ? { ...msg, text: '(Could not transcribe audio)' } 
+            : msg
+        ));
+        
+        setMessages(prev => [
+          ...prev,
+          {
+            text: "I couldn't hear you clearly. Could you please speak again?",
+            isUser: false
+          }
+        ]);
       }
     } catch (error) {
       console.error('Error processing audio input:', error);
@@ -340,8 +414,13 @@ const MeetingInterface = ({
     }
     
     if (silenceTimeoutRef.current) {
-      clearInterval(silenceTimeoutRef.current);
+      clearTimeout(silenceTimeoutRef.current);
       silenceTimeoutRef.current = null;
+    }
+    
+    if (silenceDetectionIntervalRef.current) {
+      clearInterval(silenceDetectionIntervalRef.current);
+      silenceDetectionIntervalRef.current = null;
     }
     
     if (isRecording && audioRecorderRef.current) {
@@ -416,6 +495,11 @@ const MeetingInterface = ({
   useEffect(() => {
     if (micOn) {
       setupAudioRecording();
+      
+      // Auto-start recording in voice mode
+      if (inputMode === "voice" && !isRecording && !processingAudioRef.current) {
+        startRecording();
+      }
     } else if (audioRecorderRef.current) {
       stopRecording();
       audioRecorderRef.current.stop();
@@ -428,7 +512,7 @@ const MeetingInterface = ({
       toggleVoiceInput(true);
       setInputMode("voice");
       // Start listening when voice-only mode is activated
-      if (micOn && !isRecording) {
+      if (micOn && !isRecording && !processingAudioRef.current) {
         startRecording();
       }
     } else if (value === "both") {
@@ -495,7 +579,7 @@ const MeetingInterface = ({
       // When mic is already on, toggle recording
       if (isRecording) {
         stopRecordingAndProcess();
-      } else {
+      } else if (!processingAudioRef.current) {
         startRecording();
       }
     }

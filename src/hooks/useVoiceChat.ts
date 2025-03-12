@@ -8,11 +8,17 @@ export class AudioRecorder {
   private audioContext: AudioContext | null = null;
   private processor: ScriptProcessorNode | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  private activeState: boolean = false;
 
   constructor(private onAudioData: (audioData: Float32Array) => void) {}
 
   async start() {
     try {
+      if (this.isActive()) {
+        console.log('Audio recorder is already active, stopping first');
+        this.stop();
+      }
+      
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           sampleRate: 24000,
@@ -38,10 +44,13 @@ export class AudioRecorder {
       this.source.connect(this.processor);
       this.processor.connect(this.audioContext.destination);
       
+      this.activeState = true;
+      
       console.log('Audio recorder started successfully with sample rate:', 
         this.audioContext.sampleRate);
     } catch (error) {
       console.error('Error accessing microphone:', error);
+      this.activeState = false;
       throw error;
     }
   }
@@ -60,14 +69,17 @@ export class AudioRecorder {
       this.stream = null;
     }
     if (this.audioContext) {
-      this.audioContext.close();
+      this.audioContext.close().catch(err => {
+        console.error('Error closing audio context:', err);
+      });
       this.audioContext = null;
     }
+    this.activeState = false;
     console.log('Audio recorder stopped');
   }
   
   isActive(): boolean {
-    return this.stream !== null && this.processor !== null;
+    return this.activeState;
   }
 }
 
