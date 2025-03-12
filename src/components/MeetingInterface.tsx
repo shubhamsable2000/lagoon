@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ const MeetingInterface = ({
   const [elevenLabsEnabled, setElevenLabsEnabled] = useState(false);
   const [elevenLabsWebSocket, setElevenLabsWebSocket] = useState<WebSocket | null>(null);
   const [elevenLabsConnecting, setElevenLabsConnecting] = useState(false);
+  const [elevenLabsAgentId, setElevenLabsAgentId] = useState<string | null>(null);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -88,6 +90,7 @@ const MeetingInterface = ({
       }
       
       if (data?.signedUrl) {
+        setElevenLabsAgentId(data.agentId);
         connectToElevenLabs(data.signedUrl);
       } else {
         throw new Error("No signed URL received from Eleven Labs");

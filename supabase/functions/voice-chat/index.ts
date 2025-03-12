@@ -213,8 +213,11 @@ serve(async (req) => {
       console.log('Starting Eleven Labs conversation');
       
       try {
-        // Generate a signed URL for Eleven Labs conversation
-        const response = await fetch('https://api.elevenlabs.io/v1/convai/conversation/get_signed_url', {
+        // Define the Donna agent ID for Eleven Labs
+        const donnaAgentId = "eleven_donna_agent";
+        
+        // Generate a signed URL for Eleven Labs conversation with agent_id
+        const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${donnaAgentId}`, {
           method: 'GET',
           headers: {
             'xi-api-key': elevenLabsApiKey,
@@ -225,12 +228,76 @@ serve(async (req) => {
         if (!response.ok) {
           const errorText = await response.text();
           console.error('Eleven Labs API error:', errorText);
+          
+          // If agent_id is not found, try creating a default agent
+          if (errorText.includes("agent_id")) {
+            console.log('Agent not found, attempting to create a default agent');
+            
+            // Create a default agent for Donna
+            const createAgentResponse = await fetch('https://api.elevenlabs.io/v1/convai/agent', {
+              method: 'POST',
+              headers: {
+                'xi-api-key': elevenLabsApiKey,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                name: "Donna - Immigration Assistant",
+                description: "An AI legal assistant who specializes in immigration law",
+                model: {
+                  provider: "openai",
+                  model_id: "gpt-4",
+                  parameters: {}
+                },
+                voice: {
+                  voice_id: "21m00Tcm4TlvDq8ikWAM" // Donna's voice ID
+                }
+              })
+            });
+            
+            if (!createAgentResponse.ok) {
+              const createErrorText = await createAgentResponse.text();
+              console.error('Failed to create agent:', createErrorText);
+              throw new Error(`Failed to create agent: ${createErrorText}`);
+            }
+            
+            const agentData = await createAgentResponse.json();
+            console.log('Created new agent with ID:', agentData.agent_id);
+            
+            // Try again with the new agent ID
+            const retryResponse = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentData.agent_id}`, {
+              method: 'GET',
+              headers: {
+                'xi-api-key': elevenLabsApiKey,
+                'Content-Type': 'application/json'
+              }
+            });
+            
+            if (!retryResponse.ok) {
+              const retryErrorText = await retryResponse.text();
+              throw new Error(`Failed to get signed URL with new agent: ${retryErrorText}`);
+            }
+            
+            const retryData = await retryResponse.json();
+            return new Response(
+              JSON.stringify({ 
+                signedUrl: retryData.signed_url,
+                agentId: agentData.agent_id 
+              }),
+              {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+              }
+            );
+          }
+          
           throw new Error(`Failed to get signed URL: ${errorText}`);
         }
 
         const data = await response.json();
         return new Response(
-          JSON.stringify({ signedUrl: data.signed_url }),
+          JSON.stringify({ 
+            signedUrl: data.signed_url,
+            agentId: donnaAgentId 
+          }),
           {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           }
