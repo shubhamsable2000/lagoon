@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -63,38 +62,39 @@ serve(async (req) => {
       }
     );
 
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('ElevenLabs error:', response.status, errorText);
+      throw new Error(`ElevenLabs API error: ${response.status} - ${errorText}`);
+    }
+
     const responseText = await response.text();
     console.log('ElevenLabs response status:', response.status);
     console.log('ElevenLabs response headers:', JSON.stringify(Object.fromEntries([...response.headers])));
     
+    // If the response is audio, we'll handle it directly
+    if (response.headers.get('content-type')?.includes('audio')) {
+      console.log('Received audio response from ElevenLabs');
+      const audioBuffer = await response.arrayBuffer();
+      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+      
+      return new Response(JSON.stringify({ 
+        audio_data: base64Audio, 
+        content_type: response.headers.get('content-type'),
+        success: true
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    
+    // Otherwise try to parse as JSON
     let data;
     try {
-      // If the response is audio, we'll handle it directly
-      if (response.headers.get('content-type')?.includes('audio')) {
-        console.log('Received audio response from ElevenLabs');
-        const audioBuffer = await response.arrayBuffer();
-        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-        
-        return new Response(JSON.stringify({ 
-          audio_data: base64Audio, 
-          content_type: response.headers.get('content-type'),
-          success: true
-        }), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      
-      // Otherwise try to parse as JSON
       data = JSON.parse(responseText);
       console.log('ElevenLabs response parsed successfully');
     } catch (e) {
       console.error('Failed to parse ElevenLabs response:', responseText);
       throw new Error(`Failed to process ElevenLabs response: ${responseText}`);
-    }
-
-    if (!response.ok) {
-      console.error('ElevenLabs API error:', response.status, data);
-      throw new Error(`Failed to get response from ElevenLabs: ${response.status} ${JSON.stringify(data)}`);
     }
 
     return new Response(JSON.stringify({ 

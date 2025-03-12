@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -182,6 +183,8 @@ serve(async (req) => {
     
     // Get user profile if token is present
     let userProfile = null;
+    let voiceId = body.voice_id || 'EXAVITQu4vr4xnSDxMaL';  // Get voice ID from request or use default
+    
     if (token) {
       const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
       if (authError) {
@@ -197,6 +200,12 @@ serve(async (req) => {
           console.error('Profile fetch error:', profileError);
         } else {
           userProfile = profile;
+          
+          // Use voice_id from profile if available and not explicitly set in request
+          if (profile.voice_id && !body.voice_id) {
+            voiceId = profile.voice_id;
+            console.log('Using voice ID from user profile:', voiceId);
+          }
         }
       }
     }
@@ -243,10 +252,10 @@ serve(async (req) => {
       const answerText = data.answer;
       console.log('Generated response:', answerText);
 
-      // Use ElevenLabs for higher quality voice
+      // Use ElevenLabs for higher quality voice with the specified or default voice ID
       try {
-        // Using ElevenLabs Text to Speech API with Sarah voice
-        const speechResponse = await fetch('https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream', {
+        console.log(`Using ElevenLabs with voice ID: ${voiceId}`);
+        const speechResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
           method: 'POST',
           headers: {
             'xi-api-key': elevenLabsApiKey,

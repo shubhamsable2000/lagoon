@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, saveUserVoiceId, getUserVoiceId } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
@@ -24,8 +24,9 @@ const VideoConsultation = () => {
   const [videoError, setVideoError] = useState<string | null>(null);
 
   useEffect(() => {
-    const getUserName = async () => {
+    const initUser = async () => {
       try {
+        // Get user name
         const {
           data
         } = await supabase.auth.getSession();
@@ -37,11 +38,19 @@ const VideoConsultation = () => {
             setUserName(profileData.name);
           }
         }
+        
+        // Get saved voice ID
+        const savedVoiceId = await getUserVoiceId();
+        if (savedVoiceId) {
+          setVoiceId(savedVoiceId);
+          console.log("Loaded saved voice ID:", savedVoiceId);
+        }
       } catch (error) {
-        console.error("Error fetching user name:", error);
+        console.error("Error fetching user data:", error);
       }
     };
-    getUserName();
+    
+    initUser();
 
     return () => {
       if (stream) {
@@ -176,6 +185,43 @@ const VideoConsultation = () => {
   const handleVoiceIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setVoiceId(e.target.value);
   };
+  
+  const saveVoiceIdToProfile = async () => {
+    try {
+      setIsLoading(true);
+      const result = await saveUserVoiceId(voiceId);
+      if (result) {
+        toast.success("Voice ID saved to your profile!");
+      } else {
+        toast.error("Could not save voice ID to profile.");
+      }
+    } catch (error) {
+      console.error("Error saving voice ID:", error);
+      toast.error("Could not save voice ID. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const joinMeeting = () => {
+    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn, "and voice ID:", voiceId);
+    // Save voice ID to profile
+    saveUserVoiceId(voiceId).then(result => {
+      if (result) {
+        console.log("Voice ID saved successfully");
+      } else {
+        console.error("Failed to save voice ID");
+      }
+    });
+    
+    setInMeeting(true);
+    toast.success("You've joined the meeting!");
+  };
+
+  const endCall = () => {
+    setInMeeting(false);
+    toast.info("Call ended");
+  };
 
   if (inMeeting) {
     return (
@@ -309,13 +355,23 @@ const VideoConsultation = () => {
               <div className="space-y-3 w-full">
                 <div className="space-y-2">
                   <Label htmlFor="voiceId" className="text-white text-left">Voice ID (ElevenLabs)</Label>
-                  <Input 
-                    id="voiceId" 
-                    value={voiceId} 
-                    onChange={handleVoiceIdChange} 
-                    placeholder="Enter ElevenLabs Voice ID" 
-                    className="bg-[#242424] border-gray-700 text-white"
-                  />
+                  <div className="flex gap-2">
+                    <Input 
+                      id="voiceId" 
+                      value={voiceId} 
+                      onChange={handleVoiceIdChange} 
+                      placeholder="Enter ElevenLabs Voice ID" 
+                      className="bg-[#242424] border-gray-700 text-white"
+                    />
+                    <Button 
+                      onClick={saveVoiceIdToProfile} 
+                      variant="outline" 
+                      className="whitespace-nowrap border-gray-700 hover:bg-gray-700"
+                      disabled={isLoading}
+                    >
+                      Save ID
+                    </Button>
+                  </div>
                   <p className="text-xs text-gray-400 text-left">
                     Default: EXAVITQu4vr4xnSDxMaL (Rachel voice)
                   </p>
