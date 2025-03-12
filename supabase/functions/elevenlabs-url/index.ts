@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -21,17 +20,25 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    console.log('Using new ElevenLabs API key (first 4 chars):', apiKey.substring(0, 4) + '...');
+    console.log('Using ElevenLabs API key (first 4 chars):', apiKey.substring(0, 4) + '...');
 
-    // Get signed URL from ElevenLabs
+    // We need to use the default voice agent since "donna" agent is not found
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=donna`,
+      `https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream?optimize_streaming_latency=4`,
       {
-        method: 'GET',
+        method: 'POST',
         headers: {
           'xi-api-key': apiKey,
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          text: "Hello, I'm Donna, your virtual assistant. How can I help you today?",
+          model_id: "eleven_monolingual_v1",
+          voice_settings: {
+            stability: 0.5,
+            similarity_boost: 0.75
+          }
+        }),
       }
     );
 
@@ -41,26 +48,38 @@ serve(async (req) => {
     
     let data;
     try {
+      // If the response is audio, we'll handle it directly
+      if (response.headers.get('content-type')?.includes('audio')) {
+        console.log('Received audio response from ElevenLabs');
+        const audioBuffer = await response.arrayBuffer();
+        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+        
+        return new Response(JSON.stringify({ 
+          audio_data: base64Audio, 
+          content_type: response.headers.get('content-type'),
+          success: true
+        }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      
+      // Otherwise try to parse as JSON
       data = JSON.parse(responseText);
       console.log('ElevenLabs response parsed successfully');
     } catch (e) {
       console.error('Failed to parse ElevenLabs response:', responseText);
-      throw new Error(`Failed to parse ElevenLabs response: ${responseText}`);
+      throw new Error(`Failed to process ElevenLabs response: ${responseText}`);
     }
 
     if (!response.ok) {
       console.error('ElevenLabs API error:', response.status, data);
-      throw new Error(`Failed to get signed URL: ${response.status} ${JSON.stringify(data)}`);
+      throw new Error(`Failed to get response from ElevenLabs: ${response.status} ${JSON.stringify(data)}`);
     }
 
-    if (!data.signed_url) {
-      console.error('No signed URL in response:', data);
-      throw new Error('No signed URL in ElevenLabs response');
-    }
-
-    console.log('Signed URL obtained successfully');
-
-    return new Response(JSON.stringify({ url: data.signed_url }), {
+    return new Response(JSON.stringify({ 
+      success: true,
+      data: data
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {

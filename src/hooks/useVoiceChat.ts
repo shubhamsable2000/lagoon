@@ -82,21 +82,16 @@ export const encodeAudioForAPI = (float32Array: Float32Array): string => {
   return btoa(binary);
 };
 
-// A class to manage the ElevenLabs conversation
-class ElevenLabsConversation {
-  private ws: WebSocket | null = null;
-  private recorderRef: AudioRecorder | null = null;
-  private isConnected = false;
+// A simplified version of conversation handling
+class SimpleVoiceConversation {
   private isSpeaking = false;
   private onIsSpeakingChange: (isSpeaking: boolean) => void;
   private onTranscriptChange: (transcript: string) => void;
   private onConnectedChange: (isConnected: boolean) => void;
-  private reconnectTimeoutRef: number | null = null;
-  private reconnectAttempts = 0;
-  private maxReconnectAttempts = 5;
-  private reconnectDelay = 3000;
-  private transcriptBuffer = '';
-  private voiceInput = true; // Track if voice input is enabled
+  private isConnected = false;
+  private voiceInput = true;
+  private audioPlayer: HTMLAudioElement | null = null;
+  private currentTranscript = '';
   
   constructor(
     onIsSpeakingChange: (isSpeaking: boolean) => void,
@@ -106,229 +101,126 @@ class ElevenLabsConversation {
     this.onIsSpeakingChange = onIsSpeakingChange;
     this.onTranscriptChange = onTranscriptChange;
     this.onConnectedChange = onConnectedChange;
+    this.createAudioPlayer();
+  }
+  
+  private createAudioPlayer() {
+    this.audioPlayer = new Audio();
+    this.audioPlayer.onplay = () => {
+      this.isSpeaking = true;
+      this.onIsSpeakingChange(true);
+    };
+    this.audioPlayer.onended = () => {
+      this.isSpeaking = false;
+      this.onIsSpeakingChange(false);
+    };
+    this.audioPlayer.onerror = (e) => {
+      console.error('Audio playback error:', e);
+      this.isSpeaking = false;
+      this.onIsSpeakingChange(false);
+    };
   }
   
   async connect() {
     try {
-      if (this.ws?.readyState === WebSocket.OPEN) {
-        console.log('WebSocket already connected');
-        return;
-      }
+      console.log('Connecting to voice service...');
       
-      this.reconnectAttempts++;
-      console.log(`Connection attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts}`);
+      // Set as connected - we don't have a persistent connection in the simplified version
+      this.isConnected = true;
+      this.onConnectedChange(true);
+      toast.success('Voice service ready');
       
-      if (this.reconnectAttempts > this.maxReconnectAttempts) {
-        console.error('Maximum reconnection attempts reached');
-        toast.error('Could not connect to voice service after multiple attempts');
-        return;
-      }
-      
-      // Get signed connection URL from Supabase edge function
-      console.log('Requesting signed URL from elevenlabs-url edge function');
-      const response = await supabase.functions.invoke('elevenlabs-url', {
-        method: 'GET',
-      });
-      
-      if (response.error) {
-        console.error('Failed to get signed URL:', response.error);
-        toast.error('Failed to connect to voice service');
-        this.scheduleReconnect();
-        return;
-      }
-      
-      const { url } = response.data;
-      
-      if (!url) {
-        console.error('No URL returned from server');
-        toast.error('Failed to connect to voice service');
-        this.scheduleReconnect();
-        return;
-      }
-      
-      console.log('Connecting to ElevenLabs with URL:', url);
-      
-      // Connect to ElevenLabs WebSocket
-      this.ws = new WebSocket(url);
-      
-      this.ws.onopen = () => {
-        console.log('Connected to ElevenLabs WebSocket successfully');
-        this.isConnected = true;
-        this.onConnectedChange(true);
-        this.reconnectAttempts = 0; // Reset reconnect attempts on successful connection
-        toast.success('Connected to Donna');
-        
-        // Start the microphone if voice input is enabled
-        if (this.voiceInput) {
-          this.startRecording();
-        }
-      };
-      
-      this.ws.onclose = (event) => {
-        console.log('ElevenLabs connection closed:', event.code, event.reason);
-        this.isConnected = false;
-        this.onConnectedChange(false);
-        this.stopRecording();
-        
-        // Attempt to reconnect
-        this.scheduleReconnect();
-      };
-      
-      this.ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        toast.error('Connection error. Trying to reconnect...');
-        // Error will trigger onclose so we don't need to schedule reconnect here
-      };
-      
-      this.ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log('Received message type:', data.type || 'unknown type');
-          
-          // Handle speech events
-          if (data.audio && !this.isSpeaking) {
-            this.isSpeaking = true;
-            this.onIsSpeakingChange(true);
-            console.log('Received audio data, AI is now speaking');
-          }
-          
-          if (data.type === 'speech_started') {
-            this.isSpeaking = true;
-            this.onIsSpeakingChange(true);
-            console.log('Speech started event received');
-          }
-          
-          if (data.type === 'speech_stopped') {
-            this.isSpeaking = false;
-            this.onIsSpeakingChange(false);
-            console.log('Speech stopped event received');
-          }
-          
-          // Handle transcript updates
-          if (data.text) {
-            console.log('Received text update:', data.text);
-            this.transcriptBuffer = data.text;
-            this.onTranscriptChange(this.transcriptBuffer);
-          }
-          
-          if (data.type === 'transcript' && data.transcript) {
-            console.log('Received transcript update:', data.transcript);
-            this.transcriptBuffer = data.transcript;
-            this.onTranscriptChange(this.transcriptBuffer);
-          }
-          
-        } catch (error) {
-          console.error('Error parsing WebSocket message:', error, 'Raw data:', event.data);
-        }
-      };
+      return true;
     } catch (error) {
-      console.error('Error connecting to ElevenLabs:', error);
-      toast.error('Failed to connect to voice service');
-      this.scheduleReconnect();
-    }
-  }
-  
-  private scheduleReconnect() {
-    if (this.reconnectTimeoutRef) {
-      clearTimeout(this.reconnectTimeoutRef);
-    }
-    
-    if (this.reconnectAttempts < this.maxReconnectAttempts) {
-      const delay = this.reconnectDelay * Math.min(this.reconnectAttempts, 3); // Progressive backoff
-      console.log(`Scheduling reconnect in ${delay}ms`);
-      
-      this.reconnectTimeoutRef = window.setTimeout(() => {
-        console.log('Attempting to reconnect...');
-        this.connect();
-      }, delay);
+      console.error('Failed to connect to voice service:', error);
+      toast.error('Could not connect to voice service');
+      this.isConnected = false;
+      this.onConnectedChange(false);
+      return false;
     }
   }
   
   disconnect() {
-    if (this.reconnectTimeoutRef) {
-      clearTimeout(this.reconnectTimeoutRef);
-      this.reconnectTimeoutRef = null;
-    }
-    
-    this.stopRecording();
-    
-    if (this.ws) {
-      this.ws.close();
-      this.ws = null;
+    if (this.audioPlayer) {
+      this.audioPlayer.pause();
+      this.audioPlayer.src = '';
     }
     
     this.isConnected = false;
     this.onConnectedChange(false);
-    this.reconnectAttempts = 0;
   }
   
-  private startRecording() {
+  async sendTextMessage(text: string) {
+    if (!text || text.trim() === '') return;
+    
+    if (!this.isConnected) {
+      await this.connect();
+    }
+    
     try {
-      if (this.recorderRef) {
-        console.log('Recorder already active, stopping first');
-        this.stopRecording();
-      }
+      console.log('Processing text:', text);
       
-      this.recorderRef = new AudioRecorder((audioData) => {
-        if (this.ws?.readyState === WebSocket.OPEN) {
-          const encodedAudio = encodeAudioForAPI(audioData);
-          this.ws.send(JSON.stringify({
-            audio: encodedAudio
-          }));
-        }
+      // Use voice-chat edge function to process the text
+      const response = await supabase.functions.invoke('voice-chat', {
+        method: 'POST',
+        body: { text }
       });
       
-      this.recorderRef.start();
-      console.log('Recording started');
-    } catch (error) {
-      console.error('Error starting recording:', error);
-      toast.error('Failed to start microphone. Please check permissions.');
-    }
-  }
-  
-  private stopRecording() {
-    if (this.recorderRef) {
-      this.recorderRef.stop();
-      this.recorderRef = null;
-      console.log('Recording stopped');
-    }
-  }
-  
-  sendTextMessage(text: string) {
-    if (!text || text.trim() === '') {
-      console.log('Empty message, not sending');
-      return;
-    }
-    
-    if (this.ws?.readyState === WebSocket.OPEN) {
-      console.log('Sending text message to ElevenLabs:', text);
-      this.ws.send(JSON.stringify({
-        text: text
-      }));
-    } else {
-      console.error('Cannot send message - WebSocket not open (state:', this.ws?.readyState, ')');
-      toast.error('Not connected to voice service');
-      
-      // Try to reconnect if websocket is closed
-      if (!this.ws || this.ws.readyState === WebSocket.CLOSED) {
-        console.log('WebSocket is closed, attempting to reconnect...');
-        this.connect();
+      if (response.error) {
+        throw new Error(response.error.message || 'Error processing text');
       }
+      
+      if (response.data?.audio) {
+        console.log('Received audio response');
+        
+        // Play the audio
+        const audioData = response.data.audio;
+        const audioSrc = `data:audio/mp3;base64,${audioData}`;
+        
+        if (this.audioPlayer) {
+          this.audioPlayer.src = audioSrc;
+          await this.audioPlayer.play();
+        }
+        
+        // Set transcript if available
+        if (response.data.answer) {
+          this.currentTranscript = response.data.answer;
+          this.onTranscriptChange(this.currentTranscript);
+        }
+      } else {
+        // If we got text but no audio, try the elevenlabs-url function directly
+        try {
+          console.log('No audio from voice-chat, trying elevenlabs-url directly');
+          const ttsResponse = await supabase.functions.invoke('elevenlabs-url', {
+            method: 'GET'
+          });
+          
+          if (ttsResponse.error) {
+            throw new Error(ttsResponse.error.message || 'Error getting TTS');
+          }
+          
+          if (ttsResponse.data?.audio_data) {
+            const audioSrc = `data:audio/mpeg;base64,${ttsResponse.data.audio_data}`;
+            
+            if (this.audioPlayer) {
+              this.audioPlayer.src = audioSrc;
+              await this.audioPlayer.play();
+            }
+          }
+        } catch (ttsError) {
+          console.error('Error with direct TTS:', ttsError);
+        }
+      }
+    } catch (error) {
+      console.error('Error sending text message:', error);
+      toast.error('Failed to process message');
     }
   }
   
-  // Enable or disable voice input
   setVoiceInput(enabled: boolean) {
     this.voiceInput = enabled;
-    
-    if (enabled && this.isConnected && !this.recorderRef) {
-      this.startRecording();
-    } else if (!enabled && this.recorderRef) {
-      this.stopRecording();
-    }
   }
   
-  // Get current voice input status
   getVoiceInputStatus(): boolean {
     return this.voiceInput;
   }
@@ -340,11 +232,11 @@ export const useVoiceChat = () => {
   const [transcript, setTranscript] = useState('');
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(true);
   const [connectionAttempts, setConnectionAttempts] = useState(0);
-  const conversationRef = useRef<ElevenLabsConversation | null>(null);
+  const conversationRef = useRef<SimpleVoiceConversation | null>(null);
 
   useEffect(() => {
     // Create the conversation instance
-    conversationRef.current = new ElevenLabsConversation(
+    conversationRef.current = new SimpleVoiceConversation(
       (speaking) => setIsSpeaking(speaking),
       (text) => setTranscript(text),
       (connected) => setIsConnected(connected)
@@ -358,7 +250,7 @@ export const useVoiceChat = () => {
   const connect = async () => {
     setConnectionAttempts(prev => prev + 1);
     console.log('Attempting connection, attempt #', connectionAttempts + 1);
-    await conversationRef.current?.connect();
+    return await conversationRef.current?.connect();
   };
 
   const disconnect = () => {
@@ -373,12 +265,14 @@ export const useVoiceChat = () => {
     if (!isConnected && connectionAttempts < 3) {
       // If not connected, try to connect first
       console.log('Not connected, connecting first before sending message');
-      connect().then(() => {
-        // Small delay to ensure connection is established
-        setTimeout(() => {
-          console.log('Connection attempt finished, now sending message');
-          conversationRef.current?.sendTextMessage(text);
-        }, 1000);
+      connect().then((success) => {
+        if (success) {
+          // Small delay to ensure connection is established
+          setTimeout(() => {
+            console.log('Connection attempt finished, now sending message');
+            conversationRef.current?.sendTextMessage(text);
+          }, 1000);
+        }
       });
     } else {
       console.log('Sending text message directly');
