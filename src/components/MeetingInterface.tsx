@@ -52,6 +52,8 @@ const MeetingInterface = ({
   const audioChunksRef = useRef<Float32Array[]>([]);
   const recordingTimeoutRef = useRef<number | null>(null);
   const audioRecorderRef = useRef<AudioRecorder | null>(null);
+  const silenceTimeoutRef = useRef<number | null>(null);
+  const lastAudioLevelTimeRef = useRef<number>(Date.now());
   
   const { 
     connect, 
@@ -137,10 +139,30 @@ const MeetingInterface = ({
       console.log('Setting up audio recorder');
       audioRecorderRef.current = new AudioRecorder((audioData) => {
         if (isRecording) {
+          // Check audio levels for silence detection
+          const audioLevel = calculateAudioLevel(audioData);
+          
+          if (audioLevel > 0.01) { // Threshold for speech detection
+            lastAudioLevelTimeRef.current = Date.now();
+            if (silenceTimeoutRef.current) {
+              clearTimeout(silenceTimeoutRef.current);
+              silenceTimeoutRef.current = null;
+            }
+          }
+          
           audioChunksRef.current.push(audioData);
         }
       });
     }
+  };
+
+  // Calculate audio level from audio data
+  const calculateAudioLevel = (audioData: Float32Array): number => {
+    let sum = 0;
+    for (let i = 0; i < audioData.length; i++) {
+      sum += Math.abs(audioData[i]);
+    }
+    return sum / audioData.length;
   };
 
   // Start recording user's voice
@@ -158,9 +180,20 @@ const MeetingInterface = ({
         await audioRecorderRef.current.start();
         setIsRecording(true);
         audioChunksRef.current = [];
+        lastAudioLevelTimeRef.current = Date.now();
         
-        // Auto-stop recording after 10 seconds of silence
+        // Set up silence detection - if no significant audio for 2 seconds, stop recording
+        silenceTimeoutRef.current = window.setInterval(() => {
+          const timeSinceLastAudio = Date.now() - lastAudioLevelTimeRef.current;
+          if (timeSinceLastAudio > 2000) { // 2 seconds of silence
+            console.log('Silence detected for 2 seconds, stopping recording');
+            stopRecordingAndProcess();
+          }
+        }, 500);
+        
+        // Also set a maximum recording time of 10 seconds
         recordingTimeoutRef.current = window.setTimeout(() => {
+          console.log('Maximum recording time reached, stopping recording');
           stopRecordingAndProcess();
         }, 10000);
         
@@ -182,6 +215,11 @@ const MeetingInterface = ({
       if (recordingTimeoutRef.current) {
         clearTimeout(recordingTimeoutRef.current);
         recordingTimeoutRef.current = null;
+      }
+      
+      if (silenceTimeoutRef.current) {
+        clearInterval(silenceTimeoutRef.current);
+        silenceTimeoutRef.current = null;
       }
       
       setIsRecording(false);
@@ -253,6 +291,9 @@ const MeetingInterface = ({
       const { text, answer, audio } = response.data;
       
       if (text) {
+        console.log('Received transcription:', text);
+        console.log('Received answer:', answer);
+        
         // Update user message with actual transcription
         setMessages(prev => prev.map((msg, i) => 
           i === prev.length - 1 && msg.text === '🎤 Processing voice...' 
@@ -296,6 +337,11 @@ const MeetingInterface = ({
     if (recordingTimeoutRef.current) {
       clearTimeout(recordingTimeoutRef.current);
       recordingTimeoutRef.current = null;
+    }
+    
+    if (silenceTimeoutRef.current) {
+      clearInterval(silenceTimeoutRef.current);
+      silenceTimeoutRef.current = null;
     }
     
     if (isRecording && audioRecorderRef.current) {

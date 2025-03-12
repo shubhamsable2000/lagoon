@@ -37,6 +37,9 @@ export class AudioRecorder {
       
       this.source.connect(this.processor);
       this.processor.connect(this.audioContext.destination);
+      
+      console.log('Audio recorder started successfully with sample rate:', 
+        this.audioContext.sampleRate);
     } catch (error) {
       console.error('Error accessing microphone:', error);
       throw error;
@@ -60,6 +63,11 @@ export class AudioRecorder {
       this.audioContext.close();
       this.audioContext = null;
     }
+    console.log('Audio recorder stopped');
+  }
+  
+  isActive(): boolean {
+    return this.stream !== null && this.processor !== null;
   }
 }
 
@@ -113,7 +121,7 @@ class SimpleVoiceConversation {
   private createAudioPlayer() {
     try {
       this.audioPlayer = new Audio();
-      this.audioContext = new AudioContext();
+      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       
       // Set up event handlers
       this.audioPlayer.onplay = () => {
@@ -329,7 +337,7 @@ export const useVoiceChat = (voiceId?: string) => {
   useEffect(() => {
     if (!audioContextRef.current) {
       try {
-        audioContextRef.current = new AudioContext();
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
         console.log('Audio context initialized');
       } catch (error) {
         console.error('Error initializing audio context:', error);

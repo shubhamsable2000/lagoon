@@ -96,7 +96,7 @@ function processBase64Chunks(base64String: string): Uint8Array {
     }
 
     // Process in smaller chunks to prevent stack overflow
-    const chunkSize = 256; // Reduced chunk size
+    const chunkSize = 4096; // Increased chunk size for better performance
     const chunks: Uint8Array[] = [];
     let offset = 0;
 
@@ -352,6 +352,8 @@ serve(async (req) => {
         const blob = new Blob([audioData], { type: 'audio/webm' });
         formData.append('file', blob, 'audio.webm');
         formData.append('model', 'whisper-1');
+        formData.append('language', 'en'); // Specify language for better accuracy
+        formData.append('response_format', 'json');
 
         console.log('Sending request to Whisper API...');
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
@@ -371,6 +373,20 @@ serve(async (req) => {
         const transcription = await transcriptionResponse.json();
         const userMessage = transcription.text;
         console.log('Transcribed text:', userMessage);
+        
+        if (!userMessage || userMessage.trim() === '') {
+          console.warn('Empty transcription received');
+          return new Response(
+            JSON.stringify({ 
+              text: "",
+              answer: "I couldn't hear anything. Could you please speak again?",
+              audio: "" 
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        }
 
         // Process transcribed text through chat function
         const chatResponse = await supabaseClient.functions.invoke('chat', {
