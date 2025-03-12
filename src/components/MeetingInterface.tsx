@@ -89,35 +89,38 @@ const MeetingInterface: React.FC<MeetingInterfaceProps> = ({
         </Sidebar>
 
         <div className="flex-1 flex flex-col">
-          <div className="flex-1 p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative rounded-lg overflow-hidden bg-black h-full min-h-[300px] shadow-lg">
-              <div className="absolute top-2 left-2 bg-black/40 text-white text-xs py-1 px-2 rounded-md z-10">
-                Joe Carlson
-              </div>
-              <img 
-                src="/lovable-uploads/1711fef4-2747-44c8-ab21-bcffe80be9d9.png" 
-                alt="Meeting participant" 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            
-            <div className="relative rounded-lg overflow-hidden bg-black h-full min-h-[300px] shadow-lg">
-              <div className="absolute top-2 left-2 bg-black/40 text-white text-xs py-1 px-2 rounded-md z-10">
-                You
-              </div>
-              {cameraOn ? (
-                <video 
-                  ref={videoRef} 
-                  autoPlay 
-                  playsInline 
-                  muted 
+          {/* Reduced height video grid container */}
+          <div className="flex-1 p-4 flex justify-center items-center">
+            <div className="w-full max-w-4xl grid grid-cols-2 gap-4 h-[240px]">
+              <div className="relative rounded-lg overflow-hidden bg-black shadow-lg">
+                <div className="absolute top-2 left-2 bg-black/40 text-white text-xs py-1 px-2 rounded-md z-10">
+                  Joe Carlson
+                </div>
+                <img 
+                  src="/lovable-uploads/1711fef4-2747-44c8-ab21-bcffe80be9d9.png" 
+                  alt="Meeting participant" 
                   className="w-full h-full object-cover"
                 />
-              ) : (
-                <div className="flex items-center justify-center h-full bg-gray-800">
-                  <p className="text-white text-xl">Camera is off</p>
+              </div>
+              
+              <div className="relative rounded-lg overflow-hidden bg-black shadow-lg">
+                <div className="absolute top-2 left-2 bg-black/40 text-white text-xs py-1 px-2 rounded-md z-10">
+                  You
                 </div>
-              )}
+                {cameraOn ? (
+                  <video 
+                    ref={videoRef} 
+                    autoPlay 
+                    playsInline 
+                    muted 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full bg-gray-800">
+                    <p className="text-white text-sm">Camera is off</p>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           
