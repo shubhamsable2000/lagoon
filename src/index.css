@@ -100,12 +100,12 @@
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 10px rgba(52, 211, 153, 0.3); }
-  50% { box-shadow: 0 0 30px rgba(52, 211, 153, 0.6); }
+  0%, 100% { box-shadow: 0 0 15px rgba(52, 211, 153, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(52, 211, 153, 0.8); }
 }
 
 .glow-effect {
-  animation: glow-pulse 2s infinite;
+  animation: glow-pulse 3s infinite;
 }
 
 .animate-sound-wave-1 {
