@@ -1,5 +1,4 @@
-
-import { MessageSquarePlus, Library, FileText, LogIn, Bot, X } from "lucide-react";
+import { MessageSquarePlus, Library, FileText, LogIn, Bot, X, Video } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -67,12 +66,10 @@ export function ChatSidebar({
 
   const loadSavedChats = async () => {
     try {
-      // Skip loading chats for guest users
       if (isGuestMode && guestId) {
         return;
       }
     
-      // For authenticated users
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -190,7 +187,6 @@ export function ChatSidebar({
     </div>
   );
 
-  // Add console log to check user authentication state
   console.log("User profile state:", userProfile);
 
   return (
@@ -215,6 +211,15 @@ export function ChatSidebar({
             >
               <FileText className="h-4 w-4" />
               <span>AI Document</span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              onClick={() => navigate('/video-consultation')}
+              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+            >
+              <Video className="h-4 w-4" />
+              <span>Video Consultation</span>
             </Button>
 
             {userProfile && (
