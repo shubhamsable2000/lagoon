@@ -21,8 +21,8 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    // ElevenLabs agent ID
-    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID') || 'donna'; // Replace with your agent ID
+    // ElevenLabs agent ID for Donna (this is the default or you can customize)
+    const agentId = 'donna';
 
     // Get signed URL from ElevenLabs
     const response = await fetch(
