@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
@@ -110,16 +111,20 @@ class SimpleVoiceConversation {
   
   private createAudioPlayer() {
     this.audioPlayer = new Audio();
+    
+    // Set up event handlers
     this.audioPlayer.onplay = () => {
       console.log('Audio playback started');
       this.isSpeaking = true;
       this.onIsSpeakingChange(true);
     };
+    
     this.audioPlayer.onended = () => {
       console.log('Audio playback ended');
       this.isSpeaking = false;
       this.onIsSpeakingChange(false);
     };
+    
     this.audioPlayer.onerror = (e) => {
       console.error('Audio playback error:', e);
       this.isSpeaking = false;
@@ -133,6 +138,7 @@ class SimpleVoiceConversation {
         toast.error(`Audio playback error: Unknown error`);
       }
     };
+    
     this.audioInitialized = true;
   }
   
@@ -143,6 +149,23 @@ class SimpleVoiceConversation {
       // Ensure audio player is created
       if (!this.audioInitialized) {
         this.createAudioPlayer();
+      }
+      
+      // Reset audio context if browser requires user interaction
+      if (this.audioPlayer && this.audioPlayer.paused) {
+        this.audioPlayer.src = ''; // Clear any previous source
+        
+        // Create a silent audio buffer to "warm up" the audio context
+        try {
+          await this.audioPlayer.play();
+          console.log('Audio context warmed up successfully');
+        } catch (err) {
+          console.log('User interaction required for audio playback');
+          // This is expected in some browsers - we'll try again when user interacts
+        } finally {
+          // Stop the playback regardless of success
+          this.audioPlayer.pause();
+        }
       }
       
       // Set as connected - we don't have a persistent connection in the simplified version
@@ -208,20 +231,31 @@ class SimpleVoiceConversation {
           const audioSrc = `data:audio/mpeg;base64,${directTtsResponse.data.audio_data}`;
           
           if (this.audioPlayer) {
-            console.log('Setting audio source and playing...');
+            console.log('Setting audio source...');
             this.audioPlayer.src = audioSrc;
             
+            console.log('Attempting audio playback...');
             try {
-              await this.audioPlayer.play();
-              console.log('Audio playback started successfully');
+              // Attempt to play with a pre-load delay to ensure browser is ready
+              setTimeout(async () => {
+                try {
+                  if (this.audioPlayer) {
+                    await this.audioPlayer.play();
+                    console.log('Audio playback started after delay');
+                  }
+                } catch (delayedPlayError) {
+                  console.error('Error playing audio after delay:', delayedPlayError);
+                  toast.error('Could not play audio response. Try interacting with the page first.');
+                }
+              }, 500);
             } catch (playError) {
               console.error('Error playing audio:', playError);
               
               // Handle autoplay restrictions
-              if (playError.name === 'NotAllowedError') {
+              if (playError instanceof Error && playError.name === 'NotAllowedError') {
                 toast.error('Audio playback was blocked. Please interact with the page first.');
               } else {
-                throw playError;
+                toast.error('Failed to play audio. Please try again.');
               }
             }
           } else {
@@ -262,26 +296,38 @@ export const useVoiceChat = (voiceId?: string) => {
   const [connectionAttempts, setConnectionAttempts] = useState(0);
   const [currentVoiceId, setCurrentVoiceId] = useState(voiceId || 'EXAVITQu4vr4xnSDxMaL');
   const conversationRef = useRef<SimpleVoiceConversation | null>(null);
+  const initialized = useRef(false);
 
   useEffect(() => {
-    console.log("useVoiceChat initialized with voice ID:", currentVoiceId);
-    // Create the conversation instance
-    conversationRef.current = new SimpleVoiceConversation(
-      (speaking) => setIsSpeaking(speaking),
-      (text) => setTranscript(text),
-      (connected) => setIsConnected(connected),
-      currentVoiceId
-    );
+    // Prevent multiple initializations when component remounts
+    if (!initialized.current) {
+      console.log("useVoiceChat initialized with voice ID:", currentVoiceId);
+      // Create the conversation instance
+      conversationRef.current = new SimpleVoiceConversation(
+        (speaking) => setIsSpeaking(speaking),
+        (text) => setTranscript(text),
+        (connected) => setIsConnected(connected),
+        currentVoiceId
+      );
+      initialized.current = true;
+    }
     
     return () => {
       conversationRef.current?.disconnect();
+      initialized.current = false;
     };
   }, [currentVoiceId]);
 
   const connect = async () => {
     setConnectionAttempts(prev => prev + 1);
     console.log('Attempting connection, attempt #', connectionAttempts + 1);
-    return await conversationRef.current?.connect();
+    try {
+      const result = await conversationRef.current?.connect();
+      return result;
+    } catch (error) {
+      console.error("Error connecting:", error);
+      return false;
+    }
   };
 
   const disconnect = () => {

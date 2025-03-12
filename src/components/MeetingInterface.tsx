@@ -49,6 +49,7 @@ const MeetingInterface = ({
   const [hasSentIntroMessage, setHasSentIntroMessage] = useState(false);
   const introSentRef = useRef(false);
   const connectionAttemptRef = useRef(0);
+  const introMessageTimeoutRef = useRef<number | null>(null);
   
   const { 
     connect, 
@@ -77,6 +78,14 @@ const MeetingInterface = ({
   }, [localVideoRef, stream, cameraOn]);
 
   useEffect(() => {
+    return () => {
+      if (introMessageTimeoutRef.current) {
+        clearTimeout(introMessageTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     console.log('Starting voice chat connection with voice ID:', voiceId || 'default');
     const initConnection = async () => {
       try {
@@ -89,7 +98,6 @@ const MeetingInterface = ({
         console.error('Error starting voice connection:', error);
         toast.error('Could not connect to voice service. Will retry automatically.');
         
-        // Retry connection once more after a delay if it failed
         if (connectionAttemptRef.current < 2) {
           setTimeout(() => {
             initConnection();
@@ -102,6 +110,9 @@ const MeetingInterface = ({
     
     return () => {
       disconnect();
+      if (introMessageTimeoutRef.current) {
+        clearTimeout(introMessageTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -114,8 +125,11 @@ const MeetingInterface = ({
       if (introTimeout) {
         clearTimeout(introTimeout);
       }
+      if (introMessageTimeoutRef.current) {
+        clearTimeout(introMessageTimeoutRef.current);
+      }
       
-      const timer = window.setTimeout(() => {
+      introMessageTimeoutRef.current = window.setTimeout(() => {
         try {
           console.log('Sending introduction message to Donna...');
           const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
@@ -139,12 +153,12 @@ const MeetingInterface = ({
           introSentRef.current = false;
           setHasSentIntroMessage(false);
         }
-      }, 2000);
+      }, 3000);
       
-      setIntroTimeout(timer);
+      setIntroTimeout(introMessageTimeoutRef.current);
       
       return () => {
-        if (timer) clearTimeout(timer);
+        if (introMessageTimeoutRef.current) clearTimeout(introMessageTimeoutRef.current);
       };
     }
   }, [isConnected, hasSentIntroMessage, userName, sendTextMessage]);
