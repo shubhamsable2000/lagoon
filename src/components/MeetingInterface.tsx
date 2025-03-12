@@ -80,7 +80,6 @@ const MeetingInterface = ({
 
   useEffect(() => {
     if (micOn) {
-      // Small delay to ensure everything is initialized
       setTimeout(() => {
         connectToElevenLabs();
       }, 500);
@@ -189,7 +188,7 @@ const MeetingInterface = ({
     oscillator.connect(gainNode);
     gainNode.connect(ctx.destination);
     
-    return dst.stream;
+    return (dst as MediaStreamAudioDestinationNode).stream;
   };
 
   const connectToElevenLabs = async () => {
@@ -889,3 +888,4 @@ const MeetingInterface = ({
 };
 
 export default MeetingInterface;
+
