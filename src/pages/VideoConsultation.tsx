@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import MeetingInterface from "@/components/MeetingInterface";
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
-  const [userName, setUserName] = useState("shubham sable");
+  const [userName, setUserName] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -22,19 +23,22 @@ const VideoConsultation = () => {
   useEffect(() => {
     const getUserName = async () => {
       try {
-        const {
-          data
-        } = await supabase.auth.getSession();
+        const { data } = await supabase.auth.getSession();
         if (data.session?.user) {
-          const {
-            data: profileData
-          } = await supabase.from("profiles").select("name").eq("id", data.session.user.id).single();
+          const { data: profileData } = await supabase
+            .from("profiles")
+            .select("name")
+            .eq("id", data.session.user.id)
+            .single();
           if (profileData?.name) {
             setUserName(profileData.name);
+          } else {
+            setUserName("Guest User");
           }
         }
       } catch (error) {
         console.error("Error fetching user name:", error);
+        setUserName("Guest User");
       }
     };
     getUserName();
@@ -167,7 +171,7 @@ const VideoConsultation = () => {
     return (
       <MeetingInterface
         stream={stream}
-        userName={userName}
+        userName={userName || "Guest User"}
         onEndCall={endCall}
         micOn={micOn}
         cameraOn={cameraOn}

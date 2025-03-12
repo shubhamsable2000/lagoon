@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -150,11 +151,15 @@ serve(async (req) => {
 
   try {
     // Validate Eleven Labs API key
-    const elevenLabsApiKey = Deno.env.get('ELEVEN_LABS_API_KEY');
+    const elevenLabsApiKey = Deno.env.get('ELEVEN_LABS_API_KEY') || Deno.env.get('ELEVENLABS_API_KEY');
     if (!elevenLabsApiKey) {
       console.error('ELEVEN_LABS_API_KEY is not set');
       throw new Error('Eleven Labs API key is not configured');
     }
+
+    // Use custom agent ID or fall back to environment variable
+    const donnaAgentId = Deno.env.get('ELEVENLABS_AGENT_ID') || "sWXa6D2xZKJmplRCZUjm";
+    console.log(`Using Donna agent ID: ${donnaAgentId}`);
 
     // Parse request body with validation
     const reqBody = await req.text();
@@ -209,13 +214,9 @@ serve(async (req) => {
 
     // Handle startConversation request
     if (body.startConversation) {
-      console.log('Starting Eleven Labs conversation');
+      console.log('Starting Eleven Labs conversation with agent ID:', donnaAgentId);
       
       try {
-        // Use the fixed Donna agent ID
-        const donnaAgentId = "sWXa6D2xZKJmplRCZUjm";
-        console.log(`Using Donna agent ID: ${donnaAgentId}`);
-        
         // Generate a signed URL for Eleven Labs conversation with agent_id
         const response = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${donnaAgentId}`, {
           method: 'GET',

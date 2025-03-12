@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -25,7 +24,14 @@ const getFAQsByVisaStatus = (visaStatus: string): string[] => {
     'B1': ["Allowed business activities?", "Payment restrictions?"],
     'B2': ["Tourist visa duration?", "Can I study on B2?"]
   };
-  return visaSpecificQuestions[visaStatus] || commonQuestions;
+  
+  for (const key in visaSpecificQuestions) {
+    if (visaStatus && visaStatus.includes(key)) {
+      return visaSpecificQuestions[key];
+    }
+  }
+  
+  return commonQuestions;
 };
 
 export const ChatWelcome = ({
@@ -35,9 +41,7 @@ export const ChatWelcome = ({
   const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
   const [faqs, setFaqs] = useState<string[]>([]);
   const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
   const [isTyping, setIsTyping] = useState(true);
@@ -67,39 +71,41 @@ export const ChatWelcome = ({
     const fetchUserProfileAndNews = async () => {
       try {
         setIsLoading(true);
-        const {
-          data: {
-            session
-          }
-        } = await supabase.auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
-          console.error('No session found');
+          console.log('No session found, using default questions');
+          setFaqs(getFAQsByVisaStatus(''));
+          setIsLoading(false);
           return;
         }
-        const {
-          data: profile,
-          error: profileError
-        } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+        
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+          
         if (profileError) {
           console.error('Error fetching profile:', profileError);
           throw profileError;
         }
+        
         if (profile) {
           console.log('Retrieved profile:', profile);
           setUserProfile(profile);
           setFaqs(getFAQsByVisaStatus(profile.visa_status));
-          const {
-            data: newsData,
-            error: newsError
-          } = await supabase.functions.invoke('fetch-immigration-news', {
+          
+          const { data: newsData, error: newsError } = await supabase.functions.invoke('fetch-immigration-news', {
             body: {
               visa_status: profile.visa_status
             }
           });
+          
           if (newsError) {
             console.error('Error fetching news:', newsError);
             throw newsError;
           }
+          
           if (newsData?.news) {
             setNews(newsData.news.map((item: any) => ({
               title: item.title,
@@ -120,6 +126,7 @@ export const ChatWelcome = ({
         setIsLoading(false);
       }
     };
+    
     fetchUserProfileAndNews();
   }, [toast]);
 
@@ -229,4 +236,3 @@ export const ChatWelcome = ({
       </div>
     </div>;
 };
-
