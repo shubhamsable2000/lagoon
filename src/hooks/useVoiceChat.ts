@@ -1,6 +1,6 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
+import { supabase } from "@/integrations/supabase/client";
 
 export class AudioRecorder {
   private stream: MediaStream | null = null;
@@ -107,21 +107,17 @@ class ElevenLabsConversation {
   async connect() {
     try {
       // Get signed connection URL from Supabase edge function
-      const response = await fetch('https://brpbznbsynumringaeik.functions.supabase.co/elevenlabs-url', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await supabase.functions.invoke('elevenlabs-url', {
+        method: 'GET'
       });
       
-      if (!response.ok) {
-        const error = await response.text();
-        console.error('Failed to get signed URL:', error);
+      if (response.error) {
+        console.error('Failed to get signed URL:', response.error);
         toast.error('Failed to connect to voice service');
         return;
       }
       
-      const { url } = await response.json();
+      const { url } = response.data;
       
       if (!url) {
         console.error('No URL returned from server');

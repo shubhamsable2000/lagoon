@@ -47,6 +47,7 @@ const MeetingInterface = ({
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [inputMode, setInputMode] = useState<"voice" | "both">("both");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [hasIntroduced, setHasIntroduced] = useState(false);
   const { 
     connect, 
     disconnect, 
@@ -75,6 +76,18 @@ const MeetingInterface = ({
       disconnect();
     };
   }, []);
+
+  useEffect(() => {
+    if (isConnected && !hasIntroduced) {
+      const timer = setTimeout(() => {
+        const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
+        sendTextMessage(introMessage);
+        setHasIntroduced(true);
+      }, 1500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isConnected, hasIntroduced, userName]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
