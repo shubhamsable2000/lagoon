@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -136,15 +135,9 @@ export const useVoiceChat = () => {
     audioContextRef.current = new AudioContext({ sampleRate: 24000 });
     audioQueueRef.current = new AudioQueue(audioContextRef.current);
 
-    // Get the Supabase project ref from the URL
-    const getProjectRef = () => {
-      const supabaseUrl = supabase.supabaseUrl;
-      const regex = /https:\/\/(.*?)\.supabase\.co/;
-      const match = regex.exec(supabaseUrl);
-      return match ? match[1] : 'brpbznbsynumringaeik'; // Fallback to your project ref
-    };
-
-    const projectRef = getProjectRef();
+    // Use the direct URL from the client configuration
+    const SUPABASE_URL = "https://brpbznbsynumringaeik.supabase.co";
+    const projectRef = SUPABASE_URL.match(/https:\/\/(.*?)\.supabase\.co/)?.[1] || 'brpbznbsynumringaeik';
     wsUrlRef.current = `wss://${projectRef}.functions.supabase.co/realtime-chat`;
     console.log('WebSocket URL:', wsUrlRef.current);
 
