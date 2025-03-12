@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -165,7 +164,6 @@ serve(async (req) => {
     }
 
     // Use the correct agent ID for Donna
-    // Make sure this ID is correct and the agent is properly configured in ElevenLabs
     const donnaAgentId = "sWXa6D2xZKJmplRCZUjm";
     console.log(`Using Donna agent ID: ${donnaAgentId}`);
 

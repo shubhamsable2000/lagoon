@@ -22,16 +22,9 @@ const VideoConsultation = () => {
   const [showDonnaMessage, setShowDonnaMessage] = useState<boolean>(false);
   const [donnaConnectionError, setDonnaConnectionError] = useState<string | null>(null);
   const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-
+  const voiceAgentRef = useRef<any>(null);
+  
   useEffect(() => {
-    // Create AudioContext for handling audio playback
-    try {
-      audioContextRef.current = new AudioContext();
-    } catch (error) {
-      console.error("Error creating AudioContext:", error);
-    }
-
     const getUserName = async () => {
       try {
         const { data } = await supabase.auth.getSession();
@@ -60,8 +53,8 @@ const VideoConsultation = () => {
         stream.getTracks().forEach(track => track.stop());
       }
       
-      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-        audioContextRef.current.close().catch(console.error);
+      if (messageTimeoutRef.current) {
+        clearTimeout(messageTimeoutRef.current);
       }
     };
   }, []);
@@ -179,6 +172,10 @@ const VideoConsultation = () => {
       return;
     }
     
+    if (message === "Listening..." || message === "Processing...") {
+      return;
+    }
+    
     setDonnaMessage(message);
     setShowDonnaMessage(true);
     
@@ -220,7 +217,6 @@ const VideoConsultation = () => {
     toast.info("Call ended");
   };
 
-  // Clean up timeouts on unmount
   useEffect(() => {
     return () => {
       if (messageTimeoutRef.current) {
@@ -242,6 +238,7 @@ const VideoConsultation = () => {
           toggleCamera={toggleCamera}
         />
         <VoiceAgentConnection
+          ref={voiceAgentRef}
           onMessage={handleVoiceAgentMessage}
           onError={handleVoiceAgentError}
           userName={userName}
@@ -384,6 +381,7 @@ const VideoConsultation = () => {
                   <AvatarFallback className="bg-primary text-white text-xl">D</AvatarFallback>
                 </Avatar>
                 <p className="text-gray-400 font-medium text-lg">Donna is in this call</p>
+                <p className="text-gray-500 text-sm mt-2">Powered by Eleven Labs voice technology</p>
               </div>
               <div>
                 <Button 
