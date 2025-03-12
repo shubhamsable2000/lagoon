@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
-import { Skeleton } from "@/components/ui/skeleton";
 import MeetingInterface from "@/components/MeetingInterface";
 import VoiceAgentConnection from "@/components/VoiceAgentConnection";
 
@@ -20,6 +19,8 @@ const VideoConsultation = () => {
   const [inMeeting, setInMeeting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
   const [donnaMessage, setDonnaMessage] = useState<string>("");
+  const [showDonnaMessage, setShowDonnaMessage] = useState<boolean>(false);
+  const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -158,12 +159,22 @@ const VideoConsultation = () => {
   };
 
   const handleVoiceAgentMessage = (message: string) => {
+    console.log("Received voice agent message:", message);
     setDonnaMessage(message);
+    setShowDonnaMessage(true);
+    
+    if (messageTimeoutRef.current) {
+      clearTimeout(messageTimeoutRef.current);
+    }
+    
+    messageTimeoutRef.current = setTimeout(() => {
+      setShowDonnaMessage(false);
+    }, 8000);
   };
 
   const handleVoiceAgentError = (error: string) => {
     console.error("Voice agent error:", error);
-    toast.error(error);
+    toast.error(`Voice agent error: ${error}`);
   };
 
   const joinMeeting = () => {
@@ -174,12 +185,28 @@ const VideoConsultation = () => {
 
   const endCall = () => {
     setInMeeting(false);
+    setDonnaMessage("");
+    setShowDonnaMessage(false);
+    
+    if (messageTimeoutRef.current) {
+      clearTimeout(messageTimeoutRef.current);
+      messageTimeoutRef.current = null;
+    }
+    
     toast.info("Call ended");
   };
 
+  useEffect(() => {
+    return () => {
+      if (messageTimeoutRef.current) {
+        clearTimeout(messageTimeoutRef.current);
+      }
+    };
+  }, []);
+
   if (inMeeting) {
     return (
-      <div>
+      <div className="relative">
         <MeetingInterface
           stream={stream}
           userName={userName || "Guest User"}
@@ -195,6 +222,21 @@ const VideoConsultation = () => {
           userName={userName}
           isActive={inMeeting}
         />
+        
+        {showDonnaMessage && (
+          <div className="absolute bottom-28 left-4 max-w-sm bg-white/90 dark:bg-gray-800/90 p-4 rounded-lg shadow-lg z-50 border border-primary/20">
+            <div className="flex items-start gap-3">
+              <Avatar className="h-8 w-8">
+                <AvatarImage alt="Donna" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
+                <AvatarFallback>D</AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-medium text-sm">Donna</p>
+                <p className="text-sm mt-1">{donnaMessage}</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

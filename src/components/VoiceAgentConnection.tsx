@@ -50,6 +50,7 @@ const VoiceAgentConnection: React.FC<VoiceAgentConnectionProps> = ({
 
       connectionAttempts.current++;
 
+      console.log("Getting signed URL for voice chat");
       const { data, error } = await supabase.functions.invoke('voice-chat', {
         body: { startConversation: true }
       });
@@ -63,7 +64,7 @@ const VoiceAgentConnection: React.FC<VoiceAgentConnectionProps> = ({
         throw new Error('No signed URL received');
       }
 
-      console.log('Connecting to WebSocket with signed URL');
+      console.log('Connecting to WebSocket with signed URL:', data.signedUrl);
       const ws = new WebSocket(data.signedUrl);
       webSocketRef.current = ws;
 
@@ -83,18 +84,39 @@ const VoiceAgentConnection: React.FC<VoiceAgentConnectionProps> = ({
             username: userName || "Guest"
           }
         }));
+
+        // Initial greeting to start the conversation
+        setTimeout(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            console.log("Sending initial greeting request");
+            ws.send(JSON.stringify({
+              type: "request_response",
+              message: "Hello, I need assistance with my case."
+            }));
+          }
+        }, 1000);
       };
 
       ws.onmessage = (event) => {
         try {
+          console.info('Received WebSocket message:', event.data);
           const message = JSON.parse(event.data);
-          console.log('Received WebSocket message:', message);
           
-          if (message.text) {
+          // Handle different message types
+          if (message.type === "agent_response") {
+            if (message.agent_response_event?.agent_response) {
+              console.log('Processing agent response:', message.agent_response_event.agent_response);
+              onMessage(message.agent_response_event.agent_response);
+            }
+          } else if (message.text) {
+            console.log('Processing text message:', message.text);
             onMessage(message.text);
+          } else if (message.answer) {
+            console.log('Processing answer message:', message.answer);
+            onMessage(message.answer);
           }
         } catch (e) {
-          console.error('Error parsing WebSocket message:', e);
+          console.error('Error parsing WebSocket message:', e, 'Raw message:', event.data);
         }
       };
 
@@ -104,8 +126,8 @@ const VoiceAgentConnection: React.FC<VoiceAgentConnectionProps> = ({
         clean();
       };
 
-      ws.onclose = () => {
-        console.log('WebSocket connection closed');
+      ws.onclose = (event) => {
+        console.log('WebSocket connection closed:', event);
         if (isActive) {
           console.log('Attempting to reconnect...');
           setTimeout(initializeConnection, 2000);

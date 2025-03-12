@@ -165,7 +165,7 @@ serve(async (req) => {
     }
 
     // Use the correct agent ID for Donna
-    // This is the correct agent ID for your assistant
+    // Make sure this ID is correct and the agent is properly configured in ElevenLabs
     const donnaAgentId = "sWXa6D2xZKJmplRCZUjm";
     console.log(`Using Donna agent ID: ${donnaAgentId}`);
 
@@ -237,11 +237,15 @@ serve(async (req) => {
         if (!response.ok) {
           const errorText = await response.text();
           console.error('Eleven Labs API error:', errorText);
-          throw new Error(`Failed to get signed URL: ${errorText}`);
+          throw new Error(`Failed to get signed URL: ${response.status} ${errorText}`);
         }
 
         const data = await response.json();
         console.log('Received signed URL:', data.signed_url);
+        
+        if (!data.signed_url) {
+          throw new Error('No signed URL in response from Eleven Labs');
+        }
         
         return new Response(
           JSON.stringify({ 
