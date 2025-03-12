@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -96,7 +95,7 @@ function processBase64Chunks(base64String: string): Uint8Array {
     }
 
     // Process in smaller chunks to prevent stack overflow
-    const chunkSize = 4096; // Increased chunk size for better performance
+    const chunkSize = 256; // Reduced chunk size
     const chunks: Uint8Array[] = [];
     let offset = 0;
 
@@ -157,14 +156,6 @@ serve(async (req) => {
       throw new Error('OpenAI API key is not configured');
     }
 
-    // Validate ElevenLabs API key
-    const elevenLabsApiKey = Deno.env.get('ELEVENLABS_API_KEY');
-    if (!elevenLabsApiKey) {
-      console.error('ELEVENLABS_API_KEY is not set');
-      throw new Error('ElevenLabs API key is not configured');
-    }
-    console.log('Using ElevenLabs API key (first 4 chars):', elevenLabsApiKey.substring(0, 4) + '...');
-
     // Parse request body with validation
     const reqBody = await req.text();
     console.log('Raw request body length:', reqBody.length);
@@ -183,8 +174,6 @@ serve(async (req) => {
     
     // Get user profile if token is present
     let userProfile = null;
-    let voiceId = body.voice_id || 'EXAVITQu4vr4xnSDxMaL';  // Get voice ID from request or use default
-    
     if (token) {
       const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
       if (authError) {
@@ -200,12 +189,6 @@ serve(async (req) => {
           console.error('Profile fetch error:', profileError);
         } else {
           userProfile = profile;
-          
-          // Use voice_id from profile if available and not explicitly set in request
-          if (profile.voice_id && !body.voice_id) {
-            voiceId = profile.voice_id;
-            console.log('Using voice ID from user profile:', voiceId);
-          }
         }
       }
     }
@@ -226,109 +209,40 @@ serve(async (req) => {
 
     // Handle text-to-speech request
     if (body.text) {
-      console.log('Processing text-to-speech request:', body.text);
+      console.log('Processing text-to-speech request');
       
-      // First, get response from chat function
-      const chatResponse = await supabaseClient.functions.invoke('chat', {
-        body: { 
-          message: body.text,
-          userProfile,
-          isFirstMessage: false,
-          isDetailedResponse: false
+      const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${openAIApiKey}`,
+          'Content-Type': 'application/json',
         },
+        body: JSON.stringify({
+          model: 'tts-1',
+          input: body.text,
+          voice: 'alloy',
+          response_format: 'mp3',
+        }),
       });
 
-      if (chatResponse.error) {
-        console.error('Chat function error:', chatResponse.error);
-        throw new Error(`Chat function error: ${chatResponse.error.message}`);
+      if (!speechResponse.ok) {
+        const errorText = await speechResponse.text();
+        console.error('OpenAI speech API error:', errorText);
+        throw new Error(`Failed to generate speech: ${errorText}`);
       }
 
-      const { data } = chatResponse;
-      if (!data?.answer) {
-        console.error('Chat function error - no answer in response:', chatResponse);
-        throw new Error('Chat function failed to return an answer');
-      }
-      
-      const answerText = data.answer;
-      console.log('Generated response:', answerText);
+      const audioBuffer = await speechResponse.arrayBuffer();
+      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
 
-      // Use ElevenLabs for higher quality voice with the specified or default voice ID
-      try {
-        console.log(`Using ElevenLabs with voice ID: ${voiceId}`);
-        const speechResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream`, {
-          method: 'POST',
-          headers: {
-            'xi-api-key': elevenLabsApiKey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            text: answerText,
-            model_id: "eleven_monolingual_v1",
-            voice_settings: {
-              stability: 0.5,
-              similarity_boost: 0.75
-            }
-          }),
-        });
-
-        if (!speechResponse.ok) {
-          const errorText = await speechResponse.text();
-          console.error('ElevenLabs speech API error:', errorText);
-          throw new Error(`Failed to generate speech with ElevenLabs: ${errorText}`);
+      return new Response(
+        JSON.stringify({ audio: base64Audio }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
-
-        const audioBuffer = await speechResponse.arrayBuffer();
-        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-        return new Response(
-          JSON.stringify({ 
-            answer: answerText,
-            audio: base64Audio 
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          }
-        );
-      } catch (elevenLabsError) {
-        console.error('Error with ElevenLabs, falling back to OpenAI TTS:', elevenLabsError);
-        
-        // Fallback to OpenAI TTS if ElevenLabs fails
-        const openAIResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${openAIApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'tts-1',
-            input: answerText,
-            voice: 'alloy',
-            response_format: 'mp3',
-          }),
-        });
-
-        if (!openAIResponse.ok) {
-          const errorText = await openAIResponse.text();
-          console.error('OpenAI speech API error:', errorText);
-          throw new Error(`Failed to generate speech with OpenAI: ${errorText}`);
-        }
-
-        const audioBuffer = await openAIResponse.arrayBuffer();
-        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-        return new Response(
-          JSON.stringify({ 
-            answer: answerText,
-            audio: base64Audio 
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          }
-        );
-      }
+      );
     }
     
-    // Handle speech-to-text request (audio processing)
+    // Handle speech-to-text request
     if (body.audio) {
       console.log('Processing speech-to-text request');
       console.log('Audio data length:', body.audio.length);
@@ -352,9 +266,6 @@ serve(async (req) => {
         const blob = new Blob([audioData], { type: 'audio/webm' });
         formData.append('file', blob, 'audio.webm');
         formData.append('model', 'whisper-1');
-        formData.append('language', 'en'); // Specify language for better accuracy
-        formData.append('response_format', 'json');
-        formData.append('temperature', '0.2'); // Lower temperature for more accurate transcription
 
         console.log('Sending request to Whisper API...');
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
@@ -372,23 +283,8 @@ serve(async (req) => {
         }
 
         const transcription = await transcriptionResponse.json();
-        let userMessage = transcription.text || '';
+        const userMessage = transcription.text;
         console.log('Transcribed text:', userMessage);
-        
-        // Handle empty or very short transcriptions more gracefully
-        if (!userMessage || userMessage.trim().length < 2) {
-          console.warn('Empty or very short transcription received');
-          return new Response(
-            JSON.stringify({ 
-              text: "",
-              answer: "I couldn't hear you clearly. Could you please speak again?",
-              audio: "" 
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
-        }
 
         // Process transcribed text through chat function
         const chatResponse = await supabaseClient.functions.invoke('chat', {
@@ -411,86 +307,41 @@ serve(async (req) => {
           console.error('Chat function error - no answer in response:', chatResponse);
           throw new Error('Chat function failed to return an answer');
         }
-        
-        const answerText = data.answer;
-        console.log('Generated response for audio input:', answerText);
 
-        // Use ElevenLabs for higher quality voice with the specified or default voice ID
-        try {
-          console.log(`Using ElevenLabs with voice ID: ${voiceId}`);
-          const speechResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-            method: 'POST',
-            headers: {
-              'xi-api-key': elevenLabsApiKey,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              text: answerText,
-              model_id: "eleven_monolingual_v1",
-              voice_settings: {
-                stability: 0.5,
-                similarity_boost: 0.75
-              }
-            }),
-          });
+        // Convert response to speech
+        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openAIApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: data.answer,
+            voice: 'alloy',
+            response_format: 'mp3',
+          }),
+        });
 
-          if (!speechResponse.ok) {
-            const errorText = await speechResponse.text();
-            console.error('ElevenLabs speech API error:', errorText);
-            throw new Error(`Failed to generate speech with ElevenLabs: ${errorText}`);
-          }
-
-          const audioBuffer = await speechResponse.arrayBuffer();
-          const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-          return new Response(
-            JSON.stringify({ 
-              text: userMessage,
-              answer: answerText,
-              audio: base64Audio 
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
-        } catch (elevenLabsError) {
-          console.error('Error with ElevenLabs, falling back to OpenAI TTS:', elevenLabsError);
-          
-          // Fallback to OpenAI TTS if ElevenLabs fails
-          const openAIResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${openAIApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: 'tts-1',
-              input: answerText,
-              voice: 'alloy',
-              response_format: 'mp3',
-            }),
-          });
-
-          if (!openAIResponse.ok) {
-            const errorText = await openAIResponse.text();
-            console.error('OpenAI speech API error:', errorText);
-            throw new Error(`Failed to generate speech with OpenAI: ${errorText}`);
-          }
-
-          const audioBuffer = await openAIResponse.arrayBuffer();
-          const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-          return new Response(
-            JSON.stringify({ 
-              text: userMessage,
-              answer: answerText,
-              audio: base64Audio 
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
+        if (!speechResponse.ok) {
+          const errorText = await speechResponse.text();
+          console.error('OpenAI speech API error:', errorText);
+          throw new Error(`Failed to generate speech: ${errorText}`);
         }
+
+        const audioBuffer = await speechResponse.arrayBuffer();
+        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+        return new Response(
+          JSON.stringify({ 
+            text: userMessage,
+            answer: data.answer,
+            audio: base64Audio,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
       } catch (error) {
         console.error('Error processing audio:', error);
         throw error;

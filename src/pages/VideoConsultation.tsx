@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,19 +11,17 @@ import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
-  const [micOn, setMicOn] = useState(true); // Default to microphone ON 
-  const [userName, setUserName] = useState("User");
+  const [micOn, setMicOn] = useState(false);
+  const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [inMeeting, setInMeeting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
-  const micInitialized = useRef(false);
 
   useEffect(() => {
-    const initUser = async () => {
+    const getUserName = async () => {
       try {
-        // Get user name
         const {
           data
         } = await supabase.auth.getSession();
@@ -37,23 +34,10 @@ const VideoConsultation = () => {
           }
         }
       } catch (error) {
-        console.error("Error fetching user data:", error);
+        console.error("Error fetching user name:", error);
       }
     };
-    
-    initUser();
-    
-    // Automatically turn on microphone on page load if not already done
-    if (!micInitialized.current) {
-      toggleMic().then(() => {
-        micInitialized.current = true;
-        console.log("Microphone initialized automatically on page load");
-      }).catch(error => {
-        console.error("Error turning on mic automatically:", error);
-        // Don't try again, just mark as initialized with an error
-        micInitialized.current = true;
-      });
-    }
+    getUserName();
 
     return () => {
       if (stream) {
@@ -112,26 +96,20 @@ const VideoConsultation = () => {
         setCameraOn(false);
       } else {
         console.log("Requesting camera access...");
-        try {
-          const mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: micOn
-          });
-          console.log("Camera access granted", mediaStream);
+        const mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: micOn
+        });
+        console.log("Camera access granted", mediaStream);
 
-          const videoTracks = mediaStream.getVideoTracks();
-          if (videoTracks.length === 0) {
-            throw new Error("No video tracks found in the media stream");
-          }
-          console.log("Video tracks:", videoTracks.map(t => t.label));
-          
-          setStream(mediaStream);
-          setCameraOn(true);
-        } catch (mediaError) {
-          console.error("Media error:", mediaError);
-          toast.error(`Could not access camera: ${mediaError.message || 'Unknown error'}`);
-          throw mediaError;
+        const videoTracks = mediaStream.getVideoTracks();
+        if (videoTracks.length === 0) {
+          throw new Error("No video tracks found in the media stream");
         }
+        console.log("Video tracks:", videoTracks.map(t => t.label));
+        
+        setStream(mediaStream);
+        setCameraOn(true);
       }
     } catch (error) {
       console.error("Error toggling camera:", error);
@@ -146,83 +124,36 @@ const VideoConsultation = () => {
 
   const toggleMic = async () => {
     try {
-      if (micOn && stream) {
-        // Turn microphone off
-        console.log("Turning microphone off");
-        stream.getTracks().forEach(track => {
-          if (track.kind === 'audio') {
-            console.log("Stopping audio track:", track.label);
-            track.stop();
-          }
-        });
-        setMicOn(false);
-      } else {
-        // Turn microphone on
-        console.log("Requesting microphone access...");
-        
-        try {
-          const audioStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
+      if (micOn) {
+        if (stream) {
+          stream.getTracks().forEach(track => {
+            if (track.kind === 'audio') {
+              track.stop();
             }
           });
-          
-          console.log("Microphone access granted:", 
-            audioStream.getAudioTracks().map(t => t.label).join(', '));
-            
-          if (stream) {
-            // Add audio tracks to existing stream
-            const existingAudioTracks = stream.getAudioTracks();
-            if (existingAudioTracks.length > 0) {
-              console.log("Removing existing audio tracks first");
-              existingAudioTracks.forEach(track => {
-                stream.removeTrack(track);
-                track.stop();
-              });
-            }
-            
-            // Add new audio tracks
-            audioStream.getAudioTracks().forEach(track => {
-              console.log("Adding audio track to existing stream:", track.label);
-              stream.addTrack(track);
-            });
-          } else {
-            // Create new stream with only audio
-            console.log("Creating new stream with only audio");
-            setStream(audioStream);
-          }
-          
-          setMicOn(true);
-          toast.success("Microphone is now on");
-        } catch (error) {
-          console.error("Error accessing microphone:", error);
-          // Just log the error but don't show toast to avoid confusion
-          // User microphone might be disabled or not available, especially in demo environments
-          setMicOn(false);
         }
+        setMicOn(false);
+      } else {
+        const audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: true
+        });
+        if (stream) {
+          audioStream.getAudioTracks().forEach(track => {
+            stream.addTrack(track);
+          });
+        } else {
+          setStream(audioStream);
+        }
+        setMicOn(true);
       }
     } catch (error) {
-      console.error("Error toggling microphone:", error);
-      setMicOn(false);
+      console.error("Error accessing microphone:", error);
+      toast.error("Could not access microphone. Please check permissions.");
     }
   };
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
-    
-    // Make sure microphone is on when joining the meeting
-    if (!micOn) {
-      toggleMic().then(() => {
-        console.log("Microphone turned on before joining meeting");
-      }).catch(error => {
-        console.error("Error turning on microphone before joining meeting:", error);
-      });
-    } else {
-      console.log("Microphone is already on before joining meeting");
-    }
-    
     setInMeeting(true);
     toast.success("You've joined the meeting!");
   };
@@ -337,20 +268,20 @@ const VideoConsultation = () => {
               <div className="flex items-center gap-2 text-white/80">
                 <Mic size={16} />
                 <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
-                  <option>Default Microphone</option>
+                  <option>MacBook Air Microphone</option>
                 </select>
               </div>
               <div className="flex items-center gap-2 text-white/80">
                 <Video size={16} />
                 <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
-                  <option>Default Camera</option>
+                  <option>FaceTime HD Camera</option>
                 </select>
               </div>
             </div>
           </div>
           
           <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
-            <div className="text-center space-y-6 w-full">
+            <div className="text-center space-y-6">
               <h2 className="text-3xl font-medium text-white">Ready to join?</h2>
               <div className="flex flex-col items-center justify-center py-4">
                 <Avatar className="h-12 w-12 mb-3">
@@ -359,8 +290,7 @@ const VideoConsultation = () => {
                 </Avatar>
                 <p className="text-gray-400 font-medium text-lg">Donna is in this call</p>
               </div>
-              
-              <div className="space-y-3 w-full">
+              <div>
                 <Button 
                   className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" 
                   onClick={joinMeeting} 
