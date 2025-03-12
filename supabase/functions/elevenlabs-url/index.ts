@@ -34,8 +34,9 @@ serve(async (req) => {
     const conversationId = crypto.randomUUID();
     
     try {
-      // Fixed API endpoint - Using V2 endpoint which is the current version
-      const response = await fetch("https://api.elevenlabs.io/v2/conversation/start", {
+      // Using the correct v2 API endpoint for conversation
+      console.log('Making request to ElevenLabs API');
+      const response = await fetch("https://api.elevenlabs.io/v2/conversation", {
         method: "POST",
         headers: {
           "xi-api-key": elevenLabsApiKey,
@@ -44,20 +45,28 @@ serve(async (req) => {
         body: JSON.stringify({
           voice_id: voiceId,
           conversation_id: conversationId,
-          system_instruction: instructions,
-          conversation_mode: "conversational",
+          system_instruction: {
+            text: instructions
+          },
+          conversation_mode: "streaming",
           model_id: "eleven_turbo_v2"
         }),
       });
       
+      console.log('ElevenLabs API response status:', response.status);
+      
       if (!response.ok) {
         const errorData = await response.text();
         console.error('Error from ElevenLabs:', errorData);
-        throw new Error(`ElevenLabs API error: ${response.status} ${response.statusText}`);
+        throw new Error(`ElevenLabs API error: ${response.status} ${response.statusText} - ${errorData}`);
       }
       
       const data = await response.json();
       console.log('Connection created successfully', data);
+      
+      if (!data.connection_url) {
+        throw new Error('No connection URL received from ElevenLabs API');
+      }
       
       return new Response(
         JSON.stringify({ 
@@ -75,7 +84,10 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in elevenlabs-url function:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Error creating connection' }),
+      JSON.stringify({ 
+        error: error.message || 'Error creating connection',
+        details: error.toString()
+      }),
       {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
