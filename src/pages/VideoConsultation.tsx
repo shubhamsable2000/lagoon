@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -260,17 +259,6 @@ const VideoConsultation = () => {
                 disabled={isLoading}
               >
                 Join now
-              </Button>
-              
-              <Button 
-                variant="outline" 
-                className="w-full py-3 mt-4 text-sm border-gray-300 bg-transparent text-gray-700 hover:bg-gray-100 rounded-full flex items-center justify-between"
-                disabled={isLoading}
-              >
-                <span>Other ways to join</span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
               </Button>
             </div>
           </div>
