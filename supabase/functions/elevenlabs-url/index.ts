@@ -21,7 +21,7 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    console.log('Using ElevenLabs API key:', apiKey.substring(0, 5) + '...');
+    console.log('Attempting to get signed URL from ElevenLabs with API key (first 5 chars):', apiKey.substring(0, 5) + '...');
 
     // Get signed URL from ElevenLabs
     const response = await fetch(
@@ -35,13 +35,29 @@ serve(async (req) => {
       }
     );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('ElevenLabs API error:', response.status, errorText);
-      throw new Error(`Failed to get signed URL: ${response.status} ${errorText}`);
+    const responseText = await response.text();
+    console.log('ElevenLabs response status:', response.status);
+    console.log('ElevenLabs response headers:', JSON.stringify(Object.fromEntries([...response.headers])));
+    
+    let data;
+    try {
+      data = JSON.parse(responseText);
+      console.log('ElevenLabs response parsed successfully');
+    } catch (e) {
+      console.error('Failed to parse ElevenLabs response:', responseText);
+      throw new Error(`Failed to parse ElevenLabs response: ${responseText}`);
     }
 
-    const data = await response.json();
+    if (!response.ok) {
+      console.error('ElevenLabs API error:', response.status, data);
+      throw new Error(`Failed to get signed URL: ${response.status} ${JSON.stringify(data)}`);
+    }
+
+    if (!data.signed_url) {
+      console.error('No signed URL in response:', data);
+      throw new Error('No signed URL in ElevenLabs response');
+    }
+
     console.log('Signed URL obtained successfully');
 
     return new Response(JSON.stringify({ url: data.signed_url }), {
@@ -52,6 +68,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         error: error.message || 'An unexpected error occurred',
+        stack: error.stack,
       }),
       {
         status: 500,

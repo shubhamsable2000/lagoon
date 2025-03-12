@@ -125,8 +125,9 @@ class ElevenLabsConversation {
       }
       
       // Get signed connection URL from Supabase edge function
+      console.log('Requesting signed URL from elevenlabs-url edge function');
       const response = await supabase.functions.invoke('elevenlabs-url', {
-        method: 'GET'
+        method: 'GET',
       });
       
       if (response.error) {
@@ -145,13 +146,13 @@ class ElevenLabsConversation {
         return;
       }
       
-      console.log('Connecting to ElevenLabs:', url);
+      console.log('Connecting to ElevenLabs with URL:', url);
       
       // Connect to ElevenLabs WebSocket
       this.ws = new WebSocket(url);
       
       this.ws.onopen = () => {
-        console.log('Connected to ElevenLabs');
+        console.log('Connected to ElevenLabs WebSocket successfully');
         this.isConnected = true;
         this.onConnectedChange(true);
         this.reconnectAttempts = 0; // Reset reconnect attempts on successful connection
@@ -182,37 +183,42 @@ class ElevenLabsConversation {
       this.ws.onmessage = (event) => {
         try {
           const data = JSON.parse(event.data);
-          console.log('Received message:', data);
+          console.log('Received message type:', data.type || 'unknown type');
           
           // Handle speech events
           if (data.audio && !this.isSpeaking) {
             this.isSpeaking = true;
             this.onIsSpeakingChange(true);
+            console.log('Received audio data, AI is now speaking');
           }
           
           if (data.type === 'speech_started') {
             this.isSpeaking = true;
             this.onIsSpeakingChange(true);
+            console.log('Speech started event received');
           }
           
           if (data.type === 'speech_stopped') {
             this.isSpeaking = false;
             this.onIsSpeakingChange(false);
+            console.log('Speech stopped event received');
           }
           
           // Handle transcript updates
           if (data.text) {
+            console.log('Received text update:', data.text);
             this.transcriptBuffer = data.text;
             this.onTranscriptChange(this.transcriptBuffer);
           }
           
           if (data.type === 'transcript' && data.transcript) {
+            console.log('Received transcript update:', data.transcript);
             this.transcriptBuffer = data.transcript;
             this.onTranscriptChange(this.transcriptBuffer);
           }
           
         } catch (error) {
-          console.error('Error parsing WebSocket message:', error);
+          console.error('Error parsing WebSocket message:', error, 'Raw data:', event.data);
         }
       };
     } catch (error) {
@@ -366,13 +372,16 @@ export const useVoiceChat = () => {
     
     if (!isConnected && connectionAttempts < 3) {
       // If not connected, try to connect first
+      console.log('Not connected, connecting first before sending message');
       connect().then(() => {
         // Small delay to ensure connection is established
         setTimeout(() => {
+          console.log('Connection attempt finished, now sending message');
           conversationRef.current?.sendTextMessage(text);
         }, 1000);
       });
     } else {
+      console.log('Sending text message directly');
       conversationRef.current?.sendTextMessage(text);
     }
   };

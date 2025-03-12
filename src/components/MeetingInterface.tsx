@@ -49,6 +49,7 @@ const MeetingInterface = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [hasIntroduced, setHasIntroduced] = useState(false);
   const [introTimeout, setIntroTimeout] = useState<number | null>(null);
+  const [hasSentIntroMessage, setHasSentIntroMessage] = useState(false);
   const { 
     connect, 
     disconnect, 
@@ -68,7 +69,17 @@ const MeetingInterface = ({
 
   useEffect(() => {
     console.log('Starting voice chat connection...');
-    connect();
+    const initConnection = async () => {
+      try {
+        await connect();
+        console.log('Voice connection initiated');
+      } catch (error) {
+        console.error('Error starting voice connection:', error);
+        toast.error('Could not connect to voice service. Will retry automatically.');
+      }
+    };
+    
+    initConnection();
     
     return () => {
       disconnect();
@@ -76,24 +87,35 @@ const MeetingInterface = ({
   }, []);
 
   useEffect(() => {
-    if (isConnected && !hasIntroduced) {
+    if (isConnected && !hasSentIntroMessage) {
+      console.log('Voice connected, preparing to send introduction...');
+      
       if (introTimeout) {
         clearTimeout(introTimeout);
       }
       
       const timer = window.setTimeout(() => {
-        console.log('Sending introduction message to Donna...');
-        const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
-        sendTextMessage(introMessage);
-        setHasIntroduced(true);
-        
-        setMessages(prev => [
-          ...prev,
-          {
-            text: introMessage,
-            isUser: false
-          }
-        ]);
+        try {
+          console.log('Sending introduction message to Donna...');
+          const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
+          
+          setMessages(prev => [
+            ...prev,
+            {
+              text: introMessage,
+              isUser: false
+            }
+          ]);
+          
+          sendTextMessage(introMessage);
+          setHasIntroduced(true);
+          setHasSentIntroMessage(true);
+          
+          console.log('Introduction message sent successfully');
+        } catch (error) {
+          console.error('Error sending introduction message:', error);
+          toast.error('Could not send welcome message. Please try refreshing the page.');
+        }
       }, 2000);
       
       setIntroTimeout(timer);
@@ -102,7 +124,7 @@ const MeetingInterface = ({
         if (timer) clearTimeout(timer);
       };
     }
-  }, [isConnected, hasIntroduced, userName, sendTextMessage]);
+  }, [isConnected, hasSentIntroMessage, userName, sendTextMessage]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
