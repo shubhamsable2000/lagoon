@@ -39,7 +39,7 @@ const MeetingInterface = ({
   ]);
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { connect, disconnect, isConnected, isSpeaking, transcript } = useVoiceChat();
+  const { connect, disconnect, isConnected, isSpeaking, transcript, sendTextMessage } = useVoiceChat();
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -73,7 +73,7 @@ const MeetingInterface = ({
 
   useEffect(() => {
     if (transcript && transcript.trim() !== '' && !isLoadingResponse) {
-      if (transcript.length > 30 && !messages.some(m => m.text.includes(transcript))) {
+      if (transcript.length > 10 && !messages.some(m => m.text.includes(transcript))) {
         setMessages(prev => [
           ...prev, 
           {
@@ -94,6 +94,8 @@ const MeetingInterface = ({
     setIsLoadingResponse(true);
     
     try {
+      sendTextMessage(text);
+      
       const response = await supabase.functions.invoke('chat', {
         body: { 
           message: text,
@@ -110,12 +112,14 @@ const MeetingInterface = ({
       
       const { answer } = response.data;
       
-      const donnaMessage = {
-        text: answer,
-        isUser: false
-      };
-      
-      setMessages(prev => [...prev, donnaMessage]);
+      if (!transcript) {
+        const donnaMessage = {
+          text: answer,
+          isUser: false
+        };
+        
+        setMessages(prev => [...prev, donnaMessage]);
+      }
     } catch (error) {
       console.error('Error getting response:', error);
       toast.error("Failed to get response from Donna");

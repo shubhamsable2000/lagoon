@@ -1,6 +1,6 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
 
 export class AudioRecorder {
   private stream: MediaStream | null = null;
@@ -81,41 +81,181 @@ export const encodeAudioForAPI = (float32Array: Float32Array): string => {
   return btoa(binary);
 };
 
-class AudioQueue {
-  private queue: Uint8Array[] = [];
-  private isPlaying = false;
-  private audioContext: AudioContext;
-
-  constructor(audioContext: AudioContext) {
-    this.audioContext = audioContext;
+// A class to manage the ElevenLabs conversation
+class ElevenLabsConversation {
+  private ws: WebSocket | null = null;
+  private recorderRef: AudioRecorder | null = null;
+  private isConnected = false;
+  private isSpeaking = false;
+  private onIsSpeakingChange: (isSpeaking: boolean) => void;
+  private onTranscriptChange: (transcript: string) => void;
+  private onConnectedChange: (isConnected: boolean) => void;
+  private reconnectTimeoutRef: number | null = null;
+  private transcriptBuffer = '';
+  
+  constructor(
+    onIsSpeakingChange: (isSpeaking: boolean) => void,
+    onTranscriptChange: (transcript: string) => void,
+    onConnectedChange: (isConnected: boolean) => void
+  ) {
+    this.onIsSpeakingChange = onIsSpeakingChange;
+    this.onTranscriptChange = onTranscriptChange;
+    this.onConnectedChange = onConnectedChange;
   }
-
-  async addToQueue(audioData: Uint8Array) {
-    this.queue.push(audioData);
-    if (!this.isPlaying) {
-      await this.playNext();
-    }
-  }
-
-  private async playNext() {
-    if (this.queue.length === 0) {
-      this.isPlaying = false;
-      return;
-    }
-
-    this.isPlaying = true;
-    const audioData = this.queue.shift()!;
-
+  
+  async connect() {
     try {
-      const audioBuffer = await this.audioContext.decodeAudioData(audioData.buffer);
-      const source = this.audioContext.createBufferSource();
-      source.buffer = audioBuffer;
-      source.connect(this.audioContext.destination);
-      source.onended = () => this.playNext();
-      source.start(0);
+      // Get signed connection URL from Supabase edge function
+      const response = await fetch('https://brpbznbsynumringaeik.functions.supabase.co/elevenlabs-url', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        const error = await response.text();
+        console.error('Failed to get signed URL:', error);
+        toast.error('Failed to connect to voice service');
+        return;
+      }
+      
+      const { url } = await response.json();
+      
+      if (!url) {
+        console.error('No URL returned from server');
+        toast.error('Failed to connect to voice service');
+        return;
+      }
+      
+      console.log('Connecting to ElevenLabs:', url);
+      
+      // Connect to ElevenLabs WebSocket
+      this.ws = new WebSocket(url);
+      
+      this.ws.onopen = () => {
+        console.log('Connected to ElevenLabs');
+        this.isConnected = true;
+        this.onConnectedChange(true);
+        toast.success('Connected to Donna');
+        
+        // Start the microphone
+        this.startRecording();
+      };
+      
+      this.ws.onclose = (event) => {
+        console.log('ElevenLabs connection closed:', event.code, event.reason);
+        this.isConnected = false;
+        this.onConnectedChange(false);
+        this.stopRecording();
+        
+        // Attempt to reconnect
+        if (this.reconnectTimeoutRef) {
+          clearTimeout(this.reconnectTimeoutRef);
+        }
+        
+        this.reconnectTimeoutRef = window.setTimeout(() => {
+          console.log('Attempting to reconnect...');
+          this.connect();
+        }, 3000);
+      };
+      
+      this.ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        toast.error('Connection error. Trying to reconnect...');
+      };
+      
+      this.ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          console.log('Received message:', data);
+          
+          // Handle speech events
+          if (data.audio && !this.isSpeaking) {
+            this.isSpeaking = true;
+            this.onIsSpeakingChange(true);
+          }
+          
+          if (data.type === 'speech_started') {
+            this.isSpeaking = true;
+            this.onIsSpeakingChange(true);
+          }
+          
+          if (data.type === 'speech_stopped') {
+            this.isSpeaking = false;
+            this.onIsSpeakingChange(false);
+          }
+          
+          // Handle transcript updates
+          if (data.text) {
+            this.transcriptBuffer = data.text;
+            this.onTranscriptChange(this.transcriptBuffer);
+          }
+          
+          if (data.type === 'transcript' && data.transcript) {
+            this.transcriptBuffer = data.transcript;
+            this.onTranscriptChange(this.transcriptBuffer);
+          }
+          
+        } catch (error) {
+          console.error('Error parsing WebSocket message:', error);
+        }
+      };
     } catch (error) {
-      console.error('Error playing audio:', error);
-      this.playNext();
+      console.error('Error connecting to ElevenLabs:', error);
+      toast.error('Failed to connect to voice service');
+    }
+  }
+  
+  disconnect() {
+    if (this.reconnectTimeoutRef) {
+      clearTimeout(this.reconnectTimeoutRef);
+      this.reconnectTimeoutRef = null;
+    }
+    
+    this.stopRecording();
+    
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    
+    this.isConnected = false;
+    this.onConnectedChange(false);
+  }
+  
+  private startRecording() {
+    try {
+      this.recorderRef = new AudioRecorder((audioData) => {
+        if (this.ws?.readyState === WebSocket.OPEN) {
+          const encodedAudio = encodeAudioForAPI(audioData);
+          this.ws.send(JSON.stringify({
+            audio: encodedAudio
+          }));
+        }
+      });
+      
+      this.recorderRef.start();
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      toast.error('Failed to start microphone. Please check permissions.');
+    }
+  }
+  
+  private stopRecording() {
+    if (this.recorderRef) {
+      this.recorderRef.stop();
+      this.recorderRef = null;
+    }
+  }
+  
+  sendTextMessage(text: string) {
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify({
+        text: text
+      }));
+    } else {
+      toast.error('Not connected to voice service');
     }
   }
 }
@@ -124,205 +264,38 @@ export const useVoiceChat = () => {
   const [isConnected, setIsConnected] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const wsRef = useRef<WebSocket | null>(null);
-  const recorderRef = useRef<AudioRecorder | null>(null);
-  const audioQueueRef = useRef<AudioQueue | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const reconnectTimeoutRef = useRef<number | null>(null);
-  const wsUrlRef = useRef<string>('');
+  const conversationRef = useRef<ElevenLabsConversation | null>(null);
 
   useEffect(() => {
-    audioContextRef.current = new AudioContext({ sampleRate: 24000 });
-    audioQueueRef.current = new AudioQueue(audioContextRef.current);
-
-    // Use the direct URL from the client configuration
-    const SUPABASE_URL = "https://brpbznbsynumringaeik.supabase.co";
-    const projectRef = SUPABASE_URL.match(/https:\/\/(.*?)\.supabase\.co/)?.[1] || 'brpbznbsynumringaeik';
-    wsUrlRef.current = `wss://${projectRef}.functions.supabase.co/realtime-chat`;
-    console.log('WebSocket URL:', wsUrlRef.current);
-
+    // Create the conversation instance
+    conversationRef.current = new ElevenLabsConversation(
+      (speaking) => setIsSpeaking(speaking),
+      (text) => setTranscript(text),
+      (connected) => setIsConnected(connected)
+    );
+    
     return () => {
-      audioContextRef.current?.close();
-      if (reconnectTimeoutRef.current) {
-        clearTimeout(reconnectTimeoutRef.current);
-      }
+      conversationRef.current?.disconnect();
     };
   }, []);
 
   const connect = async () => {
-    try {
-      if (wsRef.current?.readyState === WebSocket.OPEN) {
-        console.log('WebSocket already connected');
-        return;
-      }
-
-      console.log('Connecting to WebSocket at', wsUrlRef.current);
-      wsRef.current = new WebSocket(wsUrlRef.current);
-
-      wsRef.current.onopen = () => {
-        console.log('WebSocket connected');
-        wsRef.current?.send(JSON.stringify({ type: 'session.create' }));
-      };
-
-      wsRef.current.onmessage = async (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log('Received message:', data);
-
-          if (data.type === 'session.created') {
-            setIsConnected(true);
-            startRecording();
-            
-            // Configure the session immediately after it's created
-            wsRef.current?.send(JSON.stringify({
-              type: 'session.update',
-              session: {
-                modalities: ['text', 'audio'],
-                instructions: "You are Donna, a friendly and knowledgeable immigration legal assistant. Help users with immigration-related questions and engage in natural conversation. Your knowledge cutoff is 2023-10.",
-                voice: "alloy",
-                input_audio_format: "pcm16",
-                output_audio_format: "pcm16",
-                input_audio_transcription: {
-                  model: "whisper-1"
-                },
-                turn_detection: {
-                  type: "server_vad",
-                  threshold: 0.5,
-                  prefix_padding_ms: 300,
-                  silence_duration_ms: 1000
-                },
-                tools: [
-                  {
-                    type: "function",
-                    name: "get_information",
-                    description: "Get relevant immigration information for a query",
-                    parameters: {
-                      type: "object",
-                      properties: {
-                        query: { type: "string" }
-                      },
-                      required: ["query"]
-                    }
-                  }
-                ],
-                tool_choice: "auto",
-                temperature: 0.8,
-                max_response_output_tokens: 400
-              }
-            }));
-          }
-
-          if (data.type === 'response.audio.delta') {
-            setIsSpeaking(true);
-            const binaryString = atob(data.delta);
-            const bytes = new Uint8Array(binaryString.length);
-            for (let i = 0; i < binaryString.length; i++) {
-              bytes[i] = binaryString.charCodeAt(i);
-            }
-            await audioQueueRef.current?.addToQueue(bytes);
-          }
-
-          if (data.type === 'response.audio_transcript.delta') {
-            setTranscript(prev => prev + data.delta);
-          }
-
-          if (data.type === 'response.audio.done') {
-            setIsSpeaking(false);
-          }
-
-          if (data.type === 'response.function_call_arguments.done') {
-            try {
-              const args = JSON.parse(data.arguments);
-              console.log('Function call arguments:', args);
-              
-              // Make a call to perplexity for information
-              wsRef.current?.send(JSON.stringify({
-                type: 'response.function_call_result',
-                call_id: data.call_id,
-                result: `I'm searching for information about ${args.query}...`
-              }));
-              
-              // Actually fetch the information (this will be handled by the Edge Function)
-            } catch (error) {
-              console.error('Error processing function call:', error);
-            }
-          }
-
-          if (data.type === 'error') {
-            console.error('WebSocket error from server:', data.error);
-            toast.error(`Error: ${data.error}`);
-          }
-        } catch (parseError) {
-          console.error('Error parsing WebSocket message:', parseError, event.data);
-        }
-      };
-
-      wsRef.current.onerror = (error) => {
-        console.error('WebSocket error:', error);
-        toast.error('Connection error occurred. Trying to reconnect...');
-        // We'll handle reconnection in onclose
-      };
-
-      wsRef.current.onclose = (event) => {
-        console.log('WebSocket closed, code:', event.code, 'reason:', event.reason);
-        setIsConnected(false);
-        stopRecording();
-        
-        // Attempt to reconnect after a delay
-        if (reconnectTimeoutRef.current) {
-          clearTimeout(reconnectTimeoutRef.current);
-        }
-        
-        // Only auto-reconnect if we're still on the page
-        reconnectTimeoutRef.current = window.setTimeout(() => {
-          toast.info('Attempting to reconnect...');
-          connect();
-        }, 3000);
-      };
-    } catch (error) {
-      console.error('Error connecting:', error);
-      toast.error('Failed to connect to voice chat');
-    }
+    await conversationRef.current?.connect();
   };
 
   const disconnect = () => {
-    if (reconnectTimeoutRef.current) {
-      clearTimeout(reconnectTimeoutRef.current);
-      reconnectTimeoutRef.current = null;
-    }
-    
-    wsRef.current?.close();
-    stopRecording();
+    conversationRef.current?.disconnect();
     setTranscript('');
   };
-
-  const startRecording = async () => {
-    try {
-      recorderRef.current = new AudioRecorder((audioData) => {
-        if (wsRef.current?.readyState === WebSocket.OPEN) {
-          const encodedAudio = encodeAudioForAPI(audioData);
-          wsRef.current.send(JSON.stringify({
-            type: 'input_audio_buffer.append',
-            audio: encodedAudio
-          }));
-        }
-      });
-      
-      await recorderRef.current.start();
-    } catch (error) {
-      console.error('Error starting recording:', error);
-      toast.error('Failed to start recording. Please make sure your microphone is connected and permissions are granted.');
-    }
-  };
-
-  const stopRecording = () => {
-    recorderRef.current?.stop();
-    recorderRef.current = null;
+  
+  const sendTextMessage = (text: string) => {
+    conversationRef.current?.sendTextMessage(text);
   };
 
   return {
     connect,
     disconnect,
+    sendTextMessage,
     isConnected,
     isSpeaking,
     transcript
