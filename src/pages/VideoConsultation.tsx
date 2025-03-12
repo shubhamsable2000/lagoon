@@ -132,7 +132,7 @@ const VideoConsultation = () => {
   return (
     <>
       <AppHeader />
-      <div className="min-h-screen bg-white flex justify-center items-center p-6 pt-16">
+      <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex justify-center items-center p-6 pt-16">
         <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-2/3">
             <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px]">
