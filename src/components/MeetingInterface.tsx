@@ -37,9 +37,9 @@ const MeetingInterface = ({
   }, [localVideoRef, stream, cameraOn]);
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-screen w-full bg-black">
       {/* Meeting header */}
-      <div className="flex justify-between items-center px-4 py-2 bg-gray-900 border-b border-white/10">
+      <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
           <span className="ml-2 text-sm text-gray-400">1:23</span>

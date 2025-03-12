@@ -47,7 +47,6 @@ const VideoConsultation = () => {
     };
   }, []);
 
-  // Effect to set the video stream to the video element whenever stream or camera ref changes
   useEffect(() => {
     if (videoRef.current && stream && cameraOn && !inMeeting) {
       console.log("Setting video source object to videoRef:", videoRef.current);
@@ -164,24 +163,20 @@ const VideoConsultation = () => {
     toast.info("Call ended");
   };
 
-  // If the user is in a meeting, show the meeting interface
   if (inMeeting) {
     return (
-      <div className="min-h-screen bg-black">
-        <MeetingInterface
-          stream={stream}
-          userName={userName}
-          onEndCall={endCall}
-          micOn={micOn}
-          cameraOn={cameraOn}
-          toggleMic={toggleMic}
-          toggleCamera={toggleCamera}
-        />
-      </div>
+      <MeetingInterface
+        stream={stream}
+        userName={userName}
+        onEndCall={endCall}
+        micOn={micOn}
+        cameraOn={cameraOn}
+        toggleMic={toggleMic}
+        toggleCamera={toggleCamera}
+      />
     );
   }
 
-  // Otherwise, show the pre-call setup interface
   return (
     <>
       <AppHeader />
