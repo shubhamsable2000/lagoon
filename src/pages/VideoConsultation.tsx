@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,7 @@ const VideoConsultation = () => {
   const [micOn, setMicOn] = useState(false);
   const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
+  const meetingVideoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInMeeting, setIsInMeeting] = useState(false);
@@ -57,6 +57,9 @@ const VideoConsultation = () => {
         if (videoRef.current) {
           videoRef.current.srcObject = null;
         }
+        if (meetingVideoRef.current) {
+          meetingVideoRef.current.srcObject = null;
+        }
         setStream(null);
         setCameraOn(false);
       } else {
@@ -72,12 +75,15 @@ const VideoConsultation = () => {
           throw new Error("No video tracks found in the media stream");
         }
         console.log("Video tracks:", videoTracks);
-        if (videoRef.current) {
+
+        const activeVideoRef = isInMeeting ? meetingVideoRef : videoRef;
+        
+        if (activeVideoRef.current) {
           console.log("Setting video source");
-          videoRef.current.srcObject = mediaStream;
+          activeVideoRef.current.srcObject = mediaStream;
 
           try {
-            await videoRef.current.play();
+            await activeVideoRef.current.play();
             console.log("Video is now playing");
           } catch (e) {
             console.error("Error playing video:", e);
@@ -86,6 +92,7 @@ const VideoConsultation = () => {
         } else {
           console.error("Video reference is null");
         }
+        
         setStream(mediaStream);
         setCameraOn(true);
       }
@@ -131,6 +138,10 @@ const VideoConsultation = () => {
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setIsInMeeting(true);
+    
+    if (cameraOn && stream && meetingVideoRef.current) {
+      meetingVideoRef.current.srcObject = stream;
+    }
   };
 
   const endMeeting = () => {
@@ -147,7 +158,7 @@ const VideoConsultation = () => {
     return (
       <MeetingInterface
         stream={stream}
-        videoRef={videoRef}
+        videoRef={meetingVideoRef}
         cameraOn={cameraOn}
         micOn={micOn}
         toggleCamera={toggleCamera}

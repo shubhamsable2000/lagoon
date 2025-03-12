@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { File, Link, Share, Download, Camera, CameraOff, Mic, MicOff } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -42,6 +42,24 @@ const MeetingInterface: React.FC<MeetingInterfaceProps> = ({
     { title: "Visa Requirements PDF", icon: File, type: "document" },
     { title: "Embassy Appointment Portal", icon: Link, type: "link" },
   ];
+
+  // Set the video srcObject when component mounts or when stream changes
+  useEffect(() => {
+    if (videoRef.current && stream && cameraOn) {
+      videoRef.current.srcObject = stream;
+      
+      const playVideo = async () => {
+        try {
+          await videoRef.current?.play();
+          console.log("Meeting video now playing");
+        } catch (err) {
+          console.error("Error playing meeting video:", err);
+        }
+      };
+      
+      playVideo();
+    }
+  }, [stream, videoRef, cameraOn]);
 
   return (
     <div className="h-screen bg-gradient-to-b from-[#1A1F2C] to-[#6E59A5]/10 flex overflow-hidden">
