@@ -1,7 +1,7 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
-import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -9,35 +9,10 @@ interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
 }
 
-interface NewsItem {
-  title: string;
-  description: string;
-  url: string;
-  imageUrl?: string;
-}
-
-const getFAQsByVisaStatus = (visaStatus: string): string[] => {
-  const commonQuestions = ["How to extend my visa?", "Can I work on my visa?"];
-  const visaSpecificQuestions: Record<string, string[]> = {
-    'H1B': ["How long can I stay in the US?", "Can my spouse work on H4?"],
-    'F1': ["OPT requirements?", "Work hours limit?"],
-    'B1': ["Allowed business activities?", "Payment restrictions?"],
-    'B2': ["Tourist visa duration?", "Can I study on B2?"]
-  };
-  return visaSpecificQuestions[visaStatus] || commonQuestions;
-};
-
 export const ChatWelcome = ({
   onSendMessage
 }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
-  const [news, setNews] = useState<NewsItem[]>([]);
-  const [userProfile, setUserProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const {
-    toast
-  } = useToast();
-  const [faqs, setFaqs] = useState<string[]>([]);
   const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
   const [isTyping, setIsTyping] = useState(true);
   const messages = ["Ask Donna about visa extensions...", "Ask Donna about work permits...", "Ask Donna about immigration updates..."];
@@ -62,76 +37,12 @@ export const ChatWelcome = ({
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const fetchUserProfileAndNews = async () => {
-      try {
-        setIsLoading(true);
-        const {
-          data: {
-            session
-          }
-        } = await supabase.auth.getSession();
-        if (!session) {
-          console.error('No session found');
-          return;
-        }
-        const {
-          data: profile,
-          error: profileError
-        } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
-        if (profileError) {
-          console.error('Error fetching profile:', profileError);
-          throw profileError;
-        }
-        if (profile) {
-          console.log('Retrieved profile:', profile);
-          setUserProfile(profile);
-          setFaqs(getFAQsByVisaStatus(profile.visa_status));
-          const {
-            data: newsData,
-            error: newsError
-          } = await supabase.functions.invoke('fetch-immigration-news', {
-            body: {
-              visa_status: profile.visa_status
-            }
-          });
-          if (newsError) {
-            console.error('Error fetching news:', newsError);
-            throw newsError;
-          }
-          if (newsData?.news) {
-            setNews(newsData.news.map((item: any) => ({
-              title: item.title,
-              description: item.description,
-              url: item.url,
-              imageUrl: item.image_url
-            })));
-          }
-        }
-      } catch (error: any) {
-        console.error('Error fetching data:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load immigration news. Please try again later.",
-          variant: "destructive"
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchUserProfileAndNews();
-  }, [toast]);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
       onSendMessage(message.trim());
       setMessage("");
     }
-  };
-
-  const handleFAQClick = (question: string) => {
-    onSendMessage(question);
   };
 
   const exampleQuestions = [
@@ -220,22 +131,6 @@ export const ChatWelcome = ({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 sm:mt-8">
-          {userProfile?.visa_status && faqs.length > 0 && <div className="animate-fade-in hidden md:block">
-              <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
-              <div className="space-y-3">
-                {faqs.map((question, index) => <button key={index} onClick={() => handleFAQClick(question)} className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm backdrop-blur-sm border border-white/10">
-                    {question}
-                  </button>)}
-              </div>
-            </div>}
-
-          {userProfile?.visa_status && <div className="animate-fade-in px-2 sm:px-0">
-              <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
-              <ImmigrationNewsGrid news={news} visaStatus={userProfile.visa_status} onAskQuestion={onSendMessage} isLoading={isLoading} />
-            </div>}
         </div>
       </div>
     </div>;
