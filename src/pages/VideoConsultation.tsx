@@ -20,9 +20,18 @@ const VideoConsultation = () => {
   const [videoError, setVideoError] = useState<string | null>(null);
   const [donnaMessage, setDonnaMessage] = useState<string>("");
   const [showDonnaMessage, setShowDonnaMessage] = useState<boolean>(false);
+  const [donnaConnectionError, setDonnaConnectionError] = useState<string | null>(null);
   const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
+    // Create AudioContext for handling audio playback
+    try {
+      audioContextRef.current = new AudioContext();
+    } catch (error) {
+      console.error("Error creating AudioContext:", error);
+    }
+
     const getUserName = async () => {
       try {
         const { data } = await supabase.auth.getSession();
@@ -49,6 +58,10 @@ const VideoConsultation = () => {
       if (stream) {
         console.log("Cleanup: Stopping all tracks in stream");
         stream.getTracks().forEach(track => track.stop());
+      }
+      
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close().catch(console.error);
       }
     };
   }, []);
@@ -160,6 +173,12 @@ const VideoConsultation = () => {
 
   const handleVoiceAgentMessage = (message: string) => {
     console.log("Received voice agent message:", message);
+    
+    if (!message || message.trim() === '') {
+      console.warn("Received empty message from voice agent");
+      return;
+    }
+    
     setDonnaMessage(message);
     setShowDonnaMessage(true);
     
@@ -174,6 +193,7 @@ const VideoConsultation = () => {
 
   const handleVoiceAgentError = (error: string) => {
     console.error("Voice agent error:", error);
+    setDonnaConnectionError(error);
     toast.error(`Voice agent error: ${error}`);
   };
 
@@ -181,12 +201,16 @@ const VideoConsultation = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
     toast.success("You've joined the meeting!");
+    
+    // Reset any previous errors
+    setDonnaConnectionError(null);
   };
 
   const endCall = () => {
     setInMeeting(false);
     setDonnaMessage("");
     setShowDonnaMessage(false);
+    setDonnaConnectionError(null);
     
     if (messageTimeoutRef.current) {
       clearTimeout(messageTimeoutRef.current);
@@ -196,6 +220,7 @@ const VideoConsultation = () => {
     toast.info("Call ended");
   };
 
+  // Clean up timeouts on unmount
   useEffect(() => {
     return () => {
       if (messageTimeoutRef.current) {
@@ -206,7 +231,7 @@ const VideoConsultation = () => {
 
   if (inMeeting) {
     return (
-      <div className="relative">
+      <div className="relative h-screen">
         <MeetingInterface
           stream={stream}
           userName={userName || "Guest User"}
@@ -222,6 +247,12 @@ const VideoConsultation = () => {
           userName={userName}
           isActive={inMeeting}
         />
+        
+        {donnaConnectionError && (
+          <div className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-red-500 text-white p-2 rounded-md shadow-lg z-50">
+            <p>Donna connection error: {donnaConnectionError}</p>
+          </div>
+        )}
         
         {showDonnaMessage && (
           <div className="absolute bottom-28 left-4 max-w-sm bg-white/90 dark:bg-gray-800/90 p-4 rounded-lg shadow-lg z-50 border border-primary/20">
