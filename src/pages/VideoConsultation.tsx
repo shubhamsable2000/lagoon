@@ -15,13 +15,14 @@ import { Label } from "@/components/ui/label";
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(true); // Default to microphone ON 
-  const [userName, setUserName] = useState("shubham sable");
+  const [userName, setUserName] = useState("User");
   const [voiceId, setVoiceId] = useState("EXAVITQu4vr4xnSDxMaL"); // Default voice ID
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [inMeeting, setInMeeting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const micInitialized = useRef(false);
 
   useEffect(() => {
     const initUser = async () => {
@@ -52,10 +53,14 @@ const VideoConsultation = () => {
     
     initUser();
     
-    // Automatically turn on microphone on page load
-    toggleMic().catch(error => {
-      console.error("Error turning on mic automatically:", error);
-    });
+    // Automatically turn on microphone on page load if not already done
+    if (!micInitialized.current) {
+      toggleMic().then(() => {
+        micInitialized.current = true;
+      }).catch(error => {
+        console.error("Error turning on mic automatically:", error);
+      });
+    }
 
     return () => {
       if (stream) {
@@ -148,31 +153,56 @@ const VideoConsultation = () => {
 
   const toggleMic = async () => {
     try {
-      if (micOn) {
-        if (stream) {
-          stream.getTracks().forEach(track => {
-            if (track.kind === 'audio') {
-              track.stop();
-            }
-          });
-        }
+      if (micOn && stream) {
+        // Turn microphone off
+        console.log("Turning microphone off");
+        stream.getTracks().forEach(track => {
+          if (track.kind === 'audio') {
+            console.log("Stopping audio track:", track.label);
+            track.stop();
+          }
+        });
         setMicOn(false);
       } else {
+        // Turn microphone on
+        console.log("Requesting microphone access...");
+        
         const audioStream = await navigator.mediaDevices.getUserMedia({
           audio: true
         });
+        
+        console.log("Microphone access granted:", 
+          audioStream.getAudioTracks().map(t => t.label).join(', '));
+          
         if (stream) {
+          // Add audio tracks to existing stream
+          const existingAudioTracks = stream.getAudioTracks();
+          if (existingAudioTracks.length > 0) {
+            console.log("Removing existing audio tracks first");
+            existingAudioTracks.forEach(track => {
+              stream.removeTrack(track);
+              track.stop();
+            });
+          }
+          
+          // Add new audio tracks
           audioStream.getAudioTracks().forEach(track => {
+            console.log("Adding audio track to existing stream:", track.label);
             stream.addTrack(track);
           });
         } else {
+          // Create new stream with only audio
+          console.log("Creating new stream with only audio");
           setStream(audioStream);
         }
+        
         setMicOn(true);
+        toast.success("Microphone is now on");
       }
     } catch (error) {
       console.error("Error accessing microphone:", error);
       toast.error("Could not access microphone. Please check permissions.");
+      setMicOn(false);
     }
   };
 
@@ -199,6 +229,7 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn, "and voice ID:", voiceId);
+    
     // Save voice ID to profile
     saveUserVoiceId(voiceId).then(result => {
       if (result) {
@@ -207,6 +238,13 @@ const VideoConsultation = () => {
         console.error("Failed to save voice ID");
       }
     });
+    
+    // Make sure microphone is on when joining the meeting
+    if (!micOn) {
+      toggleMic().catch(error => {
+        console.error("Error turning on microphone before joining meeting:", error);
+      });
+    }
     
     setInMeeting(true);
     toast.success("You've joined the meeting!");

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -44,12 +45,8 @@ const MeetingInterface = ({
   const [isLoadingResponse, setIsLoadingResponse] = useState(false);
   const [inputMode, setInputMode] = useState<"voice" | "both">("both");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [hasIntroduced, setHasIntroduced] = useState(false);
-  const [introTimeout, setIntroTimeout] = useState<number | null>(null);
-  const [hasSentIntroMessage, setHasSentIntroMessage] = useState(false);
-  const introSentRef = useRef(false);
+  const introMessageSent = useRef(false);
   const connectionAttemptRef = useRef(0);
-  const introMessageTimeoutRef = useRef<number | null>(null);
   
   const { 
     connect, 
@@ -64,6 +61,7 @@ const MeetingInterface = ({
     currentVoiceId
   } = useVoiceChat(voiceId);
 
+  // Update voice ID when prop changes
   useEffect(() => {
     if (voiceId) {
       console.log('MeetingInterface received voiceId:', voiceId);
@@ -71,34 +69,43 @@ const MeetingInterface = ({
     }
   }, [voiceId, updateVoiceId]);
 
+  // Set video stream
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  useEffect(() => {
-    return () => {
-      if (introMessageTimeoutRef.current) {
-        clearTimeout(introMessageTimeoutRef.current);
-      }
-    };
-  }, []);
-
+  // Initialize voice chat connection
   useEffect(() => {
     console.log('Starting voice chat connection with voice ID:', voiceId || 'default');
+    
     const initConnection = async () => {
       try {
+        // Prevent multiple attempts
+        if (connectionAttemptRef.current > 2) {
+          console.log('Too many connection attempts, aborting');
+          return;
+        }
+        
         connectionAttemptRef.current += 1;
         console.log('Connection attempt:', connectionAttemptRef.current);
         
         const connected = await connect();
         console.log('Voice connection initiated, connected:', connected);
+        
+        // Only send intro message after successful connection
+        if (connected && !introMessageSent.current) {
+          // Add sufficient delay before sending the intro message
+          setTimeout(() => {
+            sendIntroMessage();
+          }, 3000);
+        }
       } catch (error) {
         console.error('Error starting voice connection:', error);
         toast.error('Could not connect to voice service. Will retry automatically.');
         
-        if (connectionAttemptRef.current < 2) {
+        if (connectionAttemptRef.current < 3) {
           setTimeout(() => {
             initConnection();
           }, 2000);
@@ -106,75 +113,63 @@ const MeetingInterface = ({
       }
     };
     
+    // Start the connection
     initConnection();
     
+    // Cleanup on unmount
     return () => {
       disconnect();
-      if (introMessageTimeoutRef.current) {
-        clearTimeout(introMessageTimeoutRef.current);
-      }
     };
   }, []);
 
-  useEffect(() => {
-    if (isConnected && !hasSentIntroMessage && !introSentRef.current) {
-      console.log('Voice connected, preparing to send introduction (single attempt)');
-      
-      introSentRef.current = true;
-      
-      if (introTimeout) {
-        clearTimeout(introTimeout);
-      }
-      if (introMessageTimeoutRef.current) {
-        clearTimeout(introMessageTimeoutRef.current);
-      }
-      
-      introMessageTimeoutRef.current = window.setTimeout(() => {
-        try {
-          console.log('Sending introduction message to Donna...');
-          const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
-          
-          setMessages(prev => [
-            ...prev,
-            {
-              text: introMessage,
-              isUser: false
-            }
-          ]);
-          
-          sendTextMessage(introMessage);
-          setHasIntroduced(true);
-          setHasSentIntroMessage(true);
-          
-          console.log('Introduction message sent successfully');
-        } catch (error) {
-          console.error('Error sending introduction message:', error);
-          toast.error('Could not send welcome message. Please try refreshing the page.');
-          introSentRef.current = false;
-          setHasSentIntroMessage(false);
-        }
-      }, 3000);
-      
-      setIntroTimeout(introMessageTimeoutRef.current);
-      
-      return () => {
-        if (introMessageTimeoutRef.current) clearTimeout(introMessageTimeoutRef.current);
-      };
+  // Function to send introduction message
+  const sendIntroMessage = () => {
+    // Only send intro once
+    if (introMessageSent.current) {
+      console.log('Introduction already sent, skipping');
+      return;
     }
-  }, [isConnected, hasSentIntroMessage, userName, sendTextMessage]);
+    
+    try {
+      console.log('Sending introduction message to Donna...');
+      const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
+      
+      setMessages(prev => [
+        ...prev,
+        {
+          text: introMessage,
+          isUser: false
+        }
+      ]);
+      
+      sendTextMessage(introMessage);
+      introMessageSent.current = true;
+      
+      console.log('Introduction message sent successfully');
+    } catch (error) {
+      console.error('Error sending introduction message:', error);
+      toast.error('Could not send welcome message. Please try refreshing the page.');
+      
+      // Reset flag to allow retry
+      introMessageSent.current = false;
+    }
+  };
 
+  // Scroll to bottom when messages change
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages]);
 
+  // Show toast when connection is established
   useEffect(() => {
     if (isConnected) {
       toast.success("Voice connection established with Donna");
     }
   }, [isConnected]);
 
+  // Add new transcript to messages
   useEffect(() => {
     if (transcript && transcript.trim() !== '' && !isLoadingResponse) {
       if (transcript.length > 10 && !messages.some(m => m.text.includes(transcript))) {

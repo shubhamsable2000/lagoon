@@ -94,6 +94,7 @@ class SimpleVoiceConversation {
   private currentTranscript = '';
   private voiceId: string;
   private audioInitialized = false;
+  private audioContext: AudioContext | null = null;
   
   constructor(
     onIsSpeakingChange: (isSpeaking: boolean) => void,
@@ -110,36 +111,42 @@ class SimpleVoiceConversation {
   }
   
   private createAudioPlayer() {
-    this.audioPlayer = new Audio();
-    
-    // Set up event handlers
-    this.audioPlayer.onplay = () => {
-      console.log('Audio playback started');
-      this.isSpeaking = true;
-      this.onIsSpeakingChange(true);
-    };
-    
-    this.audioPlayer.onended = () => {
-      console.log('Audio playback ended');
-      this.isSpeaking = false;
-      this.onIsSpeakingChange(false);
-    };
-    
-    this.audioPlayer.onerror = (e) => {
-      console.error('Audio playback error:', e);
-      this.isSpeaking = false;
-      this.onIsSpeakingChange(false);
+    try {
+      this.audioPlayer = new Audio();
+      this.audioContext = new AudioContext();
       
-      // Fixed type error here: Use proper type checking
-      if (e && typeof e === 'object' && 'target' in e) {
-        const errorMessage = (e.target as HTMLAudioElement).error?.message || 'Unknown error';
-        toast.error(`Audio playback error: ${errorMessage}`);
-      } else {
-        toast.error(`Audio playback error: Unknown error`);
-      }
-    };
-    
-    this.audioInitialized = true;
+      // Set up event handlers
+      this.audioPlayer.onplay = () => {
+        console.log('Audio playback started');
+        this.isSpeaking = true;
+        this.onIsSpeakingChange(true);
+      };
+      
+      this.audioPlayer.onended = () => {
+        console.log('Audio playback ended');
+        this.isSpeaking = false;
+        this.onIsSpeakingChange(false);
+      };
+      
+      this.audioPlayer.onerror = (e) => {
+        console.error('Audio playback error:', e);
+        this.isSpeaking = false;
+        this.onIsSpeakingChange(false);
+        
+        // Fixed type error here: Use proper type checking
+        if (e && typeof e === 'object' && 'target' in e) {
+          const errorMessage = (e.target as HTMLAudioElement).error?.message || 'Unknown error';
+          toast.error(`Audio playback error: ${errorMessage}`);
+        } else {
+          toast.error(`Audio playback error: Unknown error`);
+        }
+      };
+      
+      this.audioInitialized = true;
+    } catch (error) {
+      console.error('Error creating audio player:', error);
+      toast.error('Error initializing audio system');
+    }
   }
   
   async connect() {
@@ -151,21 +158,20 @@ class SimpleVoiceConversation {
         this.createAudioPlayer();
       }
       
-      // Reset audio context if browser requires user interaction
-      if (this.audioPlayer && this.audioPlayer.paused) {
-        this.audioPlayer.src = ''; // Clear any previous source
-        
-        // Create a silent audio buffer to "warm up" the audio context
-        try {
-          await this.audioPlayer.play();
-          console.log('Audio context warmed up successfully');
-        } catch (err) {
-          console.log('User interaction required for audio playback');
-          // This is expected in some browsers - we'll try again when user interacts
-        } finally {
-          // Stop the playback regardless of success
-          this.audioPlayer.pause();
-        }
+      // Initialize the audio context with a user gesture
+      if (this.audioContext && this.audioContext.state === 'suspended') {
+        console.log('Resuming audio context');
+        await this.audioContext.resume();
+      }
+      
+      // Create and play a short silent audio buffer to unlock audio context
+      if (this.audioContext) {
+        const silentBuffer = this.audioContext.createBuffer(1, 1, 22050);
+        const source = this.audioContext.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(this.audioContext.destination);
+        source.start();
+        console.log('Played silent audio to unlock audio context');
       }
       
       // Set as connected - we don't have a persistent connection in the simplified version
@@ -234,30 +240,50 @@ class SimpleVoiceConversation {
             console.log('Setting audio source...');
             this.audioPlayer.src = audioSrc;
             
-            console.log('Attempting audio playback...');
-            try {
-              // Attempt to play with a pre-load delay to ensure browser is ready
-              setTimeout(async () => {
-                try {
-                  if (this.audioPlayer) {
-                    await this.audioPlayer.play();
-                    console.log('Audio playback started after delay');
-                  }
-                } catch (delayedPlayError) {
-                  console.error('Error playing audio after delay:', delayedPlayError);
-                  toast.error('Could not play audio response. Try interacting with the page first.');
-                }
-              }, 500);
-            } catch (playError) {
-              console.error('Error playing audio:', playError);
-              
-              // Handle autoplay restrictions
-              if (playError instanceof Error && playError.name === 'NotAllowedError') {
-                toast.error('Audio playback was blocked. Please interact with the page first.');
-              } else {
-                toast.error('Failed to play audio. Please try again.');
-              }
+            // Try to resume the audio context if it's suspended
+            if (this.audioContext && this.audioContext.state === 'suspended') {
+              console.log('Resuming audio context before playback');
+              await this.audioContext.resume();
             }
+            
+            console.log('Attempting audio playback with multiple retries...');
+            const maxRetries = 3;
+            let attempt = 0;
+            
+            const attemptPlayback = async () => {
+              if (attempt >= maxRetries) {
+                console.error('Max playback retries reached');
+                return;
+              }
+              
+              attempt++;
+              console.log(`Playback attempt ${attempt} of ${maxRetries}`);
+              
+              try {
+                if (this.audioPlayer) {
+                  // Load the audio before attempting to play
+                  this.audioPlayer.load();
+                  
+                  // Wait a moment after loading
+                  await new Promise(resolve => setTimeout(resolve, 300 * attempt));
+                  
+                  await this.audioPlayer.play();
+                  console.log('Audio playback started successfully');
+                }
+              } catch (playError) {
+                console.error(`Playback attempt ${attempt} failed:`, playError);
+                if (attempt < maxRetries) {
+                  console.log(`Retrying playback in ${500 * attempt}ms...`);
+                  setTimeout(attemptPlayback, 500 * attempt);
+                } else {
+                  // Add user interaction instruction on last failure
+                  toast.error('Audio blocked. Please interact with the page (click anywhere) and try again.');
+                }
+              }
+            };
+            
+            // Start playback attempts
+            attemptPlayback();
           } else {
             console.error('Audio player is null');
             throw new Error('Audio player not initialized');
@@ -297,6 +323,28 @@ export const useVoiceChat = (voiceId?: string) => {
   const [currentVoiceId, setCurrentVoiceId] = useState(voiceId || 'EXAVITQu4vr4xnSDxMaL');
   const conversationRef = useRef<SimpleVoiceConversation | null>(null);
   const initialized = useRef(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+
+  // Initialize audio context only once
+  useEffect(() => {
+    if (!audioContextRef.current) {
+      try {
+        audioContextRef.current = new AudioContext();
+        console.log('Audio context initialized');
+      } catch (error) {
+        console.error('Error initializing audio context:', error);
+      }
+    }
+    
+    return () => {
+      if (audioContextRef.current) {
+        audioContextRef.current.close().catch(err => {
+          console.error('Error closing audio context:', err);
+        });
+        audioContextRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     // Prevent multiple initializations when component remounts
@@ -310,6 +358,28 @@ export const useVoiceChat = (voiceId?: string) => {
         currentVoiceId
       );
       initialized.current = true;
+      
+      // Try to unlock audio context on mount with a user gesture simulation
+      const unlockAudio = async () => {
+        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+          try {
+            await audioContextRef.current.resume();
+            console.log('Audio context resumed on mount');
+            
+            // Create silent buffer to "warm up" audio system
+            const silentBuffer = audioContextRef.current.createBuffer(1, 1, 22050);
+            const source = audioContextRef.current.createBufferSource();
+            source.buffer = silentBuffer;
+            source.connect(audioContextRef.current.destination);
+            source.start();
+            console.log('Played silent audio to unlock audio context');
+          } catch (err) {
+            console.error('Error unlocking audio context:', err);
+          }
+        }
+      };
+      
+      unlockAudio();
     }
     
     return () => {
@@ -317,10 +387,47 @@ export const useVoiceChat = (voiceId?: string) => {
       initialized.current = false;
     };
   }, [currentVoiceId]);
+  
+  // Add event listener for user interactions to unlock audio
+  useEffect(() => {
+    const unlockAudioWithInteraction = async () => {
+      if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+        try {
+          await audioContextRef.current.resume();
+          console.log('Audio context resumed after user interaction');
+        } catch (err) {
+          console.error('Error resuming audio context with interaction:', err);
+        }
+      }
+    };
+    
+    const interactionEvents = ['click', 'touchstart', 'keydown'];
+    
+    interactionEvents.forEach(event => {
+      document.addEventListener(event, unlockAudioWithInteraction, { once: true });
+    });
+    
+    return () => {
+      interactionEvents.forEach(event => {
+        document.removeEventListener(event, unlockAudioWithInteraction);
+      });
+    };
+  }, []);
 
   const connect = async () => {
     setConnectionAttempts(prev => prev + 1);
     console.log('Attempting connection, attempt #', connectionAttempts + 1);
+    
+    // Try to resume audio context before connecting
+    if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+      try {
+        await audioContextRef.current.resume();
+        console.log('Audio context resumed before connection');
+      } catch (err) {
+        console.error('Error resuming audio context before connection:', err);
+      }
+    }
+    
     try {
       const result = await conversationRef.current?.connect();
       return result;
