@@ -1,14 +1,15 @@
+
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, Settings, Video } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DonnaAvatar } from "@/components/DonnaAvatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
-  const [deviceSettings, setDeviceSettings] = useState(false);
-  const [userName, setUserName] = useState("Anonymous User");
+  const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
 
@@ -101,18 +102,24 @@ const VideoConsultation = () => {
   };
 
   const joinMeeting = () => {
-    // Here you would implement the actual join meeting logic
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
-    // For now we'll just alert
-    alert("Meeting joined! This is a placeholder for the actual meeting functionality.");
   };
 
   return (
-    <div className="min-h-screen bg-black flex flex-col">
-      <div className="container mx-auto px-4 py-8 flex-1 flex flex-col md:flex-row gap-8">
-        <div className="w-full md:w-3/5 flex flex-col">
-          {/* Video preview area */}
-          <div className="relative bg-[#1A1A1A] rounded-lg overflow-hidden h-[400px] md:h-[500px] flex items-center justify-center">
+    <div className="min-h-screen bg-white flex justify-center items-center p-6">
+      <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
+        {/* Left section - Video preview */}
+        <div className="w-full md:w-2/3">
+          <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px]">
+            {/* User name and settings button */}
+            <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center">
+              <span className="text-white text-sm">{userName}</span>
+              <button className="text-white">
+                <MoreVertical size={20} />
+              </button>
+            </div>
+            
+            {/* Video content */}
             {cameraOn ? (
               <video
                 ref={videoRef}
@@ -121,104 +128,75 @@ const VideoConsultation = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="text-center text-white/70">
-                <CameraOff size={48} className="mx-auto mb-4 opacity-50" />
-                <h3 className="text-xl font-medium">Camera is off</h3>
+              <div className="flex items-center justify-center h-full">
+                <p className="text-white text-xl">Camera is off</p>
               </div>
             )}
             
-            {cameraOn && (
-              <div className="absolute bottom-4 left-4 bg-black/50 py-1 px-3 rounded-md text-white">
-                {userName}
-              </div>
-            )}
-
-            {/* Control buttons at bottom */}
-            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-3">
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`rounded-full p-3 ${micOn ? 'bg-chat-primary/90 hover:bg-chat-primary' : 'bg-gray-800 hover:bg-gray-700'}`}
+            {/* Controls at bottom */}
+            <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4">
+              <button 
                 onClick={toggleMic}
+                className={cn(
+                  "rounded-full p-3 flex items-center justify-center",
+                  micOn 
+                    ? "bg-gray-700 hover:bg-gray-600" 
+                    : "bg-red-500 hover:bg-red-600"
+                )}
+                style={{ width: "48px", height: "48px" }}
               >
-                {micOn ? <Mic size={20} /> : <MicOff size={20} />}
-              </Button>
+                {micOn ? <Mic size={20} className="text-white" /> : <MicOff size={20} className="text-white" />}
+              </button>
               
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`rounded-full p-3 ${cameraOn ? 'bg-chat-primary/90 hover:bg-chat-primary' : 'bg-gray-800 hover:bg-gray-700'}`}
+              <button 
                 onClick={toggleCamera}
+                className={cn(
+                  "rounded-full p-3 flex items-center justify-center",
+                  cameraOn 
+                    ? "bg-gray-700 hover:bg-gray-600" 
+                    : "bg-red-500 hover:bg-red-600"
+                )}
+                style={{ width: "48px", height: "48px" }}
               >
-                {cameraOn ? <Camera size={20} /> : <CameraOff size={20} />}
-              </Button>
+                {cameraOn ? <Camera size={20} className="text-white" /> : <CameraOff size={20} className="text-white" />}
+              </button>
               
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full p-3 bg-gray-800 hover:bg-gray-700"
-                onClick={() => setDeviceSettings(!deviceSettings)}
+              <button 
+                className="rounded-full p-3 flex items-center justify-center bg-gray-700 hover:bg-gray-600"
+                style={{ width: "48px", height: "48px" }}
               >
-                <Settings size={20} />
-              </Button>
+                <Video size={20} className="text-white" />
+              </button>
             </div>
           </div>
-
-          {/* Device settings (simple version) */}
-          {deviceSettings && (
-            <div className="mt-4 p-4 bg-gray-900 rounded-lg">
-              <h3 className="font-medium text-white mb-3">Device Settings</h3>
-              <div className="space-y-3">
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm text-gray-300">Camera</label>
-                  <select className="bg-gray-800 text-white p-2 rounded-md">
-                    <option>Default Camera</option>
-                  </select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm text-gray-300">Microphone</label>
-                  <select className="bg-gray-800 text-white p-2 rounded-md">
-                    <option>Default Microphone</option>
-                  </select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="text-sm text-gray-300">Speaker</label>
-                  <select className="bg-gray-800 text-white p-2 rounded-md">
-                    <option>Default Speaker</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Join meeting section */}
-        <div className="w-full md:w-2/5 flex flex-col">
-          <div className="bg-[#121212] p-6 rounded-lg h-full flex flex-col justify-between">
-            <div>
-              <h2 className="text-3xl font-medium text-white mb-2">Ready to join?</h2>
-              <p className="text-gray-400 mb-6 flex items-center gap-2">
-                <span>Donna is here</span>
-                <DonnaAvatar state="idle" />
-              </p>
-              
-              <div className="py-4">
-                <h3 className="text-xl font-medium text-white mb-4">Meeting details</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Video className="text-gray-400" size={20} />
-                    <div>
-                      <p className="text-gray-300">Video Consultation</p>
-                      <p className="text-sm text-gray-500">Meeting ID: {Math.floor(100000000 + Math.random() * 900000000)}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          
+          {/* Device selection inputs */}
+          <div className="mt-4 flex flex-col md:flex-row items-center gap-2">
+            <div className="flex items-center gap-2 text-gray-700">
+              <Mic size={16} />
+              <select className="bg-transparent border-0 text-gray-700 text-sm focus:outline-none cursor-pointer py-1 px-2">
+                <option>MacBook Air Microphone</option>
+              </select>
             </div>
             
-            <div className="space-y-4 mt-8">
+            <div className="flex items-center gap-2 text-gray-700">
+              <Video size={16} />
+              <select className="bg-transparent border-0 text-gray-700 text-sm focus:outline-none cursor-pointer py-1 px-2">
+                <option>FaceTime HD Camera</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        {/* Right section - Join options */}
+        <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
+          <div className="text-center space-y-4">
+            <h2 className="text-3xl font-medium text-gray-800">Ready to join?</h2>
+            <p className="text-gray-600">No one else is here</p>
+            
+            <div className="pt-6">
               <Button 
-                className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-md"
+                className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full"
                 onClick={joinMeeting}
               >
                 Join now
@@ -226,10 +204,10 @@ const VideoConsultation = () => {
               
               <Button 
                 variant="outline" 
-                className="w-full py-6 text-lg border-gray-700 bg-transparent text-white hover:bg-gray-800 rounded-md"
+                className="w-full py-3 mt-4 text-sm border-gray-300 bg-transparent text-gray-700 hover:bg-gray-100 rounded-full flex items-center justify-between"
               >
-                Other ways to join
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="ml-1">
+                <span>Other ways to join</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                   <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </Button>
