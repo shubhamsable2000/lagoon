@@ -33,45 +33,42 @@ serve(async (req) => {
     // Generate conversation ID
     const conversationId = crypto.randomUUID();
     
+    // Get the signed URL from ElevenLabs
     try {
-      // Using the correct v2 API endpoint for conversation
-      console.log('Making request to ElevenLabs API');
-      const response = await fetch("https://api.elevenlabs.io/v2/conversation", {
+      const requestBody = {
+        voice_id: voiceId,
+        model_id: "eleven_turbo_v2"
+      };
+      
+      console.log('Making request to ElevenLabs API for signed URL');
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream-input`, {
         method: "POST",
         headers: {
           "xi-api-key": elevenLabsApiKey,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          voice_id: voiceId,
-          conversation_id: conversationId,
-          system_instruction: {
-            text: instructions
-          },
-          conversation_mode: "streaming",
-          model_id: "eleven_turbo_v2"
-        }),
+        body: JSON.stringify(requestBody),
       });
       
       console.log('ElevenLabs API response status:', response.status);
       
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error('Error from ElevenLabs:', errorData);
-        throw new Error(`ElevenLabs API error: ${response.status} ${response.statusText} - ${errorData}`);
+        const errorText = await response.text();
+        console.error('Error from ElevenLabs:', errorText);
+        throw new Error(`ElevenLabs API error: ${response.status} ${response.statusText} - ${errorText}`);
       }
       
       const data = await response.json();
       console.log('Connection created successfully', data);
       
-      if (!data.connection_url) {
-        throw new Error('No connection URL received from ElevenLabs API');
+      if (!data.connection_id || !data.connection_url) {
+        throw new Error('No valid connection data received from ElevenLabs API');
       }
       
       return new Response(
         JSON.stringify({ 
           url: data.connection_url,
-          conversationId
+          conversationId: data.connection_id 
         }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

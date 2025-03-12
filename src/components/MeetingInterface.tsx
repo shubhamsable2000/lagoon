@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -64,7 +63,6 @@ const MeetingInterface = ({
   const silenceTimeoutRef = useRef<number | null>(null);
   const isProcessingRef = useRef<boolean>(false);
 
-  // Set up audio element for playing responses
   useEffect(() => {
     audioElRef.current = new Audio();
     audioElRef.current.autoplay = true;
@@ -80,26 +78,22 @@ const MeetingInterface = ({
     };
   }, []);
 
-  // Initialize ElevenLabs connection
   useEffect(() => {
     if (micOn) {
       connectToElevenLabs();
     }
   }, [micOn]);
 
-  // Set video stream
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Set up audio analyzer for speech detection
   useEffect(() => {
     if (stream && micOn) {
       setupAudioAnalyzer();
@@ -118,7 +112,6 @@ const MeetingInterface = ({
     };
   }, [stream, micOn, isListening]);
 
-  // Set up audio analyzer to detect speech
   const setupAudioAnalyzer = () => {
     if (!stream) return;
     
@@ -151,26 +144,23 @@ const MeetingInterface = ({
         const average = sum / bufferLength;
         setUserSpeakingLevel(average);
         
-        // Consider the user speaking if the average is above a threshold
         const isSpeakingNow = average > 15;
         setUserIsSpeaking(isSpeakingNow);
         
-        // If user was speaking but now stopped, set a timeout to automatically stop listening
         if (isSpeakingNow) {
           if (silenceTimeoutRef.current) {
             clearTimeout(silenceTimeoutRef.current);
             silenceTimeoutRef.current = null;
           }
         } else if (userIsSpeaking && !isSpeakingNow && isListening && !isProcessingRef.current) {
-          // Only set the timeout if it's not already set
           if (!silenceTimeoutRef.current) {
             silenceTimeoutRef.current = window.setTimeout(() => {
               console.log("Silence detected, stopping listening automatically");
               if (isListening && !isProcessingRef.current) {
-                handleMicToggle(); // This will stop listening and process the transcript
+                handleMicToggle();
               }
               silenceTimeoutRef.current = null;
-            }, 1500); // Stop listening after 1.5 seconds of silence
+            }, 1500);
           }
         }
         
@@ -183,7 +173,6 @@ const MeetingInterface = ({
     }
   };
 
-  // Connect to ElevenLabs
   const connectToElevenLabs = async () => {
     try {
       if (connectionAttemptsRef.current > 3) {
@@ -194,10 +183,9 @@ const MeetingInterface = ({
       connectionAttemptsRef.current++;
       setIsLoadingResponse(true);
       
-      // Get a signed URL from our edge function
       const { data, error } = await supabase.functions.invoke("elevenlabs-url", {
         body: { 
-          voiceId: voiceId || "EXAVITQu4vr4xnSDxMaL", // Default to ElevenLabs Sarah voice
+          voiceId: voiceId || "EXAVITQu4vr4xnSDxMaL",
           instructions: `You are Donna, a friendly and helpful immigration assistant. 
             You're speaking with ${userName} in a video consultation. Be conversational, 
             natural, and friendly. Ask follow-up questions to engage the user more deeply.
@@ -212,10 +200,10 @@ const MeetingInterface = ({
       const elevenlabsUrl = data?.url;
       if (!elevenlabsUrl) throw new Error("No URL received from server");
       
-      // Set up WebRTC connection
+      console.log("Got connection URL:", elevenlabsUrl);
+      
       pcRef.current = new RTCPeerConnection();
       
-      // Handle audio stream
       pcRef.current.ontrack = (event) => {
         if (audioElRef.current && event.streams && event.streams[0]) {
           audioElRef.current.srcObject = event.streams[0];
@@ -225,7 +213,6 @@ const MeetingInterface = ({
         }
       };
       
-      // Add local microphone
       if (micOn && stream) {
         const audioTracks = stream.getAudioTracks();
         if (audioTracks.length > 0) {
@@ -238,14 +225,12 @@ const MeetingInterface = ({
         }
       }
       
-      // Set up data channel
       dcRef.current = pcRef.current.createDataChannel("elevenlabs");
       
       dcRef.current.onopen = () => {
         setIsConnected(true);
         toast.success("Voice connection established");
         
-        // Send intro message if not already sent
         if (!introSentRef.current) {
           setTimeout(() => {
             sendTextMessage("Hi there! I'm Donna, your immigration assistant. How can I help you with your immigration questions today?");
@@ -264,7 +249,6 @@ const MeetingInterface = ({
             setIsListening(false);
             isProcessingRef.current = true;
             
-            // Add user message when a complete transcript is received
             if (data.text && data.text.trim() !== "") {
               const userMessage = {
                 text: data.text,
@@ -272,10 +256,8 @@ const MeetingInterface = ({
               };
               setMessages(prev => [...prev, userMessage]);
               
-              // Set thinking state so UI shows Donna is thinking about response
               setDonnaIsThinking(true);
             } else {
-              // If transcript is empty, restart listening
               setTimeout(() => {
                 if (inputMode === "voice" && !isSpeaking) {
                   setIsListening(true);
@@ -294,7 +276,6 @@ const MeetingInterface = ({
             } else if (data.status === 'done') {
               setIsSpeaking(false);
               
-              // Automatically restart listening in voice mode
               setTimeout(() => {
                 if (inputMode === "voice" && !isListening) {
                   setIsListening(true);
@@ -307,7 +288,6 @@ const MeetingInterface = ({
             }
             
             if (data.text && data.text.trim() !== "") {
-              // Add assistant message
               const assistantMessage = {
                 text: data.text,
                 isUser: false
@@ -320,7 +300,6 @@ const MeetingInterface = ({
           } else if (data.type === 'speech.ended') {
             setIsSpeaking(false);
             
-            // Automatically restart listening in voice mode
             setTimeout(() => {
               if (inputMode === "voice" && !isListening) {
                 setIsListening(true);
@@ -342,11 +321,11 @@ const MeetingInterface = ({
         }
       };
       
-      // Create offer
       const offer = await pcRef.current.createOffer();
       await pcRef.current.setLocalDescription(offer);
       
-      // Send offer to ElevenLabs
+      console.log("Sending offer to ElevenLabs:", offer.sdp);
+      
       const response = await fetch(elevenlabsUrl, {
         method: "POST",
         body: offer.sdp,
@@ -360,6 +339,8 @@ const MeetingInterface = ({
       }
       
       const sdpAnswer = await response.text();
+      console.log("Received SDP answer from ElevenLabs");
+      
       const answer = {
         type: 'answer' as RTCSdpType,
         sdp: sdpAnswer
@@ -370,7 +351,6 @@ const MeetingInterface = ({
       setIsLoadingResponse(false);
       setIsConnected(true);
       
-      // Start listening automatically in voice mode
       if (inputMode === "voice") {
         setTimeout(() => {
           setIsListening(true);
@@ -386,7 +366,6 @@ const MeetingInterface = ({
       setIsLoadingResponse(false);
       isProcessingRef.current = false;
       
-      // Retry after a delay if not too many attempts
       if (connectionAttemptsRef.current < 3) {
         setTimeout(() => {
           connectToElevenLabs();
@@ -394,31 +373,26 @@ const MeetingInterface = ({
       }
     }
   };
-  
-  // Disconnect from ElevenLabs
+
   const disconnectElevenLabs = () => {
     try {
       isProcessingRef.current = false;
       
-      // Close data channel
       if (dcRef.current) {
         dcRef.current.close();
         dcRef.current = null;
       }
       
-      // Close peer connection
       if (pcRef.current) {
         pcRef.current.close();
         pcRef.current = null;
       }
       
-      // Clean up audio context
       if (audioContextRef.current) {
         audioContextRef.current.close();
         audioContextRef.current = null;
       }
       
-      // Clean up audio source
       if (audioSourceRef.current) {
         audioSourceRef.current.disconnect();
         audioSourceRef.current = null;
@@ -432,8 +406,7 @@ const MeetingInterface = ({
       console.error("Error disconnecting:", error);
     }
   };
-  
-  // Send text message
+
   const sendTextMessage = (text: string) => {
     if (!dcRef.current || dcRef.current.readyState !== 'open') {
       console.error("Data channel not ready");
@@ -448,8 +421,7 @@ const MeetingInterface = ({
     
     dcRef.current.send(JSON.stringify(message));
   };
-  
-  // Handle mic toggle
+
   const handleMicToggle = () => {
     if (!isConnected) {
       connectToElevenLabs();
@@ -465,32 +437,27 @@ const MeetingInterface = ({
     
     if (dcRef.current && dcRef.current.readyState === 'open') {
       if (!isListening) {
-        // Clear any existing silence timeout
         if (silenceTimeoutRef.current) {
           clearTimeout(silenceTimeoutRef.current);
           silenceTimeoutRef.current = null;
         }
         dcRef.current.send(JSON.stringify({ type: 'start_listening' }));
       } else {
-        // User manually stopped listening, process what was heard
         isProcessingRef.current = true;
         dcRef.current.send(JSON.stringify({ type: 'stop_listening' }));
       }
     }
   };
-  
-  // Handle sending chat message
+
   const handleSendMessage = (message: string) => {
     if (message.trim() === '') return;
     
-    // Add user message
     const userMessage = {
       text: message,
       isUser: true
     };
     setMessages(prev => [...prev, userMessage]);
     
-    // Send to ElevenLabs
     setDonnaIsThinking(true);
     sendTextMessage(message);
   };
@@ -498,7 +465,6 @@ const MeetingInterface = ({
   const handleInputModeChange = (value: string) => {
     setInputMode(value as "voice" | "both");
     
-    // If changing to voice mode, start listening automatically
     if (value === "voice" && isConnected && !isListening && !isSpeaking) {
       setTimeout(() => {
         setIsListening(true);
@@ -585,7 +551,6 @@ const MeetingInterface = ({
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
               
-              {/* Voice level indicator */}
               {isListening && (
                 <div className="absolute top-4 left-4 right-4 flex flex-col gap-2">
                   <div className={cn(
@@ -601,7 +566,6 @@ const MeetingInterface = ({
                     </span>
                   </div>
                   
-                  {/* Voice level visualization */}
                   <div className="h-2 bg-gray-800/70 rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-blue-500 transition-all duration-100"
@@ -613,7 +577,6 @@ const MeetingInterface = ({
             </div>
           </div>
 
-          {/* Chat and controls */}
           <div className="absolute bottom-0 left-0 right-0 p-4 bg-gray-900/80 backdrop-blur-sm">
             <div className="flex justify-center gap-3 mb-4">
               <button 
@@ -679,7 +642,6 @@ const MeetingInterface = ({
             )}
           </div>
 
-          {/* Chat sidebar */}
           {chatOpen && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               <div className="flex flex-col h-full">
@@ -721,7 +683,6 @@ const MeetingInterface = ({
             </div>
           )}
           
-          {/* Participants sidebar */}
           {participantsOpen && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               <div className="flex justify-between items-center p-4 border-b border-white/10">
@@ -762,3 +723,4 @@ const MeetingInterface = ({
 };
 
 export default MeetingInterface;
+
