@@ -92,15 +92,18 @@ class SimpleVoiceConversation {
   private voiceInput = true;
   private audioPlayer: HTMLAudioElement | null = null;
   private currentTranscript = '';
+  private voiceId: string;
   
   constructor(
     onIsSpeakingChange: (isSpeaking: boolean) => void,
     onTranscriptChange: (transcript: string) => void,
-    onConnectedChange: (isConnected: boolean) => void
+    onConnectedChange: (isConnected: boolean) => void,
+    voiceId?: string
   ) {
     this.onIsSpeakingChange = onIsSpeakingChange;
     this.onTranscriptChange = onTranscriptChange;
     this.onConnectedChange = onConnectedChange;
+    this.voiceId = voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Default voice ID
     this.createAudioPlayer();
   }
   
@@ -150,6 +153,11 @@ class SimpleVoiceConversation {
     this.onConnectedChange(false);
   }
   
+  setVoiceId(voiceId: string) {
+    this.voiceId = voiceId;
+    console.log('Voice ID set to:', voiceId);
+  }
+  
   async sendTextMessage(text: string) {
     if (!text || text.trim() === '') return;
     
@@ -190,9 +198,13 @@ class SimpleVoiceConversation {
       } else {
         // If we got text but no audio, try the elevenlabs-url function directly
         try {
-          console.log('No audio from voice-chat, trying elevenlabs-url directly');
+          console.log('No audio from voice-chat, trying elevenlabs-url directly with voice ID:', this.voiceId);
           const ttsResponse = await supabase.functions.invoke('elevenlabs-url', {
-            method: 'GET'
+            method: 'POST',
+            body: { 
+              voice_id: this.voiceId,
+              text: text
+            }
           });
           
           if (ttsResponse.error) {
@@ -226,12 +238,13 @@ class SimpleVoiceConversation {
   }
 }
 
-export const useVoiceChat = () => {
+export const useVoiceChat = (voiceId?: string) => {
   const [isConnected, setIsConnected] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(true);
   const [connectionAttempts, setConnectionAttempts] = useState(0);
+  const [currentVoiceId, setCurrentVoiceId] = useState(voiceId || 'EXAVITQu4vr4xnSDxMaL');
   const conversationRef = useRef<SimpleVoiceConversation | null>(null);
 
   useEffect(() => {
@@ -239,13 +252,14 @@ export const useVoiceChat = () => {
     conversationRef.current = new SimpleVoiceConversation(
       (speaking) => setIsSpeaking(speaking),
       (text) => setTranscript(text),
-      (connected) => setIsConnected(connected)
+      (connected) => setIsConnected(connected),
+      currentVoiceId
     );
     
     return () => {
       conversationRef.current?.disconnect();
     };
-  }, []);
+  }, [currentVoiceId]);
 
   const connect = async () => {
     setConnectionAttempts(prev => prev + 1);
@@ -287,14 +301,24 @@ export const useVoiceChat = () => {
     }
   };
 
+  const updateVoiceId = (newVoiceId: string) => {
+    console.log('Updating voice ID to:', newVoiceId);
+    setCurrentVoiceId(newVoiceId);
+    if (conversationRef.current) {
+      conversationRef.current.setVoiceId(newVoiceId);
+    }
+  };
+
   return {
     connect,
     disconnect,
     sendTextMessage,
     toggleVoiceInput,
+    updateVoiceId,
     isConnected,
     isSpeaking,
     transcript,
-    voiceInputEnabled
+    voiceInputEnabled,
+    currentVoiceId
   };
 };

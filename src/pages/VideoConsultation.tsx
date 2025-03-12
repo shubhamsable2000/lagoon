@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,11 +9,14 @@ import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import MeetingInterface from "@/components/MeetingInterface";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [userName, setUserName] = useState("shubham sable");
+  const [voiceId, setVoiceId] = useState("EXAVITQu4vr4xnSDxMaL"); // Default voice ID
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -159,7 +163,7 @@ const VideoConsultation = () => {
   };
 
   const joinMeeting = () => {
-    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
+    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn, "and voice ID:", voiceId);
     setInMeeting(true);
     toast.success("You've joined the meeting!");
   };
@@ -167,6 +171,10 @@ const VideoConsultation = () => {
   const endCall = () => {
     setInMeeting(false);
     toast.info("Call ended");
+  };
+
+  const handleVoiceIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVoiceId(e.target.value);
   };
 
   if (inMeeting) {
@@ -179,6 +187,7 @@ const VideoConsultation = () => {
         cameraOn={cameraOn}
         toggleMic={toggleMic}
         toggleCamera={toggleCamera}
+        voiceId={voiceId}
       />
     );
   }
@@ -287,7 +296,7 @@ const VideoConsultation = () => {
           </div>
           
           <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
-            <div className="text-center space-y-6">
+            <div className="text-center space-y-6 w-full">
               <h2 className="text-3xl font-medium text-white">Ready to join?</h2>
               <div className="flex flex-col items-center justify-center py-4">
                 <Avatar className="h-12 w-12 mb-3">
@@ -296,7 +305,22 @@ const VideoConsultation = () => {
                 </Avatar>
                 <p className="text-gray-400 font-medium text-lg">Donna is in this call</p>
               </div>
-              <div>
+              
+              <div className="space-y-3 w-full">
+                <div className="space-y-2">
+                  <Label htmlFor="voiceId" className="text-white text-left">Voice ID (ElevenLabs)</Label>
+                  <Input 
+                    id="voiceId" 
+                    value={voiceId} 
+                    onChange={handleVoiceIdChange} 
+                    placeholder="Enter ElevenLabs Voice ID" 
+                    className="bg-[#242424] border-gray-700 text-white"
+                  />
+                  <p className="text-xs text-gray-400 text-left">
+                    Default: EXAVITQu4vr4xnSDxMaL (Rachel voice)
+                  </p>
+                </div>
+                
                 <Button 
                   className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" 
                   onClick={joinMeeting} 

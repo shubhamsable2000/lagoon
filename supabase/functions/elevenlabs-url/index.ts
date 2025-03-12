@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 
@@ -22,9 +23,29 @@ serve(async (req) => {
 
     console.log('Using ElevenLabs API key (first 4 chars):', apiKey.substring(0, 4) + '...');
 
-    // We need to use the default voice agent since "donna" agent is not found
+    // Parse the request to get the voice ID and text
+    let voiceId = 'EXAVITQu4vr4xnSDxMaL'; // Default voice
+    let text = "Hello, I'm Donna, your virtual assistant. How can I help you today?";
+    
+    try {
+      if (req.method === 'POST') {
+        const body = await req.json();
+        if (body.voice_id) {
+          voiceId = body.voice_id;
+          console.log('Using custom voice ID:', voiceId);
+        }
+        if (body.text) {
+          text = body.text;
+        }
+      }
+    } catch (e) {
+      console.log('No body provided or error parsing it, using defaults');
+    }
+
+    // Use the specified or default voice ID
+    console.log(`Making request to ElevenLabs with voice ID: ${voiceId}`);
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL/stream?optimize_streaming_latency=4`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?optimize_streaming_latency=4`,
       {
         method: 'POST',
         headers: {
@@ -32,7 +53,7 @@ serve(async (req) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          text: "Hello, I'm Donna, your virtual assistant. How can I help you today?",
+          text: text,
           model_id: "eleven_monolingual_v1",
           voice_settings: {
             stability: 0.5,

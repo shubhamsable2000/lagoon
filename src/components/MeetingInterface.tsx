@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ interface MeetingInterfaceProps {
   cameraOn: boolean;
   toggleMic: () => void;
   toggleCamera: () => void;
+  voiceId?: string;
 }
 
 const MeetingInterface = ({
@@ -34,6 +36,7 @@ const MeetingInterface = ({
   cameraOn,
   toggleMic,
   toggleCamera,
+  voiceId,
 }: MeetingInterfaceProps) => {
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
@@ -58,8 +61,17 @@ const MeetingInterface = ({
     transcript, 
     sendTextMessage,
     toggleVoiceInput,
-    voiceInputEnabled
-  } = useVoiceChat();
+    voiceInputEnabled,
+    updateVoiceId,
+    currentVoiceId
+  } = useVoiceChat(voiceId);
+
+  // Add voice ID info for debugging
+  useEffect(() => {
+    if (voiceId) {
+      console.log('MeetingInterface received voiceId:', voiceId);
+    }
+  }, [voiceId]);
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -68,7 +80,7 @@ const MeetingInterface = ({
   }, [localVideoRef, stream, cameraOn]);
 
   useEffect(() => {
-    console.log('Starting voice chat connection...');
+    console.log('Starting voice chat connection with voice ID:', voiceId);
     const initConnection = async () => {
       try {
         await connect();
@@ -234,6 +246,14 @@ const MeetingInterface = ({
               </Select>
             </div>
           </div>
+          
+          {/* Show voice ID if provided */}
+          {voiceId && (
+            <div className="text-white text-sm hidden md:flex items-center">
+              <span className="mr-2">Voice ID:</span>
+              <code className="bg-gray-800 px-2 py-1 rounded text-xs">{voiceId}</code>
+            </div>
+          )}
           
           {isConnected ? (
             <div className="text-green-500 text-sm flex items-center">
