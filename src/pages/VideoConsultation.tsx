@@ -3,20 +3,17 @@ import React, { useState, useEffect, useRef } from "react";
 import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { supabase, saveUserVoiceId, getUserVoiceId } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import MeetingInterface from "@/components/MeetingInterface";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(true); // Default to microphone ON 
   const [userName, setUserName] = useState("User");
-  const [voiceId, setVoiceId] = useState("EXAVITQu4vr4xnSDxMaL"); // Default voice ID
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,13 +35,6 @@ const VideoConsultation = () => {
           if (profileData?.name) {
             setUserName(profileData.name);
           }
-        }
-        
-        // Get saved voice ID
-        const savedVoiceId = await getUserVoiceId();
-        if (savedVoiceId) {
-          setVoiceId(savedVoiceId);
-          console.log("Loaded saved voice ID:", savedVoiceId);
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
@@ -222,38 +212,8 @@ const VideoConsultation = () => {
     }
   };
 
-  const handleVoiceIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setVoiceId(e.target.value);
-  };
-  
-  const saveVoiceIdToProfile = async () => {
-    try {
-      setIsLoading(true);
-      const result = await saveUserVoiceId(voiceId);
-      if (result) {
-        toast.success("Voice ID saved to your profile!");
-      } else {
-        toast.error("Could not save voice ID to profile.");
-      }
-    } catch (error) {
-      console.error("Error saving voice ID:", error);
-      toast.error("Could not save voice ID. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const joinMeeting = () => {
-    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn, "and voice ID:", voiceId);
-    
-    // Save voice ID to profile
-    saveUserVoiceId(voiceId).then(result => {
-      if (result) {
-        console.log("Voice ID saved successfully");
-      } else {
-        console.error("Failed to save voice ID");
-      }
-    });
+    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     
     // Make sure microphone is on when joining the meeting
     if (!micOn) {
@@ -285,7 +245,6 @@ const VideoConsultation = () => {
         cameraOn={cameraOn}
         toggleMic={toggleMic}
         toggleCamera={toggleCamera}
-        voiceId={voiceId}
       />
     );
   }
@@ -389,28 +348,6 @@ const VideoConsultation = () => {
                 <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
                   <option>FaceTime HD Camera</option>
                 </select>
-              </div>
-              
-              <div className="mt-4">
-                <div className="form-group">
-                  <Label htmlFor="voiceId" className="text-white/80">Voice ID</Label>
-                  <Input 
-                    id="voiceId" 
-                    value={voiceId} 
-                    onChange={handleVoiceIdChange}
-                    className="bg-gray-700 border-gray-600 text-white" 
-                    placeholder="Enter ElevenLabs Voice ID"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">Default: EXAVITQu4vr4xnSDxMaL (Sarah voice)</p>
-                  <Button 
-                    onClick={saveVoiceIdToProfile} 
-                    variant="secondary" 
-                    size="sm"
-                    className="mt-2"
-                  >
-                    Save Voice ID
-                  </Button>
-                </div>
               </div>
             </div>
           </div>

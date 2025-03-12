@@ -23,7 +23,6 @@ interface MeetingInterfaceProps {
   cameraOn: boolean;
   toggleMic: () => void;
   toggleCamera: () => void;
-  voiceId?: string;
 }
 
 const MeetingInterface = ({
@@ -34,7 +33,6 @@ const MeetingInterface = ({
   cameraOn,
   toggleMic,
   toggleCamera,
-  voiceId,
 }: MeetingInterfaceProps) => {
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
@@ -185,7 +183,6 @@ const MeetingInterface = ({
       
       const { data, error } = await supabase.functions.invoke("elevenlabs-url", {
         body: { 
-          voiceId: voiceId || "EXAVITQu4vr4xnSDxMaL",
           instructions: `You are Donna, a friendly and helpful immigration assistant. 
             You're speaking with ${userName} in a video consultation. Be conversational, 
             natural, and friendly. Ask follow-up questions to engage the user more deeply.
