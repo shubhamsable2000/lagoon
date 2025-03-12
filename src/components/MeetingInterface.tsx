@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -141,13 +140,32 @@ const MeetingInterface = ({
           // Update chat with Donna's response
           if (data.answer) {
             setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
+            
+            // If there's an error message but we have an answer, show a toast
+            if (data.error && data.error.includes("quota")) {
+              toast.warning("Voice response unavailable due to API limits. Reading text response instead.");
+            }
           }
           
-          // Play audio response
+          // Play audio response if available
           if (data.audio && audioElementRef.current) {
             const audioSrc = `data:audio/mp3;base64,${data.audio}`;
             audioElementRef.current.src = audioSrc;
             audioElementRef.current.play();
+          } else if (data.answer && !data.audio) {
+            // If we have an answer but no audio, use browser's speech synthesis
+            if ('speechSynthesis' in window) {
+              const utterance = new SpeechSynthesisUtterance(data.answer);
+              utterance.lang = 'en-US';
+              utterance.rate = 1;
+              utterance.pitch = 1;
+              
+              utterance.onstart = () => setAudioPlaying(true);
+              utterance.onend = () => setAudioPlaying(false);
+              utterance.onerror = () => setAudioPlaying(false);
+              
+              window.speechSynthesis.speak(utterance);
+            }
           }
         }
       };
@@ -176,13 +194,32 @@ const MeetingInterface = ({
         // Update chat with Donna's response
         if (data.answer) {
           setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
+          
+          // If there's an error message but we have an answer, show a toast
+          if (data.error && data.error.includes("quota")) {
+            toast.warning("Voice response unavailable due to API limits. Reading text response instead.");
+          }
         }
         
-        // Play audio response
+        // Play audio response if available
         if (data.audio && audioElementRef.current) {
           const audioSrc = `data:audio/mp3;base64,${data.audio}`;
           audioElementRef.current.src = audioSrc;
           audioElementRef.current.play();
+        } else if (data.answer && !data.audio) {
+          // If we have an answer but no audio, use browser's speech synthesis
+          if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(data.answer);
+            utterance.lang = 'en-US';
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            
+            utterance.onstart = () => setAudioPlaying(true);
+            utterance.onend = () => setAudioPlaying(false);
+            utterance.onerror = () => setAudioPlaying(false);
+            
+            window.speechSynthesis.speak(utterance);
+          }
         }
       }
     } catch (error) {

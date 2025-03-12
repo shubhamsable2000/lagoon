@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -211,35 +212,70 @@ serve(async (req) => {
     if (body.text) {
       console.log('Processing text-to-speech request');
       
-      const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${openAIApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          input: body.text,
-          voice: 'alloy',
-          response_format: 'mp3',
-        }),
-      });
+      try {
+        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openAIApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: body.text,
+            voice: 'alloy',
+            response_format: 'mp3',
+          }),
+        });
 
-      if (!speechResponse.ok) {
-        const errorText = await speechResponse.text();
-        console.error('OpenAI speech API error:', errorText);
-        throw new Error(`Failed to generate speech: ${errorText}`);
-      }
-
-      const audioBuffer = await speechResponse.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-      return new Response(
-        JSON.stringify({ audio: base64Audio }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        if (!speechResponse.ok) {
+          const errorText = await speechResponse.text();
+          console.error('OpenAI speech API error:', errorText);
+          
+          // Check for quota error and handle it gracefully
+          if (errorText.includes('insufficient_quota')) {
+            // Return text-only response when speech generation fails due to quota
+            return new Response(
+              JSON.stringify({ 
+                answer: body.text,
+                error: "Speech generation failed due to API quota limitations, but text response is available."
+              }),
+              {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+              }
+            );
+          }
+          
+          throw new Error(`Failed to generate speech: ${errorText}`);
         }
-      );
+
+        const audioBuffer = await speechResponse.arrayBuffer();
+        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+        return new Response(
+          JSON.stringify({ audio: base64Audio }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      } catch (error) {
+        console.error('Error in text-to-speech processing:', error);
+        
+        // Check for quota error in the caught error and handle it gracefully
+        if (error.message && error.message.includes('insufficient_quota')) {
+          // Return text-only response when speech generation fails due to quota
+          return new Response(
+            JSON.stringify({ 
+              answer: body.text,
+              error: "Speech generation failed due to API quota limitations, but text response is available."
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        }
+        
+        throw error; // Re-throw other errors to be caught by the outer try-catch
+      }
     }
     
     // Handle speech-to-text request
@@ -308,40 +344,77 @@ serve(async (req) => {
           throw new Error('Chat function failed to return an answer');
         }
 
-        // Convert response to speech
-        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${openAIApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'tts-1',
-            input: data.answer,
-            voice: 'alloy',
-            response_format: 'mp3',
-          }),
-        });
+        try {
+          // Convert response to speech
+          const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${openAIApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'tts-1',
+              input: data.answer,
+              voice: 'alloy',
+              response_format: 'mp3',
+            }),
+          });
 
-        if (!speechResponse.ok) {
-          const errorText = await speechResponse.text();
-          console.error('OpenAI speech API error:', errorText);
-          throw new Error(`Failed to generate speech: ${errorText}`);
-        }
-
-        const audioBuffer = await speechResponse.arrayBuffer();
-        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-        return new Response(
-          JSON.stringify({ 
-            text: userMessage,
-            answer: data.answer,
-            audio: base64Audio,
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          if (!speechResponse.ok) {
+            const errorText = await speechResponse.text();
+            console.error('OpenAI speech API error:', errorText);
+            
+            // Check if this is a quota error and handle it gracefully
+            if (errorText.includes('insufficient_quota')) {
+              // Return text-only response when quota is exceeded
+              return new Response(
+                JSON.stringify({ 
+                  text: userMessage,
+                  answer: data.answer,
+                  error: "Speech generation failed due to API quota limitations, but text response is available."
+                }),
+                {
+                  headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+                }
+              );
+            }
+            
+            throw new Error(`Failed to generate speech: ${errorText}`);
           }
-        );
+
+          const audioBuffer = await speechResponse.arrayBuffer();
+          const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+          return new Response(
+            JSON.stringify({ 
+              text: userMessage,
+              answer: data.answer,
+              audio: base64Audio,
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        } catch (speechError) {
+          console.error('Error generating speech:', speechError);
+          
+          // If there's an error with speech generation but we have the text response,
+          // return the text response without audio
+          if (speechError.message && speechError.message.includes('insufficient_quota')) {
+            return new Response(
+              JSON.stringify({ 
+                text: userMessage,
+                answer: data.answer,
+                error: "Speech generation failed due to API quota limitations, but text response is available."
+              }),
+              {
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+              }
+            );
+          }
+          
+          throw speechError; // Re-throw other errors
+        }
       } catch (error) {
         console.error('Error processing audio:', error);
         throw error;
