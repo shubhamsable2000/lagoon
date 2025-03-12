@@ -21,12 +21,11 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    // ElevenLabs agent ID for Donna (this is the default or you can customize)
-    const agentId = 'donna';
+    console.log('Using ElevenLabs API key:', apiKey.substring(0, 5) + '...');
 
     // Get signed URL from ElevenLabs
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
+      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=donna`,
       {
         method: 'GET',
         headers: {
@@ -38,8 +37,8 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('ElevenLabs API error:', errorText);
-      throw new Error(`Failed to get signed URL: ${errorText}`);
+      console.error('ElevenLabs API error:', response.status, errorText);
+      throw new Error(`Failed to get signed URL: ${response.status} ${errorText}`);
     }
 
     const data = await response.json();

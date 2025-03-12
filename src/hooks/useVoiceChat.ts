@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
@@ -91,6 +92,9 @@ class ElevenLabsConversation {
   private onTranscriptChange: (transcript: string) => void;
   private onConnectedChange: (isConnected: boolean) => void;
   private reconnectTimeoutRef: number | null = null;
+  private reconnectAttempts = 0;
+  private maxReconnectAttempts = 5;
+  private reconnectDelay = 3000;
   private transcriptBuffer = '';
   private voiceInput = true; // Track if voice input is enabled
   
@@ -106,6 +110,20 @@ class ElevenLabsConversation {
   
   async connect() {
     try {
+      if (this.ws?.readyState === WebSocket.OPEN) {
+        console.log('WebSocket already connected');
+        return;
+      }
+      
+      this.reconnectAttempts++;
+      console.log(`Connection attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts}`);
+      
+      if (this.reconnectAttempts > this.maxReconnectAttempts) {
+        console.error('Maximum reconnection attempts reached');
+        toast.error('Could not connect to voice service after multiple attempts');
+        return;
+      }
+      
       // Get signed connection URL from Supabase edge function
       const response = await supabase.functions.invoke('elevenlabs-url', {
         method: 'GET'
@@ -114,6 +132,7 @@ class ElevenLabsConversation {
       if (response.error) {
         console.error('Failed to get signed URL:', response.error);
         toast.error('Failed to connect to voice service');
+        this.scheduleReconnect();
         return;
       }
       
@@ -122,6 +141,7 @@ class ElevenLabsConversation {
       if (!url) {
         console.error('No URL returned from server');
         toast.error('Failed to connect to voice service');
+        this.scheduleReconnect();
         return;
       }
       
@@ -134,6 +154,7 @@ class ElevenLabsConversation {
         console.log('Connected to ElevenLabs');
         this.isConnected = true;
         this.onConnectedChange(true);
+        this.reconnectAttempts = 0; // Reset reconnect attempts on successful connection
         toast.success('Connected to Donna');
         
         // Start the microphone if voice input is enabled
@@ -149,19 +170,13 @@ class ElevenLabsConversation {
         this.stopRecording();
         
         // Attempt to reconnect
-        if (this.reconnectTimeoutRef) {
-          clearTimeout(this.reconnectTimeoutRef);
-        }
-        
-        this.reconnectTimeoutRef = window.setTimeout(() => {
-          console.log('Attempting to reconnect...');
-          this.connect();
-        }, 3000);
+        this.scheduleReconnect();
       };
       
       this.ws.onerror = (error) => {
         console.error('WebSocket error:', error);
         toast.error('Connection error. Trying to reconnect...');
+        // Error will trigger onclose so we don't need to schedule reconnect here
       };
       
       this.ws.onmessage = (event) => {
@@ -203,6 +218,23 @@ class ElevenLabsConversation {
     } catch (error) {
       console.error('Error connecting to ElevenLabs:', error);
       toast.error('Failed to connect to voice service');
+      this.scheduleReconnect();
+    }
+  }
+  
+  private scheduleReconnect() {
+    if (this.reconnectTimeoutRef) {
+      clearTimeout(this.reconnectTimeoutRef);
+    }
+    
+    if (this.reconnectAttempts < this.maxReconnectAttempts) {
+      const delay = this.reconnectDelay * Math.min(this.reconnectAttempts, 3); // Progressive backoff
+      console.log(`Scheduling reconnect in ${delay}ms`);
+      
+      this.reconnectTimeoutRef = window.setTimeout(() => {
+        console.log('Attempting to reconnect...');
+        this.connect();
+      }, delay);
     }
   }
   
@@ -221,10 +253,16 @@ class ElevenLabsConversation {
     
     this.isConnected = false;
     this.onConnectedChange(false);
+    this.reconnectAttempts = 0;
   }
   
   private startRecording() {
     try {
+      if (this.recorderRef) {
+        console.log('Recorder already active, stopping first');
+        this.stopRecording();
+      }
+      
       this.recorderRef = new AudioRecorder((audioData) => {
         if (this.ws?.readyState === WebSocket.OPEN) {
           const encodedAudio = encodeAudioForAPI(audioData);
@@ -235,6 +273,7 @@ class ElevenLabsConversation {
       });
       
       this.recorderRef.start();
+      console.log('Recording started');
     } catch (error) {
       console.error('Error starting recording:', error);
       toast.error('Failed to start microphone. Please check permissions.');
@@ -245,18 +284,30 @@ class ElevenLabsConversation {
     if (this.recorderRef) {
       this.recorderRef.stop();
       this.recorderRef = null;
+      console.log('Recording stopped');
     }
   }
   
   sendTextMessage(text: string) {
+    if (!text || text.trim() === '') {
+      console.log('Empty message, not sending');
+      return;
+    }
+    
     if (this.ws?.readyState === WebSocket.OPEN) {
       console.log('Sending text message to ElevenLabs:', text);
       this.ws.send(JSON.stringify({
         text: text
       }));
     } else {
-      console.error('Cannot send message - WebSocket not open');
+      console.error('Cannot send message - WebSocket not open (state:', this.ws?.readyState, ')');
       toast.error('Not connected to voice service');
+      
+      // Try to reconnect if websocket is closed
+      if (!this.ws || this.ws.readyState === WebSocket.CLOSED) {
+        console.log('WebSocket is closed, attempting to reconnect...');
+        this.connect();
+      }
     }
   }
   
@@ -282,6 +333,7 @@ export const useVoiceChat = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(true);
+  const [connectionAttempts, setConnectionAttempts] = useState(0);
   const conversationRef = useRef<ElevenLabsConversation | null>(null);
 
   useEffect(() => {
@@ -298,16 +350,31 @@ export const useVoiceChat = () => {
   }, []);
 
   const connect = async () => {
+    setConnectionAttempts(prev => prev + 1);
+    console.log('Attempting connection, attempt #', connectionAttempts + 1);
     await conversationRef.current?.connect();
   };
 
   const disconnect = () => {
     conversationRef.current?.disconnect();
     setTranscript('');
+    setConnectionAttempts(0);
   };
   
   const sendTextMessage = (text: string) => {
-    conversationRef.current?.sendTextMessage(text);
+    if (!text || text.trim() === '') return;
+    
+    if (!isConnected && connectionAttempts < 3) {
+      // If not connected, try to connect first
+      connect().then(() => {
+        // Small delay to ensure connection is established
+        setTimeout(() => {
+          conversationRef.current?.sendTextMessage(text);
+        }, 1000);
+      });
+    } else {
+      conversationRef.current?.sendTextMessage(text);
+    }
   };
   
   const toggleVoiceInput = (enabled: boolean) => {

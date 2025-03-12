@@ -96,20 +96,26 @@ const VideoConsultation = () => {
         setCameraOn(false);
       } else {
         console.log("Requesting camera access...");
-        const mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: micOn
-        });
-        console.log("Camera access granted", mediaStream);
+        try {
+          const mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: micOn
+          });
+          console.log("Camera access granted", mediaStream);
 
-        const videoTracks = mediaStream.getVideoTracks();
-        if (videoTracks.length === 0) {
-          throw new Error("No video tracks found in the media stream");
+          const videoTracks = mediaStream.getVideoTracks();
+          if (videoTracks.length === 0) {
+            throw new Error("No video tracks found in the media stream");
+          }
+          console.log("Video tracks:", videoTracks.map(t => t.label));
+          
+          setStream(mediaStream);
+          setCameraOn(true);
+        } catch (mediaError) {
+          console.error("Media error:", mediaError);
+          toast.error(`Could not access camera: ${mediaError.message || 'Unknown error'}`);
+          throw mediaError;
         }
-        console.log("Video tracks:", videoTracks.map(t => t.label));
-        
-        setStream(mediaStream);
-        setCameraOn(true);
       }
     } catch (error) {
       console.error("Error toggling camera:", error);

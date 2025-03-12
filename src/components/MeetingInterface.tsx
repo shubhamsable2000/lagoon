@@ -48,6 +48,7 @@ const MeetingInterface = ({
   const [inputMode, setInputMode] = useState<"voice" | "both">("both");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [hasIntroduced, setHasIntroduced] = useState(false);
+  const [introTimeout, setIntroTimeout] = useState<number | null>(null);
   const { 
     connect, 
     disconnect, 
@@ -67,27 +68,41 @@ const MeetingInterface = ({
 
   useEffect(() => {
     console.log('Starting voice chat connection...');
-    const timer = setTimeout(() => {
-      connect();
-    }, 1000);
-
+    connect();
+    
     return () => {
-      clearTimeout(timer);
       disconnect();
     };
   }, []);
 
   useEffect(() => {
     if (isConnected && !hasIntroduced) {
-      const timer = setTimeout(() => {
+      if (introTimeout) {
+        clearTimeout(introTimeout);
+      }
+      
+      const timer = window.setTimeout(() => {
+        console.log('Sending introduction message to Donna...');
         const introMessage = `Hello ${userName}! I'm Donna, your immigration legal assistant. Welcome to our consultation. How can I help you today?`;
         sendTextMessage(introMessage);
         setHasIntroduced(true);
-      }, 1500);
+        
+        setMessages(prev => [
+          ...prev,
+          {
+            text: introMessage,
+            isUser: false
+          }
+        ]);
+      }, 2000);
       
-      return () => clearTimeout(timer);
+      setIntroTimeout(timer);
+      
+      return () => {
+        if (timer) clearTimeout(timer);
+      };
     }
-  }, [isConnected, hasIntroduced, userName]);
+  }, [isConnected, hasIntroduced, userName, sendTextMessage]);
 
   useEffect(() => {
     if (messagesEndRef.current) {
