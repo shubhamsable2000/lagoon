@@ -21,7 +21,7 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key is not configured');
     }
 
-    console.log('Attempting to get signed URL from ElevenLabs with API key (first 5 chars):', apiKey.substring(0, 5) + '...');
+    console.log('Using new ElevenLabs API key (first 4 chars):', apiKey.substring(0, 4) + '...');
 
     // Get signed URL from ElevenLabs
     const response = await fetch(
