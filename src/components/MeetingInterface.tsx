@@ -124,7 +124,7 @@ const MeetingInterface = ({
     
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
+        audioContextRef.current = new AudioContext();
       }
       
       if (audioSourceRef.current) {
