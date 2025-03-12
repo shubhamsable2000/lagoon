@@ -150,11 +150,11 @@ serve(async (req) => {
   }
 
   try {
-    // Validate OpenAI API key
-    const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
-    if (!openAIApiKey) {
-      console.error('OPENAI_API_KEY is not set');
-      throw new Error('OpenAI API key is not configured');
+    // Validate Eleven Labs API key
+    const elevenLabsApiKey = Deno.env.get('ELEVEN_LABS_API_KEY');
+    if (!elevenLabsApiKey) {
+      console.error('ELEVEN_LABS_API_KEY is not set');
+      throw new Error('Eleven Labs API key is not configured');
     }
 
     // Parse request body with validation
@@ -203,49 +203,72 @@ serve(async (req) => {
     }
 
     // Validate request body
-    if (!body.text && !body.audio) {
+    if (!body.text && !body.audio && !body.startConversation && !body.endConversation) {
       console.error('Missing required parameters');
-      throw new Error('Request must include either text or audio parameter');
+      throw new Error('Request must include either text, audio, startConversation, or endConversation parameter');
     }
 
-    // Handle text-to-speech request
+    // Handle startConversation request
+    if (body.startConversation) {
+      console.log('Starting Eleven Labs conversation');
+      
+      try {
+        // Generate a signed URL for Eleven Labs conversation
+        const response = await fetch('https://api.elevenlabs.io/v1/convai/conversation/get_signed_url', {
+          method: 'GET',
+          headers: {
+            'xi-api-key': elevenLabsApiKey,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Eleven Labs API error:', errorText);
+          throw new Error(`Failed to get signed URL: ${errorText}`);
+        }
+
+        const data = await response.json();
+        return new Response(
+          JSON.stringify({ signedUrl: data.signed_url }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      } catch (error) {
+        console.error('Error starting conversation:', error);
+        throw error;
+      }
+    }
+
+    // Handle text-to-speech request (fallback to OpenAI if needed)
     if (body.text) {
       console.log('Processing text-to-speech request');
       
       try {
-        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+        // Try Eleven Labs first
+        const speechResponse = await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${openAIApiKey}`,
+            'xi-api-key': elevenLabsApiKey,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'tts-1',
-            input: body.text,
-            voice: 'alloy',
-            response_format: 'mp3',
+            text: body.text,
+            model_id: "eleven_monolingual_v1",
+            voice_settings: {
+              stability: 0.5,
+              similarity_boost: 0.75
+            }
           }),
         });
 
         if (!speechResponse.ok) {
           const errorText = await speechResponse.text();
-          console.error('OpenAI speech API error:', errorText);
+          console.error('Eleven Labs speech API error:', errorText);
           
-          // Check for quota error and handle it gracefully
-          if (errorText.includes('insufficient_quota')) {
-            // Return text-only response when speech generation fails due to quota
-            return new Response(
-              JSON.stringify({ 
-                answer: body.text,
-                error: "Speech generation failed due to API quota limitations, but text response is available."
-              }),
-              {
-                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-              }
-            );
-          }
-          
-          throw new Error(`Failed to generate speech: ${errorText}`);
+          // Fall back to OpenAI TTS
+          return fallbackToOpenAI(body.text, corsHeaders);
         }
 
         const audioBuffer = await speechResponse.arrayBuffer();
@@ -260,21 +283,8 @@ serve(async (req) => {
       } catch (error) {
         console.error('Error in text-to-speech processing:', error);
         
-        // Check for quota error in the caught error and handle it gracefully
-        if (error.message && error.message.includes('insufficient_quota')) {
-          // Return text-only response when speech generation fails due to quota
-          return new Response(
-            JSON.stringify({ 
-              answer: body.text,
-              error: "Speech generation failed due to API quota limitations, but text response is available."
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            }
-          );
-        }
-        
-        throw error; // Re-throw other errors to be caught by the outer try-catch
+        // Fall back to OpenAI TTS
+        return fallbackToOpenAI(body.text, corsHeaders);
       }
     }
     
@@ -307,7 +317,7 @@ serve(async (req) => {
         const transcriptionResponse = await fetch('https://api.openai.com/v1/audio/transcriptions', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${openAIApiKey}`,
+            'Authorization': `Bearer ${Deno.env.get('OPENAI_API_KEY')}`,
           },
           body: formData,
         });
@@ -345,41 +355,30 @@ serve(async (req) => {
         }
 
         try {
-          // Convert response to speech
-          const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          // Try Eleven Labs for speech
+          const speechResponse = await fetch('https://api.elevenlabs.io/v1/text-to-speech/21m00Tcm4TlvDq8ikWAM', {
             method: 'POST',
             headers: {
-              'Authorization': `Bearer ${openAIApiKey}`,
+              'xi-api-key': elevenLabsApiKey,
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: 'tts-1',
-              input: data.answer,
-              voice: 'alloy',
-              response_format: 'mp3',
+              text: data.answer,
+              model_id: "eleven_monolingual_v1",
+              voice_settings: {
+                stability: 0.5,
+                similarity_boost: 0.75
+              }
             }),
           });
 
           if (!speechResponse.ok) {
             const errorText = await speechResponse.text();
-            console.error('OpenAI speech API error:', errorText);
+            console.error('Eleven Labs speech API error:', errorText);
             
-            // Check if this is a quota error and handle it gracefully
-            if (errorText.includes('insufficient_quota')) {
-              // Return text-only response when quota is exceeded
-              return new Response(
-                JSON.stringify({ 
-                  text: userMessage,
-                  answer: data.answer,
-                  error: "Speech generation failed due to API quota limitations, but text response is available."
-                }),
-                {
-                  headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-                }
-              );
-            }
-            
-            throw new Error(`Failed to generate speech: ${errorText}`);
+            // Fall back to OpenAI TTS
+            const openAIResponse = await fallbackToOpenAI(data.answer, corsHeaders, userMessage);
+            return openAIResponse;
           }
 
           const audioBuffer = await speechResponse.arrayBuffer();
@@ -396,24 +395,11 @@ serve(async (req) => {
             }
           );
         } catch (speechError) {
-          console.error('Error generating speech:', speechError);
+          console.error('Error generating speech with Eleven Labs:', speechError);
           
-          // If there's an error with speech generation but we have the text response,
-          // return the text response without audio
-          if (speechError.message && speechError.message.includes('insufficient_quota')) {
-            return new Response(
-              JSON.stringify({ 
-                text: userMessage,
-                answer: data.answer,
-                error: "Speech generation failed due to API quota limitations, but text response is available."
-              }),
-              {
-                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-              }
-            );
-          }
-          
-          throw speechError; // Re-throw other errors
+          // Fall back to OpenAI TTS
+          const openAIResponse = await fallbackToOpenAI(data.answer, corsHeaders, userMessage);
+          return openAIResponse;
         }
       } catch (error) {
         console.error('Error processing audio:', error);
@@ -421,7 +407,7 @@ serve(async (req) => {
       }
     }
 
-    throw new Error('Invalid request: missing audio or text parameter');
+    throw new Error('Invalid request: missing audio, text, or startConversation parameter');
 
   } catch (error) {
     console.error('Error in voice-chat function:', error);
@@ -437,6 +423,83 @@ serve(async (req) => {
     );
   }
 });
+
+// Helper function to fall back to OpenAI TTS when Eleven Labs fails
+async function fallbackToOpenAI(text, corsHeaders, userMessage = null) {
+  const openAIApiKey = Deno.env.get('OPENAI_API_KEY');
+  if (!openAIApiKey) {
+    return new Response(
+      JSON.stringify({ 
+        text: userMessage,
+        answer: text,
+        error: "Speech generation failed. OpenAI API key not configured for fallback."
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
+  
+  try {
+    const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${openAIApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'tts-1',
+        input: text,
+        voice: 'alloy',
+        response_format: 'mp3',
+      }),
+    });
+
+    if (!speechResponse.ok) {
+      const errorText = await speechResponse.text();
+      console.error('OpenAI speech API error:', errorText);
+      
+      // Return text-only response when speech generation fails
+      return new Response(
+        JSON.stringify({ 
+          text: userMessage,
+          answer: text,
+          error: "Speech generation failed with both Eleven Labs and OpenAI, but text response is available."
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const audioBuffer = await speechResponse.arrayBuffer();
+    const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+    return new Response(
+      JSON.stringify({ 
+        text: userMessage,
+        answer: text,
+        audio: base64Audio,
+        provider: 'openai' // Indicate the fallback provider
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  } catch (error) {
+    console.error('Error with OpenAI fallback:', error);
+    return new Response(
+      JSON.stringify({ 
+        text: userMessage,
+        answer: text,
+        error: "Speech generation failed with both providers, but text response is available."
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
+}
 
 // Helper functions for client queries
 const findClientByName = (name: string, clients: any[]) => {
