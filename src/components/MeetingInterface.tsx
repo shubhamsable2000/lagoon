@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -38,20 +37,18 @@ const MeetingInterface = ({
   const [elevenLabsEnabled, setElevenLabsEnabled] = useState(false);
   const [elevenLabsWebSocket, setElevenLabsWebSocket] = useState<WebSocket | null>(null);
   const [elevenLabsConnecting, setElevenLabsConnecting] = useState(false);
-  const [elevenLabsAgentId, setElevenLabsAgentId] = useState<string | null>(null);
+  const [elevenLabsAgentId, setElevenLabsAgentId] = useState<string>("sWXa6D2xZKJmplRCZUjm");
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
-  // Set stream to video element when component mounts or stream changes
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  // Initialize audio element
   useEffect(() => {
     const audioElement = new Audio();
     audioElement.onplay = () => setAudioPlaying(true);
@@ -62,7 +59,6 @@ const MeetingInterface = ({
     };
     audioElementRef.current = audioElement;
 
-    // Try to establish Eleven Labs connection
     initializeElevenLabsConnection();
 
     return () => {
@@ -71,7 +67,6 @@ const MeetingInterface = ({
         audioElementRef.current = null;
       }
       
-      // Close WebSocket connection
       if (elevenLabsWebSocket) {
         elevenLabsWebSocket.close();
       }
@@ -90,6 +85,7 @@ const MeetingInterface = ({
       }
       
       if (data?.signedUrl) {
+        console.log("Received signed URL and agent ID:", data);
         setElevenLabsAgentId(data.agentId);
         connectToElevenLabs(data.signedUrl);
       } else {
@@ -113,7 +109,6 @@ const MeetingInterface = ({
         setElevenLabsEnabled(true);
         setElevenLabsWebSocket(ws);
         
-        // Initialize the session with our settings
         ws.send(JSON.stringify({
           type: "session.update",
           session: {
@@ -144,12 +139,10 @@ const MeetingInterface = ({
         if (data.type === "session.created") {
           console.log("Eleven Labs session created successfully");
         } else if (data.type === "response.audio.delta") {
-          // Handle audio chunks coming in
           if (data.delta) {
             playAudioChunk(data.delta);
           }
         } else if (data.type === "response.transcript.delta") {
-          // Handle transcription deltas
           if (data.delta) {
             updateTranscript(data.delta);
           }
@@ -173,17 +166,14 @@ const MeetingInterface = ({
     }
   };
 
-  // Current transcript being built from deltas
   const currentTranscriptRef = useRef<string>("");
   
   const updateTranscript = (delta: string) => {
     currentTranscriptRef.current += delta;
     
-    // Update the UI with the current transcript
     const lastMessageIndex = donnaMessages.findIndex(msg => !msg.isUser && msg.text === "Speaking...");
     
     if (lastMessageIndex >= 0) {
-      // Update the existing "Speaking..." message
       const updatedMessages = [...donnaMessages];
       updatedMessages[lastMessageIndex] = {
         ...updatedMessages[lastMessageIndex],
@@ -191,7 +181,6 @@ const MeetingInterface = ({
       };
       setDonnaMessages(updatedMessages);
     } else {
-      // Add a new message with the current transcript
       setDonnaMessages(prev => [
         ...prev, 
         { text: currentTranscriptRef.current, isUser: false }
@@ -205,23 +194,19 @@ const MeetingInterface = ({
     try {
       setAudioPlaying(true);
       
-      // Convert base64 to PCM16 audio
       const binaryString = atob(base64Audio);
       const bytes = new Uint8Array(binaryString.length);
       for (let i = 0; i < binaryString.length; i++) {
         bytes[i] = binaryString.charCodeAt(i);
       }
       
-      // Create a WAV file from the PCM data
       const wavBuffer = createWavFromPCM(bytes);
       const blob = new Blob([wavBuffer], { type: 'audio/wav' });
       const url = URL.createObjectURL(blob);
       
-      // Play the audio
       audioElementRef.current.src = url;
       await audioElementRef.current.play();
       
-      // Clean up
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error("Error playing audio chunk:", error);
@@ -229,14 +214,11 @@ const MeetingInterface = ({
     }
   };
 
-  // Helper function to create a WAV file from PCM data
   const createWavFromPCM = (pcmData: Uint8Array): ArrayBuffer => {
-    // PCM parameters
     const numChannels = 1;
     const sampleRate = 24000;
     const bitsPerSample = 16;
     
-    // Create WAV header
     const headerLength = 44;
     const dataLength = pcmData.length;
     const totalLength = headerLength + dataLength;
@@ -244,33 +226,26 @@ const MeetingInterface = ({
     const buffer = new ArrayBuffer(totalLength);
     const view = new DataView(buffer);
     
-    // "RIFF" chunk descriptor
     writeString(view, 0, 'RIFF');
     view.setUint32(4, 36 + dataLength, true);
     writeString(view, 8, 'WAVE');
     
-    // "fmt " sub-chunk
-    writeString(view, 12, 'fmt ');
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM format
+    view.setUint16(20, 1, true);
     view.setUint16(22, numChannels, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * numChannels * (bitsPerSample / 8), true);
     view.setUint16(32, numChannels * (bitsPerSample / 8), true);
     view.setUint16(34, bitsPerSample, true);
     
-    // "data" sub-chunk
-    writeString(view, 36, 'data');
-    view.setUint32(40, dataLength, true);
+    view.setUint32(36, dataLength, true);
     
-    // Write PCM data
     const pcmDataView = new Uint8Array(buffer, headerLength);
     pcmDataView.set(pcmData);
     
     return buffer;
   };
 
-  // Helper to write strings to DataView
   const writeString = (view: DataView, offset: number, string: string) => {
     for (let i = 0; i < string.length; i++) {
       view.setUint8(offset + i, string.charCodeAt(i));
@@ -287,23 +262,13 @@ const MeetingInterface = ({
       setIsListening(true);
       
       if (elevenLabsEnabled && elevenLabsWebSocket && elevenLabsWebSocket.readyState === WebSocket.OPEN) {
-        // Using Eleven Labs for recording
-        console.log("Starting Eleven Labs voice recording");
-        currentTranscriptRef.current = ""; // Reset transcript
-        
-        // Add a temporary message
+        currentTranscriptRef.current = "";
         setDonnaMessages(prev => [...prev, { text: "Listening...", isUser: true }]);
-        
-        // Tell Eleven Labs we're committing audio input
         elevenLabsWebSocket.send(JSON.stringify({
           type: "input_audio_buffer.commit"
         }));
-        
-        // Start sending audio chunks
         startStreamingMicToElevenLabs();
       } else {
-        // Fallback to regular recording
-        console.log("Using fallback recording method");
         audioChunksRef.current = [];
         
         if (!stream) {
@@ -330,34 +295,24 @@ const MeetingInterface = ({
       toast.error(`Could not start recording: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   };
-  
-  // For Eleven Labs audio streaming
-  const audioProcessorRef = useRef<ScriptProcessorNode | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const audioSourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
-  
+
   const startStreamingMicToElevenLabs = async () => {
     if (!stream || !elevenLabsWebSocket) return;
     
     try {
-      // Create audio context if it doesn't exist
       if (!audioContextRef.current) {
         audioContextRef.current = new AudioContext({ sampleRate: 24000 });
       }
       
-      // Create audio source
       audioSourceRef.current = audioContextRef.current.createMediaStreamSource(stream);
       
-      // Create script processor for audio processing
       audioProcessorRef.current = audioContextRef.current.createScriptProcessor(4096, 1, 1);
       
-      // Process audio data
       audioProcessorRef.current.onaudioprocess = (e) => {
         if (isListening && elevenLabsWebSocket && elevenLabsWebSocket.readyState === WebSocket.OPEN) {
           const inputData = e.inputBuffer.getChannelData(0);
           const audioData = encodeAudioForElevenLabs(inputData);
           
-          // Send audio chunk to Eleven Labs
           elevenLabsWebSocket.send(JSON.stringify({
             type: "input_audio_buffer.append",
             audio: audioData
@@ -365,31 +320,25 @@ const MeetingInterface = ({
         }
       };
       
-      // Connect nodes
       audioSourceRef.current.connect(audioProcessorRef.current);
       audioProcessorRef.current.connect(audioContextRef.current.destination);
-      
     } catch (error) {
       console.error("Error setting up audio streaming:", error);
       stopVoiceRecording();
       toast.error("Failed to set up audio streaming. Try again.");
     }
   };
-  
-  // Encode audio for Eleven Labs (Float32Array to base64)
+
   const encodeAudioForElevenLabs = (float32Array: Float32Array): string => {
-    // Convert to Int16Array (PCM16)
     const int16Array = new Int16Array(float32Array.length);
     for (let i = 0; i < float32Array.length; i++) {
-      // Scale to 16-bit range
       const s = Math.max(-1, Math.min(1, float32Array[i]));
       int16Array[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
     }
     
-    // Convert to base64
     const uint8Array = new Uint8Array(int16Array.buffer);
     let binary = '';
-    const chunkSize = 0x8000; // To avoid call stack size exceeded
+    const chunkSize = 0x8000;
     
     for (let i = 0; i < uint8Array.length; i += chunkSize) {
       const chunk = uint8Array.subarray(i, Math.min(i + chunkSize, uint8Array.length));
@@ -398,12 +347,11 @@ const MeetingInterface = ({
     
     return btoa(binary);
   };
-  
+
   const stopVoiceRecording = () => {
     setIsListening(false);
     
     if (elevenLabsEnabled && elevenLabsWebSocket && elevenLabsWebSocket.readyState === WebSocket.OPEN) {
-      // Clean up audio processing for Eleven Labs
       if (audioSourceRef.current && audioProcessorRef.current) {
         audioSourceRef.current.disconnect();
         audioProcessorRef.current.disconnect();
@@ -411,12 +359,10 @@ const MeetingInterface = ({
         audioProcessorRef.current = null;
       }
       
-      // Send command to stop recording and get response
       elevenLabsWebSocket.send(JSON.stringify({
         type: "response.create"
       }));
       
-      // Replace the "Listening..." message with a placeholder while we wait for the response
       const updatedMessages = [...donnaMessages];
       const listeningIndex = updatedMessages.findIndex(msg => msg.isUser && msg.text === "Listening...");
       
@@ -428,12 +374,9 @@ const MeetingInterface = ({
         setDonnaMessages(updatedMessages);
       }
       
-      // Add a placeholder for Donna's response
       setDonnaMessages(prev => [...prev, { text: "Speaking...", isUser: false }]);
       setAudioPlaying(true);
-      
     } else if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      // Fallback method
       mediaRecorderRef.current.stop();
       toast.info("Processing your question...");
       setIsProcessing(true);
@@ -444,7 +387,6 @@ const MeetingInterface = ({
     try {
       const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
       
-      // Convert blob to base64
       const reader = new FileReader();
       reader.readAsDataURL(audioBlob);
       
@@ -455,7 +397,6 @@ const MeetingInterface = ({
           throw new Error("Failed to convert audio to base64");
         }
         
-        // Send to voice-chat function
         const { data, error } = await supabase.functions.invoke("voice-chat", {
           body: { audio: base64Audio }
         });
@@ -465,28 +406,23 @@ const MeetingInterface = ({
         }
         
         if (data) {
-          // Update chat with user message
           if (data.text) {
             setDonnaMessages(prev => [...prev, { text: data.text, isUser: true }]);
           }
           
-          // Update chat with Donna's response
           if (data.answer) {
             setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
             
-            // If there's an error message but we have an answer, show a toast
             if (data.error && data.error.includes("quota")) {
               toast.warning("Voice response unavailable due to API limits. Reading text response instead.");
             }
           }
           
-          // Play audio response if available
           if (data.audio && audioElementRef.current) {
             const audioSrc = `data:audio/mp3;base64,${data.audio}`;
             audioElementRef.current.src = audioSrc;
             audioElementRef.current.play();
           } else if (data.answer && !data.audio) {
-            // If we have an answer but no audio, use browser's speech synthesis
             if ('speechSynthesis' in window) {
               const utterance = new SpeechSynthesisUtterance(data.answer);
               utterance.lang = 'en-US';
@@ -515,10 +451,7 @@ const MeetingInterface = ({
       setDonnaMessages(prev => [...prev, { text: message, isUser: true }]);
       
       if (elevenLabsEnabled && elevenLabsWebSocket && elevenLabsWebSocket.readyState === WebSocket.OPEN) {
-        // Reset transcript for new conversation
         currentTranscriptRef.current = "";
-        
-        // Send text message to Eleven Labs
         elevenLabsWebSocket.send(JSON.stringify({
           type: "conversation.item.create",
           item: {
@@ -532,18 +465,12 @@ const MeetingInterface = ({
             ]
           }
         }));
-        
-        // Request a response
         elevenLabsWebSocket.send(JSON.stringify({
           type: "response.create"
         }));
-        
-        // Add a placeholder for Donna's response
         setDonnaMessages(prev => [...prev, { text: "Speaking...", isUser: false }]);
         setAudioPlaying(true);
-        
       } else {
-        // Fallback to standard voice-chat function
         const { data, error } = await supabase.functions.invoke("voice-chat", {
           body: { text: message }
         });
@@ -553,23 +480,19 @@ const MeetingInterface = ({
         }
         
         if (data) {
-          // Update chat with Donna's response
           if (data.answer) {
             setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
             
-            // If there's an error message but we have an answer, show a toast
             if (data.error && data.error.includes("quota")) {
               toast.warning("Voice response unavailable due to API limits. Reading text response instead.");
             }
           }
           
-          // Play audio response if available
           if (data.audio && audioElementRef.current) {
             const audioSrc = `data:audio/mp3;base64,${data.audio}`;
             audioElementRef.current.src = audioSrc;
             audioElementRef.current.play();
           } else if (data.answer && !data.audio) {
-            // If we have an answer but no audio, use browser's speech synthesis
             if ('speechSynthesis' in window) {
               const utterance = new SpeechSynthesisUtterance(data.answer);
               utterance.lang = 'en-US';
@@ -593,7 +516,6 @@ const MeetingInterface = ({
 
   return (
     <div className="flex flex-col h-screen w-full bg-black">
-      {/* Meeting header */}
       <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
@@ -615,12 +537,9 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting content */}
       <div className="flex flex-1 h-full">
-        {/* Main video area */}
         <div className="flex-1 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-            {/* Donna's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video flex items-center justify-center">
               <Avatar className="h-32 w-32">
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
@@ -630,7 +549,6 @@ const MeetingInterface = ({
                 <span>Donna</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
-              {/* Donna's voice controls */}
               <div className="absolute bottom-4 right-4 flex space-x-2">
                 <Button
                   size="sm"
@@ -646,7 +564,6 @@ const MeetingInterface = ({
               </div>
             </div>
 
-            {/* User's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video">
               {cameraOn ? (
                 <video
@@ -670,7 +587,6 @@ const MeetingInterface = ({
             </div>
           </div>
 
-          {/* Side panel (chat or participants) */}
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
@@ -760,7 +676,6 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting controls */}
       <div className="bg-gray-900 px-4 py-3 flex justify-between items-center border-t border-white/10">
         <div className="flex items-center gap-2 text-gray-400 text-sm">
           <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
