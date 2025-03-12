@@ -17,9 +17,6 @@ const VideoConsultation = () => {
   const [micOn, setMicOn] = useState(true); // Default to microphone ON 
   const [userName, setUserName] = useState("User");
   const [voiceId, setVoiceId] = useState("EXAVITQu4vr4xnSDxMaL"); // Default voice ID
-  const [agentId, setAgentId] = useState("");
-  const [apiKey, setApiKey] = useState("");
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -229,14 +226,6 @@ const VideoConsultation = () => {
     setVoiceId(e.target.value);
   };
   
-  const handleAgentIdChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAgentId(e.target.value);
-  };
-  
-  const handleApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setApiKey(e.target.value);
-  };
-  
   const saveVoiceIdToProfile = async () => {
     try {
       setIsLoading(true);
@@ -297,8 +286,6 @@ const VideoConsultation = () => {
         toggleMic={toggleMic}
         toggleCamera={toggleCamera}
         voiceId={voiceId}
-        agentId={agentId}
-        apiKey={apiKey}
       />
     );
   }
@@ -404,65 +391,28 @@ const VideoConsultation = () => {
                 </select>
               </div>
               
-              <Button 
-                variant="ghost" 
-                className="text-white/80 text-sm"
-                onClick={() => setShowAdvanced(!showAdvanced)}
-              >
-                {showAdvanced ? "Hide Advanced Settings" : "Show Advanced Settings"}
-              </Button>
-            </div>
-            
-            {showAdvanced && (
-              <div className="mt-4 p-4 bg-gray-800/50 rounded-lg border border-white/10">
-                <h3 className="text-white font-medium mb-3">ElevenLabs Settings</h3>
-                
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="voiceId" className="text-white/80">Voice ID</Label>
-                    <Input 
-                      id="voiceId" 
-                      value={voiceId} 
-                      onChange={handleVoiceIdChange}
-                      className="bg-gray-700 border-gray-600 text-white" 
-                      placeholder="Enter ElevenLabs Voice ID"
-                    />
-                    <p className="text-xs text-gray-400 mt-1">Default: EXAVITQu4vr4xnSDxMaL (Sarah voice)</p>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="agentId" className="text-white/80">Agent ID (Optional)</Label>
-                    <Input 
-                      id="agentId" 
-                      value={agentId} 
-                      onChange={handleAgentIdChange}
-                      className="bg-gray-700 border-gray-600 text-white" 
-                      placeholder="Enter ElevenLabs Agent ID (optional)"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="apiKey" className="text-white/80">API Key (Optional)</Label>
-                    <Input 
-                      id="apiKey" 
-                      value={apiKey} 
-                      onChange={handleApiKeyChange}
-                      className="bg-gray-700 border-gray-600 text-white" 
-                      placeholder="Enter ElevenLabs API Key (optional)"
-                      type="password"
-                    />
-                  </div>
-                  
+              <div className="mt-4">
+                <div className="form-group">
+                  <Label htmlFor="voiceId" className="text-white/80">Voice ID</Label>
+                  <Input 
+                    id="voiceId" 
+                    value={voiceId} 
+                    onChange={handleVoiceIdChange}
+                    className="bg-gray-700 border-gray-600 text-white" 
+                    placeholder="Enter ElevenLabs Voice ID"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">Default: EXAVITQu4vr4xnSDxMaL (Sarah voice)</p>
                   <Button 
                     onClick={saveVoiceIdToProfile} 
                     variant="secondary" 
                     size="sm"
+                    className="mt-2"
                   >
-                    Save Settings
+                    Save Voice ID
                   </Button>
                 </div>
               </div>
-            )}
+            </div>
           </div>
           
           <div className="w-full md:w-1/3 flex flex-col items-center justify-center">

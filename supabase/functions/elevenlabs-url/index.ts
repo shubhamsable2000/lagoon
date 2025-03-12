@@ -19,13 +19,15 @@ serve(async (req) => {
     
     // Get voice ID or use default
     const voiceId = body.voiceId || 'EXAVITQu4vr4xnSDxMaL'; // Default to Sarah voice
-    const agentId = body.agentId || null;
-    const apiKey = body.apiKey || Deno.env.get('ELEVENLABS_API_KEY');
+    
+    // Use environment variables for agent ID and API key
+    const agentId = Deno.env.get('ELEVENLABS_AGENT_ID') || '';
+    const apiKey = Deno.env.get('ELEVENLABS_API_KEY');
     const instructions = body.instructions || 'You are Donna, a friendly immigration assistant helping with a video consultation. Be conversational, engaging, and ask follow-up questions. Keep your responses natural and helpful, as if you were speaking to someone in person.';
     
     // Validate API key
     if (!apiKey) {
-      console.error('No API key provided and ELEVENLABS_API_KEY is not set');
+      console.error('ELEVENLABS_API_KEY is not set');
       throw new Error('ElevenLabs API key is not configured');
     }
     
