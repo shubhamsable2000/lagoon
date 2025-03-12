@@ -79,11 +79,18 @@ const MeetingInterface = ({
   }, [localVideoRef, stream, cameraOn]);
 
   useEffect(() => {
-    console.log('Starting voice chat connection with voice ID:', voiceId);
+    console.log('Starting voice chat connection with voice ID:', voiceId || 'default');
     const initConnection = async () => {
       try {
-        await connect();
-        console.log('Voice connection initiated');
+        const connected = await connect();
+        console.log('Voice connection initiated, connected:', connected);
+        
+        if (connected) {
+          setTimeout(() => {
+            console.log('Sending test message to verify voice is working');
+            sendTextMessage("Hello, I'm connecting the voice system now.");
+          }, 2000);
+        }
       } catch (error) {
         console.error('Error starting voice connection:', error);
         toast.error('Could not connect to voice service. Will retry automatically.');
@@ -118,7 +125,10 @@ const MeetingInterface = ({
             }
           ]);
           
-          sendTextMessage(introMessage);
+          setTimeout(() => {
+            sendTextMessage(introMessage);
+          }, 500);
+          
           setHasIntroduced(true);
           setHasSentIntroMessage(true);
           
@@ -127,7 +137,7 @@ const MeetingInterface = ({
           console.error('Error sending introduction message:', error);
           toast.error('Could not send welcome message. Please try refreshing the page.');
         }
-      }, 2000);
+      }, 3000);
       
       setIntroTimeout(timer);
       
@@ -182,6 +192,7 @@ const MeetingInterface = ({
     setIsLoadingResponse(true);
     
     try {
+      console.log('Sending message to Donna:', text);
       sendTextMessage(text);
       
       const response = await supabase.functions.invoke('chat', {
@@ -199,6 +210,7 @@ const MeetingInterface = ({
       if (response.error) throw response.error;
       
       const { answer } = response.data;
+      console.log('Received response from chat function:', answer);
       
       if (!transcript) {
         const donnaMessage = {

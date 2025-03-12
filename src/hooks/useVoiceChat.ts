@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from "@/integrations/supabase/client";
@@ -111,10 +110,12 @@ class SimpleVoiceConversation {
   private createAudioPlayer() {
     this.audioPlayer = new Audio();
     this.audioPlayer.onplay = () => {
+      console.log('Audio playback started');
       this.isSpeaking = true;
       this.onIsSpeakingChange(true);
     };
     this.audioPlayer.onended = () => {
+      console.log('Audio playback ended');
       this.isSpeaking = false;
       this.onIsSpeakingChange(false);
     };
@@ -122,6 +123,8 @@ class SimpleVoiceConversation {
       console.error('Audio playback error:', e);
       this.isSpeaking = false;
       this.onIsSpeakingChange(false);
+      // Display a toast with the error
+      toast.error(`Audio playback error: ${(e.target as HTMLAudioElement).error?.message || 'Unknown error'}`);
     };
   }
   
@@ -170,7 +173,74 @@ class SimpleVoiceConversation {
     try {
       console.log('Processing text:', text, 'with voice ID:', this.voiceId);
       
-      // Use voice-chat edge function to process the text
+      // Try direct elevenlabs-url first for better speech quality
+      try {
+        console.log('Calling elevenlabs-url directly with voice ID:', this.voiceId);
+        
+        const directTtsResponse = await supabase.functions.invoke('elevenlabs-url', {
+          method: 'POST',
+          body: { 
+            voice_id: this.voiceId,
+            text: text
+          }
+        });
+        
+        if (directTtsResponse.error) {
+          console.error('Error from elevenlabs-url:', directTtsResponse.error);
+          throw new Error(directTtsResponse.error.message || 'Error getting TTS');
+        }
+        
+        if (directTtsResponse.data?.audio_data) {
+          console.log('Received audio from elevenlabs-url, length:', directTtsResponse.data.audio_data.length);
+          const audioSrc = `data:audio/mpeg;base64,${directTtsResponse.data.audio_data}`;
+          
+          if (this.audioPlayer) {
+            console.log('Setting audio source and playing...');
+            this.audioPlayer.src = audioSrc;
+            // Test if audio data is valid
+            const testAudio = new Audio(audioSrc);
+            testAudio.preload = 'metadata';
+            
+            testAudio.onloadedmetadata = async () => {
+              console.log('Audio metadata loaded, duration:', testAudio.duration);
+              if (testAudio.duration > 0) {
+                try {
+                  await this.audioPlayer?.play();
+                  console.log('Audio playback started successfully');
+                } catch (e) {
+                  console.error('Error starting audio playback:', e);
+                  toast.error('Could not play audio response. Please check your audio settings.');
+                }
+              } else {
+                console.error('Invalid audio: duration is 0');
+                toast.error('Received invalid audio data (duration 0)');
+              }
+            };
+            
+            testAudio.onerror = (e) => {
+              console.error('Error loading test audio:', e);
+              toast.error('Failed to load audio data. Please try again.');
+            };
+          } else {
+            console.error('Audio player is null');
+          }
+          
+          // Set transcript to the original text
+          this.currentTranscript = text;
+          this.onTranscriptChange(this.currentTranscript);
+          
+          return; // Exit early if direct TTS worked
+        } else {
+          console.error('No audio_data in elevenlabs-url response:', directTtsResponse.data);
+          throw new Error('No audio data received from ElevenLabs');
+        }
+      } catch (directTtsError) {
+        console.error('Error with direct TTS, falling back to voice-chat:', directTtsError);
+        // Continue to voice-chat fallback
+      }
+      
+      // Fallback: Use voice-chat edge function
+      console.log('Falling back to voice-chat with voice ID:', this.voiceId);
       const response = await supabase.functions.invoke('voice-chat', {
         method: 'POST',
         body: { 
@@ -180,11 +250,12 @@ class SimpleVoiceConversation {
       });
       
       if (response.error) {
+        console.error('Error from voice-chat:', response.error);
         throw new Error(response.error.message || 'Error processing text');
       }
       
       if (response.data?.audio) {
-        console.log('Received audio response');
+        console.log('Received audio response from voice-chat');
         
         // Play the audio
         const audioData = response.data.audio;
@@ -192,10 +263,13 @@ class SimpleVoiceConversation {
         
         if (this.audioPlayer) {
           this.audioPlayer.src = audioSrc;
-          await this.audioPlayer.play().catch(e => {
+          try {
+            await this.audioPlayer.play();
+            console.log('Audio playback started');
+          } catch (e) {
             console.error('Error playing audio:', e);
             toast.error('Could not play audio response. Please check your audio settings.');
-          });
+          }
         }
         
         // Set transcript if available
@@ -204,43 +278,12 @@ class SimpleVoiceConversation {
           this.onTranscriptChange(this.currentTranscript);
         }
       } else {
-        console.log('No audio from voice-chat, trying elevenlabs-url directly with voice ID:', this.voiceId);
-        // If we got text but no audio, try the elevenlabs-url function directly
-        try {
-          const ttsResponse = await supabase.functions.invoke('elevenlabs-url', {
-            method: 'POST',
-            body: { 
-              voice_id: this.voiceId,
-              text: text
-            }
-          });
-          
-          if (ttsResponse.error) {
-            throw new Error(ttsResponse.error.message || 'Error getting TTS');
-          }
-          
-          if (ttsResponse.data?.audio_data) {
-            console.log('Received audio from elevenlabs-url');
-            const audioSrc = `data:audio/mpeg;base64,${ttsResponse.data.audio_data}`;
-            
-            if (this.audioPlayer) {
-              this.audioPlayer.src = audioSrc;
-              await this.audioPlayer.play().catch(e => {
-                console.error('Error playing audio from elevenlabs:', e);
-                toast.error('Could not play audio response from ElevenLabs. Please check your audio settings.');
-              });
-            }
-          } else {
-            console.error('No audio data in elevenlabs-url response:', ttsResponse.data);
-          }
-        } catch (ttsError) {
-          console.error('Error with direct TTS:', ttsError);
-          toast.error('Failed to generate speech. Please try again.');
-        }
+        console.error('No audio from voice-chat response:', response.data);
+        throw new Error('No audio data received from voice-chat');
       }
     } catch (error) {
       console.error('Error sending text message:', error);
-      toast.error('Failed to process message');
+      toast.error('Failed to process message: ' + (error instanceof Error ? error.message : 'Unknown error'));
     }
   }
   
@@ -263,7 +306,7 @@ export const useVoiceChat = (voiceId?: string) => {
   const conversationRef = useRef<SimpleVoiceConversation | null>(null);
 
   useEffect(() => {
-    console.log("useVoiceChat initialized with voice ID:", voiceId || "default");
+    console.log("useVoiceChat initialized with voice ID:", currentVoiceId);
     // Create the conversation instance
     conversationRef.current = new SimpleVoiceConversation(
       (speaking) => setIsSpeaking(speaking),
