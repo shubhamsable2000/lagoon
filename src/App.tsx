@@ -6,7 +6,6 @@ import NotFound from "@/pages/NotFound";
 import Onboarding from "@/pages/Onboarding";
 import AIDocument from "@/pages/AIDocument";
 import Index from "@/pages/Index";
-import VideoConsultation from "@/pages/VideoConsultation";
 
 function App() {
   return (
@@ -16,7 +15,6 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/ai-document" element={<AIDocument />} />
-      <Route path="/video-consultation" element={<VideoConsultation />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
