@@ -78,18 +78,7 @@
   background-image: radial-gradient(circle, var(--tw-gradient-stops));
 }
 
-.animate-typing::after {
-  content: "";
-  animation: typing 1.5s infinite;
-  display: inline-block;
-}
-
-@keyframes typing {
-  0% { content: "."; }
-  33% { content: ".."; }
-  66% { content: "..."; }
-  100% { content: "."; }
-}
+/* Removed the animate-typing class and related animation */
 
 .animate-fade-in {
   opacity: 0;

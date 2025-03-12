@@ -14,25 +14,14 @@ export const ChatWelcome = ({
 }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
   const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
-  const [isTyping, setIsTyping] = useState(true);
   const messages = ["Ask Donna about visa extensions...", "Ask Donna about work permits...", "Ask Donna about immigration updates..."];
 
   useEffect(() => {
     let currentIndex = 0;
-    const startNewTyping = () => {
-      setIsTyping(true);
-      setPlaceholderMessage(messages[currentIndex]);
-      currentIndex = (currentIndex + 1) % messages.length;
-
-      setTimeout(() => {
-        setIsTyping(false);
-      }, 3000);
-    };
     const interval = setInterval(() => {
-      startNewTyping();
+      currentIndex = (currentIndex + 1) % messages.length;
+      setPlaceholderMessage(messages[currentIndex]);
     }, 4000);
-
-    startNewTyping();
 
     return () => clearInterval(interval);
   }, []);
@@ -83,7 +72,7 @@ export const ChatWelcome = ({
               value={message} 
               onChange={e => setMessage(e.target.value)} 
               placeholder={placeholderMessage} 
-              className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`} 
+              className="flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base" 
               rows={1} 
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
