@@ -25,8 +25,22 @@ export default function VideoConsultation() {
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [currentQuestion, setCurrentQuestion] = useState("");
+  const [consultationStage, setConsultationStage] = useState<'intro' | 'questions' | 'assessment'>('intro');
+  const [visaType, setVisaType] = useState<string>("");
   const navigate = useNavigate();
   const [userProfile, setUserProfile] = useState<any>(null);
+  
+  // O-1 Visa specific questions
+  const [o1Questions, setO1Questions] = useState([
+    "What field do you have extraordinary ability in? (Arts, Sciences, Education, Business, Athletics)",
+    "Have you received any national or international awards for excellence in your field?",
+    "Are you a member of any associations that require outstanding achievement for membership?",
+    "Has your work been featured in professional or major trade publications?",
+    "Have you served as a judge of others in your field?"
+  ]);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState<string[]>([]);
 
   // Check if user is logged in
   useEffect(() => {
@@ -58,7 +72,7 @@ export default function VideoConsultation() {
       // Add initial message from Donna
       const initialMessage = {
         id: `msg-${Date.now()}`,
-        text: "Hello! I'm Donna, your AI legal assistant. How can I help you with your immigration questions today?",
+        text: "Hello! I'm Donna, your AI immigration legal assistant. How can I help you today? You can ask me about visa eligibility, application processes, or any immigration questions you have.",
         isUser: false,
         timestamp: new Date()
       };
@@ -74,6 +88,43 @@ export default function VideoConsultation() {
   const handleDisconnect = () => {
     setIsConnected(false);
     setMessages([]);
+    setConsultationStage('intro');
+    setVisaType("");
+    setQuestionIndex(0);
+    setUserAnswers([]);
+  };
+
+  // Process user's visa query
+  const processVisaQuery = (text: string) => {
+    const lowerText = text.toLowerCase();
+    
+    // Detect O-1 visa mention
+    if (lowerText.includes("o-1") || lowerText.includes("o1")) {
+      setVisaType("O-1");
+      return true;
+    }
+    
+    // Could add more visa type detection here
+    return false;
+  };
+
+  // Get O-1 visa assessment based on answers
+  const getO1Assessment = (): string => {
+    // This is a simplified assessment logic
+    const positiveAnswers = userAnswers.filter(answer => 
+      answer.toLowerCase().includes("yes") || 
+      answer.toLowerCase().includes("award") ||
+      answer.toLowerCase().includes("publication") ||
+      !answer.toLowerCase().includes("no")
+    ).length;
+    
+    if (positiveAnswers >= 3) {
+      return "Based on your responses, you appear to have a strong case for O-1 visa eligibility. You've indicated several criteria that meet the extraordinary ability requirements. I recommend proceeding with the application process with professional legal assistance to properly document your achievements.";
+    } else if (positiveAnswers >= 1) {
+      return "You may potentially qualify for an O-1 visa, but your case will need strong supporting evidence. Consider gathering more documentation of your achievements and contributions in your field. Consulting with an immigration attorney would be beneficial to strengthen your application.";
+    } else {
+      return "Based on your responses, qualifying for an O-1 visa may be challenging at this time. The O-1 visa requires demonstrating extraordinary ability through extensive evidence. Consider developing more accomplishments in your field or exploring alternative visa options that might better match your current qualifications.";
+    }
   };
 
   // Handle sending a message
@@ -88,31 +139,101 @@ export default function VideoConsultation() {
     
     setMessages(prev => [...prev, userMessage]);
     
-    // Simulate AI response after a delay
-    setTimeout(() => {
-      const aiResponses = [
-        "I understand your concern about the visa application process. Based on your situation, I'd recommend focusing on gathering the supporting documentation first.",
-        "That's a great question about green card eligibility. The requirements depend on your specific immigration pathway, but I can guide you through the general criteria.",
-        "Regarding your question about the naturalization timeline, it typically takes 6-12 months after filing Form N-400, but processing times can vary by location.",
-        "For work visas like H-1B, the employer plays a crucial role in the sponsorship process. Let me explain what documentation you'll need to provide.",
-        "Family-based immigration has several categories with different waiting periods. Based on your relationship with the US citizen, I can provide more specific guidance."
-      ];
+    // Check for visa type queries in intro stage
+    if (consultationStage === 'intro') {
+      const isVisaQuery = processVisaQuery(text);
       
-      const randomResponse = aiResponses[Math.floor(Math.random() * aiResponses.length)];
+      if (isVisaQuery) {
+        // Start O-1 consultation process
+        setTimeout(() => {
+          const responseMessage = {
+            id: `msg-${Date.now()}-ai`,
+            text: `I'd be happy to help you assess your eligibility for an O-1 visa. The O-1 visa is for individuals with extraordinary ability in sciences, arts, education, business, or athletics. To better understand your situation, I'll need to ask you a few questions. ${o1Questions[0]}`,
+            isUser: false,
+            timestamp: new Date()
+          };
+          
+          setMessages(prev => [...prev, responseMessage]);
+          setConsultationStage('questions');
+          setIsSpeaking(true);
+          setTimeout(() => setIsSpeaking(false), 4000);
+        }, 1000);
+      } else {
+        // General response for non-visa specific queries
+        setTimeout(() => {
+          const responseMessage = {
+            id: `msg-${Date.now()}-ai`,
+            text: "I understand you have immigration questions. To provide the most accurate guidance, could you tell me what specific visa or immigration benefit you're interested in? For example, are you looking for information about student visas, work visas like H-1B or O-1, family-based immigration, or something else?",
+            isUser: false,
+            timestamp: new Date()
+          };
+          
+          setMessages(prev => [...prev, responseMessage]);
+          setIsSpeaking(true);
+          setTimeout(() => setIsSpeaking(false), 3000);
+        }, 1000);
+      }
+    } else if (consultationStage === 'questions') {
+      // Save the answer
+      setUserAnswers(prev => [...prev, text]);
       
-      const aiMessage = {
-        id: `msg-${Date.now()}-ai`,
-        text: randomResponse,
-        isUser: false,
-        timestamp: new Date()
-      };
-      
-      setMessages(prev => [...prev, aiMessage]);
-      
-      // Simulate Donna speaking animation
-      setIsSpeaking(true);
-      setTimeout(() => setIsSpeaking(false), 3000);
-    }, 1500);
+      // Move to next question or assessment
+      if (questionIndex < o1Questions.length - 1) {
+        setTimeout(() => {
+          const nextIndex = questionIndex + 1;
+          const responseMessage = {
+            id: `msg-${Date.now()}-ai`,
+            text: o1Questions[nextIndex],
+            isUser: false,
+            timestamp: new Date()
+          };
+          
+          setMessages(prev => [...prev, responseMessage]);
+          setQuestionIndex(nextIndex);
+          setIsSpeaking(true);
+          setTimeout(() => setIsSpeaking(false), 2000);
+        }, 1000);
+      } else {
+        // Move to assessment stage
+        setTimeout(() => {
+          const assessment = getO1Assessment();
+          const responseMessage = {
+            id: `msg-${Date.now()}-ai`,
+            text: `Thank you for answering all my questions. ${assessment} I've added some relevant resources and documentation about O-1 visas to the sidebar that you can reference. Would you like more specific information about any aspect of the O-1 application process?`,
+            isUser: false,
+            timestamp: new Date()
+          };
+          
+          setMessages(prev => [...prev, responseMessage]);
+          setConsultationStage('assessment');
+          setIsSpeaking(true);
+          setTimeout(() => setIsSpeaking(false), 6000);
+        }, 1500);
+      }
+    } else {
+      // Further questions after assessment
+      setTimeout(() => {
+        const followUpResponses = [
+          "That's a great question about the O-1 visa process. The application typically requires Form I-129, evidence of your extraordinary ability, consultation letters from relevant organizations, and a detailed itinerary of your work in the US. The processing time can range from 2-6 months, though premium processing is available for an additional fee.",
+          "For the O-1 visa, you'll need to demonstrate extraordinary ability through evidence like major awards, high salary, memberships in prestigious associations, published material about you, original contributions to your field, or serving as a judge of others' work. The more criteria you meet, the stronger your case will be.",
+          "If you're considering applying for an O-1 visa, I recommend working with an experienced immigration attorney who specializes in extraordinary ability cases. They can help you identify and properly document your achievements to build the strongest possible case.",
+          "Your O-1 petition must include a specific plan for your work in the US, including contracts, itineraries, or other documentation that shows what you'll be doing. Having a strong sponsor or agent who can demonstrate why your extraordinary abilities are needed is also important."
+        ];
+        
+        const randomResponse = followUpResponses[Math.floor(Math.random() * followUpResponses.length)];
+        
+        const responseMessage = {
+          id: `msg-${Date.now()}-ai`,
+          text: randomResponse,
+          isUser: false,
+          timestamp: new Date()
+        };
+        
+        setMessages(prev => [...prev, responseMessage]);
+        setIsSpeaking(true);
+        setTimeout(() => setIsSpeaking(false), 4000);
+      }, 1500);
+    }
   };
 
   return (
@@ -150,7 +271,7 @@ export default function VideoConsultation() {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="flex flex-col items-center">
                       <div className={`mb-2 ${isSpeaking ? 'glow-effect' : ''}`}>
-                        <DonnaAvatar size="xl" />
+                        <DonnaAvatar className="w-32 h-32" />
                       </div>
                       <p className="text-lg font-medium">Donna AI</p>
                       <p className="text-sm text-gray-400">Immigration Legal Assistant</p>
@@ -210,7 +331,7 @@ export default function VideoConsultation() {
       </div>
       
       {/* Right sidebar with information and chat */}
-      <VideoInfoSidebar />
+      <VideoInfoSidebar visaType={visaType} stage={consultationStage} />
     </div>
   );
 }
