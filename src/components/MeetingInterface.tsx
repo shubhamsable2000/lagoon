@@ -73,7 +73,7 @@ const MeetingInterface = ({
       });
     };
     
-    // Fix: Remove the second parameter from addEventListener
+    // Fix: Use only a single parameter for addEventListener
     document.addEventListener('click', enableAudio);
     audioElementRef.current = audioElement;
 
