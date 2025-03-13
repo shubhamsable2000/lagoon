@@ -158,8 +158,14 @@ serve(async (req) => {
     }
 
     // Parse request body with validation
-    const reqBody = await req.json();
-    console.log('Raw request body length:', typeof reqBody === 'object' ? JSON.stringify(reqBody).length : 'not an object');
+    let reqBody;
+    try {
+      reqBody = await req.json();
+      console.log('Raw request body length:', typeof reqBody === 'object' ? JSON.stringify(reqBody).length : 'not an object');
+    } catch (parseError) {
+      console.error('Error parsing request JSON:', parseError);
+      throw new Error('Invalid JSON in request body');
+    }
     
     let body = reqBody;
     
@@ -223,51 +229,65 @@ serve(async (req) => {
 
       if (chatResponse.error) {
         console.error('Chat function error:', chatResponse.error);
-        throw new Error(`Chat function error: ${chatResponse.error.message}`);
+        throw new Error(`Chat function error: ${chatResponse.error.message || JSON.stringify(chatResponse.error)}`);
       }
 
-      const { data } = chatResponse;
+      const data = chatResponse.data;
       if (!data?.answer) {
         console.error('Chat function error - no answer in response:', chatResponse);
         throw new Error('Chat function failed to return an answer');
       }
 
       // Convert response to speech
-      const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${openAIApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          input: data.answer,
-          voice: 'alloy',
-          response_format: 'mp3',
-        }),
-      });
-
-      if (!speechResponse.ok) {
-        const errorText = await speechResponse.text();
-        console.error('OpenAI speech API error:', {
-          status: speechResponse.status, 
-          error: errorText
+      try {
+        const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openAIApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'tts-1',
+            input: data.answer,
+            voice: 'alloy',
+            response_format: 'mp3',
+          }),
         });
-        throw new Error(`Failed to generate speech: ${errorText}`);
-      }
 
-      const audioBuffer = await speechResponse.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
-
-      return new Response(
-        JSON.stringify({ 
-          answer: data.answer,
-          audio: base64Audio,
-        }),
-        {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        if (!speechResponse.ok) {
+          const errorText = await speechResponse.text();
+          console.error('OpenAI speech API error:', {
+            status: speechResponse.status, 
+            error: errorText
+          });
+          throw new Error(`Failed to generate speech: ${errorText}`);
         }
-      );
+
+        const audioBuffer = await speechResponse.arrayBuffer();
+        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+
+        return new Response(
+          JSON.stringify({ 
+            answer: data.answer,
+            audio: base64Audio,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      } catch (speechError) {
+        console.error('Speech generation error:', speechError);
+        // Return text response even if speech fails
+        return new Response(
+          JSON.stringify({ 
+            answer: data.answer,
+            error: `Speech generation failed: ${speechError.message}`,
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          }
+        );
+      }
     }
     
     // Handle speech-to-text request
@@ -327,10 +347,10 @@ serve(async (req) => {
 
         if (chatResponse.error) {
           console.error('Chat function error:', chatResponse.error);
-          throw new Error(`Chat function error: ${chatResponse.error.message}`);
+          throw new Error(`Chat function error: ${chatResponse.error.message || JSON.stringify(chatResponse.error)}`);
         }
 
-        const { data } = chatResponse;
+        const data = chatResponse.data;
         if (!data?.answer) {
           console.error('Chat function error - no answer in response:', chatResponse);
           throw new Error('Chat function failed to return an answer');

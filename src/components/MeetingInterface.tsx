@@ -29,10 +29,9 @@ const MeetingInterface = ({
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
   const [donnaMessages, setDonnaMessages] = useState<{text: string, isUser: boolean}[]>([]);
   const [isListening, setIsListening] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -48,19 +47,32 @@ const MeetingInterface = ({
   // Initialize audio element
   useEffect(() => {
     const audioElement = new Audio();
+    
     audioElement.onplay = () => {
       console.log("Audio started playing");
       setAudioPlaying(true);
     };
+    
     audioElement.onended = () => {
       console.log("Audio finished playing");
       setAudioPlaying(false);
     };
+    
     audioElement.onerror = (e) => {
       console.error("Audio playback error:", e);
       setAudioPlaying(false);
       toast.error("Error playing audio response");
     };
+    
+    const enableAudio = () => {
+      console.log("User interaction detected, attempting to play a silent sound to enable audio");
+      const silentSound = new Audio("data:audio/mp3;base64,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", { volume: 0 });
+      silentSound.play().catch(e => {
+        console.log("Silent sound failed to play:", e);
+      });
+    };
+    
+    document.addEventListener('click', enableAudio, { once: true });
     audioElementRef.current = audioElement;
 
     return () => {
@@ -68,6 +80,7 @@ const MeetingInterface = ({
         audioElementRef.current.pause();
         audioElementRef.current = null;
       }
+      document.removeEventListener('click', enableAudio);
     };
   }, []);
 
@@ -130,6 +143,10 @@ const MeetingInterface = ({
       const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
       console.log("Created audio blob, size:", audioBlob.size);
       
+      if (audioBlob.size === 0) {
+        throw new Error("No audio data recorded");
+      }
+      
       // Convert blob to base64
       const reader = new FileReader();
       reader.readAsDataURL(audioBlob);
@@ -150,7 +167,7 @@ const MeetingInterface = ({
         
         if (error) {
           console.error("Error from voice-chat function:", error);
-          throw error;
+          throw new Error(`Voice chat function error: ${error.message || JSON.stringify(error)}`);
         }
         
         console.log("Received response from voice-chat function:", data);
@@ -186,6 +203,9 @@ const MeetingInterface = ({
             }
           } else {
             console.warn("No audio data received or audio element not available");
+            if (data.error) {
+              toast.error(`Audio error: ${data.error}`);
+            }
           }
         }
       };
@@ -201,6 +221,7 @@ const MeetingInterface = ({
     try {
       console.log("Sending text message:", message);
       setDonnaMessages(prev => [...prev, { text: message, isUser: true }]);
+      setIsProcessing(true);
       
       // Send text to voice-chat function
       const { data, error } = await supabase.functions.invoke("voice-chat", {
@@ -209,7 +230,7 @@ const MeetingInterface = ({
       
       if (error) {
         console.error("Error from voice-chat function:", error);
-        throw error;
+        throw new Error(`Voice chat function error: ${error.message || JSON.stringify(error)}`);
       }
       
       console.log("Received response from voice-chat function:", data);
@@ -238,11 +259,15 @@ const MeetingInterface = ({
             console.error("Exception playing audio:", playError);
             toast.error("Audio playback error. Please try again.");
           }
+        } else if (data.error) {
+          toast.error(`Audio error: ${data.error}`);
         }
       }
     } catch (error) {
       console.error("Error sending text message:", error);
       toast.error(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
+    } finally {
+      setIsProcessing(false);
     }
   };
 
