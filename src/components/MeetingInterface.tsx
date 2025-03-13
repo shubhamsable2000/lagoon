@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,8 @@ const MeetingInterface = ({
       });
     };
     
-    document.addEventListener('click', enableAudio, { once: true });
+    // Fix: Remove the second parameter from addEventListener
+    document.addEventListener('click', enableAudio);
     audioElementRef.current = audioElement;
 
     return () => {
