@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -38,14 +37,12 @@ const MeetingInterface = ({
   const audioChunksRef = useRef<Blob[]>([]);
   const audioElementRef = useRef<HTMLAudioElement | null>(null);
 
-  // Set stream to video element when component mounts or stream changes
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  // Initialize audio element
   useEffect(() => {
     const audioElement = new Audio();
     
@@ -73,7 +70,6 @@ const MeetingInterface = ({
       });
     };
     
-    // Fix: Use only a single parameter for addEventListener
     document.addEventListener('click', enableAudio);
     audioElementRef.current = audioElement;
 
@@ -86,7 +82,6 @@ const MeetingInterface = ({
     };
   }, []);
 
-  // Debug audio element
   useEffect(() => {
     if (audioElementRef.current) {
       console.log("Audio element initialized:", audioElementRef.current);
@@ -149,7 +144,6 @@ const MeetingInterface = ({
         throw new Error("No audio data recorded");
       }
       
-      // Convert blob to base64
       const reader = new FileReader();
       reader.readAsDataURL(audioBlob);
       
@@ -162,7 +156,6 @@ const MeetingInterface = ({
         
         console.log("Sending audio data to voice-chat function, length:", base64Audio.length);
         
-        // Send to voice-chat function
         const { data, error } = await supabase.functions.invoke("voice-chat", {
           body: { audio: base64Audio }
         });
@@ -175,17 +168,14 @@ const MeetingInterface = ({
         console.log("Received response from voice-chat function:", data);
         
         if (data) {
-          // Update chat with user message
           if (data.text) {
             setDonnaMessages(prev => [...prev, { text: data.text, isUser: true }]);
           }
           
-          // Update chat with Donna's response
           if (data.answer) {
             setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
           }
           
-          // Play audio response
           if (data.audio && audioElementRef.current) {
             console.log("Playing audio response, length:", data.audio.length);
             const audioSrc = `data:audio/mp3;base64,${data.audio}`;
@@ -225,7 +215,6 @@ const MeetingInterface = ({
       setDonnaMessages(prev => [...prev, { text: message, isUser: true }]);
       setIsProcessing(true);
       
-      // Send text to voice-chat function
       const { data, error } = await supabase.functions.invoke("voice-chat", {
         body: { text: message }
       });
@@ -238,12 +227,10 @@ const MeetingInterface = ({
       console.log("Received response from voice-chat function:", data);
       
       if (data) {
-        // Update chat with Donna's response
         if (data.answer) {
           setDonnaMessages(prev => [...prev, { text: data.answer, isUser: false }]);
         }
         
-        // Play audio response
         if (data.audio && audioElementRef.current) {
           console.log("Playing audio response from text input");
           const audioSrc = `data:audio/mp3;base64,${data.audio}`;
@@ -275,7 +262,6 @@ const MeetingInterface = ({
 
   return (
     <div className="flex flex-col h-screen w-full bg-black">
-      {/* Meeting header */}
       <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
@@ -291,12 +277,9 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting content */}
       <div className="flex flex-1 h-full">
-        {/* Main video area */}
         <div className="flex-1 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-            {/* Donna's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video flex items-center justify-center">
               <Avatar className="h-32 w-32">
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
@@ -306,7 +289,6 @@ const MeetingInterface = ({
                 <span>Donna</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
               </div>
-              {/* Donna's voice controls */}
               <div className="absolute bottom-4 right-4 flex space-x-2">
                 <Button
                   size="sm"
@@ -322,7 +304,6 @@ const MeetingInterface = ({
               </div>
             </div>
 
-            {/* User's video */}
             <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video">
               {cameraOn ? (
                 <video
@@ -346,7 +327,6 @@ const MeetingInterface = ({
             </div>
           </div>
 
-          {/* Side panel (chat or participants) */}
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
@@ -436,7 +416,6 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting controls */}
       <div className="bg-gray-900 px-4 py-3 flex justify-between items-center border-t border-white/10">
         <div className="flex items-center gap-2 text-gray-400 text-sm">
           <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
