@@ -36,6 +36,49 @@ const VideoConsultation = () => {
   const [audioInitialized, setAudioInitialized] = useState(false);
   
   useEffect(() => {
+    const initAudio = async () => {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const initAudioContext = new AudioContextClass({ sampleRate: 24000 });
+        console.log("Audio context initialized with sample rate:", initAudioContext.sampleRate);
+        
+        const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
+        const source = initAudioContext.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(initAudioContext.destination);
+        
+        const userInteractionHandler = () => {
+          if (initAudioContext.state === 'suspended') {
+            initAudioContext.resume().then(() => {
+              console.log("Audio context resumed successfully");
+              setAudioInitialized(true);
+            }).catch(console.error);
+          } else {
+            setAudioInitialized(true);
+          }
+          
+          source.start();
+          console.log("Silent audio started to unlock audio context");
+          
+          ['click', 'touchstart', 'keydown'].forEach(event => {
+            document.removeEventListener(event, userInteractionHandler);
+          });
+        };
+        
+        ['click', 'touchstart', 'keydown'].forEach(event => {
+          document.addEventListener(event, userInteractionHandler, { once: true });
+        });
+        
+        if (initAudioContext.state === 'running') {
+          console.log("Audio context already running");
+          setAudioInitialized(true);
+        }
+      } catch (error) {
+        console.error("Error initializing audio context:", error);
+        toast.error("Audio initialization failed. Please reload the page.");
+      }
+    };
+    
     const getUserName = async () => {
       try {
         const { data } = await supabase.auth.getSession();
@@ -56,22 +99,10 @@ const VideoConsultation = () => {
         setUserName("Guest User");
       }
     };
+    
     getUserName();
-
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      const initAudioContext = new AudioContextClass();
-      const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
-      const source = initAudioContext.createBufferSource();
-      source.buffer = silentBuffer;
-      source.connect(initAudioContext.destination);
-      source.start();
-      setAudioInitialized(true);
-      console.log("Audio context initialized successfully");
-    } catch (error) {
-      console.error("Error initializing audio context:", error);
-    }
-
+    initAudio();
+    
     return () => {
       if (stream) {
         console.log("Cleanup: Stopping all tracks in stream");
@@ -116,6 +147,14 @@ const VideoConsultation = () => {
       setVideoError("Video element not found");
     }
   }, [stream, videoRef, cameraOn, inMeeting]);
+
+  useEffect(() => {
+    return () => {
+      if (messageTimeoutRef.current) {
+        clearTimeout(messageTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const toggleCamera = async () => {
     try {
@@ -172,8 +211,15 @@ const VideoConsultation = () => {
         setMicOn(false);
       } else {
         const audioStream = await navigator.mediaDevices.getUserMedia({
-          audio: true
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
         });
+        
+        console.log("Microphone access granted");
+        
         if (stream) {
           audioStream.getAudioTracks().forEach(track => {
             stream.addTrack(track);
@@ -181,6 +227,7 @@ const VideoConsultation = () => {
         } else {
           setStream(audioStream);
         }
+        
         setMicOn(true);
       }
     } catch (error) {
@@ -225,14 +272,16 @@ const VideoConsultation = () => {
     if (!audioInitialized) {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        const initAudioContext = new AudioContextClass();
+        const initAudioContext = new AudioContextClass({ sampleRate: 24000 });
+        console.log("Audio context initialized before joining meeting, sample rate:", initAudioContext.sampleRate);
+        
         const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
         const source = initAudioContext.createBufferSource();
         source.buffer = silentBuffer;
         source.connect(initAudioContext.destination);
+        
         source.start();
         setAudioInitialized(true);
-        console.log("Audio context initialized before joining meeting");
       } catch (error) {
         console.error("Error initializing audio context before joining:", error);
         toast.error("Audio initialization failed. Voice features may not work.");
@@ -258,14 +307,6 @@ const VideoConsultation = () => {
     
     toast.info("Call ended");
   };
-
-  useEffect(() => {
-    return () => {
-      if (messageTimeoutRef.current) {
-        clearTimeout(messageTimeoutRef.current);
-      }
-    };
-  }, []);
 
   if (inMeeting) {
     return (

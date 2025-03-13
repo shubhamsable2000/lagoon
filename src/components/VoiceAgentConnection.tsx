@@ -33,11 +33,25 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
     const [isProcessing, setIsProcessing] = useState(false);
     const [currentStream, setCurrentStream] = useState<MediaStream | null>(null);
     const sessionConfigSentRef = useRef<boolean>(false);
+    const audioQueue = useRef<ArrayBuffer[]>([]);
+    const isPlayingAudio = useRef<boolean>(false);
 
     useEffect(() => {
       console.log("VoiceAgentConnection: isActive changed to", isActive);
       if (isActive && !webSocketRef.current) {
         console.log("Initializing voice agent connection...");
+        // Initialize audio context first
+        if (!audioContextRef.current) {
+          try {
+            // Force sample rate to 24000 for better compatibility
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+            console.log("Audio context initialized with sample rate:", audioContextRef.current.sampleRate);
+          } catch (error) {
+            console.error("Failed to initialize audio context:", error);
+            onError("Could not initialize audio playback");
+          }
+        }
         initializeConnection();
       } else if (!isActive) {
         clean();
@@ -68,6 +82,10 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
       sessionConfigSentRef.current = false;
       setIsListening(false);
       setIsProcessing(false);
+      
+      // Clear audio queue
+      audioQueue.current = [];
+      isPlayingAudio.current = false;
     };
 
     const stopAudioProcessing = () => {
@@ -268,11 +286,59 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
       return btoa(binary);
     };
 
+    // Play the next audio chunk in the queue
+    const playNextAudioChunk = async () => {
+      if (audioQueue.current.length === 0) {
+        isPlayingAudio.current = false;
+        return;
+      }
+      
+      if (!audioContextRef.current) {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+          console.log("Audio context created for playback with sample rate:", audioContextRef.current.sampleRate);
+        } catch (error) {
+          console.error("Failed to create audio context for playback:", error);
+          isPlayingAudio.current = false;
+          return;
+        }
+      }
+      
+      isPlayingAudio.current = true;
+      const nextBuffer = audioQueue.current.shift();
+      
+      try {
+        // Decode the audio
+        const audioBuffer = await audioContextRef.current.decodeAudioData(nextBuffer!);
+        
+        // Create source and play
+        const source = audioContextRef.current.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioContextRef.current.destination);
+        
+        source.onended = () => {
+          console.log("Audio chunk playback completed, playing next chunk");
+          playNextAudioChunk();
+        };
+        
+        console.log("Starting audio chunk playback");
+        source.start(0);
+      } catch (error) {
+        console.error("Error playing audio chunk:", error);
+        // Continue with next chunk even if this one failed
+        playNextAudioChunk();
+      }
+    };
+    
     const playAudioChunk = async (base64Audio: string) => {
       try {
-        if (!audioContextRef.current) {
-          audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+        if (!base64Audio) {
+          console.warn("Received empty audio data");
+          return;
         }
+        
+        console.log("Processing audio chunk, length:", base64Audio.length);
         
         // Convert base64 to binary
         const binaryString = atob(base64Audio);
@@ -281,33 +347,27 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
           bytes[i] = binaryString.charCodeAt(i);
         }
         
-        // Create WAV file from PCM data
+        // Create WAV file from PCM data - THIS IS CRITICAL FOR AUDIO PLAYBACK
         const wavBuffer = createWavFromPCM(bytes);
         
-        // Decode the audio data
-        const audioBuffer = await audioContextRef.current.decodeAudioData(wavBuffer);
+        // Add to queue
+        audioQueue.current.push(wavBuffer);
+        console.log("Added audio to queue, current queue length:", audioQueue.current.length);
         
-        // Create and connect source
-        const source = audioContextRef.current.createBufferSource();
-        source.buffer = audioBuffer;
-        source.connect(audioContextRef.current.destination);
-        
-        // Play the audio
-        source.start();
-        
-        // Clean up when done
-        source.onended = () => {
-          source.disconnect();
-        };
+        // Start playback if not already playing
+        if (!isPlayingAudio.current) {
+          console.log("Starting audio queue playback");
+          playNextAudioChunk();
+        }
       } catch (error) {
-        console.error("Error playing audio chunk:", error);
+        console.error("Error processing audio chunk:", error);
       }
     };
 
     const createWavFromPCM = (pcmData: Uint8Array): ArrayBuffer => {
       console.log("Creating WAV from PCM data of length:", pcmData.length);
       
-      // Parameters for WAV file
+      // Parameters for WAV file - ensure proper format
       const numChannels = 1;
       const sampleRate = 24000;
       const bitsPerSample = 16;
@@ -330,10 +390,10 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         }
       };
       
-      // Write WAV header
+      // Write WAV header - CRUCIAL FOR BROWSER PLAYBACK
       // 1. RIFF chunk descriptor
       writeString(view, 0, 'RIFF'); // ChunkID
-      view.setUint32(4, 36 + dataLength, true); // ChunkSize
+      view.setUint32(4, 36 + dataLength, true); // ChunkSize - use true for little-endian
       writeString(view, 8, 'WAVE'); // Format
       
       // 2. "fmt " sub-chunk
@@ -354,6 +414,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
       const pcmDataView = new Uint8Array(buffer, headerLength);
       pcmDataView.set(pcmData);
       
+      console.log("WAV creation complete, total size:", totalLength);
       return buffer;
     };
 
@@ -370,20 +431,29 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         
         // Initialize audio context if not already initialized
         if (!audioContextRef.current) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
           audioContextRef.current = new AudioContext({ sampleRate: 24000 });
+          console.log("Created audio context for recording, sample rate:", audioContextRef.current.sampleRate);
         }
         
-        // Get microphone access
+        // Resume audio context if suspended (browser autoplay policy)
+        if (audioContextRef.current.state === 'suspended') {
+          console.log("Resuming suspended audio context");
+          await audioContextRef.current.resume();
+        }
+        
+        // Get microphone access with explicit sample rate
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
-            sampleRate: 24000,
-            channelCount: 1,
+            sampleRate: { ideal: 24000 },
+            channelCount: { ideal: 1 },
             echoCancellation: true,
             noiseSuppression: true,
             autoGainControl: true
           }
         });
         
+        console.log("Microphone access granted, creating audio processing nodes");
         setCurrentStream(stream);
         
         // Create source and processor nodes
@@ -409,6 +479,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         
         // Notify that we're listening
         onMessage("Listening...");
+        console.log("Voice recording started successfully");
         
         return true;
       } catch (error) {
@@ -438,6 +509,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         }));
         
         onMessage("Processing...");
+        console.log("Voice recording stopped, waiting for response");
         
         return true;
       } catch (error) {
