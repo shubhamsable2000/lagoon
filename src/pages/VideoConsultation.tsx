@@ -9,6 +9,16 @@ import { AppHeader } from "@/components/AppHeader";
 import MeetingInterface from "@/components/MeetingInterface";
 import VoiceAgentConnection from "@/components/VoiceAgentConnection";
 
+interface AudioContextConstructor {
+  new (options?: AudioContextOptions): AudioContext;
+}
+
+declare global {
+  interface Window {
+    webkitAudioContext: AudioContextConstructor;
+  }
+}
+
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
@@ -49,7 +59,8 @@ const VideoConsultation = () => {
     getUserName();
 
     try {
-      const initAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const initAudioContext = new AudioContextClass();
       const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
       const source = initAudioContext.createBufferSource();
       source.buffer = silentBuffer;
@@ -213,7 +224,8 @@ const VideoConsultation = () => {
     
     if (!audioInitialized) {
       try {
-        const initAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const initAudioContext = new AudioContextClass();
         const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
         const source = initAudioContext.createBufferSource();
         source.buffer = silentBuffer;
