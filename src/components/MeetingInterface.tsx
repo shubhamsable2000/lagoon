@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -49,9 +48,16 @@ const MeetingInterface = ({
   // Initialize audio element
   useEffect(() => {
     const audioElement = new Audio();
-    audioElement.onplay = () => setAudioPlaying(true);
-    audioElement.onended = () => setAudioPlaying(false);
-    audioElement.onerror = () => {
+    audioElement.onplay = () => {
+      console.log("Audio started playing");
+      setAudioPlaying(true);
+    };
+    audioElement.onended = () => {
+      console.log("Audio finished playing");
+      setAudioPlaying(false);
+    };
+    audioElement.onerror = (e) => {
+      console.error("Audio playback error:", e);
       setAudioPlaying(false);
       toast.error("Error playing audio response");
     };
@@ -64,6 +70,13 @@ const MeetingInterface = ({
       }
     };
   }, []);
+
+  // Debug audio element
+  useEffect(() => {
+    if (audioElementRef.current) {
+      console.log("Audio element initialized:", audioElementRef.current);
+    }
+  }, [audioElementRef.current]);
 
   const startVoiceRecording = async () => {
     try {
@@ -79,10 +92,12 @@ const MeetingInterface = ({
         throw new Error("No microphone access");
       }
       
+      console.log("Starting media recorder with stream:", stream);
       const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
       mediaRecorderRef.current = mediaRecorder;
       
       mediaRecorder.ondataavailable = (event) => {
+        console.log("Data available from recorder, size:", event.data.size);
         if (event.data.size > 0) {
           audioChunksRef.current.push(event.data);
         }
@@ -101,6 +116,7 @@ const MeetingInterface = ({
   
   const stopVoiceRecording = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      console.log("Stopping media recorder");
       mediaRecorderRef.current.stop();
       setIsListening(false);
       toast.info("Processing your question...");
@@ -110,7 +126,9 @@ const MeetingInterface = ({
 
   const processVoiceInput = async () => {
     try {
+      console.log("Processing voice input, chunks:", audioChunksRef.current.length);
       const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+      console.log("Created audio blob, size:", audioBlob.size);
       
       // Convert blob to base64
       const reader = new FileReader();
@@ -123,14 +141,19 @@ const MeetingInterface = ({
           throw new Error("Failed to convert audio to base64");
         }
         
+        console.log("Sending audio data to voice-chat function, length:", base64Audio.length);
+        
         // Send to voice-chat function
         const { data, error } = await supabase.functions.invoke("voice-chat", {
           body: { audio: base64Audio }
         });
         
         if (error) {
+          console.error("Error from voice-chat function:", error);
           throw error;
         }
+        
+        console.log("Received response from voice-chat function:", data);
         
         if (data) {
           // Update chat with user message
@@ -145,9 +168,24 @@ const MeetingInterface = ({
           
           // Play audio response
           if (data.audio && audioElementRef.current) {
+            console.log("Playing audio response, length:", data.audio.length);
             const audioSrc = `data:audio/mp3;base64,${data.audio}`;
             audioElementRef.current.src = audioSrc;
-            audioElementRef.current.play();
+            
+            try {
+              const playPromise = audioElementRef.current.play();
+              if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                  console.error("Error playing audio:", error);
+                  toast.error("Could not play audio. Try clicking somewhere on the page first.");
+                });
+              }
+            } catch (playError) {
+              console.error("Exception playing audio:", playError);
+              toast.error("Audio playback error. Please try again.");
+            }
+          } else {
+            console.warn("No audio data received or audio element not available");
           }
         }
       };
@@ -161,6 +199,7 @@ const MeetingInterface = ({
 
   const handleSendTextMessage = async (message: string) => {
     try {
+      console.log("Sending text message:", message);
       setDonnaMessages(prev => [...prev, { text: message, isUser: true }]);
       
       // Send text to voice-chat function
@@ -169,8 +208,11 @@ const MeetingInterface = ({
       });
       
       if (error) {
+        console.error("Error from voice-chat function:", error);
         throw error;
       }
+      
+      console.log("Received response from voice-chat function:", data);
       
       if (data) {
         // Update chat with Donna's response
@@ -180,9 +222,22 @@ const MeetingInterface = ({
         
         // Play audio response
         if (data.audio && audioElementRef.current) {
+          console.log("Playing audio response from text input");
           const audioSrc = `data:audio/mp3;base64,${data.audio}`;
           audioElementRef.current.src = audioSrc;
-          audioElementRef.current.play();
+          
+          try {
+            const playPromise = audioElementRef.current.play();
+            if (playPromise !== undefined) {
+              playPromise.catch(error => {
+                console.error("Error playing audio:", error);
+                toast.error("Could not play audio. Try clicking somewhere on the page first.");
+              });
+            }
+          } catch (playError) {
+            console.error("Exception playing audio:", playError);
+            toast.error("Audio playback error. Please try again.");
+          }
         }
       }
     } catch (error) {

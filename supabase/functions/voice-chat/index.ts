@@ -158,17 +158,11 @@ serve(async (req) => {
     }
 
     // Parse request body with validation
-    const reqBody = await req.text();
-    console.log('Raw request body length:', reqBody.length);
+    const reqBody = await req.json();
+    console.log('Raw request body length:', typeof reqBody === 'object' ? JSON.stringify(reqBody).length : 'not an object');
     
-    let body;
-    try {
-      body = JSON.parse(reqBody);
-    } catch (parseError) {
-      console.error('Error parsing request body:', parseError);
-      throw new Error('Invalid JSON in request body');
-    }
-
+    let body = reqBody;
+    
     // Extract user token if present
     const authHeader = req.headers.get('Authorization');
     const token = authHeader?.replace('Bearer ', '');
@@ -204,16 +198,41 @@ serve(async (req) => {
       console.log("Using default profile");
     }
 
+    console.log("Request body:", body);
+
     // Validate request body
     if (!body.text && !body.audio) {
-      console.error('Missing required parameters');
+      console.error('Missing required parameters:', body);
       throw new Error('Request must include either text or audio parameter');
     }
 
-    // Handle text-to-speech request
+    // Handle text input (user typing a message)
     if (body.text) {
-      console.log('Processing text-to-speech request');
+      console.log('Processing text input request:', body.text);
       
+      // Process text through chat function
+      const chatResponse = await supabaseClient.functions.invoke('chat', {
+        body: { 
+          message: body.text,
+          userProfile,
+          isFirstMessage: false,
+          isDetailedResponse: false,
+          clients // Pass the clients data to the chat function
+        },
+      });
+
+      if (chatResponse.error) {
+        console.error('Chat function error:', chatResponse.error);
+        throw new Error(`Chat function error: ${chatResponse.error.message}`);
+      }
+
+      const { data } = chatResponse;
+      if (!data?.answer) {
+        console.error('Chat function error - no answer in response:', chatResponse);
+        throw new Error('Chat function failed to return an answer');
+      }
+
+      // Convert response to speech
       const speechResponse = await fetch('https://api.openai.com/v1/audio/speech', {
         method: 'POST',
         headers: {
@@ -222,7 +241,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           model: 'tts-1',
-          input: body.text,
+          input: data.answer,
           voice: 'alloy',
           response_format: 'mp3',
         }),
@@ -230,7 +249,10 @@ serve(async (req) => {
 
       if (!speechResponse.ok) {
         const errorText = await speechResponse.text();
-        console.error('OpenAI speech API error:', errorText);
+        console.error('OpenAI speech API error:', {
+          status: speechResponse.status, 
+          error: errorText
+        });
         throw new Error(`Failed to generate speech: ${errorText}`);
       }
 
@@ -238,7 +260,10 @@ serve(async (req) => {
       const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
 
       return new Response(
-        JSON.stringify({ audio: base64Audio }),
+        JSON.stringify({ 
+          answer: data.answer,
+          audio: base64Audio,
+        }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }

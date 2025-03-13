@@ -40,6 +40,11 @@ const VideoConsultation = () => {
     };
     getUserName();
 
+    // Enable autoplay for audio elements
+    document.addEventListener('click', () => {
+      console.log("Document clicked - this may help with audio autoplay");
+    }, { once: true });
+
     return () => {
       if (stream) {
         console.log("Cleanup: Stopping all tracks in stream");
@@ -138,11 +143,18 @@ const VideoConsultation = () => {
         const audioStream = await navigator.mediaDevices.getUserMedia({
           audio: true
         });
+        
+        console.log("Mic access granted:", audioStream);
+        
         if (stream) {
+          // Add audio tracks to existing stream
           audioStream.getAudioTracks().forEach(track => {
+            console.log("Adding audio track to existing stream:", track.label);
             stream.addTrack(track);
           });
         } else {
+          // Create a new stream with just the audio tracks
+          console.log("Creating new stream with just audio tracks");
           setStream(audioStream);
         }
         setMicOn(true);
