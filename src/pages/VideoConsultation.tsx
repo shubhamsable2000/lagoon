@@ -23,6 +23,7 @@ const VideoConsultation = () => {
   const [donnaConnectionError, setDonnaConnectionError] = useState<string | null>(null);
   const messageTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const voiceAgentRef = useRef<any>(null);
+  const [audioInitialized, setAudioInitialized] = useState(false);
   
   useEffect(() => {
     const getUserName = async () => {
@@ -46,6 +47,19 @@ const VideoConsultation = () => {
       }
     };
     getUserName();
+
+    try {
+      const initAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
+      const source = initAudioContext.createBufferSource();
+      source.buffer = silentBuffer;
+      source.connect(initAudioContext.destination);
+      source.start();
+      setAudioInitialized(true);
+      console.log("Audio context initialized successfully");
+    } catch (error) {
+      console.error("Error initializing audio context:", error);
+    }
 
     return () => {
       if (stream) {
@@ -196,10 +210,26 @@ const VideoConsultation = () => {
 
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
+    
+    if (!audioInitialized) {
+      try {
+        const initAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const silentBuffer = initAudioContext.createBuffer(1, 1, 22050);
+        const source = initAudioContext.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(initAudioContext.destination);
+        source.start();
+        setAudioInitialized(true);
+        console.log("Audio context initialized before joining meeting");
+      } catch (error) {
+        console.error("Error initializing audio context before joining:", error);
+        toast.error("Audio initialization failed. Voice features may not work.");
+      }
+    }
+    
     setInMeeting(true);
     toast.success("You've joined the meeting!");
     
-    // Reset any previous errors
     setDonnaConnectionError(null);
   };
 

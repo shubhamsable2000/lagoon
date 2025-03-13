@@ -32,6 +32,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
     const [isListening, setIsListening] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [currentStream, setCurrentStream] = useState<MediaStream | null>(null);
+    const sessionConfigSentRef = useRef<boolean>(false);
 
     useEffect(() => {
       console.log("VoiceAgentConnection: isActive changed to", isActive);
@@ -64,6 +65,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
       }
       
       connectionAttempts.current = 0;
+      sessionConfigSentRef.current = false;
       setIsListening(false);
       setIsProcessing(false);
     };
@@ -121,9 +123,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         ws.onopen = () => {
           console.log('Eleven Labs WebSocket connection established');
           setIsConnecting(false);
-          
-          // Initial connection is established, but we'll wait for the session.created event 
-          // before sending the configuration
+          // Wait for session.created event before sending the configuration
         };
 
         ws.onmessage = (event) => {
@@ -204,6 +204,11 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
 
     const sendSessionConfiguration = (ws: WebSocket) => {
       try {
+        if (sessionConfigSentRef.current) {
+          console.log("Session configuration already sent, skipping");
+          return;
+        }
+        
         console.log("Sending session configuration");
         
         const sessionConfig = {
@@ -227,6 +232,7 @@ const VoiceAgentConnection = forwardRef<VoiceAgentRef, VoiceAgentConnectionProps
         };
         
         ws.send(JSON.stringify(sessionConfig));
+        sessionConfigSentRef.current = true;
         
         // Send initial greeting after configuration
         setTimeout(() => {
