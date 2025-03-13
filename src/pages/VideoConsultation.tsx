@@ -1,12 +1,13 @@
-
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, VideoOff } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
+import { Skeleton } from "@/components/ui/skeleton";
+import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [cameraOn, setCameraOn] = useState(false);
@@ -16,6 +17,7 @@ const VideoConsultation = () => {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [inMeeting, setInMeeting] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -39,33 +41,55 @@ const VideoConsultation = () => {
 
     return () => {
       if (stream) {
+        console.log("Cleanup: Stopping all tracks in stream");
         stream.getTracks().forEach(track => track.stop());
       }
     };
   }, []);
 
-  // Effect to set the video stream to the video element whenever stream or video ref changes
   useEffect(() => {
-    if (videoRef.current && stream && cameraOn) {
-      console.log("Setting video source object in useEffect");
-      videoRef.current.srcObject = stream;
+    if (videoRef.current && stream && cameraOn && !inMeeting) {
+      console.log("Setting video source object to videoRef:", videoRef.current);
       
-      videoRef.current.onloadedmetadata = () => {
-        console.log("Video metadata loaded, attempting to play");
-        videoRef.current?.play().catch(e => {
-          console.error("Error playing video:", e);
-          toast.error("Could not play video. Please try again.");
-        });
-      };
+      try {
+        videoRef.current.srcObject = stream;
+        setVideoError(null);
+        
+        videoRef.current.onloadedmetadata = () => {
+          console.log("Video metadata loaded, attempting to play");
+          if (videoRef.current) {
+            videoRef.current.play().catch(e => {
+              console.error("Error playing video:", e);
+              setVideoError(`Could not play video: ${e.message}`);
+              toast.error("Could not play video. Please try again.");
+            });
+          } else {
+            console.error("Video reference is null");
+            setVideoError("Video element not found");
+          }
+        };
+      } catch (err) {
+        console.error("Error setting video source:", err);
+        setVideoError(`Error setting video: ${err instanceof Error ? err.message : "Unknown error"}`);
+      }
+    } else if (!stream && cameraOn && !inMeeting) {
+      console.log("Stream is null but camera is on - possible initialization issue");
+    } else if (!videoRef.current && cameraOn && !inMeeting) {
+      console.error("Video reference is null when trying to set stream");
+      setVideoError("Video element not found");
     }
-  }, [stream, cameraOn]);
+  }, [stream, videoRef, cameraOn, inMeeting]);
 
   const toggleCamera = async () => {
     try {
       setIsLoading(true);
+      setVideoError(null);
+      
       if (cameraOn && stream) {
+        console.log("Turning camera off");
         stream.getTracks().forEach(track => {
           if (track.kind === 'video') {
+            console.log("Stopping video track:", track.label);
             track.stop();
           }
         });
@@ -82,14 +106,16 @@ const VideoConsultation = () => {
         if (videoTracks.length === 0) {
           throw new Error("No video tracks found in the media stream");
         }
-        console.log("Video tracks:", videoTracks);
+        console.log("Video tracks:", videoTracks.map(t => t.label));
         
         setStream(mediaStream);
         setCameraOn(true);
       }
     } catch (error) {
       console.error("Error toggling camera:", error);
-      toast.error(`Camera error: ${error instanceof Error ? error.message : "Unknown error"}`);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      setVideoError(`Camera error: ${errorMessage}`);
+      toast.error(`Camera error: ${errorMessage}`);
       setCameraOn(false);
     } finally {
       setIsLoading(false);
@@ -129,7 +155,27 @@ const VideoConsultation = () => {
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
+    toast.success("You've joined the meeting!");
   };
+
+  const endCall = () => {
+    setInMeeting(false);
+    toast.info("Call ended");
+  };
+
+  if (inMeeting) {
+    return (
+      <MeetingInterface
+        stream={stream}
+        userName={userName}
+        onEndCall={endCall}
+        micOn={micOn}
+        cameraOn={cameraOn}
+        toggleMic={toggleMic}
+        toggleCamera={toggleCamera}
+      />
+    );
+  }
 
   return (
     <>
@@ -145,25 +191,32 @@ const VideoConsultation = () => {
                 </button>
               </div>
               
-              {cameraOn ? (
-                <video 
-                  ref={videoRef} 
-                  autoPlay 
-                  playsInline 
-                  muted 
-                  className="w-full h-full object-cover absolute inset-0"
-                />
-              ) : (
-                <div className="flex items-center justify-center h-full">
-                  <p className="text-white text-xl">Camera is off</p>
-                </div>
-              )}
-              
-              {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
-                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-                </div>
-              )}
+              <div className="w-full h-full relative">
+                {cameraOn && !videoError ? (
+                  <video 
+                    ref={videoRef} 
+                    autoPlay 
+                    playsInline 
+                    muted 
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-white text-xl">
+                      {videoError || "Camera is off"}
+                    </p>
+                  </div>
+                )}
+                
+                {isLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
+                    <div className="flex flex-col items-center space-y-2">
+                      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+                      <p className="text-white text-sm">Setting up camera...</p>
+                    </div>
+                  </div>
+                )}
+              </div>
               
               <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4 z-10">
                 <button 
