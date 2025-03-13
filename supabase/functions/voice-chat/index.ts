@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -189,6 +190,7 @@ serve(async (req) => {
           console.error('Profile fetch error:', profileError);
         } else {
           userProfile = profile;
+          console.log("Retrieved user profile:", userProfile);
         }
       }
     }
@@ -199,6 +201,7 @@ serve(async (req) => {
         visa_status: 'Unknown',
         country_of_origin: 'Unknown'
       };
+      console.log("Using default profile");
     }
 
     // Validate request body
