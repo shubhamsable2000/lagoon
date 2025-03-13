@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.33.1';
@@ -101,9 +102,7 @@ serve(async (req) => {
       throw new Error('Message is required');
     }
 
-    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId, isVoiceChat } = body;
-    
-    const responseLength = isVoiceChat ? 300 : (isDetailedResponse ? 2000 : 1000);
+    const { message, userProfile, isFirstMessage, isDetailedResponse, conversationId } = body;
     
     if (!userProfile) {
       console.error('Missing required parameters:', { message, userProfile });
@@ -118,8 +117,7 @@ serve(async (req) => {
       },
       isFirstMessage,
       isDetailedResponse,
-      conversationId,
-      isVoiceChat
+      conversationId
     });
 
     // Get previous messages in the conversation
@@ -195,7 +193,7 @@ serve(async (req) => {
         model: 'llama-3.1-sonar-small-128k-online',
         messages: formattedMessages,
         temperature: 0.2,
-        max_tokens: responseLength,
+        max_tokens: isDetailedResponse ? 2000 : 1000,
       }),
     });
 
@@ -223,15 +221,6 @@ serve(async (req) => {
     detailedAnswer = formatResponseForReadability(detailedAnswer);
     
     const sources = extractSources(detailedAnswer);
-
-    // Special formatting for voice chat responses
-    if (isVoiceChat) {
-      detailedAnswer = detailedAnswer.replace(/\n+/g, ' ').replace(/\s+/g, ' ');
-      // Remove markdown formatting for voice
-      detailedAnswer = detailedAnswer.replace(/\*\*(.*?)\*\*/g, '$1');
-      detailedAnswer = detailedAnswer.replace(/\[(.*?)\]\(.*?\)/g, '$1');
-      detailedAnswer = detailedAnswer.replace(/#{1,6}\s?(.*?)\n/g, '$1. ');
-    }
 
     return new Response(
       JSON.stringify({

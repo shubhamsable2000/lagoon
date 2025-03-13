@@ -1,251 +1,309 @@
-
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { ChatInput } from '@/components/ChatInput';
-import { ChatMessage } from '@/components/ChatMessage';
-import { Mic, MicOff, Phone, PhoneOff } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { useOpenAIChat } from '@/hooks/useOpenAIChat';
-
-// Define the webkitAudioContext for TypeScript
-interface Window {
-  webkitAudioContext: typeof AudioContext;
-}
+import React, { useState, useEffect, useRef } from "react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { AppHeader } from "@/components/AppHeader";
+import { Skeleton } from "@/components/ui/skeleton";
+import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(true);
-  const [userProfile, setUserProfile] = useState<any>(null);
-  
-  const [isMicActive, setIsMicActive] = useState(false);
-  const [isCallActive, setIsCallActive] = useState(false);
-  const [audioContext, setAudioContext] = useState<AudioContext | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [micOn, setMicOn] = useState(false);
+  const [userName, setUserName] = useState("shubham sable");
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [inMeeting, setInMeeting] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
-  const messagesContainerRef = useRef<HTMLDivElement>(null);
-  
-  // Use our new OpenAI chat hook
-  const { messages, isProcessing, sendMessage } = useOpenAIChat();
-
-  // Load user profile
   useEffect(() => {
-    const checkUser = async () => {
+    const getUserName = async () => {
       try {
-        setIsLoading(true);
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        if (!session) {
-          toast({
-            title: 'Authentication required',
-            description: 'Please log in to access video consultation',
-            variant: 'destructive',
-          });
-          navigate('/login');
-          return;
+        const {
+          data
+        } = await supabase.auth.getSession();
+        if (data.session?.user) {
+          const {
+            data: profileData
+          } = await supabase.from("profiles").select("name").eq("id", data.session.user.id).single();
+          if (profileData?.name) {
+            setUserName(profileData.name);
+          }
         }
-        
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
-          
-        if (error) {
-          throw error;
-        }
-        
-        setUserProfile(profile);
-        
-        // Send initial welcome message
-        const welcomeMessage = `Welcome to your video consultation! I'm Donna, your immigration assistant. How can I help you today?`;
-        setMessages([{ text: welcomeMessage, isUser: false }]);
       } catch (error) {
-        console.error('Error checking user:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to load your profile',
-          variant: 'destructive',
-        });
-      } finally {
-        setIsLoading(false);
+        console.error("Error fetching user name:", error);
       }
     };
-    
-    checkUser();
-  }, [navigate, toast]);
+    getUserName();
 
-  // Scroll to bottom of messages when new message arrives
-  useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
-    }
-  }, [messages]);
-
-  // Initialize audio context
-  useEffect(() => {
-    try {
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-      if (!audioContext && AudioContextClass) {
-        const context = new AudioContextClass();
-        setAudioContext(context);
-        console.log('Audio context initialized:', context);
-      }
-    } catch (error) {
-      console.error('Failed to initialize audio context:', error);
-      toast({
-        title: 'Audio initialization failed',
-        description: 'Your browser might not support required audio features',
-        variant: 'destructive',
-      });
-    }
-    
     return () => {
-      if (audioContext) {
-        audioContext.close().catch(console.error);
-      }
       if (stream) {
+        console.log("Cleanup: Stopping all tracks in stream");
         stream.getTracks().forEach(track => track.stop());
       }
     };
   }, []);
 
-  const toggleMicrophone = async () => {
+  useEffect(() => {
+    if (videoRef.current && stream && cameraOn && !inMeeting) {
+      console.log("Setting video source object to videoRef:", videoRef.current);
+      
+      try {
+        videoRef.current.srcObject = stream;
+        setVideoError(null);
+        
+        videoRef.current.onloadedmetadata = () => {
+          console.log("Video metadata loaded, attempting to play");
+          if (videoRef.current) {
+            videoRef.current.play().catch(e => {
+              console.error("Error playing video:", e);
+              setVideoError(`Could not play video: ${e.message}`);
+              toast.error("Could not play video. Please try again.");
+            });
+          } else {
+            console.error("Video reference is null");
+            setVideoError("Video element not found");
+          }
+        };
+      } catch (err) {
+        console.error("Error setting video source:", err);
+        setVideoError(`Error setting video: ${err instanceof Error ? err.message : "Unknown error"}`);
+      }
+    } else if (!stream && cameraOn && !inMeeting) {
+      console.log("Stream is null but camera is on - possible initialization issue");
+    } else if (!videoRef.current && cameraOn && !inMeeting) {
+      console.error("Video reference is null when trying to set stream");
+      setVideoError("Video element not found");
+    }
+  }, [stream, videoRef, cameraOn, inMeeting]);
+
+  const toggleCamera = async () => {
     try {
-      if (isMicActive && stream) {
-        // Stop microphone
-        stream.getTracks().forEach(track => track.stop());
-        setStream(null);
-        setIsMicActive(false);
-        return;
-      }
+      setIsLoading(true);
+      setVideoError(null);
       
-      // Start microphone
-      const micStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
+      if (cameraOn && stream) {
+        console.log("Turning camera off");
+        stream.getTracks().forEach(track => {
+          if (track.kind === 'video') {
+            console.log("Stopping video track:", track.label);
+            track.stop();
+          }
+        });
+        setCameraOn(false);
+      } else {
+        console.log("Requesting camera access...");
+        const mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: micOn
+        });
+        console.log("Camera access granted", mediaStream);
+
+        const videoTracks = mediaStream.getVideoTracks();
+        if (videoTracks.length === 0) {
+          throw new Error("No video tracks found in the media stream");
         }
-      });
-      
-      setStream(micStream);
-      setIsMicActive(true);
-      
-      if (audioContext?.state === 'suspended') {
-        await audioContext.resume();
+        console.log("Video tracks:", videoTracks.map(t => t.label));
+        
+        setStream(mediaStream);
+        setCameraOn(true);
       }
-      
-      toast({
-        title: 'Microphone activated',
-        description: 'You can now speak to the assistant',
-      });
     } catch (error) {
-      console.error('Error toggling microphone:', error);
-      toast({
-        title: 'Microphone error',
-        description: 'Could not access your microphone. Please check permissions.',
-        variant: 'destructive',
-      });
+      console.error("Error toggling camera:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      setVideoError(`Camera error: ${errorMessage}`);
+      toast.error(`Camera error: ${errorMessage}`);
+      setCameraOn(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const toggleCall = () => {
-    if (isCallActive) {
-      // End call
-      setIsCallActive(false);
-      toast({
-        title: 'Call ended',
-        description: 'Your consultation has ended',
-      });
-    } else {
-      // Start call
-      setIsCallActive(true);
-      toast({
-        title: 'Call started',
-        description: 'Your consultation is now active',
-      });
+  const toggleMic = async () => {
+    try {
+      if (micOn) {
+        if (stream) {
+          stream.getTracks().forEach(track => {
+            if (track.kind === 'audio') {
+              track.stop();
+            }
+          });
+        }
+        setMicOn(false);
+      } else {
+        const audioStream = await navigator.mediaDevices.getUserMedia({
+          audio: true
+        });
+        if (stream) {
+          audioStream.getAudioTracks().forEach(track => {
+            stream.addTrack(track);
+          });
+        } else {
+          setStream(audioStream);
+        }
+        setMicOn(true);
+      }
+    } catch (error) {
+      console.error("Error accessing microphone:", error);
+      toast.error("Could not access microphone. Please check permissions.");
     }
   };
 
-  const handleSendMessage = async (message: string) => {
-    await sendMessage(message, userProfile);
+  const joinMeeting = () => {
+    console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
+    setInMeeting(true);
+    toast.success("You've joined the meeting!");
   };
 
-  if (isLoading) {
+  const endCall = () => {
+    setInMeeting(false);
+    toast.info("Call ended");
+  };
+
+  if (inMeeting) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-chat-primary"></div>
-      </div>
+      <MeetingInterface
+        stream={stream}
+        userName={userName}
+        onEndCall={endCall}
+        micOn={micOn}
+        cameraOn={cameraOn}
+        toggleMic={toggleMic}
+        toggleCamera={toggleCamera}
+      />
     );
   }
 
   return (
-    <div className="flex flex-col h-screen bg-gradient-to-b from-chat-background to-chat-secondary">
-      <div className="border-b border-white/10 p-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Video Consultation with Donna</h1>
-        <div className="flex items-center space-x-2">
-          <Button
-            variant={isMicActive ? "default" : "secondary"}
-            size="icon"
-            className={isMicActive ? "bg-chat-primary hover:bg-chat-primary/90" : ""}
-            onClick={toggleMicrophone}
-          >
-            {isMicActive ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
-          </Button>
-          <Button
-            variant={isCallActive ? "destructive" : "secondary"}
-            size="icon"
-            onClick={toggleCall}
-          >
-            {isCallActive ? <PhoneOff className="h-5 w-5" /> : <Phone className="h-5 w-5" />}
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-hidden">
-        <div
-          ref={messagesContainerRef}
-          className="h-full overflow-y-auto px-4 py-6 space-y-4"
-        >
-          {messages.map((message, index) => (
-            <ChatMessage
-              key={index}
-              message={message.text}
-              isUser={message.isUser}
-              onGetDetailedAnswer={() => {}}
-              onRewrite={() => {}}
-            />
-          ))}
-          {isProcessing && (
-            <div className="flex items-start space-x-3 text-chat-primary animate-fade-in px-2 sm:px-4">
-              <div className="bg-chat-secondary/80 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-gray-800/50">
-                <div className="flex space-x-1">
-                  <div
-                    className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                    style={{ animationDelay: '0ms' }}
-                  ></div>
-                  <div
-                    className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                    style={{ animationDelay: '150ms' }}
-                  ></div>
-                  <div
-                    className="w-2 h-2 bg-chat-primary rounded-full animate-bounce"
-                    style={{ animationDelay: '300ms' }}
-                  ></div>
-                </div>
+    <>
+      <AppHeader />
+      <div className="min-h-screen bg-gradient-to-b from-[#1A1F2C] to-[#6E59A5]/10 flex justify-center items-center p-6 pt-16">
+        <div className="w-full max-w-5xl flex flex-col md:flex-row gap-8">
+          <div className="w-full md:w-2/3">
+            <div className="rounded-lg overflow-hidden relative bg-[#1a1a1a] h-[400px] md:h-[400px] border border-white/10 shadow-lg">
+              <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10">
+                <span className="text-white text-sm">{userName}</span>
+                <button className="text-white">
+                  <MoreVertical size={20} />
+                </button>
+              </div>
+              
+              <div className="w-full h-full relative">
+                {cameraOn && !videoError ? (
+                  <video 
+                    ref={videoRef} 
+                    autoPlay 
+                    playsInline 
+                    muted 
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full">
+                    <p className="text-white text-xl">
+                      {videoError || "Camera is off"}
+                    </p>
+                  </div>
+                )}
+                
+                {isLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-20">
+                    <div className="flex flex-col items-center space-y-2">
+                      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+                      <p className="text-white text-sm">Setting up camera...</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+              
+              <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-3 p-4 z-10">
+                <button 
+                  onClick={toggleMic} 
+                  disabled={isLoading} 
+                  className={cn(
+                    "rounded-full p-3 flex items-center justify-center", 
+                    micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600", 
+                    isLoading && "opacity-50 cursor-not-allowed"
+                  )} 
+                  style={{
+                    width: "48px",
+                    height: "48px"
+                  }}
+                >
+                  {micOn ? <Mic size={20} className="text-white" /> : <MicOff size={20} className="text-white" />}
+                </button>
+                
+                <button 
+                  onClick={toggleCamera} 
+                  disabled={isLoading} 
+                  className={cn(
+                    "rounded-full p-3 flex items-center justify-center", 
+                    cameraOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600", 
+                    isLoading && "opacity-50 cursor-not-allowed"
+                  )} 
+                  style={{
+                    width: "48px",
+                    height: "48px"
+                  }}
+                >
+                  {cameraOn ? <Camera size={20} className="text-white" /> : <CameraOff size={20} className="text-white" />}
+                </button>
+                
+                <button 
+                  className="rounded-full p-3 flex items-center justify-center bg-gray-700 hover:bg-gray-600" 
+                  style={{
+                    width: "48px",
+                    height: "48px"
+                  }} 
+                  disabled={isLoading}
+                >
+                  <Video size={20} className="text-white" />
+                </button>
               </div>
             </div>
-          )}
+            
+            <div className="mt-4 flex flex-col md:flex-row items-center gap-2">
+              <div className="flex items-center gap-2 text-white/80">
+                <Mic size={16} />
+                <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
+                  <option>MacBook Air Microphone</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-2 text-white/80">
+                <Video size={16} />
+                <select className="bg-transparent border-0 text-white/80 text-sm focus:outline-none cursor-pointer py-1 px-2">
+                  <option>FaceTime HD Camera</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div className="w-full md:w-1/3 flex flex-col items-center justify-center">
+            <div className="text-center space-y-6">
+              <h2 className="text-3xl font-medium text-white">Ready to join?</h2>
+              <div className="flex flex-col items-center justify-center py-4">
+                <Avatar className="h-12 w-12 mb-3">
+                  <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
+                  <AvatarFallback className="bg-primary text-white text-xl">D</AvatarFallback>
+                </Avatar>
+                <p className="text-gray-400 font-medium text-lg">Donna is in this call</p>
+              </div>
+              <div>
+                <Button 
+                  className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 rounded-full" 
+                  onClick={joinMeeting} 
+                  disabled={isLoading}
+                >
+                  Join now
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="p-4 border-t border-white/10">
-        <ChatInput onSendMessage={handleSendMessage} disabled={isProcessing} />
-      </div>
-    </div>
+    </>
   );
 };
 
