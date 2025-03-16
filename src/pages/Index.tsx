@@ -31,6 +31,13 @@ function Index() {
     navigate('/onboarding');
   };
 
+  const scrollToHowItWorks = () => {
+    const howItWorksSection = document.getElementById('how-it-works');
+    if (howItWorksSection) {
+      howItWorksSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   const features = [
     {
       icon: <DollarSign className="h-8 w-8 text-white" />,
@@ -162,6 +169,7 @@ function Index() {
               <Button
                 variant="outline"
                 className="bg-[#2a2b3d] border-[#8b5cf6] text-white hover:bg-[#3a3b4d] hover:border-[#7c3aed] px-8 py-6 text-lg"
+                onClick={scrollToHowItWorks}
               >
                 See how it works
               </Button>

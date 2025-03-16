@@ -11,8 +11,8 @@ import VideoConsultation from "@/pages/VideoConsultation";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Chat />} />
-      <Route path="/landing" element={<Index />} />
+      <Route path="/" element={<Index />} />
+      <Route path="/chat" element={<Chat />} />
       <Route path="/login" element={<Login />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/ai-document" element={<AIDocument />} />
