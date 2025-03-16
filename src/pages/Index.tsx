@@ -166,13 +166,6 @@ function Index() {
               >
                 Try Donna Free <ArrowRight className="ml-2" />
               </Button>
-              <Button
-                variant="outline"
-                className="bg-[#2a2b3d] border-[#8b5cf6] text-white hover:bg-[#3a3b4d] hover:border-[#7c3aed] px-8 py-6 text-lg"
-                onClick={scrollToHowItWorks}
-              >
-                See how it works
-              </Button>
             </div>
           </div>
 
