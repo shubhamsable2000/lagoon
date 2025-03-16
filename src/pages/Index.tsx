@@ -139,8 +139,8 @@ function Index() {
 
       <div className="container mx-auto px-4 pt-32 pb-20">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-28">
-          <h1 className="text-6xl lg:text-8xl font-serif text-white leading-tight mb-10">
-            Immigration <span className="italic">simplified</span>
+          <h1 className="text-5xl lg:text-7xl font-serif text-white leading-tight mb-10">
+            Immigration <span className="italic">simplified</span>,
             <br />
             Guidance <span className="italic">personalized</span>
           </h1>
