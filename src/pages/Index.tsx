@@ -102,7 +102,7 @@ function Index() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#1a1b26]">
+    <div className="min-h-screen bg-black">
       <nav className="fixed w-full z-50 bg-transparent py-4">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between">
@@ -215,7 +215,7 @@ function Index() {
         </div>
       </div>
 
-      <div id="features" className="py-24 bg-[#151621] relative overflow-hidden">
+      <div id="features" className="py-24 bg-black/90 relative overflow-hidden">
         <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         
@@ -272,7 +272,7 @@ function Index() {
         </div>
       </div>
 
-      <div id="why-we-started" className="py-24 bg-[#1a1b26] relative overflow-hidden">
+      <div id="why-we-started" className="py-24 bg-black relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-radial from-[#8b5cf6]/5 via-transparent to-transparent opacity-70"></div>
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         <div className="absolute bottom-20 right-10 w-80 h-80 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
@@ -349,7 +349,7 @@ function Index() {
         </div>
       </div>
 
-      <div id="how-it-works" className="py-24 bg-[#151621] relative overflow-hidden">
+      <div id="how-it-works" className="py-24 bg-black/90 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-full">
           <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
           <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
@@ -420,7 +420,7 @@ function Index() {
         </div>
       </div>
 
-      <div className="py-24 bg-[#1a1b26] relative overflow-hidden">
+      <div className="py-24 bg-black relative overflow-hidden">
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
         
