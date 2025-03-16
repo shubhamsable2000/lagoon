@@ -140,17 +140,17 @@ function Index() {
       <div className="container mx-auto px-4 pt-32 pb-20">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-28">
           <h1 className="text-6xl lg:text-8xl font-serif text-white leading-tight mb-10">
-            Deploy <span className="italic">anything</span>
+            Immigration <span className="italic">simplified</span>
             <br />
-            Forget <span className="italic">complexity</span>
+            Guidance <span className="italic">personalized</span>
           </h1>
           
           <p className="text-xl text-gray-400 max-w-3xl mb-14 leading-relaxed">
-            Donna is the home to your upcoming projects.
+            Donna is your AI immigration assistant.
             <br />
-            Host and manage your applications, storage, databases,
+            Get instant answers to complex visa questions,
             <br />
-            and static sites in a single, intuitive platform.
+            personalized guidance, and affordable legal support.
           </p>
 
           <Button
