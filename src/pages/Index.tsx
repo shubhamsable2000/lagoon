@@ -31,13 +31,6 @@ function Index() {
     navigate('/onboarding');
   };
 
-  const scrollToHowItWorks = () => {
-    const howItWorksSection = document.getElementById('how-it-works');
-    if (howItWorksSection) {
-      howItWorksSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   const features = [
     {
       icon: <DollarSign className="h-8 w-8 text-white" />,
@@ -144,74 +137,28 @@ function Index() {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 pt-32">
-        <div className="flex flex-col lg:flex-row items-center gap-12 py-20">
-          <div className="flex-1 space-y-8">
-            <h1 className="text-5xl lg:text-6xl font-bold text-white leading-tight">
-              Your Personal AI
-              <br />
-              <span className="text-[#8b5cf6]">Immigration Legal Assistant</span>
-            </h1>
-            
-            <p className="text-lg text-gray-400 max-w-2xl">
-              Get instant, accurate answers to all your immigration questions for F-1,
-              H-1B, Green Card, and other visa types at a fraction of lawyer
-              consultation costs.
-            </p>
+      <div className="container mx-auto px-4 pt-32 pb-20">
+        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-28">
+          <h1 className="text-6xl lg:text-8xl font-serif text-white leading-tight mb-10">
+            Deploy <span className="italic">anything</span>
+            <br />
+            Forget <span className="italic">complexity</span>
+          </h1>
+          
+          <p className="text-xl text-gray-400 max-w-3xl mb-14 leading-relaxed">
+            Donna is the home to your upcoming projects.
+            <br />
+            Host and manage your applications, storage, databases,
+            <br />
+            and static sites in a single, intuitive platform.
+          </p>
 
-            <div className="flex flex-wrap gap-4">
-              <Button
-                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg"
-                onClick={handleGetStarted}
-              >
-                Try Donna Free <ArrowRight className="ml-2" />
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex-1">
-            <div className="bg-[#1e1f2e] rounded-xl p-6 shadow-xl border border-gray-800">
-              <div className="text-center mb-6">
-                <h2 className="text-3xl font-bold text-white mb-2">I'M DONNA!</h2>
-                <p className="text-gray-400">
-                  Ask me anything about immigration, visas, or legal requirements
-                </p>
-              </div>
-
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Ask Donna about visa extensions..."
-                  className="w-full bg-[#2a2b3d] text-gray-300 rounded-lg px-4 py-3 pr-12 border border-gray-700 focus:outline-none focus:border-[#8b5cf6]"
-                />
-                <Button
-                  size="icon"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed]"
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="flex flex-wrap gap-2 mt-4">
-                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
-                  How to get a Green Card?
-                </Button>
-                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
-                  F-1 to H-1B transition
-                </Button>
-                <Button variant="secondary" size="sm" className="bg-[#2a2b3d] text-gray-300 hover:bg-[#3a3b4d]">
-                  EB-1 requirements
-                </Button>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 mt-6 text-gray-400">
-                <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#8b5cf6]" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 12l2 2 4-4" />
-                </svg>
-                <span className="text-sm">Accurate, up-to-date immigration information</span>
-              </div>
-            </div>
-          </div>
+          <Button
+            className="bg-[#f15a22] hover:bg-[#e04d15] text-white px-8 py-6 text-xl rounded-full"
+            onClick={handleGetStarted}
+          >
+            Get started
+          </Button>
         </div>
       </div>
 
@@ -311,7 +258,7 @@ function Index() {
               </div>
               
               <div className="mt-12 rounded-xl bg-gradient-to-r from-[#1e1f2e] to-[#2a2b3d] p-8 border border-[#8b5cf6]/20 relative group overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6]/10 to-[#d946ef]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <div className="flex items-start">
                   <Quote className="text-[#8b5cf6] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
