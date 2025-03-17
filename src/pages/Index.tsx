@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -98,28 +97,13 @@ function Index() {
   return (
     <div className="min-h-screen bg-black">
       <nav className="fixed w-full z-50 bg-transparent py-4">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="flex items-center justify-between">
-            <a href="/" className="text-2xl font-bold text-white">
-              Donna
-            </a>
-            
-            <div className="hidden md:flex items-center justify-center space-x-8 max-w-xs mx-auto">
-              <a href="#features" className="text-gray-300 hover:text-white transition-colors text-sm">
-                Features
+        <div className="container max-w-4xl mx-auto px-4">
+          <div className="flex items-center justify-center">
+            <div className="flex items-center justify-between w-full max-w-md">
+              <a href="/" className="text-2xl font-bold text-white">
+                Donna
               </a>
-              <a href="#how-it-works" className="text-gray-300 hover:text-white transition-colors text-sm">
-                How it works
-              </a>
-              <a href="#pricing" className="text-gray-300 hover:text-white transition-colors text-sm">
-                Pricing
-              </a>
-              <a href="#faq" className="text-gray-300 hover:text-white transition-colors text-sm">
-                FAQ
-              </a>
-            </div>
-
-            <div className="flex items-center">
+              
               <Button 
                 className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
                 onClick={() => navigate('/onboarding')}
