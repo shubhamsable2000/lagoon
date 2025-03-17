@@ -96,6 +96,47 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-black">
+      <nav className="fixed w-full z-50 bg-transparent py-4">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between">
+            <a href="/" className="text-2xl font-bold text-white">
+              Donna
+            </a>
+            
+            <div className="hidden md:flex items-center space-x-8">
+              <a href="#features" className="text-gray-300 hover:text-white transition-colors">
+                Features
+              </a>
+              <a href="#how-it-works" className="text-gray-300 hover:text-white transition-colors">
+                How it works
+              </a>
+              <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
+                Pricing
+              </a>
+              <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
+                FAQ
+              </a>
+            </div>
+
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                className="text-gray-300 hover:text-white"
+                onClick={() => navigate('/login')}
+              >
+                Log in
+              </Button>
+              <Button 
+                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
+                onClick={() => navigate('/onboarding')}
+              >
+                Try Donna
+              </Button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
       <div className="container mx-auto px-4 pt-32 pb-20">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-28">
           <h1 className="text-5xl lg:text-7xl font-serif text-white leading-tight mb-10">
