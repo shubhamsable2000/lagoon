@@ -98,19 +98,32 @@ function Index() {
     <div className="min-h-screen bg-black">
       <nav className="fixed w-full z-50 bg-transparent py-4">
         <div className="container max-w-4xl mx-auto px-4">
-          <div className="flex items-center justify-center">
-            <div className="flex items-center justify-between w-full max-w-md">
-              <a href="/" className="text-2xl font-bold text-white">
-                Donna
+          <div className="flex items-center justify-between">
+            <a href="/" className="text-2xl font-bold text-white">
+              Donna
+            </a>
+            
+            <div className="hidden md:flex items-center space-x-6 text-xs">
+              <a href="#features" className="text-gray-300 hover:text-white transition-colors">
+                Features
               </a>
-              
-              <Button 
-                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
-                onClick={() => navigate('/onboarding')}
-              >
-                Try Donna
-              </Button>
+              <a href="#how-it-works" className="text-gray-300 hover:text-white transition-colors">
+                How it works
+              </a>
+              <a href="#why-we-started" className="text-gray-300 hover:text-white transition-colors">
+                Why Donna
+              </a>
+              <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
+                FAQ
+              </a>
             </div>
+
+            <Button 
+              className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
+              onClick={() => navigate('/onboarding')}
+            >
+              Try Donna
+            </Button>
           </div>
         </div>
       </nav>
