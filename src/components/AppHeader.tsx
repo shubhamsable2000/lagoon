@@ -152,8 +152,8 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
         <span>Join Donna today and get <span className="font-bold">$50</span> free credits</span>
       </div>
       
-      {/* Main header */}
-      <div className="container mx-auto px-4 py-4">
+      {/* Main header - Updated to be centered with max-width */}
+      <div className="max-w-7xl mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div
@@ -165,8 +165,8 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
             </span>
           </div>
 
-          {/* Center Navigation */}
-          <nav className="hidden md:flex items-center space-x-6">
+          {/* Center Navigation - now with flex-1 and justify-center */}
+          <nav className="hidden md:flex flex-1 items-center justify-center space-x-8">
             {/* Services Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center space-x-1 text-white hover:text-chat-primary focus:outline-none">
