@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -11,9 +10,25 @@ function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const demoQuestions = [
     'How can I transition from F-1 OPT to an H-1B visa?',
@@ -97,7 +112,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-black">
-      <nav className="fixed w-full z-50 bg-transparent py-4">
+      <nav className={`fixed w-full z-50 bg-transparent transition-all duration-300 ${isScrolled ? 'py-2 bg-black/80 backdrop-blur-sm shadow-md' : 'py-4'}`}>
         <div className="container max-w-4xl mx-auto px-4">
           <div className="flex items-center justify-between">
             <a href="/" className="text-2xl font-bold text-white">
