@@ -118,14 +118,7 @@ function Index() {
               </a>
             </div>
 
-            <div className="flex items-center space-x-4">
-              <Button 
-                variant="ghost" 
-                className="text-gray-300 hover:text-white"
-                onClick={() => navigate('/login')}
-              >
-                Log in
-              </Button>
+            <div className="flex items-center">
               <Button 
                 className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
                 onClick={() => navigate('/onboarding')}
