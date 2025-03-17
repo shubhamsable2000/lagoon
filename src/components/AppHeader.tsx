@@ -1,4 +1,3 @@
-
 import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -13,6 +12,12 @@ import {
   DialogHeader,
   DialogTitle
 } from './ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from './ui/dropdown-menu';
 
 export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
@@ -143,24 +148,82 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
     <header className="fixed top-0 left-0 right-0 bg-chat-background border-b border-gray-800 z-50">
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          <div
-            className="flex items-center space-x-2 cursor-pointer"
+          <div 
+            className="flex items-center cursor-pointer"
             onClick={() => navigate('/')}
           >
             <span className="text-2xl font-normal text-white font-caslon">
               Donna
             </span>
           </div>
-          {showLogout && isAuthenticated && !isBusinessRoute && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleLogoutClick}
-              className="text-chat-foreground hover:text-chat-primary"
-            >
-              <LogOut className="h-5 w-5" />
-            </Button>
-          )}
+          
+          {/* Centered navigation */}
+          <div className="flex-1 flex justify-center">
+            <nav className="hidden md:flex items-center space-x-8 max-w-md mx-auto">
+              <DropdownMenu>
+                <DropdownMenuTrigger className="text-white hover:text-chat-primary transition-colors">
+                  Services
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-chat-background border-chat-primary/20">
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">Immigration</DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">Legal Assistance</DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">Document Review</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger className="text-white hover:text-chat-primary transition-colors">
+                  Resources
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-chat-background border-chat-primary/20">
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">Guides</DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">FAQ</DropdownMenuItem>
+                  <DropdownMenuItem className="text-white hover:bg-chat-primary/20">Support</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
+              <a href="#pricing" className="text-white hover:text-chat-primary transition-colors">
+                Pricing
+              </a>
+              
+              <a href="#about" className="text-white hover:text-chat-primary transition-colors">
+                About
+              </a>
+            </nav>
+          </div>
+          
+          <div className="flex items-center space-x-3">
+            {isAuthenticated ? (
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate('/chat')}
+                className="text-white hover:text-chat-primary border border-chat-primary/30 hover:bg-chat-primary/10"
+              >
+                Dashboard
+              </Button>
+            ) : (
+              <Button 
+                variant="default" 
+                size="sm"
+                onClick={() => navigate('/login')}
+                className="bg-chat-primary hover:bg-chat-primary/90 text-white"
+              >
+                Get Started
+              </Button>
+            )}
+            
+            {showLogout && isAuthenticated && !isBusinessRoute && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogoutClick}
+                className="text-chat-foreground hover:text-chat-primary"
+              >
+                <LogOut className="h-5 w-5" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
