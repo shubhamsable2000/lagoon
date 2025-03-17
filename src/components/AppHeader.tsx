@@ -1,5 +1,5 @@
 
-import { Bot, LogOut, ChevronDown } from 'lucide-react';
+import { Bot, LogOut } from 'lucide-react';
 import { Button } from './ui/button';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,12 +13,6 @@ import {
   DialogHeader,
   DialogTitle
 } from './ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
 
 export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
   const navigate = useNavigate();
@@ -147,121 +141,26 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
 
   return (
     <header className="fixed top-0 left-0 right-0 bg-chat-background border-b border-gray-800 z-50">
-      {/* Top banner */}
-      <div className="w-full bg-black py-2 text-center text-sm text-white">
-        <span>Join Donna today and get <span className="font-bold">$50</span> free credits</span>
-      </div>
-      
-      {/* Main header - Updated to be centered with max-width */}
-      <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
-          {/* Logo */}
           <div
-            className="flex items-center cursor-pointer"
+            className="flex items-center space-x-2 cursor-pointer"
             onClick={() => navigate('/')}
           >
             <span className="text-2xl font-normal text-white font-caslon">
               Donna
             </span>
           </div>
-
-          {/* Center Navigation - now with flex-1 and justify-center */}
-          <nav className="hidden md:flex flex-1 items-center justify-center space-x-8">
-            {/* Services Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center space-x-1 text-white hover:text-chat-primary focus:outline-none">
-                <span>Services</span>
-                <ChevronDown className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-chat-background border border-gray-800 text-white">
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer" onClick={() => navigate('/chat')}>
-                  AI Chat
-                </DropdownMenuItem>
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer" onClick={() => navigate('/ai-document')}>
-                  Document Analysis
-                </DropdownMenuItem>
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer" onClick={() => navigate('/video-consultation')}>
-                  Video Consultation
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Resources Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center space-x-1 text-white hover:text-chat-primary focus:outline-none">
-                <span>Resources</span>
-                <ChevronDown className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-chat-background border border-gray-800 text-white">
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer">
-                  Immigration Guides
-                </DropdownMenuItem>
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer">
-                  Case Studies
-                </DropdownMenuItem>
-                <DropdownMenuItem className="hover:bg-chat-primary/10 cursor-pointer">
-                  FAQ
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Regular Nav Links */}
-            <button 
-              className="text-white hover:text-chat-primary"
-              onClick={() => navigate('/pricing')}
-            >
-              Pricing
-            </button>
-            
-            <button 
-              className="text-white hover:text-chat-primary"
-              onClick={() => navigate('/about')}
-            >
-              About
-            </button>
-          </nav>
-
-          {/* Right side buttons */}
-          <div className="flex items-center space-x-4">
-            {isAuthenticated ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate('/chat')}
-                className="hidden md:flex border border-gray-700 text-white hover:bg-chat-primary/10"
-              >
-                Dashboard
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate('/login')}
-                className="hidden md:flex border border-gray-700 text-white hover:bg-chat-primary/10"
-              >
-                Dashboard
-              </Button>
-            )}
-            
+          {showLogout && isAuthenticated && !isBusinessRoute && (
             <Button
+              variant="ghost"
               size="sm"
-              onClick={() => navigate('/login')}
-              className="bg-chat-primary hover:bg-chat-primary/90 text-white"
+              onClick={handleLogoutClick}
+              className="text-chat-foreground hover:text-chat-primary"
             >
-              Get started
+              <LogOut className="h-5 w-5" />
             </Button>
-
-            {showLogout && isAuthenticated && !isBusinessRoute && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogoutClick}
-                className="text-chat-foreground hover:text-chat-primary"
-              >
-                <LogOut className="h-5 w-5" />
-              </Button>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
