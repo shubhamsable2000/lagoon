@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -103,7 +104,7 @@ function Index() {
               Donna
             </a>
             
-            <div className="hidden md:flex items-center space-x-6 text-xs">
+            <div className="hidden md:flex items-center space-x-6 text-sm">
               <a href="#features" className="text-gray-300 hover:text-white transition-colors">
                 Features
               </a>
