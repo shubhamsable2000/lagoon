@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
@@ -17,7 +17,7 @@ function Index() {
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [activeComparisonTab, setActiveComparisonTab] = useState<'accuracy' | 'expertise' | 'cost' | 'convenience'>('accuracy');
+  const [activeComparisonTab, setActiveComparisonTab] = useState<'accuracy' | 'expertise' | 'cost' | 'convenience' | 'legal'>('accuracy');
 
   const placeholderSuggestions = [
     "Ask Donna about H-1B visa requirements...",
@@ -97,9 +97,9 @@ function Index() {
       color: "from-gray-700 to-black"
     },
     {
-      icon: <Users className="h-8 w-8 text-white" />,
-      title: "Lawyer Backup Available",
-      description: "Connect with top immigration lawyers when you need more personalized advice.",
+      icon: <Gavel className="h-8 w-8 text-white" />,
+      title: "Lawyer Access",
+      description: "Connect with top immigration lawyers at affordable rates when you need personalized legal advice.",
       color: "from-gray-800 to-black"
     }
   ];
@@ -206,7 +206,7 @@ function Index() {
           "Suggested follow-up questions",
           "Downloadable immigration resources",
           "Step-by-step immigration guides",
-          "Lawyer referrals when needed"
+          "Direct chat with immigration lawyers"
         ],
         icon: <ThumbsUp className="h-6 w-6 text-white" />
       },
@@ -219,6 +219,29 @@ function Index() {
           "No lawyer referral network"
         ],
         icon: <MessageSquare className="h-6 w-6 text-white" />
+      }
+    },
+    legal: {
+      title: "Legal Support",
+      donna: {
+        points: [
+          "Direct chat with immigration lawyers",
+          "Affordable legal consultations",
+          "Network of verified immigration attorneys",
+          "Seamless handoff from AI to human experts",
+          "Case-specific legal guidance"
+        ],
+        icon: <Briefcase className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "No integrated legal support",
+          "Cannot connect you with lawyers",
+          "No verification of legal advice",
+          "No attorney network",
+          "Cannot provide case-specific legal counsel"
+        ],
+        icon: <X className="h-6 w-6 text-white" />
       }
     }
   };
@@ -617,11 +640,11 @@ function Index() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-12">
             {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map((key) => (
               <button
                 key={key}
-                onClick={() => setActiveComparisonTab(key)}
+                onClick={() => setActiveComparisonTab(key as any)}
                 className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${
                   activeComparisonTab === key
                     ? 'bg-white text-black shadow-lg shadow-white/20'
@@ -649,11 +672,11 @@ function Index() {
               
               <div className="mb-6">
                 <div className="flex items-center mb-4">
-                  {comparisonData[activeComparisonTab].donna.icon}
-                  <h4 className="text-xl font-semibold text-white ml-2">{comparisonData[activeComparisonTab].title} Score: Excellent</h4>
+                  {activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].donna.icon}
+                  <h4 className="text-xl font-semibold text-white ml-2">{activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].title} Score: Excellent</h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
+                  {activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].donna.points.map((point, index) => (
                     <li key={index} className="flex items-start">
                       <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
                       <span className="text-white/80">{point}</span>
@@ -686,11 +709,11 @@ function Index() {
               
               <div className="mb-6">
                 <div className="flex items-center mb-4">
-                  {comparisonData[activeComparisonTab].chatgpt.icon}
-                  <h4 className="text-xl font-semibold text-white/90 ml-2">{comparisonData[activeComparisonTab].title} Score: Basic</h4>
+                  {activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].chatgpt.icon}
+                  <h4 className="text-xl font-semibold text-white/90 ml-2">{activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].title} Score: Basic</h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
+                  {activeComparisonTab && comparisonData[activeComparisonTab as keyof typeof comparisonData].chatgpt.points.map((point, index) => (
                     <li key={index} className="flex items-start">
                       <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
                       <span className="text-white/60">{point}</span>
