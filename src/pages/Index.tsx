@@ -129,30 +129,30 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-white">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-black bg-opacity-90'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <a href="/" className="text-2xl font-bold text-[#222222]">
+            <a href="/" className={`text-2xl font-bold ${isScrolled ? 'text-black' : 'text-white'}`}>
               Donna
             </a>
             
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-              <a href="#features" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
+              <a href="#features" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 Features
               </a>
-              <a href="#how-it-works" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
+              <a href="#how-it-works" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 How it works
               </a>
-              <a href="#why-we-started" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
+              <a href="#why-we-started" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 Why Donna
               </a>
-              <a href="#faq" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
+              <a href="#faq" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 FAQ
               </a>
             </div>
 
             <Button 
-              className="bg-[#9b87f5] hover:bg-[#7E69AB] text-white font-medium shadow-sm"
+              className={`${isScrolled ? 'bg-black hover:bg-gray-800' : 'bg-white hover:bg-gray-200'} ${isScrolled ? 'text-white' : 'text-black'} font-medium shadow-sm`}
               onClick={() => navigate('/chat')}
             >
               Try Donna
@@ -162,27 +162,29 @@ function Index() {
       </nav>
 
       <div className="relative bg-black overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-50"></div>
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-[#2E2638] opacity-80"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-gray-900 opacity-90"></div>
         
-        <div className="container max-w-6xl mx-auto px-4 pt-36 pb-24 relative z-10">
+        <div className="container max-w-6xl mx-auto px-4 pt-40 pb-32 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
-            <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-2">
+            <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
               <span className="text-white/80 text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2 text-[#9b87f5]" /> AI-Powered Immigration Assistant
+                <Sparkle className="h-4 w-4 mr-2 text-white" /> Your Immigration Companion
               </span>
             </div>
             
-            <h1 className="text-5xl md:text-6xl font-caslon text-white leading-tight mt-6 max-w-3xl">
-              Instant, accurate, up-to-date immigration guidance
+            <h1 className="text-5xl md:text-7xl font-caslon text-white leading-tight mt-6 max-w-4xl font-bold">
+              Immigration answers when you need them
             </h1>
             
-            <p className="text-white/70 text-lg mt-6 max-w-2xl">
+            <div className="h-px w-24 bg-gradient-to-r from-transparent via-white/30 to-transparent my-8"></div>
+            
+            <p className="text-white/70 text-xl mt-6 max-w-2xl">
               Meet Donna, your personal legal assistant for immigration. Get clear guidance on visas and green cards - whenever you need it.
             </p>
           </div>
 
-          <div className="max-w-2xl mx-auto mt-12">
+          <div className="max-w-2xl mx-auto mt-16">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <Input 
                 className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg"
@@ -203,15 +205,15 @@ function Index() {
             </form>
             
             <div className="mb-8">
-              <div className="flex justify-center space-x-3">
+              <div className="flex flex-wrap justify-center gap-3">
                 {demoQuestions.map((question, index) => (
                   <button
                     key={index}
                     onClick={() => handleQuestionClick(question)}
                     className={`px-3 py-1 rounded-full text-xs transition-all ${
                       prompt === question
-                        ? 'bg-white/20 text-white font-medium backdrop-blur-sm border border-white/10'
-                        : 'bg-black/50 text-white/70 hover:bg-white/10 backdrop-blur-sm border border-white/5'
+                        ? 'bg-white text-black font-medium'
+                        : 'bg-black/50 text-white/70 hover:bg-white/10 backdrop-blur-sm border border-white/10'
                     }`}
                   >
                     {question}
@@ -220,17 +222,21 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-12">
+            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
               <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
                 <span>Private & Secure</span>
               </div>
               <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <Clock className="h-4 w-4 mr-2 text-white/70" />
                 <span>24/7 Availability</span>
               </div>
             </div>
           </div>
+          
+          <div className="absolute top-24 left-10 w-64 h-64 rounded-full border border-white/5 animate-pulse opacity-30"></div>
+          <div className="absolute bottom-24 right-10 w-80 h-80 rounded-full border border-white/5 animate-pulse opacity-30"></div>
+          <div className="absolute top-64 right-40 w-40 h-40 rounded-full border border-white/5 animate-pulse opacity-30"></div>
         </div>
       </div>
 
@@ -327,7 +333,7 @@ function Index() {
               </div>
               
               <div className="mt-12 rounded-xl bg-white p-8 border border-[#9b87f5]/20 shadow-lg relative group overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5]/5 to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <div className="flex items-start">
                   <Quote className="text-[#9b87f5] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
