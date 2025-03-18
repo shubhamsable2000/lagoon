@@ -1,4 +1,4 @@
-import { MessageSquarePlus, Library, FileText, LogIn, Bot, X, Video } from "lucide-react";
+import { MessageSquarePlus, Library, LogIn, Bot, X } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -204,24 +204,6 @@ export function ChatSidebar({
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/ai-document')}
-              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-            >
-              <FileText className="h-4 w-4" />
-              <span>AI Document</span>
-            </Button>
-
-            <Button
-              variant="ghost"
-              onClick={() => navigate('/video-consultation')}
-              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-            >
-              <Video className="h-4 w-4" />
-              <span>Video Consultation</span>
-            </Button>
-
             {userProfile && (
               <div>
                 <Collapsible
