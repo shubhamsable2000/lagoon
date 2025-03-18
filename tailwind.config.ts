@@ -25,11 +25,11 @@ export default {
       },
       colors: {
         chat: {
-          background: '#000000',
+          background: '#222222',
           foreground: '#FFFFFF',
           primary: '#FFFFFF',
-          secondary: '#333333',
-          accent: '#555555',
+          secondary: '#444444',
+          accent: '#666666',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -37,11 +37,11 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#000000',
+          DEFAULT: '#222222',
           foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: '#161616',
+          DEFAULT: '#333333',
           foreground: '#FFFFFF',
         },
         destructive: {
@@ -49,11 +49,11 @@ export default {
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: '#333333',
-          foreground: '#DDDDDD',
+          DEFAULT: '#444444',
+          foreground: '#EEEEEE',
         },
         accent: {
-          DEFAULT: '#242424',
+          DEFAULT: '#444444',
           foreground: '#FFFFFF',
         },
         popover: {

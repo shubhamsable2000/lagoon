@@ -38,7 +38,7 @@
 
 .card {
   padding: 2em;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(34, 34, 34, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   border-radius: 1rem;
@@ -51,12 +51,12 @@
 .gradient-border {
   position: relative;
   border-radius: 0.5rem;
-  background: linear-gradient(to right, #000000, #ffffff);
+  background: linear-gradient(to right, #222222, #ffffff);
   padding: 1px;
 }
 
 .gradient-border > * {
-  background: #000000;
+  background: #222222;
   border-radius: inherit;
 }
 
@@ -68,7 +68,7 @@
   content: '';
   position: absolute;
   inset: -1px;
-  background: linear-gradient(to right, #000000, #ffffff);
+  background: linear-gradient(to right, #222222, #ffffff);
   filter: blur(15px);
   z-index: -1;
   opacity: 0.5;
@@ -101,14 +101,14 @@
   100% { opacity: 1; }
 }
 
-/* Black and white theme enhancements */
+/* Gray and white theme enhancements */
 .bg-gradient-glow {
   background: radial-gradient(circle at center, rgba(255, 255, 255, 0.15), transparent 70%);
 }
 
 /* Chat specific styles */
 .chat-container {
-  background-color: #000000;
+  background-color: #222222;
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -120,11 +120,11 @@
 }
 
 .chat-message-bot {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .chat-message-user {
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(68, 68, 68, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
