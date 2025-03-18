@@ -178,7 +178,7 @@ function Index() {
             </h1>
             
             <p className="text-white/70 text-lg mt-6 max-w-2xl">
-              Meet Donna, your personal legal assistant for immigration. Get expert guidance on visas, green cards, and citizenship - whenever you need it.
+              Meet Donna, your personal legal assistant for immigration. Get clear guidance on visas and green cards - whenever you need it.
             </p>
           </div>
 
