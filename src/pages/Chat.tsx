@@ -1,3 +1,4 @@
+
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -140,6 +141,13 @@ const Chat = () => {
     };
   }, []);
 
+  // Add effect to scroll to bottom when messages change
+  useEffect(() => {
+    if (messagesContainerRef.current && messages.length > 0) {
+      scrollToBottom();
+    }
+  }, [messages]);
+
   const scrollToTop = () => {
     messagesContainerRef.current?.scrollTo({
       top: 0,
@@ -160,6 +168,13 @@ const Chat = () => {
     handleSendMessage(question);
   };
 
+  // Modified handler to scroll to bottom after sending a message
+  const handleSendUserMessage = (message: string) => {
+    handleSendMessage(message);
+    // Add a small delay to ensure the DOM has updated
+    setTimeout(scrollToBottom, 100);
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-chat-background to-chat-secondary flex items-center justify-center">
@@ -168,7 +183,8 @@ const Chat = () => {
     );
   }
 
-  const lastUserMessage = messages.length > 0 ? messages.find(m => m.isUser) : null;
+  // Get all user messages to display properly
+  const userMessages = messages.filter(m => m.isUser);
   const aiMessages = messages.filter(m => !m.isUser);
 
   return (
@@ -337,23 +353,24 @@ const Chat = () => {
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
-                <ChatWelcome onSendMessage={handleSendMessage} />
+                <ChatWelcome onSendMessage={handleSendUserMessage} />
               ) : (
                 <div
                   ref={messagesContainerRef}
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth"
                 >
                   <div className="max-w-4xl mx-auto">
-                    {lastUserMessage && (
+                    {userMessages.map((message, index) => (
                       <ChatMessage
-                        message={lastUserMessage.text}
+                        key={`user-${index}`}
+                        message={message.text}
                         isUser={true}
-                        messageId={lastUserMessage.id}
+                        messageId={message.id}
                       />
-                    )}
+                    ))}
                     
                     {aiMessages.map((message, index) => (
-                      <div key={index} className="animate-fade-in">
+                      <div key={`ai-${index}`} className="animate-fade-in">
                         <ChatMessage
                           message={message.text}
                           isUser={false}
@@ -423,7 +440,7 @@ const Chat = () => {
                     </div>
                   )}
                   <ChatInput
-                    onSendMessage={handleSendMessage}
+                    onSendMessage={handleSendUserMessage}
                     disabled={isLoadingResponse}
                   />
                 </div>
