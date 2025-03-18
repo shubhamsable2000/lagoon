@@ -300,7 +300,7 @@ export const ChatMessage = ({
   // For AI response (answer below)
   return (
     <div className="w-full">
-      <div className="bg-black rounded-lg shadow-lg p-6 mb-8 border border-gray-800">
+      <div className="bg-black rounded-lg shadow-lg p-6 mb-8">
         <div className="prose prose-invert max-w-none">
           {renderMessageWithLinks(message)}
         </div>
