@@ -44,7 +44,7 @@ function Index() {
   };
 
   const handleGetStarted = () => {
-    navigate('/onboarding');
+    navigate('/chat');
   };
 
   const features = [
@@ -136,7 +136,7 @@ function Index() {
 
             <Button 
               className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
-              onClick={() => navigate('/onboarding')}
+              onClick={() => navigate('/chat')}
             >
               Try Donna
             </Button>
@@ -161,7 +161,7 @@ function Index() {
           </p>
 
           <Button
-            className="bg-[#f15a22] hover:bg-[#e04d15] text-white px-8 py-6 text-xl rounded-full"
+            className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-xl rounded-full"
             onClick={handleGetStarted}
           >
             Get started
