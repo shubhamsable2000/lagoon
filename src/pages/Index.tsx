@@ -1,21 +1,14 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
+import { Send, BrainCircuit, ShieldCheck, Clock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 
 function Index() {
   const navigate = useNavigate();
-  const [activeFeature, setActiveFeature] = useState<number | null>(null);
-  const [activeStep, setActiveStep] = useState<number | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
-  
-  const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
-  const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
 
   useEffect(() => {
@@ -37,7 +30,8 @@ function Index() {
     'How can I transition from F-1 OPT to an H-1B visa?',
     'What are the requirements for an O-1 visa?',
     'Can I work while my green card is pending?',
-    'How long does H-1B processing take?'
+    'How long does H-1B processing take?',
+    'How can I transition from H1B to green card?'
   ];
 
   const handleQuestionClick = (question: string) => {
@@ -51,95 +45,32 @@ function Index() {
     }
   };
 
-  const features = [
-    {
-      icon: <DollarSign className="h-8 w-8 text-white" />,
-      title: "Save Money",
-      description: "Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.",
-      color: "from-purple-500 to-indigo-600"
-    },
-    {
-      icon: <Clock className="h-8 w-8 text-white" />,
-      title: "Instant Answers",
-      description: "No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.",
-      color: "from-pink-500 to-rose-500"
-    },
-    {
-      icon: <BrainCircuit className="h-8 w-8 text-white" />,
-      title: "More Accurate Than ChatGPT",
-      description: "Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.",
-      color: "from-blue-500 to-cyan-500"
-    },
-    {
-      icon: <Globe className="h-8 w-8 text-white" />,
-      title: "Comprehensive Coverage",
-      description: "Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.",
-      color: "from-green-500 to-emerald-500"
-    },
-    {
-      icon: <MessageSquare className="h-8 w-8 text-white" />,
-      title: "Immigration Roadmaps",
-      description: "Get personalized step-by-step guidance for your specific immigration journey and goals.",
-      color: "from-amber-500 to-yellow-500"
-    },
-    {
-      icon: <Users className="h-8 w-8 text-white" />,
-      title: "Lawyer Backup Available",
-      description: "Connect with top immigration lawyers when you need more personalized advice.",
-      color: "from-orange-500 to-red-500"
-    }
-  ];
-
-  const workingSteps = [
-    {
-      icon: <MessageSquare className="h-8 w-8 text-white" />,
-      title: "Ask Your Question",
-      description: "Type any immigration-related question in natural language. No need for legal jargon.",
-      color: "from-violet-500 to-purple-600",
-      animation: "floating-element"
-    },
-    {
-      icon: <BrainCircuit className="h-8 w-8 text-white" />,
-      title: "Get Accurate Answers",
-      description: "Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.",
-      color: "from-blue-500 to-cyan-500",
-      animation: "animate-pulse"
-    },
-    {
-      icon: <Zap className="h-8 w-8 text-white" />,
-      title: "Take Action",
-      description: "Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.",
-      color: "from-amber-500 to-orange-500",
-      animation: "animate-bounce"
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-[#F6F6F7]">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-sm' : 'py-4 bg-white'}`}>
+    <div className="min-h-screen bg-[#47406c]">
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-[#47406c]/90 backdrop-blur-md shadow-sm' : 'py-4 bg-transparent'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <a href="/" className="text-2xl font-bold text-[#222222]">
+            <a href="/" className="text-2xl font-bold text-white">
               Donna
             </a>
             
             <div className="hidden md:flex items-center space-x-8 text-sm">
-              <a href="#features" className="text-[#555555] hover:text-[#222222] transition-colors">
+              <a href="#features" className="text-gray-200 hover:text-white transition-colors">
                 Features
               </a>
-              <a href="#how-it-works" className="text-[#555555] hover:text-[#222222] transition-colors">
+              <a href="#how-it-works" className="text-gray-200 hover:text-white transition-colors">
                 How it works
               </a>
-              <a href="#why-we-started" className="text-[#555555] hover:text-[#222222] transition-colors">
+              <a href="#why-we-started" className="text-gray-200 hover:text-white transition-colors">
                 Why Donna
               </a>
-              <a href="#faq" className="text-[#555555] hover:text-[#222222] transition-colors">
+              <a href="#faq" className="text-gray-200 hover:text-white transition-colors">
                 FAQ
               </a>
             </div>
 
             <Button 
-              className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white"
+              variant="purple"
               onClick={() => navigate('/chat')}
             >
               Try Donna
@@ -148,93 +79,60 @@ function Index() {
         </div>
       </nav>
 
-      <div className="relative bg-[#F6F6F7] overflow-hidden">
-        <div className="container max-w-6xl mx-auto px-4 pt-32 pb-20">
+      <div className="relative overflow-hidden">
+        <div className="container max-w-6xl mx-auto px-4 pt-40 pb-20">
           <div className="flex flex-col items-center text-center mb-12">
-            <div className="inline-block bg-[#8b5cf6]/10 px-4 py-1 rounded-full">
-              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
-              </span>
-            </div>
-            
-            <h1 className="text-5xl font-bold text-[#222222] leading-tight mt-6 max-w-3xl">
-              Meet <span className="text-[#8b5cf6]">Donna</span>, your immigration assistant
+            <h1 className="text-5xl font-bold text-white leading-tight mb-6 max-w-3xl">
+              Meet <span className="text-[#9b87f5]">Donna</span>, your immigration assistant
             </h1>
             
-            <p className="text-[#555555] text-lg mt-6 max-w-2xl">
+            <p className="text-gray-200 text-lg mb-12 max-w-2xl">
               Get instant, accurate guidance for your specific immigration situation - from visas to green cards.
             </p>
-          </div>
 
-          <div className="max-w-2xl mx-auto mt-12">
-            <div className="bg-white rounded-xl shadow-md overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-100">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 rounded-full bg-[#8b5cf6] flex items-center justify-center">
-                    <BrainCircuit className="h-4 w-4 text-white" />
-                  </div>
-                  <p className="ml-3 font-medium">Ask Donna</p>
-                </div>
-              </div>
+            <div className="w-full max-w-2xl mx-auto">
+              <form onSubmit={handlePromptSubmit} className="relative mb-8">
+                <Input 
+                  className="pr-14"
+                  placeholder="Ask Donna about work permits..."
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                />
+                <Button 
+                  type="submit" 
+                  size="icon" 
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#7E69AB] hover:bg-[#6E59A5] text-white rounded-full h-10 w-10"
+                >
+                  <Send className="h-5 w-5" />
+                </Button>
+              </form>
               
-              <div className="p-6">
-                <form onSubmit={handlePromptSubmit} className="mb-6">
-                  <div className="relative">
-                    <Input 
-                      className="w-full border-gray-200 focus:border-[#8b5cf6] pr-12 rounded-lg"
-                      placeholder="Ask a question about immigration..."
-                      value={prompt}
-                      onChange={(e) => setPrompt(e.target.value)}
-                    />
-                    <Button 
-                      type="submit" 
-                      size="icon" 
-                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-lg h-8 w-8"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </form>
-                
-                <div className="mb-6">
-                  <p className="text-sm text-[#888888] mb-3">Popular questions:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {demoQuestions.map((question, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleQuestionClick(question)}
-                        className={`px-3 py-1.5 rounded-full text-sm transition-all ${
-                          prompt === question
-                            ? 'bg-[#8b5cf6]/10 text-[#8b5cf6]'
-                            : 'bg-gray-100 text-[#555555] hover:bg-gray-200'
-                        }`}
-                      >
-                        {question}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                
-                <div className="flex justify-center">
-                  <Button
-                    className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-6 py-6 text-base w-full sm:w-auto"
-                    onClick={() => navigate('/chat')}
+              <div className="flex flex-wrap gap-3 justify-center">
+                {demoQuestions.map((question, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleQuestionClick(question)}
+                    className={`px-4 py-2 rounded-full text-base transition-all ${
+                      prompt === question
+                        ? 'bg-[#9b87f5] text-white'
+                        : 'bg-[#3a3056]/80 text-white hover:bg-[#7E69AB]/90'
+                    }`}
                   >
-                    Get Started <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </div>
+                    {question}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
-          
-          <div className="flex items-center justify-center space-x-6 text-sm text-[#555555] mt-12">
-            <div className="flex items-center">
-              <ShieldCheck className="h-4 w-4 mr-1 text-green-500" />
-              <span>Private & Secure</span>
-            </div>
-            <div className="flex items-center">
-              <Clock className="h-4 w-4 mr-1 text-blue-500" />
-              <span>24/7 Availability</span>
+            
+            <div className="flex items-center justify-center space-x-6 text-sm text-gray-200 mt-12">
+              <div className="flex items-center">
+                <ShieldCheck className="h-4 w-4 mr-1 text-[#9b87f5]" />
+                <span>Private & Secure</span>
+              </div>
+              <div className="flex items-center">
+                <Clock className="h-4 w-4 mr-1 text-[#9b87f5]" />
+                <span>24/7 Availability</span>
+              </div>
             </div>
           </div>
         </div>
