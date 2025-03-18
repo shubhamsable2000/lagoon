@@ -256,8 +256,8 @@ function Index() {
             </a>
             
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-              <a href="#features" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
-                Features
+              <a href="#save-money" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
+                Save Money
               </a>
               <a href="#how-it-works" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 How it works
@@ -476,111 +476,145 @@ function Index() {
         </div>
       </div>
 
-      <div id="features" className="py-28 bg-black relative">
+      <div id="save-money" className="py-28 bg-black relative">
         <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col items-center mb-20">
+          <div className="flex flex-col items-center mb-16">
             <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
               <span className="text-white text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> Why Donna is Different
+                <DollarSign className="h-4 w-4 mr-2" /> Smart Investment
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">Why Choose Donna?</h2>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Save $300 on Every Legal Consultation</h2>
             <p className="text-gray-400 text-center max-w-2xl">
-              Donna is specifically designed for the complexities of immigration law, saving you time, money, and stress.
+              Why pay premium fees for simple immigration questions when Donna has the answers you need?
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {features.map((feature, index) => (
-              <div 
-                key={index}
-                className="relative group"
-                onMouseEnter={() => setActiveFeature(index)}
-                onMouseLeave={() => setActiveFeature(null)}
-              >
-                <div className={`h-full transform transition-all duration-300 ${activeFeature === index ? 'scale-105' : ''}`}>
-                  <div className="flex flex-col items-center text-center space-y-5 p-8 rounded-xl bg-gray-900 border border-gray-800 h-full transition-all duration-300 hover:shadow-xl hover:shadow-white/5">
-                    <div className={`bg-gradient-to-r ${feature.color} rounded-lg p-5 mb-2 transform transition-all duration-300 ${activeFeature === index ? 'scale-110 rotate-3' : ''}`}>
-                      {feature.icon}
-                    </div>
-                    <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
-                    <p className="text-gray-400">
-                      {feature.description}
-                    </p>
-                    
-                    <div className={`overflow-hidden transition-all duration-300 ${activeFeature === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
-                      <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 hover:text-white">
-                        Learn more <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 mt-16">
+            <div className="bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-10 transform transition-all duration-300 hover:shadow-xl hover:shadow-white/5 relative overflow-hidden">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl"></div>
+              
+              <div className="flex items-center mb-8">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 border border-white/10">
+                  <Gavel className="h-8 w-8 text-white" />
+                </div>
+                <div className="ml-6">
+                  <h3 className="text-3xl font-bold text-white">Traditional Lawyer</h3>
+                  <div className="flex items-center mt-2">
+                    <DollarSign className="h-5 w-5 text-red-400" />
+                    <span className="text-red-400 font-semibold">$300 per 30-min consultation</span>
                   </div>
                 </div>
-                
-                <div className={`absolute -z-10 inset-0 bg-gradient-to-r ${feature.color} opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-10' : ''}`}></div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="mt-16 text-center">
-            <div className="inline-flex items-center bg-gray-900 rounded-full px-6 py-3 border border-gray-800">
-              <Award className="text-white h-5 w-5 mr-2" />
-              <span className="text-white">Trusted by thousands of immigrants for accurate information</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div id="why-we-started" className="py-28 bg-white relative">
-        <div className="absolute inset-0 bg-gradient-radial from-black/5 via-transparent to-transparent opacity-70"></div>
-        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-black/10 via-transparent to-transparent rounded-full"></div>
-        <div className="absolute bottom-20 right-10 w-80 h-80 bg-gradient-radial from-black/10 via-transparent to-transparent rounded-full"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-black/10 px-4 py-1 rounded-full mb-4">
-              <span className="text-black text-sm font-medium flex items-center">
-                <Heart className="h-4 w-4 mr-2" /> Our Story
-              </span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-black text-center mb-6">Why We Built Donna</h2>
-          </div>
-          
-          <div className="max-w-4xl mx-auto">
-            <div className="space-y-12">
-              <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-black">The Problem We Saw</h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Immigration is complicated, expensive, and often frustrating. Millions of people face barriers when trying to navigate the complex immigration system - spending thousands on legal consultations, waiting weeks for appointments, and receiving outdated or conflicting information.
-                </p>
               </div>
               
-              <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-black">Our Vision</h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  We believe that everyone deserves access to accurate, affordable immigration guidance. That's why we created Donna - not to replace immigration lawyers, but to democratize access to reliable information and make the process more transparent and accessible for everyone.
-                </p>
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <X className="h-5 w-5 text-red-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Must schedule days or weeks in advance</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <X className="h-5 w-5 text-red-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Pay full fee even for simple questions</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <X className="h-5 w-5 text-red-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Limited availability during business hours</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <X className="h-5 w-5 text-red-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Minimum billing increments waste your money</span>
+                </li>
+              </ul>
+              
+              <div className="pt-6 border-t border-white/10">
+                <div className="text-white/60 italic">
+                  "I spent $600 on two consultations just to understand the basics of H-1B requirements."
+                </div>
+                <div className="mt-2 text-white/40 text-sm">
+                  — Former Client
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-10 shadow-lg shadow-white/5 relative overflow-hidden">
+              <div className="absolute -left-12 -bottom-12 w-40 h-40 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl"></div>
+              
+              <div className="flex items-center mb-8">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 border border-white/10">
+                  <BrainCircuit className="h-8 w-8 text-white" />
+                </div>
+                <div className="ml-6">
+                  <h3 className="text-3xl font-bold text-white">Donna</h3>
+                  <div className="flex items-center mt-2">
+                    <DollarSign className="h-5 w-5 text-green-400" />
+                    <span className="text-green-400 font-semibold">Fraction of the cost</span>
+                  </div>
+                </div>
               </div>
               
-              <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-black">The Solution</h3>
-                <p className="text-gray-600 text-lg leading-relaxed">
-                  Donna is an AI assistant specifically designed for immigration law, providing instant answers that are always up-to-date with the latest policies and procedures. We've built her to support immigrants at every step of their journey, whether they're applying for a student visa, transitioning to work status, or pursuing permanent residency.
-                </p>
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Instant answers 24/7, no scheduling needed</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Ask unlimited questions at your own pace</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Access to immigration lawyers when you need them</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-400" />
+                  </div>
+                  <span className="ml-3 text-white/70">Only escalate to paid legal advice when necessary</span>
+                </li>
+              </ul>
+              
+              <div className="pt-6 border-t border-white/10">
+                <div className="text-white/60 italic">
+                  "Donna answered all my basic questions instantly. When I needed specific legal advice, I connected with a lawyer at a fraction of the normal cost."
+                </div>
+                <div className="mt-2 text-white/40 text-sm">
+                  — Donna User
+                </div>
               </div>
             </div>
           </div>
           
-          <div className="mt-16 text-center">
+          <div className="flex justify-center mt-16">
             <Button 
-              className="bg-black hover:bg-gray-800 text-white px-8 py-6 text-lg group relative overflow-hidden shadow-md"
+              className="bg-white text-black hover:bg-gray-200 px-8 py-5 text-lg group relative overflow-hidden shadow-lg shadow-white/10"
               onClick={() => navigate('/chat')}
             >
               <span className="relative z-10 flex items-center">
-                Join Our Mission
-                <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                Start Saving Today
+                <Zap className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
               </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-black to-gray-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Button>
+          </div>
+          
+          <div className="flex justify-center mt-12">
+            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
+              <DollarSign className="text-white h-5 w-5" />
+              <span className="text-white italic font-serif">"Immigration help shouldn't break the bank."</span>
+            </div>
           </div>
         </div>
       </div>
@@ -593,158 +627,3 @@ function Index() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
-              <span className="text-white text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> Simple Process
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">How Donna Works</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Get started in minutes with our intuitive AI-powered immigration assistant
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 relative">
-            {workingSteps.map((step, index) => (
-              <div 
-                key={index}
-                className="relative z-10"
-                onMouseEnter={() => setActiveStep(index)}
-                onMouseLeave={() => setActiveStep(null)}
-              >
-                <div 
-                  className={`
-                    transform transition-all duration-500 ease-in-out
-                    ${activeStep === index ? 'scale-105' : ''}
-                    ${step.animation}
-                  `}
-                >
-                  <div className="flex flex-col items-center text-center space-y-6">
-                    <div className={`
-                      relative w-16 h-16 rounded-full 
-                      bg-gradient-to-r ${step.color}
-                      flex items-center justify-center
-                      transition-all duration-300
-                      ${activeStep === index ? 'scale-110 shadow-lg shadow-white/10' : ''}
-                    `}>
-                      <div className="absolute inset-0 rounded-full bg-gradient-to-r ${step.color} animate-pulse opacity-50"></div>
-                      {step.icon}
-                    </div>
-                    
-                    <h3 className="text-2xl font-bold text-white">{step.title}</h3>
-                    <p className="text-gray-400">
-                      {step.description}
-                    </p>
-                    
-                    <div className={`
-                      overflow-hidden transition-all duration-300
-                      ${activeStep === index ? 'max-h-20 opacity-100 mt-4' : 'max-h-0 opacity-0'}
-                    `}>
-                      <Button 
-                        variant="outline" 
-                        className="border-white/20 text-white hover:bg-white/10"
-                        onClick={() => navigate('/chat')}
-                      >
-                        Try Now <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="py-28 bg-white relative">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-black/10 via-transparent to-transparent rounded-full animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-radial from-black/10 via-transparent to-transparent rounded-full animate-pulse"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-black/10 px-4 py-1 rounded-full mb-4">
-              <span className="text-black text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> Live Demo
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-black text-center mb-6">See Donna in Action</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Experience how Donna provides accurate, instant answers to your immigration questions
-            </p>
-          </div>
-          
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-gray-100 rounded-xl p-8 border border-gray-200 shadow-lg transform hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:shadow-black/10">
-              <div className="flex flex-wrap gap-3 mb-8">
-                {demoQuestions.map((question, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleQuestionClick(question)}
-                    className={`px-4 py-2 rounded-full text-sm transition-all duration-300 ${
-                      prompt === question
-                        ? 'bg-black text-white'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300 hover:text-black'
-                    }`}
-                  >
-                    {question}
-                  </button>
-                ))}
-              </div>
-
-              <div className="space-y-6">
-                <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <div className="flex items-center mb-4">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-gray-700 to-black flex items-center justify-center shadow-sm">
-                      <MessageSquare className="h-4 w-4 text-white" />
-                    </div>
-                    <p className="ml-3 text-black font-medium">Your Question:</p>
-                  </div>
-                  <p className="text-gray-600">{selectedQuestion}</p>
-                </div>
-
-                <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <div className="flex items-center mb-4">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-gray-600 to-black flex items-center justify-center animate-pulse shadow-sm">
-                      <BrainCircuit className="h-4 w-4 text-white" />
-                    </div>
-                    <p className="ml-3 text-black font-medium flex items-center">
-                      Donna's Answer {isTyping && <span className="ml-2 animate-typing">...</span>}
-                    </p>
-                  </div>
-                  <div className={`space-y-4 transition-opacity duration-300 ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
-                    <p className="text-gray-600">To transition from F-1 OPT to H-1B, follow these steps:</p>
-                    <ol className="list-decimal pl-5 space-y-2 text-gray-600">
-                      <li className="animate-fade-in" style={{ animationDelay: '0.1s' }}>Find an employer willing to sponsor your H-1B petition</li>
-                      <li className="animate-fade-in" style={{ animationDelay: '0.2s' }}>Employer must register you for the H-1B lottery during the registration period (typically March)</li>
-                      <li className="animate-fade-in" style={{ animationDelay: '0.3s' }}>If selected, your employer files a complete H-1B petition by June 30th</li>
-                      <li className="animate-fade-in" style={{ animationDelay: '0.4s' }}>If approved, your H-1B status begins on October 1st</li>
-                      <li className="animate-fade-in" style={{ animationDelay: '0.5s' }}>You may benefit from "cap-gap" extension if your OPT expires between lottery selection and October 1st</li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-10 flex justify-center">
-                <Button 
-                  className="bg-black hover:bg-gray-800 text-white px-8 py-6 text-lg group relative overflow-hidden shadow-md"
-                  onClick={() => navigate('/chat')}
-                >
-                  <span className="relative z-10 flex items-center">
-                    Try Donna With Your Question
-                    <Zap className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
-                  </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-black to-gray-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <FAQ />
-      <AppFooter />
-    </div>
-  );
-}
-
-export default Index;
