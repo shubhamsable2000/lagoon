@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -155,8 +154,8 @@ export const ChatWelcome = ({
     onSendMessage(question);
   };
 
-  return <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
-      <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
+  return <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4">
+      <div className="text-center mb-6 sm:mb-8 animate-fade-in pt-4 sm:pt-6">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
           <span className="inline text-4xl font-semibold sm:font-semibold">I'M DONNA!</span>
         </h1>
