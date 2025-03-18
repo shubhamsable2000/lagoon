@@ -41,7 +41,7 @@ export const ChatMessage = ({
       // Check for headers (## and ###)
       if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
         return (
-          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-black">
+          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-white">
             {line.replace(/^##\s+/, '')}
           </h2>
         );
@@ -49,7 +49,7 @@ export const ChatMessage = ({
       
       if (line.trim().startsWith('###')) {
         return (
-          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-black">
+          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-white">
             {line.replace(/^###\s+/, '')}
           </h3>
         );
@@ -59,7 +59,7 @@ export const ChatMessage = ({
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         return (
           <div key={`line-${lineIndex}`} className="flex ml-2 my-1">
-            <span className="mr-2 text-black">•</span>
+            <span className="mr-2 text-white">•</span>
             <div>
               {renderLineParts(parts, lineIndex)}
             </div>
@@ -96,7 +96,7 @@ export const ChatMessage = ({
     
     return textParts.map((part, index) => {
       if (index % 2 === 1) { // This is content within **...**
-        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-black">{part}</strong>;
+        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-white">{part}</strong>;
       } else {
         // Check if this part contains markdown links
         const linkParts = part.split(/\[([^\]]+)\]\(([^)]+)\)/g);
@@ -124,7 +124,7 @@ export const ChatMessage = ({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-blue-300 hover:text-blue-200 underline"
           >
             {part}
           </a>
@@ -299,19 +299,19 @@ export const ChatMessage = ({
   // For AI response (answer below)
   return (
     <div className="w-full">
-      <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-        <div className="text-black prose max-w-none">
+      <div className="bg-black rounded-lg shadow-lg p-6 mb-6 border border-gray-800">
+        <div className="text-white prose max-w-none">
           {renderMessageWithLinks(message)}
         </div>
         
         {!isWelcomeMessage && (
-          <div className="mt-6 pt-4 border-t border-gray-200">
+          <div className="mt-6 pt-4 border-t border-gray-700">
             {onGetDetailedAnswer && (
               <div className="mb-4">
                 <Button 
                   variant="outline"
                   onClick={onGetDetailedAnswer}
-                  className="text-gray-700 hover:text-black border-gray-300"
+                  className="text-gray-300 hover:text-white border-gray-700 hover:bg-gray-800"
                 >
                   Get Detailed Answer
                 </Button>
@@ -324,7 +324,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleShare}
-                  className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                  className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800"
                 >
                   <Share2 className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Share</span>
@@ -334,7 +334,7 @@ export const ChatMessage = ({
                     variant="ghost"
                     size="sm"
                     onClick={onRewrite}
-                    className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                    className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800"
                   >
                     <RefreshCw className="w-4 h-4 mr-1" />
                     <span className="hidden sm:inline">Rewrite</span>
@@ -344,7 +344,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleCopy}
-                  className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                  className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800"
                 >
                   <Copy className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Copy</span>
@@ -355,7 +355,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleLike}
-                  className={`h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100 ${liked === true ? 'text-green-600' : ''}`}
+                  className={`h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800 ${liked === true ? 'text-green-500' : ''}`}
                 >
                   <ThumbsUp className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Like</span>
@@ -364,7 +364,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleDislike}
-                  className={`h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100 ${liked === false ? 'text-red-600' : ''}`}
+                  className={`h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800 ${liked === false ? 'text-red-500' : ''}`}
                 >
                   <ThumbsDown className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Dislike</span>
@@ -376,8 +376,8 @@ export const ChatMessage = ({
         
         {/* Sources section - this will contain the source links as shown in the reference image */}
         {sources && sources.length > 0 && (
-          <div className="mt-6 pt-4 border-t border-gray-200">
-            <h3 className="font-medium text-gray-700 mb-2">Sources</h3>
+          <div className="mt-6 pt-4 border-t border-gray-700">
+            <h3 className="font-medium text-gray-300 mb-2">Sources</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {sources.map((source, index) => (
                 <a 
@@ -385,7 +385,7 @@ export const ChatMessage = ({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer" 
-                  className="text-blue-600 hover:text-blue-800 underline"
+                  className="text-blue-300 hover:text-blue-200 underline"
                 >
                   {source.title}
                 </a>
