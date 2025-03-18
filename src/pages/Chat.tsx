@@ -1,4 +1,3 @@
-
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -49,7 +48,6 @@ const Chat = () => {
 
   const checkUser = async () => {
     try {
-      // Check if user is authenticated
       const {
         data: { session },
         error,
@@ -68,7 +66,6 @@ const Chat = () => {
         return;
       }
 
-      // Then check if user has a complete profile
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
         .select('id, is_onboarded, visa_status, country_of_origin')
@@ -87,7 +84,6 @@ const Chat = () => {
         return;
       }
 
-      // If profile is incomplete, redirect to onboarding
       if (
         !profile ||
         !profile.is_onboarded ||
@@ -175,7 +171,6 @@ const Chat = () => {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-black">
-        {/* Mobile Menu Overlay with increased opacity */}
         {isMobileMenuOpen && (
           <div
             className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
@@ -183,11 +178,10 @@ const Chat = () => {
           />
         )}
 
-        {/* Mobile Sidebar with improved contrast */}
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-black border-r border-white/20 shadow-2xl`}
+          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-[#221F26] border-r border-white/20 shadow-2xl`}
         >
           {isAuthenticated ? (
             <ChatSidebar
@@ -242,7 +236,6 @@ const Chat = () => {
           )}
         </div>
 
-        {/* Desktop Sidebar - always shown but with different content based on auth state */}
         <div className="hidden md:block">
           {isAuthenticated ? (
             <ChatSidebar
@@ -250,8 +243,7 @@ const Chat = () => {
               onChatSelect={loadChatHistory}
             />
           ) : (
-            // For guests, show login prompt sidebar
-            <div className="w-72 border-r border-white/10 bg-black text-white h-full mt-[3rem]">
+            <div className="w-72 border-r border-white/10 bg-[#221F26] text-white h-full mt-[3rem]">
               <div className="flex flex-col h-screen p-4">
                 <div className="flex-1 flex flex-col items-center justify-center p-4">
                   <div className="space-y-4 text-center">
@@ -290,7 +282,6 @@ const Chat = () => {
         <div className="flex-1 flex flex-col">
           <div className="flex items-center justify-between px-4 bg-black border-b border-white/10">
             <div className="flex items-center gap-2">
-              {/* Mobile Menu Button in Header */}
               <div className="md:hidden">
                 <Button
                   variant="ghost"
@@ -323,7 +314,6 @@ const Chat = () => {
             </div>
           </div>
 
-          {/* Guest mode notification banner for mobile - enlarged for better visibility */}
           {!isAuthenticated && isMobile && (
             <div className="bg-white/5 border-y border-white/10 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
               <div className="flex items-center gap-2">

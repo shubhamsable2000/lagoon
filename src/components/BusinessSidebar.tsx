@@ -6,6 +6,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarGroupMenu,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -65,7 +66,7 @@ const aiItems = [
 
 export function BusinessSidebar() {
   return (
-    <Sidebar className="bg-black">
+    <Sidebar className="bg-[#221F26]">
       <SidebarContent className="pt-16 text-white">
         <SidebarGroup>
           <SidebarGroupLabel className="text-lg font-semibold tracking-wide text-gray-300 px-4 mb-2">

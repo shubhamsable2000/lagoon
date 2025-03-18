@@ -191,7 +191,7 @@ export function ChatSidebar({
 
   return (
     <>
-      <Sidebar className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground mt-0">
+      <Sidebar className="w-72 border-r border-chat-accent/10 bg-[#221F26] text-chat-foreground mt-0">
         <SidebarHeader className="p-4">
           <Button
             variant="ghost"
