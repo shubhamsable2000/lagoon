@@ -6,6 +6,7 @@ export interface Message {
   sources?: { title: string; url: string }[];
   conversationId?: string;
   conversationTitle?: string;
+  followUpQuestions?: string[];
 }
 
 export interface ScrollButtonsProps {
