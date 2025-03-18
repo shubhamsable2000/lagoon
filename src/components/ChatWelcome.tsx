@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -145,18 +146,18 @@ export const ChatWelcome = ({
     onSendMessage(question);
   };
 
-  return <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto bg-white">
+  return <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 max-w-[100vw] mx-auto">
       <div className="text-center mb-8 sm:mb-12 animate-fade-in pt-8 sm:pt-12">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-4 sm:mb-6 px-4 font-caslon">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
           <span className="inline text-4xl font-semibold sm:font-semibold">I'M DONNA!</span>
         </h1>
-        <p className="text-black/70 sm:text-sm px-4 md:text-lg text-lg">
+        <p className="text-white/70 sm:text-sm px-4 md:text-lg text-lg">
           Ask me anything about immigration, visas, or legal requirements
         </p>
       </div>
 
       <div className="w-full max-w-3xl mx-auto px-4">
-        <div className="flex items-center justify-center space-x-2 text-black/80 mb-6">
+        <div className="flex items-center justify-center space-x-2 text-white/80 mb-6">
           <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
           <span className="text-sm">
             Talk with top lawyers{" "}
@@ -168,7 +169,7 @@ export const ChatWelcome = ({
 
         <form onSubmit={handleSubmit} className="relative neo-blur rounded-xl p-3 mb-6">
           <div className="flex items-center gap-2">
-            <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder={placeholderMessage} className={`flex-1 bg-transparent text-black placeholder:text-gray-500 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`} rows={1} onKeyDown={e => {
+            <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder={placeholderMessage} className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base ${isTyping ? 'animate-typing' : ''}`} rows={1} onKeyDown={e => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               if (message.trim()) {
@@ -189,7 +190,7 @@ export const ChatWelcome = ({
               <button
                 key={`first-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-black hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -202,7 +203,7 @@ export const ChatWelcome = ({
               <button
                 key={`second-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-black hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -212,19 +213,20 @@ export const ChatWelcome = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 sm:mt-8">
           {userProfile?.visa_status && faqs.length > 0 && <div className="animate-fade-in hidden md:block">
-              <h2 className="text-lg text-black/90 mb-4">Popular Questions:</h2>
+              <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
               <div className="space-y-3">
-                {faqs.map((question, index) => <button key={index} onClick={() => handleFAQClick(question)} className="w-full text-left p-3 rounded-lg bg-gray-100 hover:bg-chat-primary/20 transition-colors duration-200 text-black/80 hover:text-black text-sm backdrop-blur-sm border border-gray-200">
+                {faqs.map((question, index) => <button key={index} onClick={() => handleFAQClick(question)} className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm backdrop-blur-sm border border-white/10">
                     {question}
                   </button>)}
               </div>
             </div>}
 
           {userProfile?.visa_status && <div className="animate-fade-in px-2 sm:px-0">
-              <h2 className="text-lg text-black/90 mb-4">Latest Immigration Updates</h2>
+              <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
               <ImmigrationNewsGrid news={news} visaStatus={userProfile.visa_status} onAskQuestion={onSendMessage} isLoading={isLoading} />
             </div>}
         </div>
       </div>
     </div>;
 };
+
