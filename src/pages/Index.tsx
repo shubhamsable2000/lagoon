@@ -189,14 +189,14 @@ function Index() {
           <div className="max-w-2xl mx-auto mt-12">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <Input 
-                className="w-full border-gray-200 focus:border-[#9b87f5] rounded-lg shadow-sm"
+                className="w-full border-[#e2e2e7] hover:border-[#9b87f5]/40 focus:border-[#9b87f5] rounded-xl shadow-md"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 movingPlaceholder={placeholderSuggestions}
                 rightElement={
                   <Button 
                     variant="purple"
-                    size="sm"
+                    size="pill"
                     onClick={handleGetStarted}
                     className="mr-1"
                   >
