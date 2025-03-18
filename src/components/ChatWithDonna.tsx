@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -9,6 +8,7 @@ import { useToast } from "@/hooks/use-toast"
 import { findClientByName, formatClientResponse } from "@/utils/clientQueries"
 import type { Client } from "@/utils/clientQueries"
 import { DonnaAvatar } from "./DonnaAvatar"
+import { ChatMessage } from "./ChatMessage"
 
 interface Message {
   content: string;
@@ -121,7 +121,6 @@ export function ChatWithDonna() {
   }, [isRecording])
 
   const handleClientQuery = (message: string) => {
-    // Simple pattern matching for client queries
     const nameMatch = message.toLowerCase().match(/(?:case|status|information|info|details).*?(for|about)\s+(\w+)/i);
     if (nameMatch) {
       const clientName = nameMatch[2];
@@ -134,7 +133,6 @@ export function ChatWithDonna() {
   const handleSendMessage = async (messageText: string) => {
     if (!messageText.trim()) return;
 
-    // Add user message
     const userMessage: Message = {
       content: messageText,
       isUser: true,
@@ -146,7 +144,6 @@ export function ChatWithDonna() {
     setDonnaState("searching")
 
     try {
-      // Check if it's a client query first
       const clientResponse = handleClientQuery(messageText);
       if (clientResponse) {
         const aiResponse: Message = {
@@ -157,21 +154,18 @@ export function ChatWithDonna() {
         setMessages((prev) => [...prev, aiResponse])
         setDonnaState("speaking")
 
-        // Convert response to speech
         const speechResponse = await supabase.functions.invoke('voice-chat', {
           body: { text: clientResponse },
         })
 
         if (speechResponse.error) throw speechResponse.error
 
-        // Play the audio response
         const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
         audio.addEventListener('ended', () => setDonnaState("idle"))
         await audio.play()
         return;
       }
 
-      // If not a client query, proceed with general chat
       const { data, error } = await supabase.functions.invoke('chat', {
         body: { 
           message: messageText,
@@ -190,14 +184,12 @@ export function ChatWithDonna() {
       setMessages((prev) => [...prev, aiResponse])
 
       setDonnaState("speaking")
-      // Convert response to speech
       const speechResponse = await supabase.functions.invoke('voice-chat', {
         body: { text: data.answer },
       })
 
       if (speechResponse.error) throw speechResponse.error
 
-      // Play the audio response
       const audio = new Audio(`data:audio/mp3;base64,${speechResponse.data.audio}`)
       audio.addEventListener('ended', () => setDonnaState("idle"))
       await audio.play()
@@ -240,14 +232,12 @@ export function ChatWithDonna() {
 
               if (error) throw error
 
-              // Add transcribed text as user message
               setMessages(prev => [...prev, {
                 content: data.text,
                 isUser: true,
                 timestamp: new Date()
               }])
 
-              // Add AI response
               setMessages(prev => [...prev, {
                 content: data.answer,
                 isUser: false,
@@ -255,7 +245,6 @@ export function ChatWithDonna() {
               }])
 
               setDonnaState("speaking")
-              // Play audio response
               const audio = new Audio(`data:audio/mp3;base64,${data.audio}`)
               audio.addEventListener('ended', () => setDonnaState("idle"))
               await audio.play()
@@ -278,7 +267,6 @@ export function ChatWithDonna() {
       setIsRecording(true)
       setDonnaState("listening")
       
-      // Play the greeting message when recording starts
       const greeting = "How can I help you today?";
       setMessages(prev => [...prev, {
         content: greeting,
@@ -286,7 +274,6 @@ export function ChatWithDonna() {
         timestamp: new Date()
       }]);
 
-      // Convert greeting to speech
       try {
         const speechResponse = await supabase.functions.invoke('voice-chat', {
           body: { text: greeting },
@@ -331,8 +318,11 @@ export function ChatWithDonna() {
     return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
+  const latestUserMessage = messages.length > 1 ? messages.find(m => m.isUser) : null;
+  const responseMessages = messages.filter(m => !m.isUser);
+
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-black">
       <div className="p-4 border-b border-gray-800">
         <div className="flex items-center gap-3">
           <DonnaAvatar state={donnaState} />
@@ -343,68 +333,73 @@ export function ChatWithDonna() {
         </div>
       </div>
 
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
-          {messages.map((message, index) => (
-            <div
+      <div className="flex-1 overflow-auto">
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          {latestUserMessage && (
+            <ChatMessage 
+              message={latestUserMessage.content}
+              isUser={true}
+              isWelcomeMessage={false}
+            />
+          )}
+          
+          {responseMessages.map((message, index) => (
+            <ChatMessage
               key={index}
-              className={`flex ${
-                message.isUser ? "justify-end" : "justify-start"
-              }`}
-            >
-              <div
-                className={`max-w-[85%] rounded-lg p-3 ${
-                  message.isUser
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-gray-800 text-white"
-                }`}
-              >
-                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                <span className="text-xs opacity-70 mt-2 block">
-                  {message.timestamp.toLocaleTimeString()}
-                </span>
-              </div>
-            </div>
+              message={message.content}
+              isUser={false}
+              isWelcomeMessage={index === 0 && responseMessages.length === 1}
+            />
           ))}
+          
+          {donnaState === "searching" && (
+            <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-sm rounded-lg p-4 animate-pulse">
+              <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+            </div>
+          )}
         </div>
-      </ScrollArea>
+      </div>
 
       <div className="p-4 border-t border-gray-800">
-        <div className="flex gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === "Enter") handleSendMessage(input)
-            }}
-            placeholder="Ask anything..."
-            className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
-          />
-          <Button
-            onClick={() => handleSendMessage(input)}
-            size="icon"
-            className="bg-primary hover:bg-primary/90"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
-          <div className="relative">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === "Enter") handleSendMessage(input)
+              }}
+              placeholder="Ask anything..."
+              className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-400"
+            />
             <Button
-              onClick={isRecording ? stopRecording : startRecording}
+              onClick={() => handleSendMessage(input)}
               size="icon"
-              variant={isRecording ? "destructive" : "secondary"}
-              className="transition-colors duration-200"
+              className="bg-primary hover:bg-primary/90"
             >
-              {isRecording ? (
-                <MicOff className="h-4 w-4" />
-              ) : (
-                <Mic className="h-4 w-4" />
-              )}
+              <Send className="h-4 w-4" />
             </Button>
-            {isRecording && (
-              <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-background border border-border px-2 py-1 rounded text-xs">
-                {formatTime(recordingDuration)}
-              </div>
-            )}
+            <div className="relative">
+              <Button
+                onClick={isRecording ? stopRecording : startRecording}
+                size="icon"
+                variant={isRecording ? "destructive" : "secondary"}
+                className="transition-colors duration-200"
+              >
+                {isRecording ? (
+                  <MicOff className="h-4 w-4" />
+                ) : (
+                  <Mic className="h-4 w-4" />
+                )}
+              </Button>
+              {isRecording && (
+                <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-background border border-border px-2 py-1 rounded text-xs">
+                  {formatTime(recordingDuration)}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

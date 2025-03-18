@@ -168,6 +168,9 @@ const Chat = () => {
     );
   }
 
+  const lastUserMessage = messages.length > 0 ? messages.find(m => m.isUser) : null;
+  const aiMessages = messages.filter(m => !m.isUser);
+
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-black">
@@ -338,63 +341,60 @@ const Chat = () => {
               ) : (
                 <div
                   ref={messagesContainerRef}
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 space-y-4 w-full scroll-smooth"
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth"
                 >
-                  {messages.map((message, index) => (
-                    <div key={index} className="space-y-4 animate-fade-in">
+                  <div className="max-w-4xl mx-auto">
+                    {lastUserMessage && (
                       <ChatMessage
-                        message={message.text}
-                        isUser={message.isUser}
-                        onGetDetailedAnswer={
-                          !message.isUser
-                            ? () => handleGetDetailedAnswer(message.text)
-                            : undefined
-                        }
-                        onRewrite={
-                          !message.isUser && index !== 0
-                            ? () => handleRewrite(message.text)
-                            : undefined
-                        }
-                        isWelcomeMessage={index === 0}
-                        messageId={message.id}
+                        message={lastUserMessage.text}
+                        isUser={true}
+                        messageId={lastUserMessage.id}
                       />
-                      {!message.isUser &&
-                        index === messages.length - 1 &&
-                        index !== 0 && (
+                    )}
+                    
+                    {aiMessages.map((message, index) => (
+                      <div key={index} className="animate-fade-in">
+                        <ChatMessage
+                          message={message.text}
+                          isUser={false}
+                          onGetDetailedAnswer={
+                            index !== 0
+                              ? () => handleGetDetailedAnswer(message.text)
+                              : undefined
+                          }
+                          onRewrite={
+                            index !== 0
+                              ? () => handleRewrite(message.text)
+                              : undefined
+                          }
+                          isWelcomeMessage={index === 0 && aiMessages.length === 1}
+                          messageId={message.id}
+                        />
+                        {index === aiMessages.length - 1 && index !== 0 && (
                           <RelatedQuestions
                             currentQuestion={lastUserQuestion}
                             onQuestionSelect={handleRelatedQuestionSelect}
                           />
                         )}
-                    </div>
-                  ))}
-                  {isLoadingResponse && (
-                    <div className="flex items-start space-x-3 text-white animate-fade-in px-2 sm:px-4">
-                      <Bot className="w-6 h-6 mt-1 animate-bounce" />
-                      <div className="bg-white/5 backdrop-blur-sm rounded-lg p-4 max-w-[80%] shadow-lg border border-white/10">
+                      </div>
+                    ))}
+                    
+                    {isLoadingResponse && (
+                      <div className="bg-white rounded-lg shadow-lg p-6 mb-6 animate-pulse">
                         <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 animate-pulse" />
-                          <span className="text-white animate-fade-in">
+                          <Bot className="w-4 h-4 text-gray-600" />
+                          <span className="text-gray-700">
                             {loadingMessages[loadingMessageIndex]}
                           </span>
                         </div>
-                        <div className="flex space-x-1">
-                          <div
-                            className="w-2 h-2 bg-white rounded-full animate-bounce"
-                            style={{ animationDelay: '0ms' }}
-                          ></div>
-                          <div
-                            className="w-2 h-2 bg-white rounded-full animate-bounce"
-                            style={{ animationDelay: '150ms' }}
-                          ></div>
-                          <div
-                            className="w-2 h-2 bg-white rounded-full animate-bounce"
-                            style={{ animationDelay: '300ms' }}
-                          ></div>
+                        <div className="flex space-x-2">
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )}
             </div>

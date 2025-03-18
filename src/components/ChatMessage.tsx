@@ -1,4 +1,3 @@
-
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -42,7 +41,7 @@ export const ChatMessage = ({
       // Check for headers (## and ###)
       if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
         return (
-          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-white/90">
+          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-black">
             {line.replace(/^##\s+/, '')}
           </h2>
         );
@@ -50,7 +49,7 @@ export const ChatMessage = ({
       
       if (line.trim().startsWith('###')) {
         return (
-          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-white/90">
+          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-black">
             {line.replace(/^###\s+/, '')}
           </h3>
         );
@@ -60,7 +59,7 @@ export const ChatMessage = ({
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         return (
           <div key={`line-${lineIndex}`} className="flex ml-2 my-1">
-            <span className="mr-2 text-chat-primary">•</span>
+            <span className="mr-2 text-black">•</span>
             <div>
               {renderLineParts(parts, lineIndex)}
             </div>
@@ -97,7 +96,7 @@ export const ChatMessage = ({
     
     return textParts.map((part, index) => {
       if (index % 2 === 1) { // This is content within **...**
-        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-white">{part}</strong>;
+        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-black">{part}</strong>;
       } else {
         // Check if this part contains markdown links
         const linkParts = part.split(/\[([^\]]+)\]\(([^)]+)\)/g);
@@ -125,7 +124,7 @@ export const ChatMessage = ({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-chat-primary hover:text-chat-primary/80 underline"
+            className="text-blue-600 hover:text-blue-800 underline"
           >
             {part}
           </a>
@@ -286,106 +285,114 @@ export const ChatMessage = ({
     }
   };
 
-  return (
-    <div className={`flex items-start gap-2 sm:gap-3 px-0 sm:px-4 w-full ${isUser ? "flex-row-reverse" : ""}`}>
-      <div
-        className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full shrink-0 ${
-          isUser ? "bg-chat-primary" : "bg-chat-secondary"
-        }`}
-      >
-        {isUser ? (
-          <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-        ) : (
-          <span className="text-white font-bold text-sm sm:text-base">D</span>
-        )}
-      </div>
-      <div className="flex flex-col gap-1 sm:gap-2 w-full max-w-[85%] sm:max-w-[80%]">
-        <div
-          className={`rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base break-words text-left ${
-            isUser
-              ? "bg-chat-primary text-white"
-              : "bg-black/40 backdrop-blur-xl border border-white/10 text-white/80"
-          }`}
-        >
-          <div className={`whitespace-pre-line leading-relaxed max-w-none ${isUser ? "" : "prose-headings:text-white prose-headings:font-bold prose-p:text-white/80 prose-strong:text-white"}`}>
-            {isUser ? message : renderMessageWithLinks(message)}
-          </div>
-          {!isUser && (
-            <>
-              {!isWelcomeMessage && onGetDetailedAnswer && (
-                <div className="mt-4 border-t border-gray-700 pt-3">
-                  <Button 
-                    variant="link" 
-                    onClick={onGetDetailedAnswer}
-                    className="p-0 h-auto text-chat-primary hover:text-chat-primary/80 text-left"
-                  >
-                    Get Detailed Answer
-                  </Button>
-                </div>
-              )}
-              <div className="mt-4 border-t border-gray-700 pt-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleShare}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Share"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Share</span>
-                    </Button>
-                    {onRewrite && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={onRewrite}
-                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                        title="Rewrite"
-                      >
-                        <RefreshCw className="w-4 h-4" />
-                        <span className="hidden sm:inline ml-1">Rewrite</span>
-                      </Button>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
-                      title="Like"
-                    >
-                      <ThumbsUp className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Like</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleDislike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
-                      title="Dislike"
-                    >
-                      <ThumbsDown className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Dislike</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleCopy}
-                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
-                      title="Copy"
-                    >
-                      <Copy className="w-4 h-4" />
-                      <span className="hidden sm:inline ml-1">Copy</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
+  // For user message (question at the top)
+  if (isUser) {
+    return (
+      <div className="w-full">
+        <div className="text-4xl font-bold text-white mb-8 mt-4 px-4 md:px-0">
+          {message}
         </div>
+      </div>
+    );
+  }
+
+  // For AI response (answer below)
+  return (
+    <div className="w-full">
+      <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
+        <div className="text-black prose max-w-none">
+          {renderMessageWithLinks(message)}
+        </div>
+        
+        {!isWelcomeMessage && (
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            {onGetDetailedAnswer && (
+              <div className="mb-4">
+                <Button 
+                  variant="outline"
+                  onClick={onGetDetailedAnswer}
+                  className="text-gray-700 hover:text-black border-gray-300"
+                >
+                  Get Detailed Answer
+                </Button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleShare}
+                  className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                >
+                  <Share2 className="w-4 h-4 mr-1" />
+                  <span className="hidden sm:inline">Share</span>
+                </Button>
+                {onRewrite && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onRewrite}
+                    className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                  >
+                    <RefreshCw className="w-4 h-4 mr-1" />
+                    <span className="hidden sm:inline">Rewrite</span>
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100"
+                >
+                  <Copy className="w-4 h-4 mr-1" />
+                  <span className="hidden sm:inline">Copy</span>
+                </Button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLike}
+                  className={`h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100 ${liked === true ? 'text-green-600' : ''}`}
+                >
+                  <ThumbsUp className="w-4 h-4 mr-1" />
+                  <span className="hidden sm:inline">Like</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDislike}
+                  className={`h-8 px-2 text-gray-600 hover:text-black hover:bg-gray-100 ${liked === false ? 'text-red-600' : ''}`}
+                >
+                  <ThumbsDown className="w-4 h-4 mr-1" />
+                  <span className="hidden sm:inline">Dislike</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Sources section - this will contain the source links as shown in the reference image */}
+        {sources && sources.length > 0 && (
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h3 className="font-medium text-gray-700 mb-2">Sources</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {sources.map((source, index) => (
+                <a 
+                  key={index}
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer" 
+                  className="text-blue-600 hover:text-blue-800 underline"
+                >
+                  {source.title}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
