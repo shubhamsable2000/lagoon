@@ -1,3 +1,4 @@
+
 import { MessageSquarePlus, Library, FileText, LogIn, Bot, X, Video } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -104,19 +105,19 @@ export function ChatSidebar({
 
   const renderGuestFooter = () => (
     <div className="p-4 space-y-3">
-      <div className="mb-4 text-sm text-gray-400">
+      <div className="mb-4 text-sm text-gray-600">
         Sign in to get personalized answers, save your conversations and access your chat history
       </div>
       <Button
         variant="default"
-        className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-md py-6"
+        className="w-full bg-black hover:bg-gray-800 text-white font-semibold rounded-md py-6"
         onClick={() => navigate('/login?signup=true')}
       >
         Sign Up
       </Button>
       <Button
         variant="outline"
-        className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
+        className="w-full border-gray-300 bg-white text-black hover:bg-gray-100 rounded-md py-6"
         onClick={() => navigate('/login')}
       >
         <LogIn className="mr-2 h-4 w-4" />
@@ -131,12 +132,12 @@ export function ChatSidebar({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
-              <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
+              <div className="bg-gray-200 text-black w-full h-full flex items-center justify-center text-sm font-medium">
                 {userProfile.name?.[0]?.toUpperCase() || 'U'}
               </div>
             </Avatar>
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-chat-foreground">
+              <span className="text-sm font-medium text-black">
                 {userProfile.name}
               </span>
             </div>
@@ -149,34 +150,34 @@ export function ChatSidebar({
   const renderMobileGuestView = () => (
     <div className="flex flex-col h-full p-4">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
+        <h2 className="text-xl font-semibold text-black">Guest Mode</h2>
         <Button
           variant="ghost"
           size="icon"
-          className="text-white"
+          className="text-black"
           onClick={() => {/* Mobile menu is controlled by the parent component */}}
         >
           <X className="h-5 w-5" />
         </Button>
       </div>
       <div className="flex-1 flex flex-col items-center justify-center gap-4">
-        <Bot className="h-16 w-16 text-chat-primary opacity-70" />
-        <h3 className="text-lg font-medium text-white text-center">
+        <Bot className="h-16 w-16 text-black opacity-70" />
+        <h3 className="text-lg font-medium text-black text-center">
           You're in Guest Mode
         </h3>
-        <p className="text-center text-white/80 px-4 mb-2">
+        <p className="text-center text-black/80 px-4 mb-2">
           Sign in to get personalized answers based on your visa status, save your conversations, and access your chat history.
         </p>
         <div className="flex flex-col w-full gap-3 mt-2">
           <Button
-            className="w-full bg-chat-primary hover:bg-chat-primary/90 text-white"
+            className="w-full bg-black hover:bg-gray-800 text-white"
             onClick={() => navigate('/login?signup=true')}
           >
             Sign Up
           </Button>
           <Button
             variant="outline"
-            className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700"
+            className="w-full border-gray-300 bg-white text-black hover:bg-gray-100"
             onClick={() => navigate('/login')}
           >
             <LogIn className="mr-2 h-4 w-4" />
@@ -191,12 +192,12 @@ export function ChatSidebar({
 
   return (
     <>
-      <Sidebar className="w-72 border-r border-chat-accent/10 bg-black text-chat-foreground mt-0">
+      <Sidebar className="w-72 border-r border-gray-200 bg-white text-black mt-0">
         <SidebarHeader className="p-4">
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+            className="w-full justify-start gap-2 rounded-lg px-4 py-4 text-black hover:bg-gray-100 transition-colors"
           >
             <MessageSquarePlus className="h-4 w-4" />
             <span className="text-sm font-medium">New Chat</span>
@@ -207,7 +208,7 @@ export function ChatSidebar({
             <Button
               variant="ghost"
               onClick={() => navigate('/ai-document')}
-              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-black hover:bg-gray-100 transition-colors mb-2"
             >
               <FileText className="h-4 w-4" />
               <span>AI Document</span>
@@ -216,7 +217,7 @@ export function ChatSidebar({
             <Button
               variant="ghost"
               onClick={() => navigate('/video-consultation')}
-              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+              className="w-full justify-start gap-2 px-4 py-2 text-sm font-normal text-black hover:bg-gray-100 transition-colors mb-2"
             >
               <Video className="h-4 w-4" />
               <span>Video Consultation</span>
@@ -231,7 +232,7 @@ export function ChatSidebar({
                 >
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton
-                      className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                      className="w-full justify-between px-4 py-2 text-sm font-normal text-black hover:bg-gray-100 transition-colors mb-2"
                     >
                       <div className="flex items-center gap-3">
                         <Library className="h-4 w-4" />
@@ -245,7 +246,7 @@ export function ChatSidebar({
                         key={chat.conversation_id}
                         variant="ghost"
                         onClick={() => onChatSelect(chat.conversation_id)}
-                        className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                        className="w-full justify-start px-4 py-2 text-sm font-normal text-black/80 hover:bg-gray-100 transition-colors"
                       >
                         {chat.conversation_title || 'New Chat'}
                       </Button>

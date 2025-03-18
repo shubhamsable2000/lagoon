@@ -128,3 +128,21 @@
   background-color: rgba(68, 68, 68, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
+
+/* Sidebar specific styles */
+.sidebar-white {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.sidebar-link {
+  color: #333333;
+}
+
+.sidebar-link:hover {
+  background-color: #F3F4F6;
+}
+
+.sidebar-border {
+  border-color: #E5E7EB;
+}
