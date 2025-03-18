@@ -17,7 +17,7 @@ function Index() {
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [activeComparisonTab, setActiveComparisonTab] = useState<'accuracy' | 'expertise' | 'cost' | 'convenience' | 'legal'>('accuracy');
+  const [activeComparisonTab, setActiveComparisonTab] = useState<'legal' | 'accuracy' | 'expertise' | 'cost' | 'convenience'>('legal');
 
   const placeholderSuggestions = [
     "Ask Donna about H-1B visa requirements...",
@@ -129,6 +129,29 @@ function Index() {
   ];
 
   const comparisonData = {
+    legal: {
+      title: "Legal Support",
+      donna: {
+        points: [
+          "Direct chat with immigration lawyers",
+          "Affordable legal consultations",
+          "Network of verified immigration attorneys",
+          "Seamless handoff from AI to human experts",
+          "Case-specific legal guidance"
+        ],
+        icon: <Briefcase className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "No integrated legal support",
+          "Cannot connect you with lawyers",
+          "No verification of legal advice",
+          "No attorney network",
+          "Cannot provide case-specific legal counsel"
+        ],
+        icon: <X className="h-6 w-6 text-white" />
+      }
+    },
     accuracy: {
       title: "Accuracy",
       donna: {
@@ -219,29 +242,6 @@ function Index() {
           "No lawyer referral network"
         ],
         icon: <MessageSquare className="h-6 w-6 text-white" />
-      }
-    },
-    legal: {
-      title: "Legal Support",
-      donna: {
-        points: [
-          "Direct chat with immigration lawyers",
-          "Affordable legal consultations",
-          "Network of verified immigration attorneys",
-          "Seamless handoff from AI to human experts",
-          "Case-specific legal guidance"
-        ],
-        icon: <Briefcase className="h-6 w-6 text-white" />
-      },
-      chatgpt: {
-        points: [
-          "No integrated legal support",
-          "Cannot connect you with lawyers",
-          "No verification of legal advice",
-          "No attorney network",
-          "Cannot provide case-specific legal counsel"
-        ],
-        icon: <X className="h-6 w-6 text-white" />
       }
     }
   };
