@@ -231,21 +231,7 @@ export const ChatWelcome = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 sm:mt-8">
-          {userProfile?.visa_status && faqs.length > 0 && <div className="animate-fade-in hidden md:block">
-              <h2 className="text-lg text-white/90 mb-4">Popular Questions:</h2>
-              <div className="space-y-3">
-                {faqs.map((question, index) => <button key={index} onClick={() => handleFAQClick(question)} className="w-full text-left p-3 rounded-lg bg-black/40 hover:bg-chat-primary/20 transition-colors duration-200 text-white/80 hover:text-white text-sm backdrop-blur-sm border border-white/10">
-                    {question}
-                  </button>)}
-              </div>
-            </div>}
-
-          {userProfile?.visa_status && <div className="animate-fade-in px-2 sm:px-0">
-              <h2 className="text-lg text-white/90 mb-4">Latest Immigration Updates</h2>
-              <ImmigrationNewsGrid news={news} visaStatus={userProfile.visa_status} onAskQuestion={onSendMessage} isLoading={isLoading} />
-            </div>}
-        </div>
+        {/* Removed the grid with Popular Questions and Latest Immigration Updates */}
       </div>
     </div>;
 };
