@@ -51,6 +51,14 @@ function Index() {
     }
   };
 
+  const handleGetStarted = () => {
+    if (prompt.trim()) {
+      navigate('/chat', { state: { initialPrompt: prompt } });
+    } else {
+      navigate('/chat');
+    }
+  };
+
   const features = [
     {
       icon: <DollarSign className="h-8 w-8 text-white" />,
@@ -168,21 +176,22 @@ function Index() {
 
           <div className="max-w-2xl mx-auto mt-12">
             <form onSubmit={handlePromptSubmit} className="mb-6">
-              <div className="relative">
-                <Input 
-                  className="w-full border-gray-200 focus:border-[#8b5cf6] pr-12 rounded-lg"
-                  placeholder="Ask a question about immigration..."
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                />
-                <Button 
-                  type="submit" 
-                  size="icon" 
-                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-lg h-8 w-8"
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
+              <Input 
+                className="w-full border-gray-200 focus:border-[#8b5cf6] rounded-lg"
+                placeholder="Ask a question about immigration..."
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                rightElement={
+                  <Button 
+                    variant="purple"
+                    size="sm"
+                    onClick={handleGetStarted}
+                    className="mr-1"
+                  >
+                    Get Started
+                  </Button>
+                }
+              />
             </form>
             
             <div className="mb-6">
