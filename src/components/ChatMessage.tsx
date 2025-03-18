@@ -304,20 +304,16 @@ export const ChatMessage = ({
           className={`rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-sm sm:text-base break-words text-left ${
             isUser
               ? "bg-chat-primary text-white"
-              : "bg-white backdrop-blur-xl border border-gray-200 text-black"
+              : "bg-black/40 backdrop-blur-xl border border-white/10 text-white/80"
           }`}
         >
-          <div className={`whitespace-pre-line leading-relaxed max-w-none ${
-            isUser 
-              ? "" 
-              : "prose-headings:text-black prose-headings:font-bold prose-p:text-black prose-strong:text-black"
-          }`}>
+          <div className={`whitespace-pre-line leading-relaxed max-w-none ${isUser ? "" : "prose-headings:text-white prose-headings:font-bold prose-p:text-white/80 prose-strong:text-white"}`}>
             {isUser ? message : renderMessageWithLinks(message)}
           </div>
           {!isUser && (
             <>
               {!isWelcomeMessage && onGetDetailedAnswer && (
-                <div className="mt-4 border-t border-gray-200 pt-3">
+                <div className="mt-4 border-t border-gray-700 pt-3">
                   <Button 
                     variant="link" 
                     onClick={onGetDetailedAnswer}
@@ -327,14 +323,14 @@ export const ChatMessage = ({
                   </Button>
                 </div>
               )}
-              <div className="mt-4 border-t border-gray-200 pt-3">
+              <div className="mt-4 border-t border-gray-700 pt-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={handleShare}
-                      className="h-8 px-1.5 sm:px-2 text-gray-600 hover:text-black"
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                       title="Share"
                     >
                       <Share2 className="w-4 h-4" />
@@ -345,7 +341,7 @@ export const ChatMessage = ({
                         variant="ghost"
                         size="sm"
                         onClick={onRewrite}
-                        className="h-8 px-1.5 sm:px-2 text-gray-600 hover:text-black"
+                        className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                         title="Rewrite"
                       >
                         <RefreshCw className="w-4 h-4" />
@@ -358,7 +354,7 @@ export const ChatMessage = ({
                       variant="ghost"
                       size="sm"
                       onClick={handleLike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-600 hover:text-black ${liked === true ? 'text-green-600' : ''}`}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === true ? 'text-green-500' : ''}`}
                       title="Like"
                     >
                       <ThumbsUp className="w-4 h-4" />
@@ -368,7 +364,7 @@ export const ChatMessage = ({
                       variant="ghost"
                       size="sm"
                       onClick={handleDislike}
-                      className={`h-8 px-1.5 sm:px-2 text-gray-600 hover:text-black ${liked === false ? 'text-red-600' : ''}`}
+                      className={`h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white ${liked === false ? 'text-red-500' : ''}`}
                       title="Dislike"
                     >
                       <ThumbsDown className="w-4 h-4" />
@@ -378,7 +374,7 @@ export const ChatMessage = ({
                       variant="ghost"
                       size="sm"
                       onClick={handleCopy}
-                      className="h-8 px-1.5 sm:px-2 text-gray-600 hover:text-black"
+                      className="h-8 px-1.5 sm:px-2 text-gray-400 hover:text-white"
                       title="Copy"
                     >
                       <Copy className="w-4 h-4" />
