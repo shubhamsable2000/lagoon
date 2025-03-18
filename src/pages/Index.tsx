@@ -331,26 +331,6 @@ function Index() {
                   Donna is an AI assistant specifically designed for immigration law, providing instant answers that are always up-to-date with the latest policies and procedures. We've built her to support immigrants at every step of their journey, whether they're applying for a student visa, transitioning to work status, or pursuing permanent residency.
                 </p>
               </div>
-              
-              <div className="mt-12 rounded-xl bg-white p-8 border border-[#9b87f5]/20 shadow-lg relative group overflow-hidden">
-                <div className="flex items-start">
-                  <Quote className="text-[#9b87f5] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
-                  <div>
-                    <p className="text-[#403E43] text-xl italic leading-relaxed mb-6">
-                      "Immigration shouldn't be a privilege for the few who can afford expensive legal advice. We built Donna to be the guide, advocate, and support system that every immigrant deserves - available 24/7 at a fraction of the cost of traditional legal services."
-                    </p>
-                    <div className="flex items-center">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] flex items-center justify-center text-white font-bold text-lg shadow-md">
-                        T
-                      </div>
-                      <div className="ml-3">
-                        <p className="text-[#1A1F2C] font-medium">Tarj Shah</p>
-                        <p className="text-[#8A898C]">Founder, Donna AI</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
           
