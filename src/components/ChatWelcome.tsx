@@ -180,7 +180,7 @@ export const ChatWelcome = ({
           <Input 
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full border-2 border-[#9b87f5]/60 hover:border-[#9b87f5]/80 focus:border-[#9b87f5] bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
+            className="w-full border-2 border-white/60 hover:border-white/80 focus:border-white bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
             movingPlaceholder={placeholderSuggestions}
             onKeyDown={e => {
               if (e.key === 'Enter' && !e.shiftKey) {
