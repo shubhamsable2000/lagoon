@@ -1,3 +1,4 @@
+
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -41,7 +42,7 @@ export const ChatMessage = ({
       // Check for headers (## and ###)
       if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
         return (
-          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-4 mb-2 text-white">
+          <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-6 mb-3 text-white border-b border-gray-700 pb-2">
             {line.replace(/^##\s+/, '')}
           </h2>
         );
@@ -49,7 +50,7 @@ export const ChatMessage = ({
       
       if (line.trim().startsWith('###')) {
         return (
-          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-3 mb-2 text-white">
+          <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-4 mb-2 text-white">
             {line.replace(/^###\s+/, '')}
           </h3>
         );
@@ -58,8 +59,8 @@ export const ChatMessage = ({
       // Check for bullet points
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         return (
-          <div key={`line-${lineIndex}`} className="flex ml-2 my-1">
-            <span className="mr-2 text-white">•</span>
+          <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-gray-200">
+            <span className="mr-2 text-gray-400">•</span>
             <div>
               {renderLineParts(parts, lineIndex)}
             </div>
@@ -70,7 +71,7 @@ export const ChatMessage = ({
       // Check for bold text
       if (line.includes('**')) {
         return (
-          <p key={`line-${lineIndex}`} className="my-2">
+          <p key={`line-${lineIndex}`} className="my-3 text-gray-200">
             {processTextWithBold(line, parts, lineIndex)}
           </p>
         );
@@ -78,12 +79,12 @@ export const ChatMessage = ({
       
       // Handle empty lines as spacing
       if (line.trim() === '') {
-        return <div key={`line-${lineIndex}`} className="h-2"></div>;
+        return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
       
       // Regular paragraph
       return (
-        <p key={`line-${lineIndex}`} className="my-2">
+        <p key={`line-${lineIndex}`} className="my-3 text-gray-200">
           {renderLineParts(parts, lineIndex)}
         </p>
       );
@@ -289,7 +290,7 @@ export const ChatMessage = ({
   if (isUser) {
     return (
       <div className="w-full">
-        <div className="text-4xl font-bold text-white mb-8 mt-4 px-4 md:px-0">
+        <div className="text-3xl font-bold text-white mb-6 mt-4 px-4 md:px-0">
           {message}
         </div>
       </div>
@@ -299,13 +300,13 @@ export const ChatMessage = ({
   // For AI response (answer below)
   return (
     <div className="w-full">
-      <div className="bg-black rounded-lg shadow-lg p-6 mb-6 border border-gray-800">
-        <div className="text-white prose max-w-none">
+      <div className="bg-black rounded-lg shadow-lg p-6 mb-8 border border-gray-800">
+        <div className="prose prose-invert max-w-none">
           {renderMessageWithLinks(message)}
         </div>
         
         {!isWelcomeMessage && (
-          <div className="mt-6 pt-4 border-t border-gray-700">
+          <div className="mt-8 pt-4 border-t border-gray-700">
             {onGetDetailedAnswer && (
               <div className="mb-4">
                 <Button 
@@ -355,7 +356,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleLike}
-                  className={`h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800 ${liked === true ? 'text-green-500' : ''}`}
+                  className={`h-8 px-2 hover:bg-gray-800 ${liked === true ? 'text-green-500' : 'text-gray-400 hover:text-white'}`}
                 >
                   <ThumbsUp className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Like</span>
@@ -364,7 +365,7 @@ export const ChatMessage = ({
                   variant="ghost"
                   size="sm"
                   onClick={handleDislike}
-                  className={`h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800 ${liked === false ? 'text-red-500' : ''}`}
+                  className={`h-8 px-2 hover:bg-gray-800 ${liked === false ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}
                 >
                   <ThumbsDown className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Dislike</span>
@@ -377,7 +378,7 @@ export const ChatMessage = ({
         {/* Sources section - this will contain the source links as shown in the reference image */}
         {sources && sources.length > 0 && (
           <div className="mt-6 pt-4 border-t border-gray-700">
-            <h3 className="font-medium text-gray-300 mb-2">Sources</h3>
+            <h3 className="font-medium text-gray-300 mb-3">Sources</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {sources.map((source, index) => (
                 <a 
@@ -385,7 +386,7 @@ export const ChatMessage = ({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer" 
-                  className="text-blue-300 hover:text-blue-200 underline"
+                  className="text-blue-400 hover:text-blue-300 underline"
                 >
                   {source.title}
                 </a>
