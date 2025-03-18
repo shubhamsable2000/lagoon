@@ -174,10 +174,7 @@ function Index() {
             </div>
             
             <h1 className="text-5xl md:text-6xl font-caslon text-white leading-tight mt-6 max-w-3xl">
-              Meet <span className="text-white relative">
-                Donna
-                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-[#9b87f5] to-transparent"></span>
-              </span>, your immigration assistant
+              Instant, accurate, up-to-date immigration answers
             </h1>
             
             <p className="text-white/70 text-lg mt-6 max-w-2xl">
@@ -531,4 +528,3 @@ function Index() {
 }
 
 export default Index;
-
