@@ -196,7 +196,7 @@ export function ChatSidebar({
           <Button
             variant="outline"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg py-5 bg-gradient-to-r from-purple-800/50 to-indigo-800/50 hover:from-purple-700/60 hover:to-indigo-700/60 border-gray-700 text-white shadow-md transition-all duration-300"
+            className="w-full justify-start gap-2 rounded-lg py-5 bg-gradient-to-r from-purple-800/50 to-indigo-800/50 hover:from-purple-700/60 hover:to-indigo-700/60 border-2 border-white/30 text-white shadow-md transition-all duration-300"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
@@ -207,7 +207,7 @@ export function ChatSidebar({
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+            className="w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors border-2 border-white/20"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
