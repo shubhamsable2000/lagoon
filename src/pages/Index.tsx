@@ -181,7 +181,7 @@ function Index() {
             </h1>
             
             <p className="text-white/70 text-lg mt-6 max-w-2xl">
-              Navigate the complex immigration landscape with AI-powered clarity and confidence. From visa applications to green card processes, simplified.
+              Your simple guide through US immigration. Get clear answers about visas and green cards in seconds.
             </p>
           </div>
 
