@@ -21,6 +21,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         purple: "bg-[#9b87f5] text-white hover:bg-[#8b77e5] shadow-sm hover:shadow-md hover:shadow-[#9b87f5]/20",
         pill: "bg-white text-black hover:bg-white/90 rounded-full",
+        elegant: "bg-white text-black hover:bg-white/90 rounded-md border border-transparent hover:border-white/10 shadow-sm",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -28,6 +29,7 @@ const buttonVariants = cva(
         lg: "h-11 rounded-lg px-8",
         icon: "h-10 w-10",
         pill: "h-9 rounded-full px-4",
+        elegant: "h-11 px-6 py-3",
       },
     },
     defaultVariants: {

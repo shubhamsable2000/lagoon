@@ -14,68 +14,54 @@
 }
 
 .logo:hover {
-  filter: drop-shadow(0 0 2em #D0B88Faa);
-}
-
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #DDDDCCaa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
+  filter: drop-shadow(0 0 2em rgba(155, 135, 245, 0.4));
 }
 
 .card {
   padding: 2em;
-  background: rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(208, 184, 143, 0.2);
+  background: rgba(10, 10, 10, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
-  border-radius: 1rem;
-}
-
-.read-the-docs {
-  color: #D0B88F;
-}
-
-.gradient-border {
-  position: relative;
   border-radius: 0.5rem;
-  background: linear-gradient(to right, #D0B88F, #DDDDCC);
-  padding: 1px;
 }
 
-.gradient-border > * {
-  background: #000000;
-  border-radius: inherit;
+.elegant-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
 
-.glow-effect {
-  position: relative;
+.elegant-section {
+  padding: 6rem 0;
 }
 
-.glow-effect::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  background: linear-gradient(to right, #D0B88F, #DDDDCC);
-  filter: blur(15px);
-  z-index: -1;
-  opacity: 0.5;
+.elegant-heading {
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
-.bg-gradient-radial {
-  background-image: radial-gradient(circle, var(--tw-gradient-stops));
+.subtle-accent {
+  color: rgba(155, 135, 245, 0.9);
+}
+
+.elegant-divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.05), transparent);
+  margin: 3rem 0;
+}
+
+.elegant-card {
+  background: rgba(10, 10, 10, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.elegant-card:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
 }
 
 .animate-typing::after {
