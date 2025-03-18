@@ -333,8 +333,6 @@ function Index() {
               </div>
               
               <div className="mt-12 rounded-xl bg-white p-8 border border-[#9b87f5]/20 shadow-lg relative group overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                
                 <div className="flex items-start">
                   <Quote className="text-[#9b87f5] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
                   <div>
