@@ -14,11 +14,11 @@
 }
 
 .logo:hover {
-  filter: drop-shadow(0 0 2em #D0B88Faa);
+  filter: drop-shadow(0 0 2em #ffffffaa);
 }
 
 .logo.react:hover {
-  filter: drop-shadow(0 0 2em #DDDDCCaa);
+  filter: drop-shadow(0 0 2em #aaaaaaaa);
 }
 
 @keyframes logo-spin {
@@ -45,13 +45,13 @@
 }
 
 .read-the-docs {
-  color: #D0B88F;
+  color: #888888;
 }
 
 .gradient-border {
   position: relative;
   border-radius: 0.5rem;
-  background: linear-gradient(to right, #9b87f5, #FFFFFF);
+  background: linear-gradient(to right, #000000, #ffffff);
   padding: 1px;
 }
 
@@ -68,7 +68,7 @@
   content: '';
   position: absolute;
   inset: -1px;
-  background: linear-gradient(to right, #9b87f5, #FFFFFF);
+  background: linear-gradient(to right, #000000, #ffffff);
   filter: blur(15px);
   z-index: -1;
   opacity: 0.5;
@@ -103,5 +103,5 @@
 
 /* Black and white theme enhancements */
 .bg-gradient-glow {
-  background: radial-gradient(circle at center, rgba(155, 135, 245, 0.15), transparent 70%);
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.15), transparent 70%);
 }

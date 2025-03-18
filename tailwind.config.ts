@@ -37,11 +37,11 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#9b87f5',
+          DEFAULT: '#000000',
           foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: '#7E69AB',
+          DEFAULT: '#161616',
           foreground: '#FFFFFF',
         },
         destructive: {
@@ -49,11 +49,11 @@ export default {
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: '#7E69AB',
-          foreground: '#FFFFFF',
+          DEFAULT: '#333333',
+          foreground: '#DDDDDD',
         },
         accent: {
-          DEFAULT: '#6E59A5',
+          DEFAULT: '#242424',
           foreground: '#FFFFFF',
         },
         popover: {
@@ -118,7 +118,7 @@ export default {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-pattern': 'linear-gradient(to bottom right, rgba(155, 135, 245, 0.1), rgba(126, 105, 171, 0.1))',
+        'hero-pattern': 'linear-gradient(to bottom right, rgba(0, 0, 0, 0.1), rgba(50, 50, 50, 0.1))',
       },
     },
   },
