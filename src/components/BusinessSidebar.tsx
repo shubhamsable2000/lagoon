@@ -1,4 +1,3 @@
-
 import { LayoutDashboard, Users, Settings, Inbox, Calendar, FileCheck, FileSearch, FileText } from 'lucide-react';
 import {
   Sidebar,
@@ -6,7 +5,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarGroupMenu,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
