@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, FileText, Shield, ArrowUpRight, CheckCircle } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
@@ -124,50 +124,6 @@ function Index() {
       description: "Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.",
       color: "from-amber-500 to-orange-500",
       animation: "animate-bounce"
-    }
-  ];
-
-  const testimonials = [
-    {
-      text: "Donna helped me understand exactly what documents I needed for my H-1B application. Saved me hours of research and confusion!",
-      author: "Michael K.",
-      role: "Software Engineer",
-      visa: "H-1B Visa Holder"
-    },
-    {
-      text: "I was stuck on my green card application until I found Donna. The step-by-step guidance was clear and I finally got approved!",
-      author: "Sofia C.",
-      role: "Healthcare Professional",
-      visa: "Green Card Recipient"
-    },
-    {
-      text: "As an international student, Donna's guidance on OPT and STEM extension options was invaluable. Highly recommend!",
-      author: "Raj P.",
-      role: "PhD Student",
-      visa: "F-1 OPT Status"
-    }
-  ];
-
-  const visaTypes = [
-    {
-      name: "Work Visas",
-      icon: <Users className="h-6 w-6 text-[#9b87f5]" />,
-      types: ["H-1B", "L-1", "O-1", "TN"]
-    },
-    {
-      name: "Student Visas",
-      icon: <FileText className="h-6 w-6 text-[#9b87f5]" />,
-      types: ["F-1", "OPT", "J-1"]
-    },
-    {
-      name: "Family Visas",
-      icon: <Heart className="h-6 w-6 text-[#9b87f5]" />,
-      types: ["K-1", "IR-1/CR-1", "K-3/K-4"]
-    },
-    {
-      name: "Employment-Based",
-      icon: <BrainCircuit className="h-6 w-6 text-[#9b87f5]" />,
-      types: ["EB-1", "EB-2", "EB-3", "EB-5"]
     }
   ];
 
@@ -565,144 +521,6 @@ function Index() {
         </div>
       </div>
 
-      <div className="py-24 bg-[#F8F9FF]">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
-              <span className="text-[#9b87f5] text-sm font-medium flex items-center">
-                <Globe className="h-4 w-4 mr-2" /> Comprehensive Coverage
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-[#1A1F2C] mb-6">All Your Immigration Needs Covered</h2>
-            <p className="text-[#403E43] max-w-2xl mx-auto">
-              No matter what type of visa or immigration process you're interested in, Donna has you covered with expertise across the entire U.S. immigration system.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
-            {visaTypes.map((category, index) => (
-              <div key={index} className="bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300 border border-gray-100">
-                <div className="flex items-center mb-4">
-                  <div className="w-12 h-12 rounded-full bg-[#9b87f5]/10 flex items-center justify-center">
-                    {category.icon}
-                  </div>
-                  <h3 className="ml-3 text-xl font-bold text-[#1A1F2C]">{category.name}</h3>
-                </div>
-                <ul className="space-y-2">
-                  {category.types.map((type, typeIndex) => (
-                    <li key={typeIndex} className="flex items-center">
-                      <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
-                      <span className="text-[#403E43]">{type}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Button 
-              variant="outline" 
-              className="border-[#9b87f5] text-[#9b87f5] hover:bg-[#9b87f5] hover:text-white"
-              onClick={() => navigate('/chat')}
-            >
-              See All Visa Types <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="py-24 bg-gradient-to-b from-[#242A38] to-[#1A1F2C] relative">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
-              <span className="text-[#9b87f5] text-sm font-medium flex items-center">
-                <Star className="h-4 w-4 mr-2" /> Success Stories
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">What Our Users Say</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Donna has helped thousands of immigrants navigate their path to living and working in the United States.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {testimonials.map((testimonial, index) => (
-              <div 
-                key={index} 
-                className="bg-[#2a2b3d] rounded-xl p-8 shadow-lg border border-gray-800 relative transform transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-[#9b87f5]/20"
-              >
-                <Quote className="absolute top-4 right-4 h-6 w-6 text-[#9b87f5]/40" />
-                <p className="text-white mb-6 relative z-10">"{testimonial.text}"</p>
-                <div className="flex items-center">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] flex items-center justify-center text-white font-bold">
-                    {testimonial.author.charAt(0)}
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-white font-medium">{testimonial.author}</p>
-                    <p className="text-gray-400 text-sm">{testimonial.role}</p>
-                    <p className="text-[#9b87f5] text-xs mt-1">{testimonial.visa}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          
-          <div className="mt-16 text-center">
-            <Button 
-              className="bg-[#9b87f5] hover:bg-[#7E69AB] text-white px-8 py-6 text-lg group relative overflow-hidden shadow-md"
-              onClick={() => navigate('/chat')}
-            >
-              <span className="relative z-10 flex items-center">
-                Start Your Success Story
-                <ArrowUpRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto bg-[#F8F9FF] rounded-2xl p-8 md:p-12 shadow-lg border border-gray-200">
-            <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-              <div className="w-20 h-20 rounded-full bg-[#9b87f5]/10 flex items-center justify-center flex-shrink-0">
-                <Shield className="h-10 w-10 text-[#9b87f5]" />
-              </div>
-              
-              <div>
-                <h3 className="text-2xl font-bold text-[#1A1F2C] mb-4">Your Privacy & Security Is Our Priority</h3>
-                <p className="text-[#403E43] mb-6">
-                  We understand that immigration matters are personal and sensitive. That's why all conversations with Donna are encrypted and your data is never shared with third parties without your consent.
-                </p>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="flex items-start">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5" />
-                    <p className="text-[#403E43]">End-to-end encrypted conversations</p>
-                  </div>
-                  <div className="flex items-start">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5" />
-                    <p className="text-[#403E43]">GDPR & CCPA compliant</p>
-                  </div>
-                  <div className="flex items-start">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5" />
-                    <p className="text-[#403E43]">No data sharing with immigration authorities</p>
-                  </div>
-                  <div className="flex items-start">
-                    <CheckCircle className="h-5 w-5 text-green-500 mr-2 mt-0.5" />
-                    <p className="text-[#403E43]">Anonymous usage options available</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <FAQ />
       <AppFooter />
     </div>
@@ -710,4 +528,3 @@ function Index() {
 }
 
 export default Index;
-
