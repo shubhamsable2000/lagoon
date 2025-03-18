@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -627,3 +628,78 @@ function Index() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
+            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-white text-sm font-medium flex items-center">
+                <Zap className="h-4 w-4 mr-2" /> Simple Process
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white mb-6">How Donna Works</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Get accurate immigration guidance with a simple conversation - no complex forms or legal jargon required.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {workingSteps.map((step, index) => (
+              <div 
+                key={index}
+                className={`relative rounded-2xl bg-gradient-to-br ${step.color} p-8 border border-white/10 shadow-lg shadow-black/20 overflow-hidden transform transition-all duration-300 hover:-translate-y-1 ${activeStep === index ? 'ring-2 ring-white/30' : ''}`}
+                onMouseEnter={() => setActiveStep(index)}
+                onMouseLeave={() => setActiveStep(null)}
+              >
+                <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+                
+                <div className="flex flex-col items-center text-center">
+                  <div className={`w-16 h-16 rounded-full bg-black/50 flex items-center justify-center mb-6 ${step.animation}`}>
+                    {step.icon}
+                  </div>
+                  
+                  <h3 className="text-xl font-bold text-white mb-3">{step.title}</h3>
+                  <p className="text-white/70">{step.description}</p>
+                </div>
+                
+                <div className="absolute -left-3 bottom-0 text-8xl font-bold text-white/5">
+                  {index + 1}
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="mt-16 flex justify-center">
+            <Button 
+              className="group"
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/chat')}
+            >
+              Try Donna Now
+              <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div id="faq" className="py-28 bg-white">
+        <div className="container max-w-5xl mx-auto px-4">
+          <div className="text-center mb-16">
+            <div className="inline-block bg-black/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-black/70 text-sm font-medium flex items-center">
+                <Lightbulb className="h-4 w-4 mr-2" /> Common Questions
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-black mb-6">Frequently Asked Questions</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Get answers to common questions about Donna and how it can help with your immigration journey.
+            </p>
+          </div>
+          
+          <FAQ />
+        </div>
+      </div>
+
+      <AppFooter />
+    </div>
+  );
+}
+
+export default Index;
