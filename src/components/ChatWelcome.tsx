@@ -6,6 +6,7 @@ import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
@@ -168,28 +169,32 @@ export const ChatWelcome = ({
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="relative glass-morphism rounded-xl p-3 mb-6">
-          <div className="flex items-center gap-2">
-            <Textarea 
-              value={message} 
-              onChange={e => setMessage(e.target.value)} 
-              placeholder={placeholderMessage}
-              className={`flex-1 bg-transparent text-white placeholder:text-gray-400 resize-none p-2 focus:outline-none min-h-[40px] text-sm sm:text-base border-0 focus-visible:ring-0 ${isTyping ? 'animate-typing' : ''}`}
-              rows={1}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  if (message.trim()) {
-                    onSendMessage(message.trim());
-                    setMessage('');
-                  }
+        <form onSubmit={handleSubmit} className="relative mb-6">
+          <Input
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12"
+            placeholder={placeholderMessage}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (message.trim()) {
+                  onSendMessage(message.trim());
+                  setMessage('');
                 }
-              }}
-            />
-            <Button type="submit" size="icon" className="bg-chat-primary hover:bg-chat-primary/90 h-8 w-8 sm:h-9 sm:w-9 self-end mb-1 mr-1" disabled={!message.trim()}>
-              <Send className="h-4 w-4" />
-            </Button>
-          </div>
+              }
+            }}
+            rightElement={
+              <Button
+                type="submit"
+                size="icon"
+                className="bg-white text-black hover:bg-white/90 mr-1 h-8 w-8"
+                disabled={!message.trim()}
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            }
+          />
         </form>
 
         <div className="relative w-full overflow-hidden h-8 mb-8">
