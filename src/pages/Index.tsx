@@ -264,8 +264,8 @@ function Index() {
               <a href="#why-we-started" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 Why Donna
               </a>
-              <a href="#faq" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
-                FAQ
+              <a href="#key-features" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
+                Features
               </a>
             </div>
 
@@ -340,14 +340,16 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
-              <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
-                <span>Private & Secure</span>
-              </div>
-              <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-white/70" />
-                <span>24/7 Availability</span>
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
+                <div className="flex items-center">
+                  <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
+                  <span>Private & Secure</span>
+                </div>
+                <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2 text-white/70" />
+                  <span>24/7 Availability</span>
+                </div>
               </div>
             </div>
           </div>
@@ -755,7 +757,7 @@ function Index() {
                 >
                   <span className="relative z-10 flex items-center justify-center">
                     Try Donna Now
-                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Button>
               </div>
