@@ -212,14 +212,6 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex justify-center">
-              <Button
-                className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-6 py-6 text-base w-full sm:w-auto"
-                onClick={() => navigate('/chat')}
-              >
-                Get Started <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </div>
             
             <div className="flex items-center justify-center space-x-6 text-sm text-[#555555] mt-12">
               <div className="flex items-center">
