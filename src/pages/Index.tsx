@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -164,24 +165,30 @@ function Index() {
         </div>
       </nav>
 
-      <div className="relative bg-gradient-to-b from-[#F8F9FF] to-[#EFF1FB] overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
-        <div className="absolute bottom-10 right-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+      <div className="relative bg-gradient-to-br from-[#8B5CF6] via-[#6366F1] to-[#4F46E5] overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzBoLTZhNiA2IDAgMCAwLTYgNnY2YTYgNiAwIDAgMCA2IDZoNmE2IDYgMCAwIDAgNi02di02YTYgNiAwIDAgMC02LTZ6TTI0IDI0aC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30"></div>
+        <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-[#4338CA]/30 to-transparent"></div>
+        
+        {/* Animated particles/shapes */}
+        <div className="absolute top-20 left-10 w-32 h-32 rounded-full bg-white/10 backdrop-blur-xl animate-float"></div>
+        <div className="absolute bottom-20 right-10 w-24 h-24 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/3 right-1/4 w-16 h-16 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute bottom-1/3 left-1/4 w-20 h-20 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '1.5s' }}></div>
         
         <div className="container max-w-6xl mx-auto px-4 pt-36 pb-24 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-2">
-              <span className="text-[#9b87f5] text-sm font-medium flex items-center">
+            <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-2">
+              <span className="text-white text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
               </span>
             </div>
             
-            <h1 className="text-5xl md:text-6xl font-bold text-[#1A1F2C] leading-tight mt-6 max-w-3xl">
-              Meet <span className="text-[#9b87f5]">Donna</span>, your immigration assistant
+            <h1 className="text-5xl md:text-6xl font-bold text-white leading-tight mt-6 max-w-3xl">
+              Meet <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Donna</span>, your immigration assistant
             </h1>
             
-            <p className="text-[#403E43] text-lg mt-6 max-w-2xl">
+            <p className="text-white/90 text-lg mt-6 max-w-2xl">
               Navigate the complex immigration landscape with AI-powered clarity and confidence. From visa applications to green card processes, simplified.
             </p>
           </div>
@@ -189,7 +196,7 @@ function Index() {
           <div className="max-w-2xl mx-auto mt-12">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <Input 
-                className="w-full border-[#e2e2e7] hover:border-[#9b87f5]/40 focus:border-[#9b87f5] rounded-xl shadow-md"
+                className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-white/10 backdrop-blur-md text-white placeholder:text-white/70 rounded-xl shadow-lg"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 movingPlaceholder={placeholderSuggestions}
@@ -198,7 +205,7 @@ function Index() {
                     variant="purple"
                     size="pill"
                     onClick={handleGetStarted}
-                    className="mr-1"
+                    className="mr-1 bg-white text-[#6366F1] hover:bg-white/90"
                   >
                     Ask Donna
                   </Button>
@@ -214,8 +221,8 @@ function Index() {
                     onClick={() => handleQuestionClick(question)}
                     className={`px-3 py-1.5 rounded-full text-sm transition-all ${
                       prompt === question
-                        ? 'bg-[#9b87f5]/15 text-[#9b87f5] font-medium'
-                        : 'bg-gray-50 text-[#555555] hover:bg-gray-100'
+                        ? 'bg-white/20 text-white font-medium backdrop-blur-sm'
+                        : 'bg-white/10 text-white/80 hover:bg-white/15 backdrop-blur-sm'
                     }`}
                   >
                     {question}
@@ -224,13 +231,13 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-[#8A898C] mt-12">
+            <div className="flex items-center justify-center space-x-8 text-sm text-white/80 mt-12">
               <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-green-500" />
+                <ShieldCheck className="h-4 w-4 mr-2 text-white" />
                 <span>Private & Secure</span>
               </div>
               <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <Clock className="h-4 w-4 mr-2 text-white" />
                 <span>24/7 Availability</span>
               </div>
             </div>
