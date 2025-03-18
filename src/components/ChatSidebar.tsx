@@ -197,9 +197,9 @@ export function ChatSidebar({
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="glass-morphism w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
+            className="w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors"
           >
-            <MessageSquarePlus className="h-4 w-4" />
+            <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
           </Button>
         </SidebarHeader>
