@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -265,9 +264,6 @@ function Index() {
               </a>
               <a href="#why-we-started" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
                 Why Donna
-              </a>
-              <a href="#faq" className={`${isScrolled ? 'text-gray-700' : 'text-gray-300'} hover:text-gray-500 transition-colors`}>
-                FAQ
               </a>
             </div>
 
@@ -676,24 +672,6 @@ function Index() {
               <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
           </div>
-        </div>
-      </div>
-
-      <div id="faq" className="py-28 bg-white">
-        <div className="container max-w-5xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <div className="inline-block bg-black/10 px-4 py-1 rounded-full mb-4">
-              <span className="text-black/70 text-sm font-medium flex items-center">
-                <Lightbulb className="h-4 w-4 mr-2" /> Common Questions
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-black mb-6">Frequently Asked Questions</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Get answers to common questions about Donna and how it can help with your immigration journey.
-            </p>
-          </div>
-          
-          <FAQ />
         </div>
       </div>
 
