@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -41,9 +40,12 @@ export const ChatWelcome = ({
     toast
   } = useToast();
   const [faqs, setFaqs] = useState<string[]>([]);
-  const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
-  const [isTyping, setIsTyping] = useState(true);
-  const messages = ["Ask Donna about visa extensions...", "Ask Donna about work permits...", "Ask Donna about immigration updates..."];
+  
+  const placeholderSuggestions = [
+    "Ask Donna about visa extensions...",
+    "Ask Donna about work permits...",
+    "Ask Donna about immigration updates..."
+  ];
 
   useEffect(() => {
     let currentIndex = 0;
@@ -125,6 +127,10 @@ export const ChatWelcome = ({
     fetchUserProfileAndNews();
   }, [toast]);
 
+  const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
+  const [isTyping, setIsTyping] = useState(true);
+  const messages = ["Ask Donna about visa extensions...", "Ask Donna about work permits...", "Ask Donna about immigration updates..."];
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (message.trim()) {
@@ -174,7 +180,7 @@ export const ChatWelcome = ({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12"
-            placeholder={placeholderMessage}
+            movingPlaceholder={placeholderSuggestions}
             onKeyDown={e => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
