@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Toaster } from '@/components/ui/toaster';
@@ -47,7 +48,7 @@ const features = [
   },
   {
     name: 'Global Accessibility',
-    description: 'Access Donna from anywhere in the world, 24/7. Whether you’re at home or traveling, Donna is always available to answer your questions and provide support.',
+    description: 'Access Donna from anywhere in the world, 24/7. Whether you're at home or traveling, Donna is always available to answer your questions and provide support.',
     icon: Globe,
   },
   {
