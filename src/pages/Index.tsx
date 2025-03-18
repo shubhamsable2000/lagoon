@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -621,4 +622,234 @@ function Index() {
       </div>
 
       <div id="key-features" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLz
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 to-black opacity-70"></div>
+        
+        <div className="container max-w-6xl mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-20">
+            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-white text-sm font-medium flex items-center">
+                <Star className="h-4 w-4 mr-2" /> Game-Changing Features
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Transform Your Immigration Journey</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Donna's powerful features make navigating the complex immigration system simpler than ever before.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div className="bg-gradient-to-br from-purple-900 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-purple-900/20 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-purple-500/20 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-purple-800 to-purple-900 flex items-center justify-center shadow-lg shadow-purple-900/30 border border-purple-700/50 mb-6">
+                <Map className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-3">Personalized Visa Pathways</h3>
+              
+              <p className="text-white/70 mb-6">
+                Get a custom immigration roadmap based on your unique profile. Donna evaluates your education, work history, and goals to show you the best visa options.
+              </p>
+              
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-purple-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Custom visa eligibility assessment</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-purple-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Alternative visa suggestions</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-purple-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Step-by-step application guidance</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-blue-900 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-blue-900/20 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-blue-500/20 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-blue-800 to-blue-900 flex items-center justify-center shadow-lg shadow-blue-900/30 border border-blue-700/50 mb-6">
+                <FileText className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-3">Automated Document Generation</h3>
+              
+              <p className="text-white/70 mb-6">
+                Donna creates error-free immigration documents tailored to your specific situation, saving you hours of complicated paperwork.
+              </p>
+              
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-blue-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">USCIS form auto-completion</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-blue-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Custom cover letters</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-blue-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Supporting document checklists</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-900 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-green-900/20 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-green-500/20 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-green-800 to-green-900 flex items-center justify-center shadow-lg shadow-green-900/30 border border-green-700/50 mb-6">
+                <Bell className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-3">Real-Time Status Tracking</h3>
+              
+              <p className="text-white/70 mb-6">
+                Never miss an important deadline or update. Donna monitors your case progress and sends timely notifications about key events.
+              </p>
+              
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-green-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Case status notifications</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-green-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Deadline reminders</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-green-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Processing time estimates</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-amber-900 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-amber-900/20 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-amber-500/20 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-amber-800 to-amber-900 flex items-center justify-center shadow-lg shadow-amber-900/30 border border-amber-700/50 mb-6">
+                <Briefcase className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-3">Smart Legal Referrals</h3>
+              
+              <p className="text-white/70 mb-6">
+                When your case requires human expertise, Donna connects you with specialized immigration attorneys at discounted rates.
+              </p>
+              
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-amber-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Verified attorney network</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-amber-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Discounted consultation rates</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-amber-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Direct scheduling integration</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-red-900 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-red-900/20 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-red-500/20 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-red-800 to-red-900 flex items-center justify-center shadow-lg shadow-red-900/30 border border-red-700/50 mb-6">
+                <BrainCircuit className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-3">AI-Powered Legal Guidance</h3>
+              
+              <p className="text-white/70 mb-6">
+                Get instant answers to complex immigration questions with an AI trained on thousands of immigration cases and USCIS policies.
+              </p>
+              
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-red-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">24/7 legal assistance</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-red-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Policy interpretation</span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-4 w-4 text-red-400" />
+                  </div>
+                  <span className="ml-2 text-white/60 text-sm">Case-specific analysis</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-gray-800 to-black border border-white/10 rounded-2xl p-8 transform transition-all duration-300 hover:shadow-xl hover:shadow-white/10 hover:-translate-y-1 relative overflow-hidden group">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transition-opacity group-hover:opacity-100 opacity-50"></div>
+              
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center">
+                  <Sparkle className="h-10 w-10 text-white/80 mx-auto mb-4" />
+                  <h3 className="text-2xl font-bold text-white mb-3">Ready to Experience Donna?</h3>
+                  <p className="text-white/70 mb-6">
+                    Join thousands of immigrants who have simplified their journey with Donna's AI-powered guidance.
+                  </p>
+                  <Button 
+                    className="bg-white text-black hover:bg-gray-200 w-full"
+                    onClick={() => navigate('/chat')}
+                  >
+                    <span className="relative z-10 flex items-center justify-center">
+                      Try Donna Now
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
+              <Heart className="text-white h-5 w-5" />
+              <span className="text-white italic font-serif">"Making immigration accessible to everyone."</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <AppFooter />
+    </div>
+  );
+}
+
+export default Index;
