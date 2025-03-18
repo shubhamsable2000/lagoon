@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
@@ -17,6 +17,7 @@ function Index() {
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
+  const [activeComparisonTab, setActiveComparisonTab] = useState<'accuracy' | 'expertise' | 'cost' | 'convenience'>('accuracy');
 
   const placeholderSuggestions = [
     "Ask Donna about H-1B visa requirements...",
@@ -126,6 +127,101 @@ function Index() {
       animation: "animate-bounce"
     }
   ];
+
+  const comparisonData = {
+    accuracy: {
+      title: "Accuracy",
+      donna: {
+        points: [
+          "Immigration-specific knowledge base",
+          "Trained on thousands of USCIS policies",
+          "Updated with latest immigration changes",
+          "Validated by immigration attorneys",
+          "Factual responses with legal citations"
+        ],
+        icon: <BadgeCheck className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "General knowledge across many domains",
+          "Training data cutoff limits recent policy changes",
+          "May hallucinate immigration requirements",
+          "No specialized immigration expertise",
+          "Broad but shallow legal knowledge"
+        ],
+        icon: <Info className="h-6 w-6 text-white" />
+      }
+    },
+    expertise: {
+      title: "Immigration Expertise",
+      donna: {
+        points: [
+          "Specifically built for immigration law",
+          "Understands immigration form requirements",
+          "Can provide visa-specific guidance",
+          "Adapts to your specific immigration situation",
+          "Immigration case analysis capabilities"
+        ],
+        icon: <Star className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "Jack of all trades, master of none",
+          "Cannot analyze immigration cases",
+          "Limited understanding of visa pathways",
+          "Generic advice not tailored to your status",
+          "Cannot interpret complex immigration scenarios"
+        ],
+        icon: <Dices className="h-6 w-6 text-white" />
+      }
+    },
+    cost: {
+      title: "Cost Efficiency",
+      donna: {
+        points: [
+          "Fraction of lawyer consultation fees",
+          "Pay only for what you need",
+          "No minimum usage requirements",
+          "Saves expensive lawyer time for complex issues",
+          "Try basic features for free"
+        ],
+        icon: <DollarSign className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "Free tier with limited functionality",
+          "Paid version not immigration-focused",
+          "Requires lawyer verification (added cost)",
+          "Savings lost when information is incorrect",
+          "Subscription model not optimized for occasional use"
+        ],
+        icon: <DollarSign className="h-6 w-6 text-white" />
+      }
+    },
+    convenience: {
+      title: "User Experience",
+      donna: {
+        points: [
+          "Immigration-specific interface",
+          "Suggested follow-up questions",
+          "Downloadable immigration resources",
+          "Step-by-step immigration guides",
+          "Lawyer referrals when needed"
+        ],
+        icon: <ThumbsUp className="h-6 w-6 text-white" />
+      },
+      chatgpt: {
+        points: [
+          "General conversation interface",
+          "No immigration-specific features",
+          "No downloadable USCIS resources",
+          "Requires precise prompting for good results",
+          "No lawyer referral network"
+        ],
+        icon: <MessageSquare className="h-6 w-6 text-white" />
+      }
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white">
@@ -500,6 +596,123 @@ function Index() {
                   <div className="absolute inset-0 bg-gradient-to-r from-black to-gray-800 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </Button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+        
+        <div className="container max-w-6xl mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-16">
+            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-white text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> The Intelligent Choice
+              </span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-6">Donna vs. ChatGPT</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Not all AI assistants are created equal. See why Donna is the superior choice for your immigration journey.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map((key) => (
+              <button
+                key={key}
+                onClick={() => setActiveComparisonTab(key)}
+                className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${
+                  activeComparisonTab === key
+                    ? 'bg-white text-black shadow-lg shadow-white/20'
+                    : 'bg-gray-900 text-white/70 hover:bg-gray-800'
+                }`}
+              >
+                {comparisonData[key].title}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
+            <div className={`p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-900 to-black border border-white/10 shadow-xl transition-all duration-500 transform ${activeComparisonTab ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
+              <div className="flex items-center mb-8">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 mr-4 border border-white/10">
+                  <BrainCircuit className="h-6 w-6 text-white" />
+                </div>
+                <h3 className="text-3xl font-bold text-white">Donna</h3>
+                <div className="ml-auto">
+                  <div className="bg-white/10 px-3 py-1 rounded-full">
+                    <span className="text-white text-xs">Immigration Specialist</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <div className="flex items-center mb-4">
+                  {comparisonData[activeComparisonTab].donna.icon}
+                  <h4 className="text-xl font-semibold text-white ml-2">{comparisonData[activeComparisonTab].title} Score: Excellent</h4>
+                </div>
+                <ul className="space-y-3">
+                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
+                    <li key={index} className="flex items-start">
+                      <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
+                      <span className="text-white/80">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              
+              <Button
+                variant="outline"
+                className="w-full mt-6 border-white/20 text-white hover:bg-white hover:text-black"
+                onClick={() => navigate('/chat')}
+              >
+                Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+            
+            <div className={`p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-800 to-gray-900 border border-white/5 transition-all duration-500 transform ${activeComparisonTab ? 'translate-y-0 opacity-100 delay-150' : 'translate-y-4 opacity-0'}`}>
+              <div className="flex items-center mb-8">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-700 to-gray-800 flex items-center justify-center mr-4 border border-white/5">
+                  <MessageSquare className="h-6 w-6 text-white/80" />
+                </div>
+                <h3 className="text-3xl font-bold text-white/90">ChatGPT</h3>
+                <div className="ml-auto">
+                  <div className="bg-white/5 px-3 py-1 rounded-full">
+                    <span className="text-white/70 text-xs">General AI</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <div className="flex items-center mb-4">
+                  {comparisonData[activeComparisonTab].chatgpt.icon}
+                  <h4 className="text-xl font-semibold text-white/90 ml-2">{comparisonData[activeComparisonTab].title} Score: Basic</h4>
+                </div>
+                <ul className="space-y-3">
+                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
+                    <li key={index} className="flex items-start">
+                      <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
+                      <span className="text-white/60">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              
+              <Button
+                variant="ghost"
+                className="w-full mt-6 text-white/50 hover:text-white/80 hover:bg-white/5"
+                disabled
+              >
+                Generic Solution <Info className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          
+          <div className="flex justify-center mt-16">
+            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
+              <Quote className="text-white h-5 w-5" />
+              <span className="text-white italic font-serif">"When it comes to immigration, expertise matters."</span>
             </div>
           </div>
         </div>
