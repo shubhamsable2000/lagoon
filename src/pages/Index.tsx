@@ -22,8 +22,6 @@ function Index() {
     "Ask Donna about H-1B visa requirements...",
     "Ask Donna how to apply for a green card...",
     "Ask Donna about O-1 visa eligibility...",
-    "Ask Donna about F-1 OPT extension options...",
-    "Ask Donna about PERM labor certification...",
   ];
 
   useEffect(() => {
@@ -44,8 +42,7 @@ function Index() {
   const demoQuestions = [
     'How can I transition from F-1 OPT to an H-1B visa?',
     'What are the requirements for an O-1 visa?',
-    'Can I work while my green card is pending?',
-    'How long does H-1B processing take?'
+    'Can I work while my green card is pending?'
   ];
 
   const handleQuestionClick = (question: string) => {
@@ -167,10 +164,6 @@ function Index() {
       <div className="relative bg-black overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-50"></div>
         <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-[#2E2638] opacity-80"></div>
-        <div className="absolute top-1/4 left-10 w-32 h-32 rounded-full bg-white/5 backdrop-blur-3xl animate-float"></div>
-        <div className="absolute bottom-1/4 right-10 w-24 h-24 rounded-full bg-white/5 backdrop-blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/3 right-1/4 w-16 h-16 rounded-full bg-[#9b87f5]/10 backdrop-blur-3xl animate-float" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute bottom-1/3 left-1/4 w-20 h-20 rounded-full bg-[#9b87f5]/10 backdrop-blur-3xl animate-float" style={{ animationDelay: '1.5s' }}></div>
         
         <div className="container max-w-6xl mx-auto px-4 pt-36 pb-24 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
@@ -213,12 +206,12 @@ function Index() {
             </form>
             
             <div className="mb-8">
-              <div className="flex flex-wrap gap-2 justify-center">
+              <div className="flex justify-center space-x-3">
                 {demoQuestions.map((question, index) => (
                   <button
                     key={index}
                     onClick={() => handleQuestionClick(question)}
-                    className={`px-3 py-1.5 rounded-full text-sm transition-all ${
+                    className={`px-3 py-1 rounded-full text-xs transition-all ${
                       prompt === question
                         ? 'bg-white/20 text-white font-medium backdrop-blur-sm border border-white/10'
                         : 'bg-black/50 text-white/70 hover:bg-white/10 backdrop-blur-sm border border-white/5'
@@ -538,3 +531,4 @@ function Index() {
 }
 
 export default Index;
+
