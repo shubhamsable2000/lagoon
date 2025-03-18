@@ -1,4 +1,3 @@
-
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -141,7 +140,6 @@ const Chat = () => {
     };
   }, []);
 
-  // Add effect to scroll to bottom when messages change
   useEffect(() => {
     if (messagesContainerRef.current && messages.length > 0) {
       scrollToBottom();
@@ -165,13 +163,11 @@ const Chat = () => {
   };
 
   const handleRelatedQuestionSelect = (question: string) => {
-    handleSendMessage(question);
+    handleSendUserMessage(question);
   };
 
-  // Modified handler to scroll to bottom after sending a message
   const handleSendUserMessage = (message: string) => {
     handleSendMessage(message);
-    // Add a small delay to ensure the DOM has updated
     setTimeout(scrollToBottom, 100);
   };
 
@@ -182,10 +178,6 @@ const Chat = () => {
       </div>
     );
   }
-
-  // Get all user messages to display properly
-  const userMessages = messages.filter(m => m.isUser);
-  const aiMessages = messages.filter(m => !m.isUser);
 
   return (
     <SidebarProvider>
@@ -360,43 +352,31 @@ const Chat = () => {
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth"
                 >
                   <div className="max-w-4xl mx-auto">
-                    {userMessages.map((message, index) => (
+                    {messages.map((message, index) => (
                       <ChatMessage
-                        key={`user-${index}`}
+                        key={`message-${index}`}
                         message={message.text}
-                        isUser={true}
+                        isUser={message.isUser}
                         messageId={message.id}
+                        onGetDetailedAnswer={
+                          !message.isUser && index !== 0
+                            ? () => handleGetDetailedAnswer(message.text)
+                            : undefined
+                        }
+                        onRewrite={
+                          !message.isUser && index !== 0
+                            ? () => handleRewrite(message.text)
+                            : undefined
+                        }
+                        isWelcomeMessage={index === 0 && !message.isUser && messages.filter(m => !m.isUser).length === 1}
+                        sources={message.sources}
+                        followUpQuestions={!message.isUser ? message.followUpQuestions : undefined}
+                        onQuestionSelect={
+                          !message.isUser && index === messages.length - 1 
+                            ? handleRelatedQuestionSelect 
+                            : undefined
+                        }
                       />
-                    ))}
-                    
-                    {aiMessages.map((message, index) => (
-                      <div key={`ai-${index}`} className="animate-fade-in">
-                        <ChatMessage
-                          message={message.text}
-                          isUser={false}
-                          onGetDetailedAnswer={
-                            index !== 0
-                              ? () => handleGetDetailedAnswer(message.text)
-                              : undefined
-                          }
-                          onRewrite={
-                            index !== 0
-                              ? () => handleRewrite(message.text)
-                              : undefined
-                          }
-                          isWelcomeMessage={index === 0 && aiMessages.length === 1}
-                          messageId={message.id}
-                          sources={message.sources}
-                          followUpQuestions={message.followUpQuestions}
-                          onQuestionSelect={index === aiMessages.length - 1 ? handleRelatedQuestionSelect : undefined}
-                        />
-                        {index === aiMessages.length - 1 && index !== 0 && (
-                          <RelatedQuestions
-                            currentQuestion={lastUserQuestion}
-                            onQuestionSelect={handleRelatedQuestionSelect}
-                          />
-                        )}
-                      </div>
                     ))}
                     
                     {isLoadingResponse && (
