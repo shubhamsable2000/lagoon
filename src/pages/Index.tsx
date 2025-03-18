@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -163,7 +162,7 @@ function Index() {
             </h1>
             
             <p className="text-[#555555] text-lg mt-6 max-w-2xl">
-              Navigate the complex immigration landscape with AI-powered clarity and confidence. From visa applications to green card processes, simplified.
+              Get instant, accurate guidance for your specific immigration situation - from visas to green cards.
             </p>
           </div>
 
