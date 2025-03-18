@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -179,7 +180,7 @@ export const ChatWelcome = ({
           <Input 
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12"
+            className="w-full border-2 border-[#9b87f5]/60 hover:border-[#9b87f5]/80 focus:border-[#9b87f5] bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
             movingPlaceholder={placeholderSuggestions}
             onKeyDown={e => {
               if (e.key === 'Enter' && !e.shiftKey) {
