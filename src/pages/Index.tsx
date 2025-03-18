@@ -291,7 +291,7 @@ function Index() {
           <div className="mt-16 text-center">
             <Button 
               className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group relative overflow-hidden"
-              onClick={handleGetStarted}
+              onClick={() => navigate('/chat')}
             >
               <span className="relative z-10 flex items-center">
                 Join Our Mission
@@ -361,7 +361,7 @@ function Index() {
                       <Button 
                         variant="outline" 
                         className="border-[#8b5cf6] text-[#8b5cf6] hover:bg-[#8b5cf6] hover:text-white"
-                        onClick={handleGetStarted}
+                        onClick={() => navigate('/chat')}
                       >
                         Try Now <ArrowRight className="ml-2 h-4 w-4" />
                       </Button>
@@ -445,7 +445,7 @@ function Index() {
               <div className="mt-10 flex justify-center">
                 <Button 
                   className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-lg group relative overflow-hidden"
-                  onClick={handleGetStarted}
+                  onClick={() => navigate('/chat')}
                 >
                   <span className="relative z-10 flex items-center">
                     Try Donna With Your Question
