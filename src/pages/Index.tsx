@@ -5,6 +5,7 @@ import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainC
 import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
+import { Input } from '@/components/ui/input';
 
 function Index() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ function Index() {
   
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
+  const [prompt, setPrompt] = useState('');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -45,6 +47,13 @@ function Index() {
 
   const handleGetStarted = () => {
     navigate('/chat');
+  };
+
+  const handlePromptSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (prompt.trim()) {
+      navigate('/chat', { state: { initialPrompt: prompt } });
+    }
   };
 
   const features = [
@@ -144,28 +153,140 @@ function Index() {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 pt-32 pb-20">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto py-28">
-          <h1 className="text-5xl lg:text-7xl font-serif text-white leading-tight mb-10">
-            Immigration <span className="italic">simplified</span>,
-            <br />
-            Guidance <span className="italic">personalized</span>
-          </h1>
+      <div className="relative bg-black overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-20 left-[10%] w-[30rem] h-[30rem] rounded-full bg-gradient-radial from-[#8b5cf6]/20 via-transparent to-transparent animate-pulse"></div>
+          <div className="absolute top-40 right-[5%] w-[20rem] h-[20rem] rounded-full bg-gradient-radial from-[#d946ef]/15 via-transparent to-transparent animate-pulse" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute bottom-20 left-[20%] w-[15rem] h-[15rem] rounded-full bg-gradient-radial from-[#0ea5e9]/10 via-transparent to-transparent animate-pulse" style={{ animationDelay: '2s' }}></div>
           
-          <p className="text-xl text-gray-400 max-w-3xl mb-14 leading-relaxed">
-            Donna is your AI immigration assistant.
-            <br />
-            Get instant answers to complex visa questions,
-            <br />
-            personalized guidance, and affordable legal support.
-          </p>
+          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMDIwMjAiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDM0djI2aDI0VjM0SDB6TTYgMGgyNHYyNEg2eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30"></div>
+        </div>
 
-          <Button
-            className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-8 py-6 text-xl rounded-full"
-            onClick={handleGetStarted}
-          >
-            Get started
-          </Button>
+        <div className="relative min-h-screen flex flex-col">
+          <div className="flex-1 flex flex-col items-center justify-center px-4 pt-32 pb-20">
+            <div className="w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center lg:items-start justify-between gap-12">
+              <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start text-center lg:text-left space-y-8">
+                <div className="inline-block bg-gradient-to-r from-[#8b5cf6]/20 to-[#d946ef]/20 px-4 py-1 rounded-full mb-2">
+                  <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                    <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
+                  </span>
+                </div>
+                
+                <h1 className="text-5xl lg:text-7xl font-serif text-white leading-tight">
+                  I'm <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] font-bold">Donna!</span>
+                </h1>
+                
+                <p className="text-xl text-gray-300 max-w-xl leading-relaxed">
+                  Ask me anything about immigration, visas, or legal requirements. Get instant, accurate guidance for your specific situation.
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                  <Button
+                    className="bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] hover:opacity-90 text-white px-8 py-6 text-lg rounded-xl shadow-lg shadow-[#8b5cf6]/20"
+                    onClick={() => navigate('/chat')}
+                  >
+                    Get Started <Zap className="ml-2 h-5 w-5" />
+                  </Button>
+                  
+                  <Button
+                    variant="outline"
+                    className="border-gray-700 text-gray-300 hover:text-white hover:border-gray-500 px-8 py-6 text-lg rounded-xl"
+                    onClick={() => navigate('/chat')}
+                  >
+                    Talk with Lawyers <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </div>
+                
+                <div className="flex items-center space-x-4 text-sm text-gray-400">
+                  <div className="flex items-center">
+                    <ShieldCheck className="h-4 w-4 mr-1 text-green-500" />
+                    <span>Private & Secure</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Clock className="h-4 w-4 mr-1 text-blue-500" />
+                    <span>24/7 Availability</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Star className="h-4 w-4 mr-1 text-yellow-500" />
+                    <span>100% Accurate</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="w-full lg:w-1/2 flex flex-col">
+                <div className="bg-[#1e1f2e]/60 backdrop-blur-md border border-gray-800 rounded-2xl shadow-2xl shadow-[#8b5cf6]/5 overflow-hidden p-6">
+                  <form onSubmit={handlePromptSubmit} className="mb-6">
+                    <div className="relative">
+                      <Input 
+                        className="w-full bg-[#2a2b3d] border-gray-700 focus:border-[#8b5cf6] text-white py-6 pl-4 pr-12 rounded-xl"
+                        placeholder="Ask Donna about work permits..."
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                      />
+                      <Button 
+                        type="submit" 
+                        size="icon" 
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-lg h-10 w-10"
+                      >
+                        <Send className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  </form>
+                  
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {demoQuestions.map((question, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleQuestionClick(question)}
+                          className={`px-3 py-1.5 rounded-full text-sm transition-all duration-300 whitespace-nowrap ${
+                            selectedQuestion === question
+                              ? 'bg-[#8b5cf6]/30 text-[#8b5cf6]'
+                              : 'bg-[#2a2b3d]/50 text-gray-400 hover:bg-[#2a2b3d] hover:text-gray-300'
+                          }`}
+                        >
+                          {question}
+                        </button>
+                      ))}
+                    </div>
+                    
+                    <div className="bg-[#2a2b3d]/30 rounded-lg p-4 backdrop-blur-sm">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] flex items-center justify-center">
+                          <BrainCircuit className="h-4 w-4 text-white" />
+                        </div>
+                        <p className="text-white font-medium">Donna</p>
+                      </div>
+                      
+                      <div className={`space-y-2 text-gray-300 ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
+                        <p>To transition from F-1 OPT to H-1B, you'll need:</p>
+                        <ul className="list-disc pl-6 space-y-1">
+                          <li className="animate-fade-in" style={{ animationDelay: '0.1s' }}>An employer willing to sponsor your H-1B petition</li>
+                          <li className="animate-fade-in" style={{ animationDelay: '0.2s' }}>Registration in the H-1B lottery (usually March)</li>
+                          <li className="animate-fade-in" style={{ animationDelay: '0.3s' }}>Complete H-1B petition filed by June 30th if selected</li>
+                          <li className="animate-fade-in" style={{ animationDelay: '0.4s' }}>Possible cap-gap extension if your OPT expires before October 1st</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-6 flex justify-end">
+                    <Button 
+                      variant="ghost"
+                      className="text-[#8b5cf6] hover:text-[#7c3aed] hover:bg-[#8b5cf6]/10"
+                      onClick={() => navigate('/chat')}
+                    >
+                      Ask a different question <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="mt-6 text-center lg:text-right">
+                  <p className="text-sm text-gray-500">Join thousands of immigrants who trust Donna for accurate information</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
