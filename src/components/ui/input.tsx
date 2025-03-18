@@ -9,22 +9,52 @@ interface InputProps extends React.ComponentProps<"input"> {
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, rightElement, movingPlaceholder, placeholder, ...props }, ref) => {
-    const [currentPlaceholder, setCurrentPlaceholder] = React.useState(placeholder || (movingPlaceholder && movingPlaceholder[0]) || "");
+    const [currentPlaceholder, setCurrentPlaceholder] = React.useState("");
     const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
+    const [typingIndex, setTypingIndex] = React.useState(0);
+    const [isDeleting, setIsDeleting] = React.useState(false);
+    const [pauseBeforeDeleting, setPauseBeforeDeleting] = React.useState(false);
 
     React.useEffect(() => {
-      if (!movingPlaceholder || movingPlaceholder.length <= 1) return;
+      if (!movingPlaceholder || movingPlaceholder.length === 0) {
+        setCurrentPlaceholder(placeholder as string || "");
+        return;
+      }
 
-      const interval = setInterval(() => {
-        setPlaceholderIndex((prev) => {
-          const nextIndex = (prev + 1) % movingPlaceholder.length;
-          setCurrentPlaceholder(movingPlaceholder[nextIndex]);
-          return nextIndex;
-        });
-      }, 3000); // Change every 3 seconds
+      const fullText = movingPlaceholder[placeholderIndex];
+      const typingSpeed = isDeleting ? 50 : 100; // Faster when deleting
+      const pauseDuration = 1500; // How long to pause at full text
 
-      return () => clearInterval(interval);
-    }, [movingPlaceholder]);
+      let timer: NodeJS.Timeout;
+
+      if (pauseBeforeDeleting) {
+        // Pause before starting to delete
+        timer = setTimeout(() => {
+          setPauseBeforeDeleting(false);
+          setIsDeleting(true);
+        }, pauseDuration);
+      } else if (isDeleting && typingIndex === 0) {
+        // Move to next text after deleting completely
+        timer = setTimeout(() => {
+          setIsDeleting(false);
+          setPlaceholderIndex((prev) => (prev + 1) % movingPlaceholder.length);
+        }, typingSpeed);
+      } else {
+        // Handle typing or deleting
+        timer = setTimeout(() => {
+          if (!isDeleting && typingIndex === fullText.length) {
+            // Reached end of text, pause before deleting
+            setPauseBeforeDeleting(true);
+          } else {
+            // Either typing or deleting characters
+            setTypingIndex(prev => isDeleting ? prev - 1 : prev + 1);
+            setCurrentPlaceholder(fullText.substring(0, isDeleting ? typingIndex - 1 : typingIndex + 1));
+          }
+        }, typingSpeed);
+      }
+
+      return () => clearTimeout(timer);
+    }, [movingPlaceholder, placeholderIndex, typingIndex, isDeleting, pauseBeforeDeleting, placeholder]);
 
     return (
       <div className="relative">
@@ -36,7 +66,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className
           )}
           ref={ref}
-          placeholder={currentPlaceholder as string}
+          placeholder={currentPlaceholder}
           {...props}
         />
         {rightElement && (
