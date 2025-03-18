@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -159,34 +158,6 @@
     content: '';
     @apply absolute top-0 -left-[100%] w-[50%] h-full bg-gradient-to-r from-transparent via-white/10 to-transparent transform skew-x-12;
     animation: shimmer 2.5s infinite;
-  }
-  
-  .elegant-shadow {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  }
-  
-  .elegant-button {
-    @apply bg-white text-black rounded-md hover:bg-white/90 transition-all;
-  }
-  
-  .elegant-input {
-    @apply bg-white/5 border border-white/10 rounded-md text-white placeholder:text-white/50;
-  }
-  
-  .serif-heading {
-    @apply font-playfair font-light tracking-wide;
-  }
-  
-  .elegant-card {
-    @apply bg-[#0a0a0a] border border-white/5 rounded-lg;
-  }
-  
-  .subtle-purple-glow {
-    @apply shadow-[0_0_15px_rgba(155,135,245,0.15)];
-  }
-  
-  .elegant-gradient {
-    @apply bg-gradient-to-b from-[#0a0a0a] to-black;
   }
 }
 

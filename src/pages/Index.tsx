@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -131,31 +132,31 @@ function Index() {
   ];
 
   return (
-    <div className="min-h-screen bg-black">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-black shadow-md' : 'py-4 bg-black bg-opacity-80 backdrop-blur-sm'}`}>
+    <div className="min-h-screen bg-white">
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <a href="/" className="text-2xl font-bold text-white font-caslon">
+            <a href="/" className="text-2xl font-bold text-[#222222]">
               Donna
             </a>
             
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-              <a href="#features" className="text-gray-300 hover:text-[#9b87f5] transition-colors">
+              <a href="#features" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
                 Features
               </a>
-              <a href="#how-it-works" className="text-gray-300 hover:text-[#9b87f5] transition-colors">
+              <a href="#how-it-works" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
                 How it works
               </a>
-              <a href="#why-we-started" className="text-gray-300 hover:text-[#9b87f5] transition-colors">
+              <a href="#why-we-started" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
                 Why Donna
               </a>
-              <a href="#faq" className="text-gray-300 hover:text-[#9b87f5] transition-colors">
+              <a href="#faq" className="text-[#555555] hover:text-[#9b87f5] transition-colors">
                 FAQ
               </a>
             </div>
 
             <Button 
-              className="bg-white hover:bg-gray-200 text-black font-medium shadow-sm"
+              className="bg-[#9b87f5] hover:bg-[#7E69AB] text-white font-medium shadow-sm"
               onClick={() => navigate('/chat')}
             >
               Try Donna
@@ -164,28 +165,30 @@ function Index() {
         </div>
       </nav>
 
-      <div className="relative bg-black overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-80"></div>
-        <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-black to-transparent"></div>
+      <div className="relative bg-gradient-to-br from-[#8B5CF6] via-[#6366F1] to-[#4F46E5] overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzBoLTZhNiA2IDAgMCAwLTYgNnY2YTYgNiAwIDAgMCA2IDZoNmE2IDYgMCAwIDAgNi02di02YTYgNiAwIDAgMC02LTZ6TTI0IDI0aC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAtNi02eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30"></div>
+        <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/10 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-[#4338CA]/30 to-transparent"></div>
         
-        <div className="absolute top-20 left-10 w-32 h-32 rounded-full bg-gradient-to-r from-[#9b87f5]/5 to-[#9b87f5]/10 backdrop-blur-xl border border-white/5 animate-float"></div>
-        <div className="absolute bottom-20 right-10 w-24 h-24 rounded-full bg-gradient-to-r from-[#9b87f5]/5 to-[#9b87f5]/10 backdrop-blur-xl border border-white/5 animate-float" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/3 right-1/4 w-16 h-16 rounded-full bg-gradient-to-r from-[#9b87f5]/5 to-[#9b87f5]/10 backdrop-blur-xl border border-white/5 animate-float" style={{ animationDelay: '2s' }}></div>
-        <div className="absolute bottom-1/3 left-1/4 w-20 h-20 rounded-full bg-gradient-to-r from-[#9b87f5]/5 to-[#9b87f5]/10 backdrop-blur-xl border border-white/5 animate-float" style={{ animationDelay: '1.5s' }}></div>
+        {/* Animated particles/shapes */}
+        <div className="absolute top-20 left-10 w-32 h-32 rounded-full bg-white/10 backdrop-blur-xl animate-float"></div>
+        <div className="absolute bottom-20 right-10 w-24 h-24 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/3 right-1/4 w-16 h-16 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute bottom-1/3 left-1/4 w-20 h-20 rounded-full bg-white/10 backdrop-blur-xl animate-float" style={{ animationDelay: '1.5s' }}></div>
         
         <div className="container max-w-6xl mx-auto px-4 pt-36 pb-24 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
             <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-2">
               <span className="text-white text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2 text-[#9b87f5]" /> AI-Powered Immigration Assistant
+                <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
               </span>
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-bold text-white leading-tight mt-6 max-w-3xl font-caslon">
-              Meet <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#9b87f5] to-[#6E59A5] animate-glow">Donna</span>, your immigration assistant
+            <h1 className="text-5xl md:text-6xl font-bold text-white leading-tight mt-6 max-w-3xl">
+              Meet <span className="bg-clip-text text-transparent bg-gradient-to-r from-white to-white/80">Donna</span>, your immigration assistant
             </h1>
             
-            <p className="text-gray-400 text-lg mt-6 max-w-2xl">
+            <p className="text-white/90 text-lg mt-6 max-w-2xl">
               Navigate the complex immigration landscape with AI-powered clarity and confidence. From visa applications to green card processes, simplified.
             </p>
           </div>
@@ -193,15 +196,16 @@ function Index() {
           <div className="max-w-2xl mx-auto mt-12">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <Input 
-                className="w-full border-white/5 hover:border-white/10 focus:border-[#9b87f5]/50 bg-white/5 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg"
+                className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-white/10 backdrop-blur-md text-white placeholder:text-white/70 rounded-xl shadow-lg"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 movingPlaceholder={placeholderSuggestions}
                 rightElement={
                   <Button 
-                    variant="pill"
+                    variant="purple"
+                    size="pill"
                     onClick={handleGetStarted}
-                    className="mr-1 bg-white text-black hover:bg-white/90"
+                    className="mr-1 bg-white text-[#6366F1] hover:bg-white/90"
                   >
                     Ask Donna
                   </Button>
@@ -217,8 +221,8 @@ function Index() {
                     onClick={() => handleQuestionClick(question)}
                     className={`px-3 py-1.5 rounded-full text-sm transition-all ${
                       prompt === question
-                        ? 'bg-white/10 text-white font-medium backdrop-blur-sm border border-white/10'
-                        : 'bg-black/40 text-white/70 hover:bg-white/5 backdrop-blur-sm border border-white/5'
+                        ? 'bg-white/20 text-white font-medium backdrop-blur-sm'
+                        : 'bg-white/10 text-white/80 hover:bg-white/15 backdrop-blur-sm'
                     }`}
                   >
                     {question}
@@ -227,13 +231,13 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/60 mt-12">
+            <div className="flex items-center justify-center space-x-8 text-sm text-white/80 mt-12">
               <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <ShieldCheck className="h-4 w-4 mr-2 text-white" />
                 <span>Private & Secure</span>
               </div>
               <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <Clock className="h-4 w-4 mr-2 text-white" />
                 <span>24/7 Availability</span>
               </div>
             </div>
@@ -241,15 +245,15 @@ function Index() {
         </div>
       </div>
 
-      <div id="features" className="py-28 bg-[#0a0a0a] relative">
+      <div id="features" className="py-28 bg-[#1A1F2C] relative">
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col items-center mb-20">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-4 border border-[#9b87f5]/20">
+            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
               <span className="text-[#9b87f5] text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2" /> Why Donna is Different
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6 font-caslon">Why Choose Donna?</h2>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Why Choose Donna?</h2>
             <p className="text-gray-400 text-center max-w-2xl">
               Donna is specifically designed for the complexities of immigration law, saving you time, money, and stress.
             </p>
@@ -264,11 +268,11 @@ function Index() {
                 onMouseLeave={() => setActiveFeature(null)}
               >
                 <div className={`h-full transform transition-all duration-300 ${activeFeature === index ? 'scale-105' : ''}`}>
-                  <div className="flex flex-col items-center text-center space-y-5 p-8 rounded-xl bg-[#111111] border border-white/5 h-full transition-all duration-300 hover:shadow-xl hover:shadow-[#9b87f5]/10">
-                    <div className={`bg-black rounded-lg p-5 mb-2 border border-white/5 transform transition-all duration-300 ${activeFeature === index ? 'scale-110 rotate-3' : ''}`}>
+                  <div className="flex flex-col items-center text-center space-y-5 p-8 rounded-xl bg-[#242A38] border border-gray-800 h-full transition-all duration-300 hover:shadow-xl hover:shadow-[#9b87f5]/20">
+                    <div className={`bg-gradient-to-r ${feature.color} rounded-lg p-5 mb-2 transform transition-all duration-300 ${activeFeature === index ? 'scale-110 rotate-3' : ''}`}>
                       {feature.icon}
                     </div>
-                    <h3 className="text-2xl font-bold text-white font-caslon">{feature.title}</h3>
+                    <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
                     <p className="text-gray-400">
                       {feature.description}
                     </p>
@@ -281,13 +285,13 @@ function Index() {
                   </div>
                 </div>
                 
-                <div className={`absolute -z-10 inset-0 bg-gradient-to-r from-[#9b87f5]/10 to-[#6E59A5]/10 opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-100' : ''}`}></div>
+                <div className={`absolute -z-10 inset-0 bg-gradient-to-r ${feature.color} opacity-0 blur-xl transition-opacity duration-300 rounded-xl ${activeFeature === index ? 'opacity-20' : ''}`}></div>
               </div>
             ))}
           </div>
           
           <div className="mt-16 text-center">
-            <div className="inline-flex items-center bg-[#111111] rounded-full px-6 py-3 border border-white/5">
+            <div className="inline-flex items-center bg-[#242A38] rounded-full px-6 py-3 border border-gray-800">
               <Award className="text-[#9b87f5] h-5 w-5 mr-2" />
               <span className="text-white">Trusted by thousands of immigrants for accurate information</span>
             </div>
@@ -295,49 +299,51 @@ function Index() {
         </div>
       </div>
 
-      <div id="why-we-started" className="py-28 bg-[#0a0a0a] relative">
+      <div id="why-we-started" className="py-28 bg-[#F1F0FB] relative">
         <div className="absolute inset-0 bg-gradient-radial from-[#9b87f5]/5 via-transparent to-transparent opacity-70"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-20 right-10 w-80 h-80 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-4 border border-[#9b87f5]/20">
+            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
               <span className="text-[#9b87f5] text-sm font-medium flex items-center">
                 <Heart className="h-4 w-4 mr-2" /> Our Story
               </span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-white text-center mb-6 font-caslon">Why We Built Donna</h2>
+            <h2 className="text-4xl md:text-5xl font-bold text-[#1A1F2C] text-center mb-6">Why We Built Donna</h2>
           </div>
           
           <div className="max-w-4xl mx-auto">
             <div className="space-y-12">
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-white font-caslon">The Problem We Saw</h3>
-                <p className="text-gray-400 text-lg leading-relaxed">
+                <h3 className="text-2xl font-bold text-[#1A1F2C]">The Problem We Saw</h3>
+                <p className="text-[#403E43] text-lg leading-relaxed">
                   Immigration is complicated, expensive, and often frustrating. Millions of people face barriers when trying to navigate the complex immigration system - spending thousands on legal consultations, waiting weeks for appointments, and receiving outdated or conflicting information.
                 </p>
               </div>
               
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-white font-caslon">Our Vision</h3>
-                <p className="text-gray-400 text-lg leading-relaxed">
+                <h3 className="text-2xl font-bold text-[#1A1F2C]">Our Vision</h3>
+                <p className="text-[#403E43] text-lg leading-relaxed">
                   We believe that everyone deserves access to accurate, affordable immigration guidance. That's why we created Donna - not to replace immigration lawyers, but to democratize access to reliable information and make the process more transparent and accessible for everyone.
                 </p>
               </div>
               
               <div className="space-y-6">
-                <h3 className="text-2xl font-bold text-white font-caslon">The Solution</h3>
-                <p className="text-gray-400 text-lg leading-relaxed">
+                <h3 className="text-2xl font-bold text-[#1A1F2C]">The Solution</h3>
+                <p className="text-[#403E43] text-lg leading-relaxed">
                   Donna is an AI assistant specifically designed for immigration law, providing instant answers that are always up-to-date with the latest policies and procedures. We've built her to support immigrants at every step of their journey, whether they're applying for a student visa, transitioning to work status, or pursuing permanent residency.
                 </p>
               </div>
               
-              <div className="mt-12 rounded-xl bg-[#111111] p-8 border border-white/5 shadow-lg relative group overflow-hidden">
+              <div className="mt-12 rounded-xl bg-white p-8 border border-[#9b87f5]/20 shadow-lg relative group overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5]/5 to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <div className="flex items-start">
                   <Quote className="text-[#9b87f5] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
                   <div>
-                    <p className="text-gray-300 text-xl italic leading-relaxed mb-6">
+                    <p className="text-[#403E43] text-xl italic leading-relaxed mb-6">
                       "Immigration shouldn't be a privilege for the few who can afford expensive legal advice. We built Donna to be the guide, advocate, and support system that every immigrant deserves - available 24/7 at a fraction of the cost of traditional legal services."
                     </p>
                     <div className="flex items-center">
@@ -345,8 +351,8 @@ function Index() {
                         T
                       </div>
                       <div className="ml-3">
-                        <p className="text-white font-medium">Tarj Shah</p>
-                        <p className="text-gray-400">Founder, Donna AI</p>
+                        <p className="text-[#1A1F2C] font-medium">Tarj Shah</p>
+                        <p className="text-[#8A898C]">Founder, Donna AI</p>
                       </div>
                     </div>
                   </div>
@@ -357,19 +363,20 @@ function Index() {
           
           <div className="mt-16 text-center">
             <Button 
-              className="bg-white hover:bg-gray-100 text-black px-8 py-6 text-lg group relative overflow-hidden shadow-md"
+              className="bg-[#9b87f5] hover:bg-[#7E69AB] text-white px-8 py-6 text-lg group relative overflow-hidden shadow-md"
               onClick={() => navigate('/chat')}
             >
               <span className="relative z-10 flex items-center">
                 Join Our Mission
                 <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
               </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Button>
           </div>
         </div>
       </div>
 
-      <div id="how-it-works" className="py-28 bg-black relative">
+      <div id="how-it-works" className="py-28 bg-[#242A38] relative">
         <div className="absolute top-0 left-0 w-full h-full">
           <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
           <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
@@ -377,12 +384,12 @@ function Index() {
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-20">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-4 border border-[#9b87f5]/20">
+            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
               <span className="text-[#9b87f5] text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2" /> Simple Process
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6 font-caslon">How Donna Works</h2>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">How Donna Works</h2>
             <p className="text-gray-400 max-w-2xl mx-auto">
               Get started in minutes with our intuitive AI-powered immigration assistant
             </p>
@@ -406,16 +413,16 @@ function Index() {
                   <div className="flex flex-col items-center text-center space-y-6">
                     <div className={`
                       relative w-16 h-16 rounded-full 
-                      bg-black border border-white/10
+                      bg-gradient-to-r ${step.color}
                       flex items-center justify-center
                       transition-all duration-300
                       ${activeStep === index ? 'scale-110 shadow-lg shadow-[#9b87f5]/20' : ''}
                     `}>
-                      <div className="absolute inset-0 rounded-full bg-[#9b87f5]/10 animate-pulse opacity-50"></div>
-                      <div className="text-[#9b87f5]">{step.icon}</div>
+                      <div className="absolute inset-0 rounded-full bg-gradient-to-r ${step.color} animate-pulse opacity-50"></div>
+                      {step.icon}
                     </div>
                     
-                    <h3 className="text-2xl font-bold text-white font-caslon">{step.title}</h3>
+                    <h3 className="text-2xl font-bold text-white">{step.title}</h3>
                     <p className="text-gray-400">
                       {step.description}
                     </p>
@@ -440,25 +447,25 @@ function Index() {
         </div>
       </div>
 
-      <div className="py-28 bg-[#0a0a0a] relative">
+      <div className="py-28 bg-white relative">
         <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-glow rounded-full animate-pulse"></div>
         <div className="absolute bottom-20 right-10 w-64 h-64 bg-gradient-glow rounded-full animate-pulse"></div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center mb-16">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-4 border border-[#9b87f5]/20">
+            <div className="inline-block bg-[#9b87f5]/20 px-4 py-1 rounded-full mb-4">
               <span className="text-[#9b87f5] text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2" /> Live Demo
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6 font-caslon">See Donna in Action</h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
+            <h2 className="text-4xl font-bold text-[#1A1F2C] text-center mb-6">See Donna in Action</h2>
+            <p className="text-[#403E43] max-w-2xl mx-auto">
               Experience how Donna provides accurate, instant answers to your immigration questions
             </p>
           </div>
           
           <div className="max-w-4xl mx-auto">
-            <div className="bg-[#111111] rounded-xl p-8 border border-white/5 shadow-lg transform hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:shadow-[#9b87f5]/10">
+            <div className="bg-[#F8F9FF] rounded-xl p-8 border border-gray-200 shadow-lg transform hover:scale-[1.02] transition-all duration-300 hover:shadow-xl hover:shadow-[#9b87f5]/10">
               <div className="flex flex-wrap gap-3 mb-8">
                 {demoQuestions.map((question, index) => (
                   <button
@@ -467,7 +474,7 @@ function Index() {
                     className={`px-4 py-2 rounded-full text-sm transition-all duration-300 ${
                       prompt === question
                         ? 'bg-[#9b87f5] text-white'
-                        : 'bg-black text-gray-400 hover:bg-[#222222] hover:text-white border border-white/5'
+                        : 'bg-[#F1F0FB] text-[#403E43] hover:bg-[#E6E3F4] hover:text-[#1A1F2C]'
                     }`}
                   >
                     {question}
@@ -476,28 +483,28 @@ function Index() {
               </div>
 
               <div className="space-y-6">
-                <div className="bg-black rounded-lg p-6 shadow-sm border border-white/5">
+                <div className="bg-white rounded-lg p-6 shadow-sm">
                   <div className="flex items-center mb-4">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#333333] to-[#222222] flex items-center justify-center shadow-sm border border-white/10">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-[#9b87f5] flex items-center justify-center shadow-sm">
                       <MessageSquare className="h-4 w-4 text-white" />
                     </div>
-                    <p className="ml-3 text-white font-medium">Your Question:</p>
+                    <p className="ml-3 text-[#1A1F2C] font-medium">Your Question:</p>
                   </div>
-                  <p className="text-gray-400">{selectedQuestion}</p>
+                  <p className="text-[#403E43]">{selectedQuestion}</p>
                 </div>
 
-                <div className="bg-black rounded-lg p-6 shadow-sm border border-white/5">
+                <div className="bg-white rounded-lg p-6 shadow-sm">
                   <div className="flex items-center mb-4">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] flex items-center justify-center animate-pulse shadow-sm">
                       <BrainCircuit className="h-4 w-4 text-white" />
                     </div>
-                    <p className="ml-3 text-white font-medium flex items-center">
+                    <p className="ml-3 text-[#1A1F2C] font-medium flex items-center">
                       Donna's Answer {isTyping && <span className="ml-2 animate-typing">...</span>}
                     </p>
                   </div>
                   <div className={`space-y-4 transition-opacity duration-300 ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
-                    <p className="text-gray-300">To transition from F-1 OPT to H-1B, follow these steps:</p>
-                    <ol className="list-decimal pl-5 space-y-2 text-gray-400">
+                    <p className="text-[#403E43]">To transition from F-1 OPT to H-1B, follow these steps:</p>
+                    <ol className="list-decimal pl-5 space-y-2 text-[#403E43]">
                       <li className="animate-fade-in" style={{ animationDelay: '0.1s' }}>Find an employer willing to sponsor your H-1B petition</li>
                       <li className="animate-fade-in" style={{ animationDelay: '0.2s' }}>Employer must register you for the H-1B lottery during the registration period (typically March)</li>
                       <li className="animate-fade-in" style={{ animationDelay: '0.3s' }}>If selected, your employer files a complete H-1B petition by June 30th</li>
@@ -510,13 +517,14 @@ function Index() {
 
               <div className="mt-10 flex justify-center">
                 <Button 
-                  className="bg-white hover:bg-gray-100 text-black px-8 py-6 text-lg group relative overflow-hidden shadow-md"
+                  className="bg-[#9b87f5] hover:bg-[#7E69AB] text-white px-8 py-6 text-lg group relative overflow-hidden shadow-md"
                   onClick={() => navigate('/chat')}
                 >
                   <span className="relative z-10 flex items-center">
                     Try Donna With Your Question
                     <Zap className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
                   </span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </Button>
               </div>
             </div>

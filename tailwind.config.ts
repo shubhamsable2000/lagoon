@@ -22,7 +22,6 @@ export default {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
         caslon: ['"Libre Caslon Display"', 'serif'],
-        playfair: ['"Playfair Display"', 'serif'],
       },
       colors: {
         chat: {
