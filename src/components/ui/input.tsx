@@ -1,12 +1,31 @@
 
 import * as React from "react"
-
 import { cn } from "@/lib/utils"
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> & {
+interface InputProps extends React.ComponentProps<"input"> {
   rightElement?: React.ReactNode;
-}>(
-  ({ className, type, rightElement, ...props }, ref) => {
+  movingPlaceholder?: string[];
+}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, rightElement, movingPlaceholder, placeholder, ...props }, ref) => {
+    const [currentPlaceholder, setCurrentPlaceholder] = React.useState(placeholder || (movingPlaceholder && movingPlaceholder[0]) || "");
+    const [placeholderIndex, setPlaceholderIndex] = React.useState(0);
+
+    React.useEffect(() => {
+      if (!movingPlaceholder || movingPlaceholder.length <= 1) return;
+
+      const interval = setInterval(() => {
+        setPlaceholderIndex((prev) => {
+          const nextIndex = (prev + 1) % movingPlaceholder.length;
+          setCurrentPlaceholder(movingPlaceholder[nextIndex]);
+          return nextIndex;
+        });
+      }, 3000); // Change every 3 seconds
+
+      return () => clearInterval(interval);
+    }, [movingPlaceholder]);
+
     return (
       <div className="relative">
         <input
@@ -17,6 +36,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> &
             className
           )}
           ref={ref}
+          placeholder={currentPlaceholder as string}
           {...props}
         />
         {rightElement && (

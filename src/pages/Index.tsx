@@ -18,6 +18,14 @@ function Index() {
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
 
+  const placeholderSuggestions = [
+    "Ask Donna about H-1B visa requirements...",
+    "Ask Donna how to apply for a green card...",
+    "Ask Donna about O-1 visa eligibility...",
+    "Ask Donna about F-1 OPT extension options...",
+    "Ask Donna about PERM labor certification...",
+  ];
+
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -178,9 +186,9 @@ function Index() {
             <form onSubmit={handlePromptSubmit} className="mb-6">
               <Input 
                 className="w-full border-gray-200 focus:border-[#8b5cf6] rounded-lg"
-                placeholder="Ask a question about immigration..."
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
+                movingPlaceholder={placeholderSuggestions}
                 rightElement={
                   <Button 
                     variant="purple"
@@ -521,4 +529,3 @@ function Index() {
 }
 
 export default Index;
-
