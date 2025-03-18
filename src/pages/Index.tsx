@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 function Index() {
   const navigate = useNavigate();
@@ -40,13 +41,7 @@ function Index() {
   ];
 
   const handleQuestionClick = (question: string) => {
-    setIsTyping(true);
-    setSelectedQuestion(question);
-    setTimeout(() => setIsTyping(false), 1500);
-  };
-
-  const handleGetStarted = () => {
-    navigate('/chat');
+    setPrompt(question);
   };
 
   const handlePromptSubmit = (e: React.FormEvent) => {
@@ -155,112 +150,91 @@ function Index() {
 
       <div className="relative bg-[#F6F6F7] overflow-hidden">
         <div className="container max-w-6xl mx-auto px-4 pt-32 pb-20">
-          <div className="flex flex-col lg:flex-row items-center gap-16">
-            <div className="w-full lg:w-1/2 space-y-6">
-              <div className="inline-block bg-[#8b5cf6]/10 px-4 py-1 rounded-full">
-                <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
-                  <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
-                </span>
-              </div>
-              
-              <h1 className="text-5xl font-bold text-[#222222] leading-tight">
-                Meet <span className="text-[#8b5cf6]">Donna</span>, your immigration assistant
-              </h1>
-              
-              <p className="text-[#555555] text-lg">
-                Get instant, accurate guidance for your specific immigration situation - from visas to green cards.
-              </p>
-              
-              <div className="pt-4 flex flex-col sm:flex-row gap-4">
-                <Button
-                  className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-6 py-6 text-base rounded-lg"
-                  onClick={() => navigate('/chat')}
-                >
-                  Try Donna Free <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </div>
-              
-              <div className="flex items-center space-x-6 text-sm text-[#555555] pt-4">
-                <div className="flex items-center">
-                  <ShieldCheck className="h-4 w-4 mr-1 text-green-500" />
-                  <span>Private & Secure</span>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="h-4 w-4 mr-1 text-blue-500" />
-                  <span>24/7 Availability</span>
-                </div>
-              </div>
+          <div className="flex flex-col items-center text-center mb-12">
+            <div className="inline-block bg-[#8b5cf6]/10 px-4 py-1 rounded-full">
+              <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
+              </span>
             </div>
             
-            <div className="w-full lg:w-1/2">
-              <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                <div className="px-6 py-4 border-b border-gray-100">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 rounded-full bg-[#8b5cf6] flex items-center justify-center">
-                      <BrainCircuit className="h-4 w-4 text-white" />
-                    </div>
-                    <p className="ml-3 font-medium">Ask Donna</p>
+            <h1 className="text-5xl font-bold text-[#222222] leading-tight mt-6 max-w-3xl">
+              Meet <span className="text-[#8b5cf6]">Donna</span>, your immigration assistant
+            </h1>
+            
+            <p className="text-[#555555] text-lg mt-6 max-w-2xl">
+              Get instant, accurate guidance for your specific immigration situation - from visas to green cards.
+            </p>
+          </div>
+
+          <div className="max-w-2xl mx-auto mt-12">
+            <div className="bg-white rounded-xl shadow-md overflow-hidden">
+              <div className="px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 rounded-full bg-[#8b5cf6] flex items-center justify-center">
+                    <BrainCircuit className="h-4 w-4 text-white" />
+                  </div>
+                  <p className="ml-3 font-medium">Ask Donna</p>
+                </div>
+              </div>
+              
+              <div className="p-6">
+                <form onSubmit={handlePromptSubmit} className="mb-6">
+                  <div className="relative">
+                    <Input 
+                      className="w-full border-gray-200 focus:border-[#8b5cf6] pr-12 rounded-lg"
+                      placeholder="Ask a question about immigration..."
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                    />
+                    <Button 
+                      type="submit" 
+                      size="icon" 
+                      className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-lg h-8 w-8"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </form>
+                
+                <div className="mb-6">
+                  <p className="text-sm text-[#888888] mb-3">Popular questions:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {demoQuestions.map((question, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handleQuestionClick(question)}
+                        className={`px-3 py-1.5 rounded-full text-sm transition-all ${
+                          prompt === question
+                            ? 'bg-[#8b5cf6]/10 text-[#8b5cf6]'
+                            : 'bg-gray-100 text-[#555555] hover:bg-gray-200'
+                        }`}
+                      >
+                        {question}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 
-                <div className="p-6">
-                  <form onSubmit={handlePromptSubmit} className="mb-6">
-                    <div className="relative">
-                      <Input 
-                        className="w-full border-gray-200 focus:border-[#8b5cf6] pr-12 rounded-lg"
-                        placeholder="Ask a question about immigration..."
-                        value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
-                      />
-                      <Button 
-                        type="submit" 
-                        size="icon" 
-                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-[#8b5cf6] hover:bg-[#7c3aed] text-white rounded-lg h-8 w-8"
-                      >
-                        <Send className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </form>
-                  
-                  <div className="mb-4">
-                    <p className="text-sm text-[#888888] mb-2">Popular questions:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {demoQuestions.map((question, index) => (
-                        <button
-                          key={index}
-                          onClick={() => handleQuestionClick(question)}
-                          className={`px-3 py-1.5 rounded-full text-sm transition-all ${
-                            selectedQuestion === question
-                              ? 'bg-[#8b5cf6]/10 text-[#8b5cf6]'
-                              : 'bg-gray-100 text-[#555555] hover:bg-gray-200'
-                          }`}
-                        >
-                          {question}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-6 h-6 rounded-full bg-[#8b5cf6] flex items-center justify-center">
-                        <BrainCircuit className="h-3 w-3 text-white" />
-                      </div>
-                      <p className="font-medium text-sm">Donna</p>
-                    </div>
-                    
-                    <div className={`text-sm text-[#333333] ${isTyping ? 'opacity-50' : 'opacity-100'}`}>
-                      <p className="mb-2">To transition from F-1 OPT to H-1B, you'll need:</p>
-                      <ul className="list-disc pl-5 space-y-1">
-                        <li>An employer willing to sponsor your H-1B petition</li>
-                        <li>Registration in the H-1B lottery (usually March)</li>
-                        <li>Complete H-1B petition filed by June 30th if selected</li>
-                        <li>Possible cap-gap extension if your OPT expires before October 1st</li>
-                      </ul>
-                    </div>
-                  </div>
+                <div className="flex justify-center">
+                  <Button
+                    className="bg-[#8b5cf6] hover:bg-[#7c3aed] text-white px-6 py-6 text-base w-full sm:w-auto"
+                    onClick={() => navigate('/chat')}
+                  >
+                    Get Started <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
                 </div>
               </div>
+            </div>
+          </div>
+          
+          <div className="flex items-center justify-center space-x-6 text-sm text-[#555555] mt-12">
+            <div className="flex items-center">
+              <ShieldCheck className="h-4 w-4 mr-1 text-green-500" />
+              <span>Private & Secure</span>
+            </div>
+            <div className="flex items-center">
+              <Clock className="h-4 w-4 mr-1 text-blue-500" />
+              <span>24/7 Availability</span>
             </div>
           </div>
         </div>
@@ -493,7 +467,7 @@ function Index() {
                     key={index}
                     onClick={() => handleQuestionClick(question)}
                     className={`px-4 py-2 rounded-full text-sm transition-all duration-300 ${
-                      selectedQuestion === question
+                      prompt === question
                         ? 'bg-[#8b5cf6] text-white'
                         : 'bg-[#2a2b3d] text-gray-400 hover:bg-[#3a3b4d] hover:text-white'
                     }`}
