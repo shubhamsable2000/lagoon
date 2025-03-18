@@ -164,8 +164,12 @@ function Index() {
         </div>
       </nav>
 
-      <div className="relative bg-[#F6F6F7] overflow-hidden">
-        <div className="container max-w-6xl mx-auto px-4 pt-32 pb-20">
+      <div className="relative bg-gradient-to-b from-[#f0f4ff] to-[#e6eeff] overflow-hidden">
+        <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
+        <div className="absolute top-20 left-10 w-72 h-72 bg-gradient-radial from-[#8b5cf6]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-10 right-10 w-72 h-72 bg-gradient-radial from-[#8b5cf6]/10 via-transparent to-transparent rounded-full"></div>
+        
+        <div className="container max-w-6xl mx-auto px-4 pt-32 pb-20 relative z-10">
           <div className="flex flex-col items-center text-center mb-12">
             <div className="inline-block bg-[#8b5cf6]/10 px-4 py-1 rounded-full">
               <span className="text-[#8b5cf6] text-sm font-medium flex items-center">
