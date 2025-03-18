@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, CheckCircle2, Shapes, ChevronRight, LayoutGrid } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import FAQ from '@/components/FAQ';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
@@ -17,9 +17,6 @@ function Index() {
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [visibleIcons, setVisibleIcons] = useState(false);
-  const [animateHeading, setAnimateHeading] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
 
   const placeholderSuggestions = [
     "Ask Donna about H-1B visa requirements...",
@@ -39,17 +36,6 @@ function Index() {
     };
 
     window.addEventListener('scroll', handleScroll);
-    
-    // Animate icons entrance
-    setTimeout(() => {
-      setVisibleIcons(true);
-    }, 500);
-    
-    // Animate heading
-    setTimeout(() => {
-      setAnimateHeading(true);
-    }, 300);
-
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
@@ -144,13 +130,6 @@ function Index() {
     }
   ];
 
-  const stats = [
-    { label: "Immigration Cases", value: "10K+", icon: <LayoutGrid className="h-4 w-4" /> },
-    { label: "User Satisfaction", value: "98%", icon: <ThumbsUp className="h-4 w-4" /> },
-    { label: "Time Saved", value: "80%", icon: <Clock className="h-4 w-4" /> },
-    { label: "Countries Covered", value: "150+", icon: <Globe className="h-4 w-4" /> },
-  ];
-
   return (
     <div className="min-h-screen bg-white">
       <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
@@ -185,117 +164,74 @@ function Index() {
         </div>
       </nav>
 
-      <div ref={heroRef} className="relative bg-gradient-to-br from-[#F5F7FF] to-[#EAF0FF] overflow-hidden">
+      <div className="relative bg-gradient-to-b from-[#F8F9FF] to-[#EFF1FB] overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-10"></div>
-        <div className="absolute top-40 left-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full animate-pulse"></div>
-        <div className="absolute -bottom-20 right-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
+        <div className="absolute top-20 left-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-gradient-radial from-[#9b87f5]/10 via-transparent to-transparent rounded-full"></div>
         
         <div className="container max-w-6xl mx-auto px-4 pt-36 pb-24 relative z-10">
-          <div className="flex flex-col items-center text-center mb-12">
-            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-2 animate-fade-in">
+          <div className="flex flex-col items-center text-center mb-16">
+            <div className="inline-block bg-[#9b87f5]/10 px-4 py-1 rounded-full mb-2">
               <span className="text-[#9b87f5] text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2" /> AI-Powered Immigration Assistant
               </span>
             </div>
             
-            <h1 className={`text-5xl md:text-6xl font-bold text-[#1A1F2C] leading-tight mt-6 max-w-3xl transition-all duration-1000 ${animateHeading ? 'opacity-100' : 'opacity-0 transform translate-y-4'}`}>
-              Meet <span className="text-gradient relative">
-                <span className="relative z-10">Donna</span>
-                <span className="absolute -inset-1 bg-[#9b87f5]/10 blur-md rounded-lg -z-0 opacity-70"></span>
-              </span>, your immigration assistant
+            <h1 className="text-5xl md:text-6xl font-bold text-[#1A1F2C] leading-tight mt-6 max-w-3xl">
+              Meet <span className="text-[#9b87f5]">Donna</span>, your immigration assistant
             </h1>
             
-            <p className={`text-[#403E43] text-lg mt-6 max-w-2xl transition-all duration-1000 delay-300 ${animateHeading ? 'opacity-100' : 'opacity-0 transform translate-y-4'}`} style={{transitionDelay: '0.2s'}}>
+            <p className="text-[#403E43] text-lg mt-6 max-w-2xl">
               Navigate the complex immigration landscape with AI-powered clarity and confidence. From visa applications to green card processes, simplified.
             </p>
-            
-            <div className="flex flex-wrap gap-3 items-center justify-center mt-8 animate-fade-in" style={{animationDelay: '0.5s'}}>
-              {stats.map((stat, index) => (
-                <div key={index} className="bg-white/70 backdrop-blur-sm px-4 py-2 rounded-xl shadow-sm flex items-center gap-2 border border-[#9b87f5]/10">
-                  <div className="bg-[#9b87f5]/10 p-2 rounded-lg">
-                    {stat.icon}
-                  </div>
-                  <div className="text-left">
-                    <p className="font-bold text-[#1A1F2C]">{stat.value}</p>
-                    <p className="text-xs text-[#403E43]">{stat.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          <div className="max-w-2xl mx-auto mt-12 relative">
-            <div className="absolute -top-8 -right-8 bg-[#9b87f5]/10 p-3 rounded-full animate-pulse hidden md:block">
-              <div className="relative">
-                <Sparkle className="h-6 w-6 text-[#9b87f5]" />
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-[#9b87f5] rounded-full"></span>
+          <div className="max-w-2xl mx-auto mt-12">
+            <form onSubmit={handlePromptSubmit} className="mb-8">
+              <Input 
+                className="w-full border-[#e2e2e7] hover:border-[#9b87f5]/40 focus:border-[#9b87f5] rounded-xl shadow-md"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                movingPlaceholder={placeholderSuggestions}
+                rightElement={
+                  <Button 
+                    variant="purple"
+                    size="pill"
+                    onClick={handleGetStarted}
+                    className="mr-1"
+                  >
+                    Ask Donna
+                  </Button>
+                }
+              />
+            </form>
+            
+            <div className="mb-8">
+              <div className="flex flex-wrap gap-2 justify-center">
+                {demoQuestions.map((question, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleQuestionClick(question)}
+                    className={`px-3 py-1.5 rounded-full text-sm transition-all ${
+                      prompt === question
+                        ? 'bg-[#9b87f5]/15 text-[#9b87f5] font-medium'
+                        : 'bg-gray-50 text-[#555555] hover:bg-gray-100'
+                    }`}
+                  >
+                    {question}
+                  </button>
+                ))}
               </div>
             </div>
             
-            <div className="glass-morphism bg-white/40 p-6 rounded-2xl border border-white/20 shadow-lg transition-all duration-300 hover:shadow-xl hover:shadow-[#9b87f5]/5">
-              <form onSubmit={handlePromptSubmit} className="mb-8">
-                <Input 
-                  className="w-full border-[#e2e2e7] hover:border-[#9b87f5]/40 focus:border-[#9b87f5] rounded-xl shadow-md"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  movingPlaceholder={placeholderSuggestions}
-                  rightElement={
-                    <Button 
-                      variant="purple"
-                      size="pill"
-                      onClick={handleGetStarted}
-                      className="mr-1"
-                    >
-                      Ask Donna
-                    </Button>
-                  }
-                />
-              </form>
-              
-              <div className="mb-6">
-                <p className="text-[#403E43] text-sm mb-3">Popular questions:</p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {demoQuestions.map((question, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleQuestionClick(question)}
-                      className={`px-3 py-1.5 rounded-full text-sm transition-all ${
-                        prompt === question
-                          ? 'bg-[#9b87f5]/15 text-[#9b87f5] font-medium'
-                          : 'bg-gray-50/80 backdrop-blur-sm text-[#555555] hover:bg-gray-100'
-                      }`}
-                    >
-                      {question}
-                    </button>
-                  ))}
-                </div>
+            <div className="flex items-center justify-center space-x-8 text-sm text-[#8A898C] mt-12">
+              <div className="flex items-center">
+                <ShieldCheck className="h-4 w-4 mr-2 text-green-500" />
+                <span>Private & Secure</span>
               </div>
-              
-              <div className="flex items-center justify-center space-x-6 text-sm text-[#8A898C]">
-                <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-lg">
-                  <ShieldCheck className="h-4 w-4 mr-2 text-green-500" />
-                  <span>Private & Secure</span>
-                </div>
-                <div className="flex items-center bg-white/70 px-3 py-1.5 rounded-lg">
-                  <Clock className="h-4 w-4 mr-2 text-[#9b87f5]" />
-                  <span>24/7 Availability</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="mt-12 flex justify-center relative">
-              <div className="absolute -left-10 -bottom-4 transform rotate-12 hidden md:block">
-                <div className="bg-white p-2 rounded-lg shadow-md border border-[#e2e2e7] flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-500" />
-                  <span className="text-xs font-medium">Instant Answers</span>
-                  <ChevronRight className="h-4 w-4 text-[#9b87f5]" />
-                </div>
-              </div>
-              <div className="absolute -right-16 -bottom-10 transform -rotate-6 hidden md:block">
-                <div className="bg-white p-2 rounded-lg shadow-md border border-[#e2e2e7] flex items-center gap-2">
-                  <BrainCircuit className="h-4 w-4 text-[#9b87f5]" />
-                  <span className="text-xs font-medium">AI Powered</span>
-                </div>
+              <div className="flex items-center">
+                <Clock className="h-4 w-4 mr-2 text-[#9b87f5]" />
+                <span>24/7 Availability</span>
               </div>
             </div>
           </div>
@@ -395,7 +331,7 @@ function Index() {
               </div>
               
               <div className="mt-12 rounded-xl bg-white p-8 border border-[#9b87f5]/20 shadow-lg relative group overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5] to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-[#9b87f5]/5 to-[#7E69AB]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
                 <div className="flex items-start">
                   <Quote className="text-[#9b87f5] h-10 w-10 mr-4 flex-shrink-0 mt-1" />
@@ -596,4 +532,3 @@ function Index() {
 }
 
 export default Index;
-
