@@ -70,7 +70,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {rightElement && (
-          <div className="absolute right-2 top-1/2 -translate-y-1/2">
+          <div 
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10"
+            onClick={(e) => {
+              // Prevent the click from reaching the input
+              e.stopPropagation();
+            }}
+          >
             {rightElement}
           </div>
         )}

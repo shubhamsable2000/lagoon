@@ -43,12 +43,25 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, onClick, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
+    
+    // Enhance the onClick handler to ensure proper event propagation
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      // Stop propagation to prevent parent elements from capturing the click
+      e.stopPropagation();
+      
+      // Call the original onClick handler if it exists
+      if (onClick) {
+        onClick(e);
+      }
+    };
+    
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        onClick={handleClick}
         {...props}
       />
     )
