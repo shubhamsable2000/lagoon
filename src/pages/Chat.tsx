@@ -380,17 +380,17 @@ const Chat = () => {
                     ))}
                     
                     {isLoadingResponse && (
-                      <div className="bg-white rounded-lg shadow-lg p-6 mb-6 animate-pulse">
+                      <div className="bg-black/50 backdrop-blur-sm rounded-lg shadow-lg p-6 mb-6 animate-pulse border border-gray-800">
                         <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700">
+                          <Bot className="w-4 h-4 text-white" />
+                          <span className="text-gray-300">
                             {loadingMessages[loadingMessageIndex]}
                           </span>
                         </div>
                         <div className="flex space-x-2">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                         </div>
                       </div>
                     )}
