@@ -188,7 +188,7 @@ function Index() {
                     onClick={handleGetStarted}
                     className="mr-1"
                   >
-                    Get Started
+                    Ask Donna
                   </Button>
                 }
               />
@@ -521,3 +521,4 @@ function Index() {
 }
 
 export default Index;
+
