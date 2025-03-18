@@ -169,10 +169,10 @@ export const ChatWelcome = ({
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="relative mb-6">
-          <Input
+        <form onSubmit={handleSubmit} className="mb-6">
+          <Input 
             value={message}
-            onChange={e => setMessage(e.target.value)}
+            onChange={(e) => setMessage(e.target.value)}
             className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12"
             placeholder={placeholderMessage}
             onKeyDown={e => {
