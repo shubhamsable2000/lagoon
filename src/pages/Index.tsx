@@ -195,7 +195,6 @@ function Index() {
             </form>
             
             <div className="mb-6">
-              <p className="text-sm text-[#888888] mb-3">Popular questions:</p>
               <div className="flex flex-wrap gap-2">
                 {demoQuestions.map((question, index) => (
                   <button
