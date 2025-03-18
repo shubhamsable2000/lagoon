@@ -191,23 +191,23 @@ export function ChatSidebar({
 
   return (
     <>
-      <Sidebar className="w-72 border-r border-chat-accent/10 bg-[#221F26] text-chat-foreground mt-0">
-        <div className="sticky top-0 z-10 p-4 bg-[#221F26] border-b border-gray-800">
+      <Sidebar className="w-64 border-r border-chat-accent/10 bg-[#221F26] text-chat-foreground mt-0">
+        <div className="sticky top-0 z-10 p-3 bg-[#221F26] border-b border-gray-800">
           <Button
             variant="outline"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg py-5 bg-gradient-to-r from-purple-800/50 to-indigo-800/50 hover:from-purple-700/60 hover:to-indigo-700/60 border-2 border-white/30 text-white shadow-md transition-all duration-300"
+            className="w-full justify-start gap-2 rounded-lg py-4 bg-gradient-to-r from-purple-800/50 to-indigo-800/50 hover:from-purple-700/60 hover:to-indigo-700/60 border-2 border-white/30 text-white shadow-md transition-all duration-300"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
           </Button>
         </div>
 
-        <SidebarHeader className="p-4">
+        <SidebarHeader className="p-3">
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg px-4 py-4 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors border-2 border-white/20"
+            className="w-full justify-start gap-2 rounded-lg px-3 py-3 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors border-2 border-white/20"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
