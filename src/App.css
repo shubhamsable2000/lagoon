@@ -39,7 +39,7 @@
 .card {
   padding: 2em;
   background: rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(208, 184, 143, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   border-radius: 1rem;
 }
@@ -51,7 +51,7 @@
 .gradient-border {
   position: relative;
   border-radius: 0.5rem;
-  background: linear-gradient(to right, #D0B88F, #DDDDCC);
+  background: linear-gradient(to right, #9b87f5, #FFFFFF);
   padding: 1px;
 }
 
@@ -68,7 +68,7 @@
   content: '';
   position: absolute;
   inset: -1px;
-  background: linear-gradient(to right, #D0B88F, #DDDDCC);
+  background: linear-gradient(to right, #9b87f5, #FFFFFF);
   filter: blur(15px);
   z-index: -1;
   opacity: 0.5;
@@ -99,4 +99,9 @@
 @keyframes fadeIn {
   0% { opacity: 0; }
   100% { opacity: 1; }
+}
+
+/* Black and white theme enhancements */
+.bg-gradient-glow {
+  background: radial-gradient(circle at center, rgba(155, 135, 245, 0.15), transparent 70%);
 }
