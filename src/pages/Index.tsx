@@ -174,7 +174,7 @@ function Index() {
             </div>
             
             <h1 className="text-5xl md:text-6xl font-caslon text-white leading-tight mt-6 max-w-3xl">
-              Instant, accurate, up-to-date immigration answers
+              Instant, accurate, up-to-date immigration guidance
             </h1>
             
             <p className="text-white/70 text-lg mt-6 max-w-2xl">
