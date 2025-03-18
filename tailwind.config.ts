@@ -25,11 +25,11 @@ export default {
       },
       colors: {
         chat: {
-          background: '#221F26',
+          background: '#000000',
           foreground: '#FFFFFF',
-          primary: '#9b87f5',
-          secondary: '#7E69AB',
-          accent: '#6E59A5',
+          primary: '#FFFFFF',
+          secondary: '#333333',
+          accent: '#555555',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
