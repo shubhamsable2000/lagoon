@@ -13,6 +13,8 @@ interface ChatMessageProps {
   isWelcomeMessage?: boolean;
   sources?: { title: string; url: string }[];
   onRewrite?: () => void;
+  followUpQuestions?: string[];
+  onQuestionSelect?: (question: string) => void;
 }
 
 export const ChatMessage = ({ 
@@ -22,7 +24,9 @@ export const ChatMessage = ({
   messageId,
   isWelcomeMessage,
   sources,
-  onRewrite
+  onRewrite,
+  followUpQuestions,
+  onQuestionSelect
 }: ChatMessageProps) => {
   const [liked, setLiked] = useState<boolean | null>(null);
   const { toast } = useToast();
@@ -304,6 +308,25 @@ export const ChatMessage = ({
         <div className="prose prose-invert max-w-none">
           {renderMessageWithLinks(message)}
         </div>
+        
+        {followUpQuestions && followUpQuestions.length > 0 && onQuestionSelect && (
+          <div className="mt-6 pt-4 border-t border-gray-700">
+            <h3 className="font-medium text-gray-300 mb-3">Follow-up Questions</h3>
+            <div className="flex flex-col gap-2">
+              {followUpQuestions.map((question, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  className="text-left justify-start h-auto py-2 px-3 border-gray-700 hover:bg-gray-800 text-gray-300"
+                  onClick={() => onQuestionSelect(question)}
+                >
+                  <MessageCircle className="h-4 w-4 mr-2 flex-shrink-0" />
+                  <span>{question}</span>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         
         {!isWelcomeMessage && (
           <div className="mt-8 pt-4 border-t border-gray-700">

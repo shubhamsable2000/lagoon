@@ -386,6 +386,9 @@ const Chat = () => {
                           }
                           isWelcomeMessage={index === 0 && aiMessages.length === 1}
                           messageId={message.id}
+                          sources={message.sources}
+                          followUpQuestions={message.followUpQuestions}
+                          onQuestionSelect={index === aiMessages.length - 1 ? handleRelatedQuestionSelect : undefined}
                         />
                         {index === aiMessages.length - 1 && index !== 0 && (
                           <RelatedQuestions
