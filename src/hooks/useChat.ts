@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Message } from "@/types/chat";
 import { supabase, ensureGuestProfile, getGuestId } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -26,6 +26,8 @@ export const useChat = () => {
   const [showWelcome, setShowWelcome] = useState(true);
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [guestId, setGuestId] = useState<string>("");
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Add this missing state variable
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -526,8 +528,13 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     }
   };
 
-  const handleSendMessage = async (message: string) => {
-    setShowWelcome(false);
+  const handleSendMessage = useCallback(async (message: string) => {
+    if (!message.trim() || isLoadingResponse) return;
+    
+    // Hide welcome screen when first message is sent
+    if (showWelcome) {
+      setShowWelcome(false);
+    }
     
     setLastUserQuestion(message);
     setShowRelatedQuestions(true);
@@ -735,7 +742,14 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     } finally {
       setIsLoadingResponse(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    // Mark hook as initialized after initial loading is complete
+    if (!isLoading && !isInitialized) {
+      setIsInitialized(true);
+    }
+  }, [isLoading]);
 
   return {
     messages,
@@ -753,6 +767,8 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     loadChatHistory,
     handleSendMessage,
     handleGetDetailedAnswer,
-    handleRewrite
+    handleRewrite,
+    isInitialized,
+    isLoading,  // Export the isLoading state
   };
 };
