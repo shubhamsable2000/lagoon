@@ -340,14 +340,16 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
-              <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
-                <span>Private & Secure</span>
-              </div>
-              <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-white/70" />
-                <span>24/7 Availability</span>
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
+                <div className="flex items-center">
+                  <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
+                  <span>Private & Secure</span>
+                </div>
+                <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2 text-white/70" />
+                  <span>24/7 Availability</span>
+                </div>
               </div>
             </div>
           </div>
@@ -584,10 +586,7 @@ function Index() {
               </ul>
               
               <div className="pt-6 border-t border-white/10">
-                <div className="text-white/60 italic">
-                  "Donna answered all my basic questions instantly. When I needed specific legal advice, I connected with a lawyer at a fraction of the normal cost."
-                </div>
-                <div className="mt-2 text-white/40 text-sm">
+                <div className="text-white/40 text-sm">
                   — Donna User
                 </div>
               </div>
@@ -833,3 +832,4 @@ function Index() {
 }
 
 export default Index;
+
