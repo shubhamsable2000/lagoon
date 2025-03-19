@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase, FileText, Bell, Map, Search, GitBranch } from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase, FileText, Bell, Map, Search, GitBranch } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
@@ -532,6 +532,7 @@ function Index() {
             <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
               <Quote className="text-white h-5 w-5" />
               <span className="text-white italic font-serif">"When it comes to immigration, expertise matters."</span>
+              <span className="text-purple-light">Donna</span>
             </div>
           </div>
         </div>
@@ -672,6 +673,7 @@ function Index() {
             <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
               <DollarSign className="text-white h-5 w-5" />
               <span className="text-white italic font-serif">"Immigration help shouldn't break the bank."</span>
+              <span className="text-purple-light">Donna</span>
             </div>
           </div>
         </div>
@@ -897,4 +899,3 @@ function Index() {
 }
 
 export default Index;
-
