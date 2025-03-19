@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -48,7 +47,6 @@ function Index() {
 
   const handleQuestionClick = (question: string) => {
     setPrompt(question);
-    // Immediately navigate to chat with the selected question
     navigate('/chat', { state: { initialPrompt: question } });
   };
 
@@ -62,10 +60,6 @@ function Index() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setPrompt(value);
-    // Navigate to chat page as soon as user types
-    if (value.trim()) {
-      navigate('/chat', { state: { initialPrompt: value } });
-    }
   };
 
   const handleGetStarted = () => {
@@ -352,14 +346,16 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
-              <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
-                <span>Private & Secure</span>
-              </div>
-              <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-white/70" />
-                <span>24/7 Availability</span>
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
+                <div className="flex items-center">
+                  <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
+                  <span>Private & Secure</span>
+                </div>
+                <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2 text-white/70" />
+                  <span>24/7 Availability</span>
+                </div>
               </div>
             </div>
           </div>
@@ -845,3 +841,5 @@ function Index() {
 }
 
 export default Index;
+
+
