@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -300,7 +299,7 @@ function Index() {
             
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-white/30 to-transparent my-8"></div>
             
-            <p className="text-white/70 text-xl mt-6 max-w-2xl">
+            <p className="text-base md:text-xl text-white/70 mt-6 max-w-2xl">
               Meet Donna, your personal legal assistant for immigration. Get clear guidance on visas and green cards - whenever you need it.
             </p>
           </div>
