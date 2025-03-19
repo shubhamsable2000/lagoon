@@ -825,40 +825,49 @@ function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
-              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">1</div>
-              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
-                <MessageSquare className="h-7 w-7 text-white" />
+            <div className="relative rounded-2xl overflow-hidden">
+              <div className="absolute inset-0 bg-[#2B3240]"></div>
+              <div className="absolute -left-4 -top-4 text-[200px] font-bold text-[#222] opacity-60 leading-none">1</div>
+              <div className="relative p-8 flex flex-col items-center text-center h-full">
+                <div className="w-16 h-16 rounded-full bg-[#191F28] flex items-center justify-center mb-6 relative z-10">
+                  <MessageSquare className="h-7 w-7 text-white" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Ask Your Question</h3>
+                <p className="text-gray-400">
+                  Type any immigration-related question in natural language. No need for legal jargon.
+                </p>
               </div>
-              
-              <h3 className="text-xl font-bold text-white mb-4">Ask Your Question</h3>
-              <p className="text-gray-400">
-                Type any immigration-related question in natural language. No need for legal jargon.
-              </p>
             </div>
 
-            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
-              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">2</div>
-              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
-                <BrainCircuit className="h-7 w-7 text-white" />
+            <div className="relative rounded-2xl overflow-hidden">
+              <div className="absolute inset-0 bg-[#2B3240]"></div>
+              <div className="absolute -left-4 -top-4 text-[200px] font-bold text-[#222] opacity-60 leading-none">2</div>
+              <div className="relative p-8 flex flex-col items-center text-center h-full">
+                <div className="w-16 h-16 rounded-full bg-[#191F28] flex items-center justify-center mb-6 relative z-10">
+                  <BrainCircuit className="h-7 w-7 text-white" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Get Accurate Answers</h3>
+                <p className="text-gray-400">
+                  Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.
+                </p>
               </div>
-              
-              <h3 className="text-xl font-bold text-white mb-4">Get Accurate Answers</h3>
-              <p className="text-gray-400">
-                Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.
-              </p>
             </div>
 
-            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
-              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">3</div>
-              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
-                <Zap className="h-7 w-7 text-white" />
+            <div className="relative rounded-2xl overflow-hidden">
+              <div className="absolute inset-0 bg-[#2B3240]"></div>
+              <div className="absolute -left-4 -top-4 text-[200px] font-bold text-[#222] opacity-60 leading-none">3</div>
+              <div className="relative p-8 flex flex-col items-center text-center h-full">
+                <div className="w-16 h-16 rounded-full bg-[#191F28] flex items-center justify-center mb-6 relative z-10">
+                  <Zap className="h-7 w-7 text-white" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Take Action</h3>
+                <p className="text-gray-400">
+                  Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.
+                </p>
               </div>
-              
-              <h3 className="text-xl font-bold text-white mb-4">Take Action</h3>
-              <p className="text-gray-400">
-                Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.
-              </p>
             </div>
           </div>
           
@@ -879,3 +888,4 @@ function Index() {
 }
 
 export default Index;
+
