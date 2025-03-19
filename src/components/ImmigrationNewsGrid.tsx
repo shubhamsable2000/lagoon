@@ -18,9 +18,9 @@ interface ImmigrationNewsGridProps {
   isLoading?: boolean;
 }
 
-export const ImmigrationNewsGrid = ({ news = [], visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
+export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const displayedNews = Array.isArray(news) ? news.slice(0, 3) : [];
+  const displayedNews = news.slice(0, 3);
 
   useEffect(() => {
     if (displayedNews.length <= 1) return;
