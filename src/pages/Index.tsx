@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -257,7 +256,6 @@ function Index() {
     }
   };
 
-  // New features section for "Revolutionizing Immigration Assistance"
   const revolutionizingFeatures = [
     {
       icon: <GitBranch className="h-8 w-8 text-[#8B5CF6]" />,
@@ -420,7 +418,6 @@ function Index() {
         </div>
       </div>
 
-      {/* NEW: Donna vs. ChatGPT Comparison Section */}
       <div id="why-we-started" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
         
@@ -678,7 +675,6 @@ function Index() {
         </div>
       </div>
 
-      {/* NEW: Revolutionizing Immigration Assistance section */}
       <div id="key-features" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
 
@@ -759,65 +755,67 @@ function Index() {
         </div>
       </div>
 
-      {/* Updated How it Works section */}
       <div id="how-it-works" className="py-28 bg-black relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="flex flex-col items-center mb-16">
-            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+            <div className="inline-block bg-black px-4 py-1 rounded-full mb-4 border border-white/10">
               <span className="text-white text-sm font-medium flex items-center">
                 <Zap className="h-4 w-4 mr-2" /> Simple Process
               </span>
             </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">How Donna Works</h2>
+            <h2 className="text-5xl font-bold text-white text-center mb-6">How Donna Works</h2>
             <p className="text-gray-400 text-center max-w-2xl">
               Get accurate immigration guidance with a simple conversation - no complex forms or legal jargon required.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-            {workingSteps.map((step, index) => (
-              <div 
-                key={index}
-                className="relative bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-2xl p-8 group hover:shadow-xl hover:shadow-white/5 transition-all duration-500"
-                onMouseEnter={() => setActiveStep(index)}
-                onMouseLeave={() => setActiveStep(null)}
-              >
-                <div className={`absolute inset-0 bg-gradient-to-r ${step.color} rounded-2xl opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
-                
-                <div className="absolute -left-6 -top-6 md:left-4 md:top-4 w-12 h-12 rounded-full bg-gray-800 text-white flex items-center justify-center text-xl font-bold border border-white/10">
-                  {step.number}
-                </div>
-                
-                <div className="flex justify-center">
-                  <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${step.color} flex items-center justify-center mb-6 ${activeStep === index ? step.animation : ''}`}>
-                    {step.icon}
-                  </div>
-                </div>
-                
-                <h3 className="text-xl font-bold text-white mb-4 text-center">{step.title}</h3>
-                <p className="text-gray-400 text-center">{step.description}</p>
-                
-                <div className="absolute -bottom-3 -right-3 w-24 h-24 rounded-full bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500"></div>
+            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
+              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">1</div>
+              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
+                <MessageSquare className="h-7 w-7 text-white" />
               </div>
-            ))}
+              
+              <h3 className="text-xl font-bold text-white mb-4">Ask Your Question</h3>
+              <p className="text-gray-400">
+                Type any immigration-related question in natural language. No need for legal jargon.
+              </p>
+            </div>
+
+            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
+              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">2</div>
+              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
+                <BrainCircuit className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-xl font-bold text-white mb-4">Get Accurate Answers</h3>
+              <p className="text-gray-400">
+                Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.
+              </p>
+            </div>
+
+            <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-8 flex flex-col items-center text-center">
+              <div className="absolute -left-4 -top-4 text-9xl font-bold text-gray-800/20">3</div>
+              <div className="w-16 h-16 rounded-full bg-black flex items-center justify-center mb-6 relative z-10">
+                <Zap className="h-7 w-7 text-white" />
+              </div>
+              
+              <h3 className="text-xl font-bold text-white mb-4">Take Action</h3>
+              <p className="text-gray-400">
+                Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.
+              </p>
+            </div>
           </div>
           
           <div className="flex justify-center mt-16">
             <Button 
-              className="bg-white text-black hover:bg-gray-200 px-6 py-3"
+              className="bg-black text-white hover:bg-gray-900 border border-white/20 px-6 py-3 rounded-lg group"
               onClick={() => navigate('/chat')}
             >
-              Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
+              Try Donna Now <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Button>
-          </div>
-
-          <div className="flex justify-center mt-12">
-            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
-              <Sparkle className="text-white h-5 w-5" />
-              <span className="text-white italic font-serif">"The future of immigration assistance is here."</span>
-            </div>
           </div>
         </div>
       </div>
