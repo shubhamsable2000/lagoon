@@ -454,7 +454,7 @@ function Index() {
             <div className="p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-900 to-black border border-white/10 shadow-xl transition-all duration-500">
               <div className="flex items-center mb-8">
                 <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 mr-4 border border-white/10">
-                  <BrainCircuit className="h-6 w-6 text-white" />
+                  <Briefcase className="h-6 w-6 text-white" />
                 </div>
                 <h3 className="text-3xl font-bold text-white">Donna</h3>
                 <div className="ml-auto">
@@ -714,27 +714,45 @@ function Index() {
               </div>
             ))}
             
-            {revolutionizingFeatures.slice(3, 5).map((feature, index) => (
-              <div key={index + 3} className="group relative">
-                <div className={`absolute inset-0 bg-gradient-to-r ${feature.color} rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+            <div key="smart-legal-referrals" className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#22C55E]/20 to-[#84cc16]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
+                <div className="w-16 h-16 bg-[#22C55E]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <div className="text-[#22C55E]"><Gavel className="h-8 w-8" /></div>
+                </div>
                 
-                <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
-                  <div className={`w-16 h-16 bg-${feature.iconBg} flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                    <div className={`${feature.iconColor}`}>{feature.icon}</div>
-                  </div>
-                  
-                  <h3 className="text-xl font-bold text-white mb-4">{feature.title}</h3>
-                  
-                  <p className="text-gray-400 mb-6">
-                    {feature.description}
-                  </p>
-                  
-                  <div className="pt-4 border-t border-white/10">
-                    <span className={`text-xs ${feature.iconColor} font-medium`}>{feature.tagline}</span>
-                  </div>
+                <h3 className="text-xl font-bold text-white mb-4">Smart Legal Referrals</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Connect with the perfect immigration attorney for your specific case. Donna matches you with specialized lawyers based on your needs and handles booking consultations.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#22C55E] font-medium">Pre-negotiated attorney rates save you money</span>
                 </div>
               </div>
-            ))}
+            </div>
+            
+            <div key="ai-powered-legal-guidance" className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#8B5CF6]/20 to-[#D946EF]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
+                <div className="w-16 h-16 bg-[#8B5CF6]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <div className="text-[#8B5CF6]"><BrainCircuit className="h-8 w-8" /></div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">AI-Powered Legal Guidance</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Get accurate answers to complex immigration questions instantly. Donna provides personalized legal advice based on your specific circumstances and stays updated on policy changes.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#8B5CF6] font-medium">Trained on thousands of immigration cases</span>
+                </div>
+              </div>
+            </div>
             
             <div className="group relative lg:col-span-3 md:col-span-2">
               <div className="relative bg-gradient-to-br from-gray-900/50 to-black/50 p-10 rounded-2xl border border-white/10 text-center">
@@ -750,6 +768,13 @@ function Index() {
                   Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </div>
+            </div>
+          </div>
+
+          <div className="flex justify-center mt-16">
+            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
+              <Star className="text-purple-400 h-5 w-5" />
+              <span className="text-white italic font-serif">"The future of immigration assistance is here."</span>
             </div>
           </div>
         </div>
@@ -826,3 +851,6 @@ function Index() {
 }
 
 export default Index;
+
+
+
