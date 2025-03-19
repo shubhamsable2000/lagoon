@@ -534,10 +534,7 @@ function Index() {
               </ul>
               
               <div className="pt-6 border-t border-white/10">
-                <div className="text-white/60 italic">
-                  "I spent $600 on two consultations just to understand the basics of H-1B requirements."
-                </div>
-                <div className="mt-2 text-white/40 text-sm">
+                <div className="text-white/40 text-sm">
                   — Former Client
                 </div>
               </div>
@@ -755,7 +752,7 @@ function Index() {
                 >
                   <span className="relative z-10 flex items-center justify-center">
                     Try Donna Now
-                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Button>
               </div>
