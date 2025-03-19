@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -6,12 +7,14 @@ import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
+  const isMobile = useIsMobile();
   
   const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
@@ -302,24 +305,23 @@ function Index() {
             </p>
           </div>
 
-          <div className="max-w-2xl mx-auto mt-16">
-            <form onSubmit={handlePromptSubmit} className="mb-8">
-              <Input 
-                className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg"
+          <div className="max-w-2xl mx-auto mt-16 px-4 sm:px-0">
+            <form onSubmit={handlePromptSubmit} className="mb-8 relative">
+              <input 
+                className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 pr-[110px] focus:outline-none focus:ring-1 focus:ring-white/30"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                movingPlaceholder={placeholderSuggestions}
-                rightElement={
-                  <Button 
-                    variant="purple"
-                    size="pill"
-                    onClick={handleGetStarted}
-                    className="mr-1 bg-white text-black hover:bg-white/90 transition-all duration-300"
-                  >
-                    Ask Donna
-                  </Button>
-                }
+                placeholder={placeholderSuggestions[0]}
+                type="text"
               />
+              <Button 
+                variant="default"
+                size="sm"
+                onClick={handleGetStarted}
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
+              >
+                Ask Donna
+              </Button>
             </form>
             
             <div className="mb-8">
@@ -328,7 +330,7 @@ function Index() {
                   <button
                     key={index}
                     onClick={() => handleQuestionClick(question)}
-                    className={`px-3 py-1 rounded-full text-xs transition-all ${
+                    className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
                       prompt === question
                         ? 'bg-white text-black font-medium'
                         : 'bg-black/50 text-white/70 hover:bg-white/10 backdrop-blur-sm border border-white/10'
@@ -340,14 +342,16 @@ function Index() {
               </div>
             </div>
             
-            <div className="flex items-center justify-center space-x-8 text-sm text-white/50 mt-16">
-              <div className="flex items-center">
-                <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
-                <span>Private & Secure</span>
-              </div>
-              <div className="flex items-center">
-                <Clock className="h-4 w-4 mr-2 text-white/70" />
-                <span>24/7 Availability</span>
+            <div className="mb-8">
+              <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-8 space-y-4 sm:space-y-0 text-sm text-white/50 mt-16">
+                <div className="flex items-center">
+                  <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
+                  <span>Private & Secure</span>
+                </div>
+                <div className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2 text-white/70" />
+                  <span>24/7 Availability</span>
+                </div>
               </div>
             </div>
           </div>
