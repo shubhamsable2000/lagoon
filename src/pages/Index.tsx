@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -47,12 +48,23 @@ function Index() {
 
   const handleQuestionClick = (question: string) => {
     setPrompt(question);
+    // Immediately navigate to chat with the selected question
+    navigate('/chat', { state: { initialPrompt: question } });
   };
 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (prompt.trim()) {
       navigate('/chat', { state: { initialPrompt: prompt } });
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setPrompt(value);
+    // Navigate to chat page as soon as user types
+    if (value.trim()) {
+      navigate('/chat', { state: { initialPrompt: value } });
     }
   };
 
@@ -307,7 +319,7 @@ function Index() {
               <Input 
                 className="w-full border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg"
                 value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
+                onChange={handleInputChange}
                 movingPlaceholder={placeholderSuggestions}
                 rightElement={
                   <Button 
