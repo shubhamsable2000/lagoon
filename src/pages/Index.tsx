@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +49,16 @@ function Index() {
 
   const handleQuestionClick = (question: string) => {
     setPrompt(question);
+    navigate('/chat', { state: { initialPrompt: question } });
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const text = e.target.value;
+    setPrompt(text);
+    
+    if (text.trim()) {
+      navigate('/chat', { state: { initialPrompt: text } });
+    }
   };
 
   const handlePromptSubmit = (e: React.FormEvent) => {
@@ -310,9 +319,10 @@ function Index() {
               <input 
                 className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 pr-[110px] focus:outline-none focus:ring-1 focus:ring-white/30"
                 value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
+                onChange={handleInputChange}
                 placeholder={placeholderSuggestions[0]}
                 type="text"
+                movingPlaceholder={placeholderSuggestions}
               />
               <Button 
                 variant="default"
