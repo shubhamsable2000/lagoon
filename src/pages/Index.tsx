@@ -102,6 +102,12 @@ function Index() {
       title: "Lawyer Access",
       description: "Connect with top immigration lawyers at affordable rates when you need personalized legal advice.",
       color: "from-gray-800 to-black"
+    },
+    {
+      icon: <ShieldCheck className="h-8 w-8 text-white" />,
+      title: "Privacy Guaranteed",
+      description: "Your sensitive immigration information is protected with enterprise-grade encryption and security measures.",
+      color: "from-gray-700 to-black"
     }
   ];
 
@@ -736,3 +742,4 @@ function Index() {
 }
 
 export default Index;
+
