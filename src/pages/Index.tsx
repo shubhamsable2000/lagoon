@@ -692,33 +692,63 @@ function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {revolutionizingFeatures.slice(0, 3).map((feature, index) => (
-              <div key={index} className="group relative">
-                <div className={`absolute inset-0 bg-gradient-to-r ${feature.color} rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-8 rounded-2xl border border-white/10 h-full">
+                <div className="w-16 h-16 bg-[#8B5CF6]/10 flex items-center justify-center rounded-2xl mb-6">
+                  <div className="text-[#8B5CF6]"><GitBranch className="h-8 w-8" /></div>
+                </div>
                 
-                <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
-                  <div className={`w-16 h-16 bg-${feature.iconBg} flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300`}>
-                    <div className={`${feature.iconColor}`}>{feature.icon}</div>
-                  </div>
-                  
-                  <h3 className="text-xl font-bold text-white mb-4">{feature.title}</h3>
-                  
-                  <p className="text-gray-400 mb-6">
-                    {feature.description}
-                  </p>
-                  
-                  <div className="pt-4 border-t border-white/10">
-                    <span className={`text-xs ${feature.iconColor} font-medium`}>{feature.tagline}</span>
-                  </div>
+                <h3 className="text-xl font-bold text-white mb-4">Personalized Visa Pathways</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Receive a custom immigration roadmap based on your unique profile, education, and work experience. Donna helps you navigate the complex visa landscape with clarity and confidence.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#8B5CF6] font-medium">Powered by advanced profile analysis</span>
                 </div>
               </div>
-            ))}
+            </div>
             
-            <div key="smart-legal-referrals" className="group relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#22C55E]/20 to-[#84cc16]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
-              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
-                <div className="w-16 h-16 bg-[#22C55E]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-8 rounded-2xl border border-white/10 h-full">
+                <div className="w-16 h-16 bg-[#0EA5E9]/10 flex items-center justify-center rounded-2xl mb-6">
+                  <div className="text-[#0EA5E9]"><FileText className="h-8 w-8" /></div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Automated Document Generation</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Generate error-free immigration forms, cover letters, and supporting documents in minutes. Avoid common mistakes and ensure all your paperwork meets USCIS requirements.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#0EA5E9] font-medium">Always up-to-date with latest form versions</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-8 rounded-2xl border border-white/10 h-full">
+                <div className="w-16 h-16 bg-[#F97316]/10 flex items-center justify-center rounded-2xl mb-6">
+                  <div className="text-[#F97316]"><Bell className="h-8 w-8" /></div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Real-Time Status Tracking</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Never miss an important update. Receive timely notifications about case progress, required actions, and critical deadlines to keep your immigration journey on track.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#F97316] font-medium">Instant alerts for any status changes</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-8 rounded-2xl border border-white/10 h-full">
+                <div className="w-16 h-16 bg-[#22C55E]/10 flex items-center justify-center rounded-2xl mb-6">
                   <div className="text-[#22C55E]"><Gavel className="h-8 w-8" /></div>
                 </div>
                 
@@ -734,11 +764,9 @@ function Index() {
               </div>
             </div>
             
-            <div key="ai-powered-legal-guidance" className="group relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#8B5CF6]/20 to-[#D946EF]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-              
-              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl">
-                <div className="w-16 h-16 bg-[#8B5CF6]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-8 rounded-2xl border border-white/10 h-full">
+                <div className="w-16 h-16 bg-[#8B5CF6]/10 flex items-center justify-center rounded-2xl mb-6">
                   <div className="text-[#8B5CF6]"><BrainCircuit className="h-8 w-8" /></div>
                 </div>
                 
@@ -754,8 +782,8 @@ function Index() {
               </div>
             </div>
             
-            <div className="group relative lg:col-span-3 md:col-span-2">
-              <div className="relative bg-gradient-to-br from-gray-900/50 to-black/50 p-10 rounded-2xl border border-white/10 text-center">
+            <div className="group relative">
+              <div className="relative bg-[#0f1122] p-10 rounded-2xl border border-white/10 text-center">
                 <h3 className="text-2xl font-bold text-white mb-4">Ready to revolutionize your immigration journey?</h3>
                 <p className="text-gray-400 mb-8 max-w-lg mx-auto">
                   Experience the power of AI-driven immigration assistance that transforms complexity into clarity.
@@ -851,6 +879,3 @@ function Index() {
 }
 
 export default Index;
-
-
-
