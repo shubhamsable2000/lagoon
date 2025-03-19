@@ -355,7 +355,7 @@ function Index() {
             </div>
           </div>
           
-          <div className="absolute md:top-24 top-8 left-10 w-64 h-64 rounded-full border border-white/5 animate-pulse opacity-30"></div>
+          <div className="absolute md:top-24 top-16 left-10 w-64 h-64 rounded-full border border-white/5 animate-pulse opacity-30"></div>
           <div className="absolute bottom-24 right-10 w-80 h-80 rounded-full border border-white/5 animate-pulse opacity-30"></div>
           <div className="absolute top-64 right-40 w-40 h-40 rounded-full border border-white/5 animate-pulse opacity-30"></div>
         </div>
@@ -609,3 +609,4 @@ function Index() {
 }
 
 export default Index;
+
