@@ -11,7 +11,7 @@ import { ScrollButtons } from '@/components/chat/ScrollButtons';
 import { HeaderActions } from '@/components/chat/HeaderActions';
 import { useChat } from '@/hooks/useChat';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -24,7 +24,6 @@ const Chat = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
   const isMobile = useIsMobile();
-  const location = useLocation();
 
   const {
     messages,
@@ -43,39 +42,72 @@ const Chat = () => {
     guestId
   } = useChat();
 
-  const checkUser = async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (session) {
-        setIsAuthenticated(true);
-        setUserProfile(session.user);
-      } else {
-        setIsAuthenticated(false);
-      }
-      
-      setIsLoading(false);
-    } catch (error) {
-      console.error("Error checking user session:", error);
-      setIsAuthenticated(false);
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     checkUser();
   }, []);
 
-  useEffect(() => {
-    if (location.state?.initialPrompt && location.state.initialPrompt.trim()) {
-      const timer = setTimeout(() => {
-        handleSendMessage(location.state.initialPrompt);
-        navigate(location.pathname, { replace: true });
-      }, 500);
-      
-      return () => clearTimeout(timer);
+  const checkUser = async () => {
+    try {
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
+
+      if (error) {
+        console.error('Session check error:', error);
+        setIsLoading(false);
+        setIsAuthenticated(false);
+        return;
+      }
+
+      if (!session?.user) {
+        setIsLoading(false);
+        setIsAuthenticated(false);
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, is_onboarded, visa_status, country_of_origin')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        console.error('Profile check error:', profileError);
+        toast({
+          title: 'Error',
+          description: 'Could not verify profile status.',
+          variant: 'destructive',
+        });
+        setIsLoading(false);
+        setIsAuthenticated(false);
+        return;
+      }
+
+      if (
+        !profile ||
+        !profile.is_onboarded ||
+        !profile.visa_status ||
+        !profile.country_of_origin
+      ) {
+        toast({
+          title: 'Profile Incomplete',
+          description: 'Please complete your profile to continue.',
+          duration: 5000,
+        });
+        navigate('/onboarding');
+        return;
+      }
+
+      setUserProfile(profile);
+      setIsAuthenticated(true);
+      setIsLoading(false);
+    } catch (error) {
+      console.error('Profile check error:', error);
+      setIsLoading(false);
+      setIsAuthenticated(false);
     }
-  }, [location, handleSendMessage, navigate]);
+  };
 
   const [showScrollUp, setShowScrollUp] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
