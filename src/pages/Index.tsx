@@ -1,10 +1,43 @@
+
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { CheckCircle, X, MessageSquare } from "lucide-react"; 
 import FAQ from "@/components/FAQ";
 import { ImmigrationNewsGrid } from "@/components/ImmigrationNewsGrid";
+import { useState } from "react";
 
 const Index = () => {
+  // Sample news data for the landing page
+  const sampleNews = [
+    {
+      title: "USCIS Announces New Policies for F-1 Student Visas",
+      description: "Updates to application process and stay duration for international students",
+      url: "#",
+      imageUrl: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60"
+    },
+    {
+      title: "H-1B Visa Cap Reached for Fiscal Year 2025",
+      description: "USCIS has received enough petitions to meet the congressionally mandated cap",
+      url: "#",
+      imageUrl: "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60"
+    },
+    {
+      title: "New Green Card Processing Times Released",
+      description: "USCIS published updated processing timelines for permanent residency applications",
+      url: "#",
+      imageUrl: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60"
+    }
+  ];
+
+  // For the landing page, we'll use a generic visa status
+  const visaStatus = "all";
+
+  // Handler for questions (in a real app, this might navigate to the chat page with a pre-filled question)
+  const handleAskQuestion = (question: string) => {
+    console.log("Question asked:", question);
+    // In a real implementation, this might navigate to the chat page
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0D0D0D] to-[#141414] text-white">
       {/* Hero Section */}
@@ -263,7 +296,11 @@ const Index = () => {
       <section className="container mx-auto px-4 py-16">
         <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">Latest Immigration News</h2>
         
-        <ImmigrationNewsGrid />
+        <ImmigrationNewsGrid 
+          news={sampleNews}
+          visaStatus={visaStatus}
+          onAskQuestion={handleAskQuestion}
+        />
       </section>
       
       {/* FAQ Section */}
