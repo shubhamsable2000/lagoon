@@ -43,6 +43,25 @@ const Chat = () => {
     guestId
   } = useChat();
 
+  const checkUser = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (session) {
+        setIsAuthenticated(true);
+        setUserProfile(session.user);
+      } else {
+        setIsAuthenticated(false);
+      }
+      
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Error checking user session:", error);
+      setIsAuthenticated(false);
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     checkUser();
   }, []);

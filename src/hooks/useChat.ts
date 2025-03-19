@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useCallback } from "react";
 import { Message } from "@/types/chat";
 import { supabase, ensureGuestProfile, getGuestId } from "@/integrations/supabase/client";
@@ -26,6 +27,7 @@ export const useChat = () => {
   const [isGuestMode, setIsGuestMode] = useState(false);
   const [guestId, setGuestId] = useState<string>("");
   const [isInitialized, setIsInitialized] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Add this missing state variable
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -766,6 +768,7 @@ What can I help you with today?${LEGAL_DISCLAIMER}`;
     handleSendMessage,
     handleGetDetailedAnswer,
     handleRewrite,
-    isInitialized
+    isInitialized,
+    isLoading,  // Export the isLoading state
   };
 };
