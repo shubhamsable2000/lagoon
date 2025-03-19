@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -592,4 +593,20 @@ function Index() {
                 
                 <h3 className="text-xl font-bold text-white mb-4">Smart Legal Referrals</h3>
                 
-                <p className
+                <p className="text-gray-400 mb-6">
+                  When AI isn't enough, get matched with pre-vetted immigration attorneys specialized in your specific case type, at negotiated rates much lower than market standard.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#22C55E] font-medium">Verified attorney network</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Index;
