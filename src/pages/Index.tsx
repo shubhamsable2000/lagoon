@@ -177,7 +177,7 @@ function Index() {
       icon: <Zap className="h-8 w-8 text-white" />,
       title: 'Take Action',
       description:
-        'Follow the guidance, download resources, or connect with a lawyer if needed for complex cases.',
+        'Follow the guidance, download resources, or connect with a lawyer if needed for complex cases',
       color: 'from-gray-800 to-black',
       animation: 'animate-bounce',
       number: '3',
