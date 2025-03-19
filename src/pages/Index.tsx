@@ -509,8 +509,10 @@ function Index() {
                 <ul className="space-y-3">
                   {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
                     <li key={index} className="flex items-start">
-                      <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/60">{point}</span>
+                      <div className="mt-1">
+                        <X className="h-5 w-5 text-red-500 shrink-0" />
+                      </div>
+                      <span className="ml-3 text-white/60">{point}</span>
                     </li>
                   ))}
                 </ul>
@@ -569,25 +571,25 @@ function Index() {
               <ul className="space-y-4 mb-8">
                 <li className="flex items-start">
                   <div className="mt-1">
-                    <X className="h-5 w-5 text-red-400" />
+                    <X className="h-5 w-5 text-red-500" />
                   </div>
                   <span className="ml-3 text-white/70">Must schedule days or weeks in advance</span>
                 </li>
                 <li className="flex items-start">
                   <div className="mt-1">
-                    <X className="h-5 w-5 text-red-400" />
+                    <X className="h-5 w-5 text-red-500" />
                   </div>
                   <span className="ml-3 text-white/70">Pay full fee even for simple questions</span>
                 </li>
                 <li className="flex items-start">
                   <div className="mt-1">
-                    <X className="h-5 w-5 text-red-400" />
+                    <X className="h-5 w-5 text-red-500" />
                   </div>
                   <span className="ml-3 text-white/70">Limited availability during business hours</span>
                 </li>
                 <li className="flex items-start">
                   <div className="mt-1">
-                    <X className="h-5 w-5 text-red-400" />
+                    <X className="h-5 w-5 text-red-500" />
                   </div>
                   <span className="ml-3 text-white/70">Minimum billing increments waste your money</span>
                 </li>
@@ -895,3 +897,4 @@ function Index() {
 }
 
 export default Index;
+
