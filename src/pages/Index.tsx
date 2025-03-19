@@ -530,7 +530,7 @@ function Index() {
           
           <div className="flex justify-center mt-16">
             <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
-              <Quote className="text-white h-5 w-5" />
+              <MessageSquare className="text-white h-5 w-5" />
               <span className="text-white italic font-serif">"When it comes to immigration, expertise matters."</span>
               <span className="text-purple-light">Donna</span>
             </div>
