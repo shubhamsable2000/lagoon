@@ -1,9 +1,8 @@
-
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { CheckCircle, X, MessageSquare } from "lucide-react"; 
 import FAQ from "@/components/FAQ";
-import ImmigrationNewsGrid from "@/components/ImmigrationNewsGrid";
+import { ImmigrationNewsGrid } from "@/components/ImmigrationNewsGrid";
 
 const Index = () => {
   return (
