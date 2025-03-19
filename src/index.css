@@ -57,6 +57,21 @@
     @apply bg-gradient-radial from-[#9b87f5]/20 via-transparent to-transparent;
   }
   
+  .purple-radial-bg {
+    background: radial-gradient(circle at center, rgba(155, 135, 245, 0.15), transparent 70%);
+  }
+  
+  .purple-radial-bg-intense {
+    background: radial-gradient(circle at center, rgba(155, 135, 245, 0.25), transparent 80%);
+  }
+  
+  .purple-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(155, 135, 245, 0.2), transparent 80%);
+    filter: blur(20px);
+  }
+  
   .floating-element {
     @apply animate-float;
   }
@@ -96,7 +111,6 @@
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
-  /* Enhanced formatting styles for chat messages */
   .chat-header {
     @apply text-xl font-bold text-white/90 mt-4 mb-2;
   }
@@ -125,7 +139,6 @@
     @apply text-chat-primary hover:text-chat-primary/80 underline;
   }
   
-  /* New animation classes for the features section */
   .feature-card {
     @apply transition-all duration-300 ease-in-out;
   }

@@ -1,4 +1,3 @@
-
 import type { Config } from 'tailwindcss';
 
 export default {
@@ -64,6 +63,11 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        purple: {
+          light: '#9b87f5',
+          DEFAULT: '#7E69AB',
+          dark: '#6E59A5',
+        },
       },
       keyframes: {
         'accordion-down': {
@@ -106,6 +110,16 @@ export default {
             opacity: '1',
           },
         },
+        'purple-pulse': {
+          '0%, 100%': { 
+            opacity: '0.4',
+            transform: 'scale(1)',
+          },
+          '50%': { 
+            opacity: '0.6',
+            transform: 'scale(1.05)',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -115,10 +129,13 @@ export default {
         glow: 'glow 3s ease-in-out infinite',
         marquee: 'marquee 25s linear infinite',
         'slide-up': 'slide-up 0.8s ease-out',
+        'purple-pulse': 'purple-pulse 6s ease-in-out infinite',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'hero-pattern': 'linear-gradient(to bottom right, rgba(0, 0, 0, 0.1), rgba(50, 50, 50, 0.1))',
+        'purple-glow': 'radial-gradient(circle at center, rgba(155, 135, 245, 0.15), transparent 70%)',
+        'purple-glow-intense': 'radial-gradient(circle at center, rgba(155, 135, 245, 0.25), transparent 80%)',
       },
     },
   },
