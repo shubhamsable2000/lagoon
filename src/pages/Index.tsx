@@ -7,8 +7,7 @@ import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
-export function Index() {
-  
+function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
@@ -146,7 +145,6 @@ export function Index() {
           "No integrated legal support",
           "Cannot connect you with lawyers",
           "No verification of legal advice",
-          "No verification of legal advice",
           "No attorney network",
           "Cannot provide case-specific legal counsel"
         ],
@@ -282,8 +280,8 @@ export function Index() {
       </nav>
 
       <div className="relative bg-black overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30\"></div>
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-gray-900 opacity-90\"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-black via-black to-gray-900 opacity-90"></div>
         
         <div className="container max-w-6xl mx-auto px-4 pt-40 pb-32 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
@@ -361,7 +359,7 @@ export function Index() {
       </div>
 
       <div className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30\"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
         
         <div className="container max-w-6xl mx-auto px-4 relative z-10">
           <div className="flex flex-col items-center mb-16">
@@ -621,4 +619,220 @@ export function Index() {
       </div>
 
       <div id="key-features" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIw
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col items-center mb-16">
+            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-white text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2" /> Game-Changing Features
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white text-center mb-6">Revolutionizing Immigration Assistance</h2>
+            <p className="text-gray-400 text-center max-w-2xl">
+              Donna combines cutting-edge AI with deep immigration expertise to deliver features that transform how you navigate the complex immigration process.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Feature 1 */}
+            <div className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#8B5CF6]/20 to-[#D946EF]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl group-hover:shadow-[#8B5CF6]/10">
+                <div className="w-16 h-16 bg-[#8B5CF6]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <GitBranch className="h-8 w-8 text-[#8B5CF6]" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Personalized Visa Pathways</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Receive a custom immigration roadmap based on your unique profile, education, and work experience. Donna helps you navigate the complex visa landscape with clarity and confidence.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#8B5CF6] font-medium">Powered by advanced profile analysis</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Feature 2 */}
+            <div className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0EA5E9]/20 to-[#33C3F0]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl group-hover:shadow-[#0EA5E9]/10">
+                <div className="w-16 h-16 bg-[#0EA5E9]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <FileText className="h-8 w-8 text-[#0EA5E9]" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Automated Document Generation</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Generate error-free immigration forms, cover letters, and supporting documents in minutes. Avoid common mistakes and ensure all your paperwork meets USCIS requirements.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#0EA5E9] font-medium">Always up-to-date with latest form versions</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Feature 3 */}
+            <div className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#F97316]/20 to-[#FB7185]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl group-hover:shadow-[#F97316]/10">
+                <div className="w-16 h-16 bg-[#F97316]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Bell className="h-8 w-8 text-[#F97316]" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Real-Time Status Tracking</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Never miss an important update. Receive timely notifications about case progress, required actions, and critical deadlines to keep your immigration journey on track.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#F97316] font-medium">Instant alerts for any status changes</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Feature 4 */}
+            <div className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#22C55E]/20 to-[#84cc16]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl group-hover:shadow-[#22C55E]/10">
+                <div className="w-16 h-16 bg-[#22C55E]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Gavel className="h-8 w-8 text-[#22C55E]" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">Smart Legal Referrals</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Connect with the perfect immigration attorney for your specific case. Donna matches you with specialized lawyers based on your needs and handles booking consultations.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#22C55E] font-medium">Pre-negotiated attorney rates save you money</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Feature 5 */}
+            <div className="group relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#D946EF]/20 to-[#EC4899]/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              <div className="relative bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-white/10 h-full transition-all duration-300 group-hover:translate-y-[-8px] group-hover:shadow-xl group-hover:shadow-[#D946EF]/10">
+                <div className="w-16 h-16 bg-[#D946EF]/10 flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <BrainCircuit className="h-8 w-8 text-[#D946EF]" />
+                </div>
+                
+                <h3 className="text-xl font-bold text-white mb-4">AI-Powered Legal Guidance</h3>
+                
+                <p className="text-gray-400 mb-6">
+                  Get accurate answers to complex immigration questions instantly. Donna provides personalized legal advice based on your specific circumstances and stays updated on policy changes.
+                </p>
+                
+                <div className="pt-4 border-t border-white/10">
+                  <span className="text-xs text-[#D946EF] font-medium">Trained on thousands of immigration cases</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Sixth spot as CTA */}
+            <div className="group relative flex">
+              <div className="relative bg-gradient-to-br from-gray-800 to-gray-900 p-8 rounded-2xl border border-white/5 w-full flex flex-col justify-center items-center text-center transition-all duration-300 group-hover:border-white/20">
+                <h3 className="text-xl font-bold text-white mb-4">Ready to revolutionize your immigration journey?</h3>
+                
+                <p className="text-gray-400 mb-8">
+                  Experience the power of AI-driven immigration assistance that transforms complexity into clarity.
+                </p>
+                
+                <Button 
+                  className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg group relative overflow-hidden shadow-lg shadow-white/10 w-full sm:w-auto"
+                  onClick={() => navigate('/chat')}
+                >
+                  <span className="relative z-10 flex items-center justify-center">
+                    Try Donna Now
+                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </Button>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex justify-center mt-16">
+            <div className="inline-flex items-center gap-2 bg-white/10 rounded-full px-6 py-3">
+              <Star className="text-[#8B5CF6] h-5 w-5" />
+              <span className="text-white italic font-serif">"The future of immigration assistance is here."</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="how-it-works" className="py-28 bg-black relative">
+        <div className="absolute top-0 left-0 w-full h-full">
+          <div className="absolute top-20 left-10 w-64 h-64 bg-gradient-glow rounded-full"></div>
+          <div className="absolute bottom-20 right-10 w-72 h-72 bg-gradient-glow rounded-full"></div>
+        </div>
+        
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="text-center mb-20">
+            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+              <span className="text-white text-sm font-medium flex items-center">
+                <Zap className="h-4 w-4 mr-2" /> Simple Process
+              </span>
+            </div>
+            <h2 className="text-4xl font-bold text-white mb-6">How Donna Works</h2>
+            <p className="text-gray-400 max-w-2xl mx-auto">
+              Get accurate immigration guidance with a simple conversation - no complex forms or legal jargon required.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {workingSteps.map((step, index) => (
+              <div 
+                key={index}
+                className={`relative rounded-2xl bg-gradient-to-br ${step.color} p-8 border border-white/10 shadow-lg shadow-black/20 overflow-hidden transform transition-all duration-300 hover:-translate-y-1 ${activeStep === index ? 'ring-2 ring-white/30' : ''}`}
+                onMouseEnter={() => setActiveStep(index)}
+                onMouseLeave={() => setActiveStep(null)}
+              >
+                <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
+                
+                <div className="flex flex-col items-center text-center">
+                  <div className={`w-16 h-16 rounded-full bg-black/50 flex items-center justify-center mb-6 ${step.animation}`}>
+                    {step.icon}
+                  </div>
+                  
+                  <h3 className="text-xl font-bold text-white mb-3">{step.title}</h3>
+                  <p className="text-white/70">{step.description}</p>
+                </div>
+                
+                <div className="absolute -left-3 bottom-0 text-8xl font-bold text-white/5">
+                  {index + 1}
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div className="mt-16 flex justify-center">
+            <Button 
+              className="group"
+              variant="outline"
+              size="lg"
+              onClick={() => navigate('/chat')}
+            >
+              Try Donna Now
+              <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <AppFooter />
+    </div>
+  );
+}
+
+export default Index;
