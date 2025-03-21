@@ -455,7 +455,7 @@ function Index() {
                 className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 pr-[110px] focus:outline-none focus:ring-1 focus:ring-white/30"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                movingPlaceholder={placeholderSuggestions}
+                placeholder={placeholderSuggestions[0]}
                 type="text"
               />
               <Button
@@ -463,6 +463,7 @@ function Index() {
                 size="sm"
                 onClick={handleGetStarted}
                 className="absolute right-2 top-1/2 -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
+                type="submit"
               >
                 Ask Donna
               </Button>
@@ -1107,3 +1108,4 @@ function Index() {
 }
 
 export default Index;
+
