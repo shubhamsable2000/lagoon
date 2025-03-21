@@ -1,3 +1,4 @@
+
 import { UserForm } from '@/components/UserForm';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -65,7 +66,7 @@ const Onboarding = () => {
         profile?.visa_status &&
         profile?.country_of_origin
       ) {
-        navigate('/');
+        navigate('/chat');
         return;
       }
 
@@ -114,7 +115,7 @@ const Onboarding = () => {
         description: 'Your profile has been completed successfully.',
       });
 
-      navigate('/');
+      navigate('/chat');
     } catch (error: any) {
       console.error('Profile update error:', error);
       setIsLoading(false);
