@@ -454,9 +454,9 @@ function Index() {
           </div>
 
           <div className="max-w-2xl mx-auto mt-16 px-4 sm:px-0">
-            <form onSubmit={handlePromptSubmit} className="mb-8 relative">
+            <form onSubmit={handlePromptSubmit} className="mb-8 relative flex flex-col sm:flex-row gap-3">
               <Input
-                className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 pr-[110px] focus:outline-none focus:ring-1 focus:ring-white/30"
+                className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-white/30"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder={placeholderSuggestions[0]}
@@ -466,7 +466,7 @@ function Index() {
                 variant="default"
                 size="sm"
                 type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
+                className="bg-white text-black hover:bg-white/90 transition-all duration-300"
               >
                 Ask Donna
               </Button>
