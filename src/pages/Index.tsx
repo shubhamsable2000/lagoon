@@ -89,12 +89,16 @@ function Index() {
 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Form submitted, prompt:", prompt);
     if (prompt.trim()) {
       navigate('/chat', { state: { initialPrompt: prompt } });
+    } else {
+      navigate('/chat');
     }
   };
 
   const handleGetStarted = () => {
+    console.log("Get Started clicked, prompt:", prompt);
     if (prompt.trim()) {
       navigate('/chat', { state: { initialPrompt: prompt } });
     } else {
@@ -461,9 +465,8 @@ function Index() {
               <Button
                 variant="default"
                 size="sm"
-                onClick={handleGetStarted}
-                className="absolute right-2 top-1/2 -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
                 type="submit"
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
               >
                 Ask Donna
               </Button>
@@ -1108,4 +1111,3 @@ function Index() {
 }
 
 export default Index;
-
