@@ -1,4 +1,3 @@
-
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
@@ -71,11 +70,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         />
         {rightElement && (
           <div 
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10"
-            onClick={(e) => {
-              // Prevent the click from reaching the input
-              e.stopPropagation();
-            }}
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 pointer-events-none"
           >
             {rightElement}
           </div>
