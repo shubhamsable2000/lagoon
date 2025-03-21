@@ -455,7 +455,7 @@ function Index() {
 
           <div className="max-w-2xl mx-auto mt-16 px-4 sm:px-0">
             <form onSubmit={handlePromptSubmit} className="mb-8">
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative max-w-2xl">
                 <Input
                   className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 focus:outline-none focus:ring-1 focus:ring-white/30"
                   value={prompt}
@@ -467,7 +467,7 @@ function Index() {
                   variant="default"
                   size="sm"
                   type="submit"
-                  className="bg-white text-black hover:bg-white/90 transition-all duration-300 sm:w-auto w-full"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white text-black hover:bg-white/90 transition-all duration-300"
                 >
                   Ask Donna
                 </Button>
@@ -1113,3 +1113,4 @@ function Index() {
 }
 
 export default Index;
+
