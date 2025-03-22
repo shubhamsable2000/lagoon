@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
@@ -9,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileNavBar } from "@/components/MobileNavBar";
+import { NewsCardFlip } from "@/components/NewsCardFlip";
 
 interface NewsItem {
   title: string;
@@ -25,10 +27,13 @@ export default function ImmigrationNews() {
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileArticleIndex, setMobileArticleIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const itemsPerPage = isMobile ? 1 : 9; // Show 1 on mobile, 9 (3x3 grid) on desktop
+  const touchStartY = useRef(0);
+  const flipCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadUserProfile();
@@ -127,14 +132,54 @@ export default function ImmigrationNews() {
 
   const goToNextArticle = () => {
     if (mobileArticleIndex < news.length - 1) {
-      setMobileArticleIndex(mobileArticleIndex + 1);
+      setIsFlipped(false);
+      setTimeout(() => {
+        setMobileArticleIndex(mobileArticleIndex + 1);
+      }, 300); // Wait for flip back animation to complete
     }
   };
 
   const goToPrevArticle = () => {
     if (mobileArticleIndex > 0) {
-      setMobileArticleIndex(mobileArticleIndex - 1);
+      setIsFlipped(false);
+      setTimeout(() => {
+        setMobileArticleIndex(mobileArticleIndex - 1);
+      }, 300); // Wait for flip back animation to complete
     }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const touchY = e.touches[0].clientY;
+    const diff = touchStartY.current - touchY;
+    
+    // Prevent default to stop scrolling when in flip mode
+    if (Math.abs(diff) > 30) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touchY = e.changedTouches[0].clientY;
+    const diff = touchStartY.current - touchY;
+    
+    // Threshold for swipe
+    if (Math.abs(diff) > 50) {
+      if (diff > 0 && mobileArticleIndex < news.length - 1) {
+        // Swipe up, next article
+        goToNextArticle();
+      } else if (diff < 0 && mobileArticleIndex > 0) {
+        // Swipe down, previous article
+        goToPrevArticle();
+      }
+    }
+  };
+
+  const toggleFlip = () => {
+    setIsFlipped(!isFlipped);
   };
 
   const sampleImages = [
@@ -212,62 +257,95 @@ export default function ImmigrationNews() {
 
         {isMobile && (
           <div className="md:hidden">
-            <div className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col mb-4">
-              <div className="w-full aspect-video relative">
-                <img 
-                  src={currentMobileArticle.imageUrl || getRandomSampleImage()} 
-                  alt={currentMobileArticle.title} 
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = getRandomSampleImage();
-                  }}
-                />
-              </div>
-              
-              <div className="flex flex-col p-4">
-                <div className="flex items-center text-xs text-gray-400 mb-2">
-                  <Clock className="h-3 w-3 mr-1" />
-                  <span>Recent update</span>
-                  <span className="mx-1">•</span>
-                  <span>{currentMobileArticle.source || "Immigration News"}</span>
+            <div 
+              ref={flipCardRef}
+              className={`flip-card ${isFlipped ? 'flipped' : ''}`}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onClick={toggleFlip}
+            >
+              <div className="flip-card-inner">
+                {/* Front of card */}
+                <div className="flip-card-front">
+                  <div className="w-full aspect-video relative">
+                    <img 
+                      src={currentMobileArticle.imageUrl || getRandomSampleImage()} 
+                      alt={currentMobileArticle.title} 
+                      className="w-full h-full object-cover rounded-t-xl"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = getRandomSampleImage();
+                      }}
+                    />
+                    <div className="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/80 to-transparent">
+                      <div className="flex items-center text-xs text-gray-400 mb-1">
+                        <Clock className="h-3 w-3 mr-1" />
+                        <span>Recent update</span>
+                        <span className="mx-1">•</span>
+                        <span>{currentMobileArticle.source || "Immigration News"}</span>
+                      </div>
+                      <h3 className="text-lg font-bold text-white">
+                        {currentMobileArticle.title}
+                      </h3>
+                    </div>
+                  </div>
                 </div>
                 
-                <h3 className="text-lg font-bold text-white mb-3">
-                  {currentMobileArticle.title}
-                </h3>
-                
-                <p className="text-sm text-gray-300 mb-4">
-                  {currentMobileArticle.description}
-                </p>
-                
-                <div className="flex items-center justify-between mt-2">
-                  <div className="flex space-x-3">
-                    <button 
-                      onClick={() => handleShare(currentMobileArticle)} 
-                      className="text-gray-400"
-                      aria-label="Share"
-                    >
-                      <Share className="h-4 w-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleBookmark(currentMobileArticle)} 
-                      className="text-gray-400"
-                      aria-label="Bookmark"
-                    >
-                      <Bookmark className="h-4 w-4" />
-                    </button>
+                {/* Back of card (article content) */}
+                <div className="flip-card-back bg-[#1e1e1e] rounded-xl">
+                  <div className="p-4 h-full flex flex-col">
+                    <h3 className="text-lg font-bold text-white mb-3">
+                      {currentMobileArticle.title}
+                    </h3>
+                    
+                    <div className="flex items-center text-xs text-gray-400 mb-3">
+                      <Clock className="h-3 w-3 mr-1" />
+                      <span>Recent update</span>
+                      <span className="mx-1">•</span>
+                      <span>{currentMobileArticle.source || "Immigration News"}</span>
+                    </div>
+                    
+                    <div className="overflow-y-auto flex-1 text-sm text-gray-300 mb-4">
+                      <p>{currentMobileArticle.description}</p>
+                    </div>
+                    
+                    <div className="flex items-center justify-between mt-2">
+                      <div className="flex space-x-3">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleShare(currentMobileArticle);
+                          }} 
+                          className="text-gray-400"
+                          aria-label="Share"
+                        >
+                          <Share className="h-4 w-4" />
+                        </button>
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleBookmark(currentMobileArticle);
+                          }} 
+                          className="text-gray-400"
+                          aria-label="Bookmark"
+                        >
+                          <Bookmark className="h-4 w-4" />
+                        </button>
+                      </div>
+                      
+                      <a 
+                        href={currentMobileArticle.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-white text-black font-medium px-4 py-2 rounded-lg flex items-center transition-colors"
+                      >
+                        Read Full Article
+                        <ExternalLink className="h-3 w-3 ml-1" />
+                      </a>
+                    </div>
                   </div>
-                  
-                  <a 
-                    href={currentMobileArticle.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="bg-chat-primary/90 hover:bg-chat-primary text-black font-medium px-4 py-2 rounded-lg flex items-center transition-colors"
-                  >
-                    Read Full Article
-                    <ExternalLink className="h-3 w-3 ml-1" />
-                  </a>
                 </div>
               </div>
             </div>
