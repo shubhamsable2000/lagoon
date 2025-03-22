@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, LogIn, Menu, X, AlertCircle } from 'lucide-react';
+import { Bot, LogIn, Menu, X, AlertCircle, Home, MessageSquare, Search, User, FileText } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
@@ -15,6 +15,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { MobileNavBar } from '@/components/MobileNavBar';
 
 const Chat = () => {
   const navigate = useNavigate();
@@ -394,6 +395,10 @@ const Chat = () => {
                     onSendMessage={handleSendUserMessage}
                     disabled={isLoadingResponse}
                   />
+                  
+                  {isMobile && (
+                    <MobileNavBar />
+                  )}
                 </div>
               </>
             )}

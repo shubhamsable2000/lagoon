@@ -1,6 +1,8 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
@@ -10,6 +12,7 @@ interface ChatInputProps {
 export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   const [message, setMessage] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const isMobile = useIsMobile();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,7 +47,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className="fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10"
+      className="fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10 z-10"
     >
       <div className="max-w-[100%] mx-auto px-4 py-4">
         <div className="relative flex items-center">
