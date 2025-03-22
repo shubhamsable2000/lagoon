@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileNavBar } from "@/components/MobileNavBar";
+import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface NewsItem {
   title: string;
@@ -137,6 +139,10 @@ export default function ImmigrationNews() {
     }
   };
 
+  const handleCarouselChange = useCallback((index: number) => {
+    setMobileArticleIndex(index);
+  }, []);
+
   const sampleImages = [
     "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60",
@@ -211,66 +217,87 @@ export default function ImmigrationNews() {
         </div>
 
         {isMobile && (
-          <div className="md:hidden">
-            <div className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col mb-4">
-              <div className="w-full aspect-video relative">
-                <img 
-                  src={currentMobileArticle.imageUrl || getRandomSampleImage()} 
-                  alt={currentMobileArticle.title} 
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = getRandomSampleImage();
-                  }}
-                />
-              </div>
-              
-              <div className="flex flex-col p-4">
-                <div className="flex items-center text-xs text-gray-400 mb-2">
-                  <Clock className="h-3 w-3 mr-1" />
-                  <span>Recent update</span>
-                  <span className="mx-1">•</span>
-                  <span>{currentMobileArticle.source || "Immigration News"}</span>
-                </div>
-                
-                <h3 className="text-lg font-bold text-white mb-3">
-                  {currentMobileArticle.title}
-                </h3>
-                
-                <p className="text-sm text-gray-300 mb-4">
-                  {currentMobileArticle.description}
-                </p>
-                
-                <div className="flex items-center justify-between mt-2">
-                  <div className="flex space-x-3">
-                    <button 
-                      onClick={() => handleShare(currentMobileArticle)} 
-                      className="text-gray-400"
-                      aria-label="Share"
-                    >
-                      <Share className="h-4 w-4" />
-                    </button>
-                    <button 
-                      onClick={() => handleBookmark(currentMobileArticle)} 
-                      className="text-gray-400"
-                      aria-label="Bookmark"
-                    >
-                      <Bookmark className="h-4 w-4" />
-                    </button>
-                  </div>
-                  
-                  <a 
-                    href={currentMobileArticle.url} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="bg-chat-primary/90 hover:bg-chat-primary text-black font-medium px-4 py-2 rounded-lg flex items-center transition-colors"
-                  >
-                    Read Full Article
-                    <ExternalLink className="h-3 w-3 ml-1" />
-                  </a>
-                </div>
-              </div>
-            </div>
+          <div className="md:hidden h-[calc(100vh-250px)]">
+            <Carousel
+              className="w-full h-full"
+              orientation="vertical"
+              opts={{
+                axis: 'y',
+                dragFree: true,
+              }}
+              onSelect={(api) => {
+                const index = api?.selectedScrollSnap() || 0;
+                handleCarouselChange(index);
+              }}
+            >
+              <CarouselContent className="-mt-1 h-full">
+                {news.map((article, index) => (
+                  <CarouselItem key={index} className="pt-1 h-full">
+                    <div className="h-full rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col">
+                      <div className="w-full aspect-video relative">
+                        <img 
+                          src={article.imageUrl || getRandomSampleImage()} 
+                          alt={article.title} 
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = getRandomSampleImage();
+                          }}
+                        />
+                      </div>
+                      
+                      <ScrollArea className="flex-1 max-h-[calc(100vh-450px)]">
+                        <div className="flex flex-col p-4">
+                          <div className="flex items-center text-xs text-gray-400 mb-2">
+                            <Clock className="h-3 w-3 mr-1" />
+                            <span>Recent update</span>
+                            <span className="mx-1">•</span>
+                            <span>{article.source || "Immigration News"}</span>
+                          </div>
+                          
+                          <h3 className="text-lg font-bold text-white mb-3">
+                            {article.title}
+                          </h3>
+                          
+                          <p className="text-sm text-gray-300 mb-4">
+                            {article.description}
+                          </p>
+                          
+                          <div className="flex items-center justify-between mt-2">
+                            <div className="flex space-x-3">
+                              <button 
+                                onClick={() => handleShare(article)} 
+                                className="text-gray-400"
+                                aria-label="Share"
+                              >
+                                <Share className="h-4 w-4" />
+                              </button>
+                              <button 
+                                onClick={() => handleBookmark(article)} 
+                                className="text-gray-400"
+                                aria-label="Bookmark"
+                              >
+                                <Bookmark className="h-4 w-4" />
+                              </button>
+                            </div>
+                            
+                            <a 
+                              href={article.url} 
+                              target="_blank" 
+                              rel="noopener noreferrer" 
+                              className="bg-chat-primary/90 hover:bg-chat-primary text-black font-medium px-4 py-2 rounded-lg flex items-center transition-colors"
+                            >
+                              Read Full Article
+                              <ExternalLink className="h-3 w-3 ml-1" />
+                            </a>
+                          </div>
+                        </div>
+                      </ScrollArea>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
             
             <div className="flex justify-between items-center mt-4 px-2">
               <Button
