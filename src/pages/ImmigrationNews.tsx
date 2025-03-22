@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { ArrowLeft, ExternalLink, Clock, Share, Bookmark } from "lucide-react";
+import { ArrowLeft, ExternalLink, Clock, Share, Bookmark, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -24,10 +24,11 @@ export default function ImmigrationNews() {
   const [isLoading, setIsLoading] = useState(true);
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
+  const [mobileArticleIndex, setMobileArticleIndex] = useState(0);
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const itemsPerPage = 9; // Show 3x3 grid
+  const itemsPerPage = isMobile ? 1 : 9; // Show 1 on mobile, 9 (3x3 grid) on desktop
 
   useEffect(() => {
     loadUserProfile();
@@ -119,10 +120,22 @@ export default function ImmigrationNews() {
     });
   };
 
-  const totalPages = Math.ceil(news.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
+  const totalPages = Math.ceil(news.length / (isMobile ? 1 : itemsPerPage));
+  const startIndex = (currentPage - 1) * (isMobile ? 1 : itemsPerPage);
+  const endIndex = startIndex + (isMobile ? 1 : itemsPerPage);
   const currentItems = news.slice(startIndex, endIndex);
+
+  const goToNextArticle = () => {
+    if (mobileArticleIndex < news.length - 1) {
+      setMobileArticleIndex(mobileArticleIndex + 1);
+    }
+  };
+
+  const goToPrevArticle = () => {
+    if (mobileArticleIndex > 0) {
+      setMobileArticleIndex(mobileArticleIndex - 1);
+    }
+  };
 
   const sampleImages = [
     "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
@@ -137,6 +150,43 @@ export default function ImmigrationNews() {
     const randomIndex = Math.floor(Math.random() * sampleImages.length);
     return sampleImages[randomIndex];
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#121212]">
+        <AppHeader />
+        <main className="flex-1 container mx-auto px-4 py-8 pb-24 md:pb-8">
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin h-8 w-8 border-2 border-white border-t-transparent rounded-full"></div>
+            <span className="ml-3 text-white">Loading immigration updates...</span>
+          </div>
+        </main>
+        {isMobile && <MobileNavBar />}
+        <AppFooter />
+      </div>
+    );
+  }
+
+  if (news.length === 0) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#121212]">
+        <AppHeader />
+        <main className="flex-1 container mx-auto px-4 py-8 pb-24 md:pb-8">
+          <div className="p-6 text-center bg-[#1e1e1e] text-white rounded-lg border border-gray-800">
+            <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
+            <p className="text-gray-400">
+              We're constantly monitoring for new immigration updates relevant to {visaStatus} visa holders. 
+              Check back soon for the latest news.
+            </p>
+          </div>
+        </main>
+        {isMobile && <MobileNavBar />}
+        <AppFooter />
+      </div>
+    );
+  }
+
+  const currentMobileArticle = news[mobileArticleIndex];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#121212]">
@@ -160,22 +210,99 @@ export default function ImmigrationNews() {
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin h-8 w-8 border-2 border-white border-t-transparent rounded-full"></div>
-            <span className="ml-3 text-white">Loading immigration updates...</span>
+        {isMobile && (
+          <div className="md:hidden">
+            <div className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col mb-4">
+              <div className="w-full aspect-video relative">
+                <img 
+                  src={currentMobileArticle.imageUrl || getRandomSampleImage()} 
+                  alt={currentMobileArticle.title} 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src = getRandomSampleImage();
+                  }}
+                />
+              </div>
+              
+              <div className="flex flex-col p-4">
+                <div className="flex items-center text-xs text-gray-400 mb-2">
+                  <Clock className="h-3 w-3 mr-1" />
+                  <span>Recent update</span>
+                  <span className="mx-1">•</span>
+                  <span>{currentMobileArticle.source || "Immigration News"}</span>
+                </div>
+                
+                <h3 className="text-lg font-bold text-white mb-3">
+                  {currentMobileArticle.title}
+                </h3>
+                
+                <p className="text-sm text-gray-300 mb-4">
+                  {currentMobileArticle.description}
+                </p>
+                
+                <div className="flex items-center justify-between mt-2">
+                  <div className="flex space-x-3">
+                    <button 
+                      onClick={() => handleShare(currentMobileArticle)} 
+                      className="text-gray-400"
+                      aria-label="Share"
+                    >
+                      <Share className="h-4 w-4" />
+                    </button>
+                    <button 
+                      onClick={() => handleBookmark(currentMobileArticle)} 
+                      className="text-gray-400"
+                      aria-label="Bookmark"
+                    >
+                      <Bookmark className="h-4 w-4" />
+                    </button>
+                  </div>
+                  
+                  <a 
+                    href={currentMobileArticle.url} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="bg-chat-primary/90 hover:bg-chat-primary text-black font-medium px-4 py-2 rounded-lg flex items-center transition-colors"
+                  >
+                    Read Full Article
+                    <ExternalLink className="h-3 w-3 ml-1" />
+                  </a>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex justify-between items-center mt-4 px-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={goToPrevArticle}
+                disabled={mobileArticleIndex === 0}
+                className={mobileArticleIndex === 0 ? "opacity-50" : ""}
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </Button>
+              
+              <span className="text-gray-400 text-sm">
+                {mobileArticleIndex + 1} of {news.length}
+              </span>
+              
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={goToNextArticle}
+                disabled={mobileArticleIndex === news.length - 1}
+                className={mobileArticleIndex === news.length - 1 ? "opacity-50" : ""}
+              >
+                <ChevronRight className="h-6 w-6" />
+              </Button>
+            </div>
           </div>
-        ) : news.length === 0 ? (
-          <div className="p-6 text-center bg-[#1e1e1e] text-white rounded-lg border border-gray-800">
-            <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
-            <p className="text-gray-400">
-              We're constantly monitoring for new immigration updates relevant to {visaStatus} visa holders. 
-              Check back soon for the latest news.
-            </p>
-          </div>
-        ) : (
+        )}
+
+        {!isMobile && (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {currentItems.map((item, index) => (
                 <div key={index} className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col">
                   <div className="w-full aspect-video">
@@ -195,7 +322,7 @@ export default function ImmigrationNews() {
                       <Clock className="h-3 w-3 mr-1" />
                       <span>Recent update</span>
                       <span className="mx-1">•</span>
-                      <span>Immigration News</span>
+                      <span>{item.source || "Immigration News"}</span>
                     </div>
                     
                     <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
