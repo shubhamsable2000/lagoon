@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
@@ -45,7 +44,6 @@ export default function ImmigrationNews() {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        // If no session, we'll still show generic immigration news
         fetchImmigrationNews("Immigration");
         return;
       }
@@ -131,7 +129,6 @@ export default function ImmigrationNews() {
     });
   };
 
-  // Calculate pagination
   const totalPages = Math.ceil(news.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
