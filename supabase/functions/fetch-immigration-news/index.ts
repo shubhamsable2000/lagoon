@@ -37,7 +37,7 @@ serve(async (req) => {
 
     console.log('Fetching news for visa status:', visa_status);
 
-    const query = `Find exactly 3 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 3 items, each containing title (max 100 chars), description (max 200 chars), url, and image_url fields.`;
+    const query = `Find exactly 10 latest immigration news and policy updates from the United States that are relevant for ${visa_status} visa holders. Focus on official announcements, policy changes, and important updates from USCIS, DHS, or other government sources. Format the response as a JSON array with exactly 10 items, each containing title (max 100 chars), description (max 200 chars), url, and image_url fields.`;
 
     const perplexityApiKey = Deno.env.get('PERPLEXITY_API_KEY');
     if (!perplexityApiKey) {
@@ -55,7 +55,7 @@ serve(async (req) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources. Format responses as a clean JSON array with exactly 3 news items.'
+            content: 'You are a helpful assistant that finds and summarizes immigration news. Always provide real, factual news from reliable sources. Format responses as a clean JSON array with exactly 10 news items.'
           },
           {
             role: 'user',
@@ -63,7 +63,7 @@ serve(async (req) => {
           }
         ],
         temperature: 0.2,
-        max_tokens: 1000,
+        max_tokens: 2000,
       }),
     });
 
@@ -79,7 +79,14 @@ serve(async (req) => {
     const sampleImages = [
       "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
       "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60",
-      "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60"
+      "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1517971071642-34a2d3ecc9cd?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=800&auto=format&fit=crop&q=60"
     ];
 
     let newsContent = perplexityData.choices?.[0]?.message?.content;
@@ -105,7 +112,7 @@ serve(async (req) => {
       }
 
       // Format and validate each news item
-      const formattedNews = newsItems.slice(0, 3).map((item, index) => ({
+      const formattedNews = newsItems.slice(0, 10).map((item, index) => ({
         title: String(item.title || 'Immigration Update').slice(0, 100),
         description: String(item.description || 'Latest immigration news update').slice(0, 200),
         url: item.url || 'https://www.uscis.gov',

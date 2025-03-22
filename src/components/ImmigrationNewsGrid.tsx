@@ -24,7 +24,7 @@ interface ImmigrationNewsGridProps {
 
 export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const displayedNews = news.slice(0, 3);
+  const displayedNews = news.slice(0, 6); // Show more news items in the grid
   const navigate = useNavigate();
 
   useEffect(() => {
