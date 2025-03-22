@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
@@ -31,7 +30,7 @@ export default function ImmigrationNews() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const itemsPerPage = isMobile ? 1 : 9; // Show 1 on mobile, 9 (3x3 grid) on desktop
+  const itemsPerPage = isMobile ? 1 : 9;
   const touchStartY = useRef(0);
   const flipCardRef = useRef<HTMLDivElement>(null);
 
@@ -135,7 +134,7 @@ export default function ImmigrationNews() {
       setIsFlipped(false);
       setTimeout(() => {
         setMobileArticleIndex(mobileArticleIndex + 1);
-      }, 300); // Wait for flip back animation to complete
+      }, 300);
     }
   };
 
@@ -144,7 +143,7 @@ export default function ImmigrationNews() {
       setIsFlipped(false);
       setTimeout(() => {
         setMobileArticleIndex(mobileArticleIndex - 1);
-      }, 300); // Wait for flip back animation to complete
+      }, 300);
     }
   };
 
@@ -156,7 +155,6 @@ export default function ImmigrationNews() {
     const touchY = e.touches[0].clientY;
     const diff = touchStartY.current - touchY;
     
-    // Prevent default to stop scrolling when in flip mode
     if (Math.abs(diff) > 30) {
       e.preventDefault();
     }
@@ -166,13 +164,10 @@ export default function ImmigrationNews() {
     const touchY = e.changedTouches[0].clientY;
     const diff = touchStartY.current - touchY;
     
-    // Threshold for swipe
     if (Math.abs(diff) > 50) {
       if (diff > 0 && mobileArticleIndex < news.length - 1) {
-        // Swipe up, next article
         goToNextArticle();
       } else if (diff < 0 && mobileArticleIndex > 0) {
-        // Swipe down, previous article
         goToPrevArticle();
       }
     }
@@ -266,7 +261,6 @@ export default function ImmigrationNews() {
               onClick={toggleFlip}
             >
               <div className="flip-card-inner">
-                {/* Front of card */}
                 <div className="flip-card-front">
                   <div className="w-full aspect-video relative">
                     <img 
@@ -292,7 +286,6 @@ export default function ImmigrationNews() {
                   </div>
                 </div>
                 
-                {/* Back of card (article content) */}
                 <div className="flip-card-back bg-[#1e1e1e] rounded-xl">
                   <div className="p-4 h-full flex flex-col">
                     <h3 className="text-lg font-bold text-white mb-3">
@@ -482,7 +475,7 @@ export default function ImmigrationNews() {
         <MobileNavBar />
       </div>
       
-      <AppFooter />
+      {!isMobile && <AppFooter />}
     </div>
   );
 }
