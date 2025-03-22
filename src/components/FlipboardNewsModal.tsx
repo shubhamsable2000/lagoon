@@ -7,6 +7,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi
 } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -40,7 +41,7 @@ export const FlipboardNewsModal = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const { toast } = useToast();
   const isMobile = useIsMobile();
-
+  
   useEffect(() => {
     if (news && news.length > 0) {
       setActiveNews(news);
@@ -126,7 +127,7 @@ export const FlipboardNewsModal = ({
             className="w-full h-full" 
             orientation="vertical"
             opts={{ axis: 'y', loop: true }}
-            onSelect={(api) => {
+            onSelect={(api: CarouselApi) => {
               if (api) {
                 setCurrentIndex(api.selectedScrollSnap());
               }
