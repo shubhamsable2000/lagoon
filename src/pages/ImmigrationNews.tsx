@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
@@ -124,14 +123,13 @@ export default function ImmigrationNews() {
   const endIndex = startIndex + itemsPerPage;
   const currentItems = news.slice(startIndex, endIndex);
 
-  // Education/student-focused sample images
   const sampleImages = [
-    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60", // Students studying
-    "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60", // International classroom
-    "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60", // Student with laptop
-    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=60", // Group study
-    "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&auto=format&fit=crop&q=60",  // Campus life
-    "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60", // Library
+    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60",
   ];
 
   const getRandomSampleImage = () => {
@@ -146,9 +144,14 @@ export default function ImmigrationNews() {
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center py-[28px] px-0">
-            <Button variant="ghost" size="sm" onClick={goBack} className="mr-2">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={goBack} 
+              className="mr-3"
+              aria-label="Go back"
+            >
+              <ArrowLeft className="h-5 w-5" />
             </Button>
             <h1 className="text-xl md:text-2xl font-bold text-white">
               Immigration Updates for {isMobile ? '' : visaStatus} Holders
@@ -174,7 +177,6 @@ export default function ImmigrationNews() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {currentItems.map((item, index) => (
                 <div key={index} className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col">
-                  {/* Image Section */}
                   <div className="w-full aspect-video">
                     <img 
                       src={item.imageUrl || getRandomSampleImage()} 
@@ -187,9 +189,7 @@ export default function ImmigrationNews() {
                     />
                   </div>
                   
-                  {/* Content Section - Removed bottom padding */}
                   <div className="flex flex-col p-3 pb-1">
-                    {/* Status/Source Line */}
                     <div className="flex items-center text-xs text-gray-400 mb-1">
                       <Clock className="h-3 w-3 mr-1" />
                       <span>Recent update</span>
@@ -197,17 +197,14 @@ export default function ImmigrationNews() {
                       <span>Immigration News</span>
                     </div>
                     
-                    {/* Title */}
                     <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
                       {item.title}
                     </h3>
                     
-                    {/* Description - Reduced bottom margin */}
                     <p className="text-sm text-gray-300 mb-2 line-clamp-2">
                       {item.description}
                     </p>
                     
-                    {/* Actions Row - No bottom margin */}
                     <div className="flex items-center justify-between">
                       <div className="flex space-x-3">
                         <button 
