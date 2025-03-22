@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface NewsItem {
   title: string;
@@ -25,6 +26,7 @@ export default function ImmigrationNews() {
   const [currentPage, setCurrentPage] = useState(1);
   const { toast } = useToast();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const itemsPerPage = 9; // Show 3x3 grid
 
   useEffect(() => {
@@ -148,8 +150,8 @@ export default function ImmigrationNews() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
-            <h1 className="text-2xl font-bold text-white">
-              Immigration Updates for {visaStatus} Holders
+            <h1 className="text-xl md:text-2xl font-bold text-white">
+              Immigration Updates for {isMobile ? '' : visaStatus} Holders
             </h1>
           </div>
         </div>
