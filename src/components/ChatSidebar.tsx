@@ -1,4 +1,3 @@
-
 import { MessageSquarePlus, Library, LogIn, Bot, X, Plus, Newspaper } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -268,75 +267,78 @@ export function ChatSidebar({
         <SidebarContent className="overflow-y-auto">
           <SidebarMenu>
             {userProfile && (
-              <>
-                <Collapsible
-                  open={isLibraryOpen}
-                  onOpenChange={setIsLibraryOpen}
-                  className="w-full"
-                >
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton
-                      className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+              <Collapsible
+                open={isLibraryOpen}
+                onOpenChange={setIsLibraryOpen}
+                className="w-full"
+              >
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuButton
+                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Library className="h-4 w-4" />
+                      <span>Library</span>
+                    </div>
+                  </SidebarMenuButton>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-1 px-4">
+                  {savedChats.map((chat) => (
+                    <Button
+                      key={chat.conversation_id}
+                      variant="ghost"
+                      onClick={() => onChatSelect(chat.conversation_id)}
+                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
                     >
-                      <div className="flex items-center gap-3">
-                        <Library className="h-4 w-4" />
-                        <span>Library</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-1 px-4">
-                    {savedChats.map((chat) => (
-                      <Button
-                        key={chat.conversation_id}
-                        variant="ghost"
-                        onClick={() => onChatSelect(chat.conversation_id)}
-                        className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
-                      >
-                        {chat.conversation_title || 'New Chat'}
-                      </Button>
-                    ))}
-                  </CollapsibleContent>
-                </Collapsible>
-
-                <Collapsible
-                  open={isNewsOpen}
-                  onOpenChange={setIsNewsOpen}
-                  className="w-full mt-4"
-                >
-                  <CollapsibleTrigger asChild>
-                    <SidebarMenuButton
-                      className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Newspaper className="h-4 w-4" />
-                        <span>Immigration Updates</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-3 px-4 py-2">
-                    {isLoadingNews ? (
-                      <div className="flex justify-center py-4">
-                        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-chat-primary"></div>
-                      </div>
-                    ) : news.length > 0 ? (
-                      news.map((item, index) => (
-                        <ImmigrationNewsCard 
-                          key={`news-${index}`} 
-                          news={item} 
-                        />
-                      ))
-                    ) : (
-                      <div className="text-sm text-chat-foreground/60 text-center py-2">
-                        No updates available
-                      </div>
-                    )}
-                  </CollapsibleContent>
-                </Collapsible>
-              </>
+                      {chat.conversation_title || 'New Chat'}
+                    </Button>
+                  ))}
+                </CollapsibleContent>
+              </Collapsible>
             )}
           </SidebarMenu>
         </SidebarContent>
         <div className="flex-1" />
+        
+        {userProfile && (
+          <div className="px-2 mb-2">
+            <Collapsible
+              open={isNewsOpen}
+              onOpenChange={setIsNewsOpen}
+              className="w-full"
+            >
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton
+                  className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                >
+                  <div className="flex items-center gap-3">
+                    <Newspaper className="h-4 w-4" />
+                    <span>Immigration Updates</span>
+                  </div>
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-3 px-4 py-2">
+                {isLoadingNews ? (
+                  <div className="flex justify-center py-4">
+                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-chat-primary"></div>
+                  </div>
+                ) : news.length > 0 ? (
+                  news.map((item, index) => (
+                    <ImmigrationNewsCard 
+                      key={`news-${index}`} 
+                      news={item} 
+                    />
+                  ))
+                ) : (
+                  <div className="text-sm text-chat-foreground/60 text-center py-2">
+                    No updates available
+                  </div>
+                )}
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+        )}
+        
         <SidebarFooter>
           {userProfile ? renderAuthenticatedFooter() : renderGuestFooter()}
         </SidebarFooter>
