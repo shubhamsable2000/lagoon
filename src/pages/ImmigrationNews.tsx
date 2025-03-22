@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileNavBar } from "@/components/MobileNavBar";
 
 interface NewsItem {
   title: string;
@@ -141,7 +142,7 @@ export default function ImmigrationNews() {
     <div className="min-h-screen flex flex-col bg-[#121212]">
       <AppHeader />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-8 pb-24 md:pb-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center py-[28px] px-0">
             <Button 
@@ -271,6 +272,10 @@ export default function ImmigrationNews() {
           </>
         )}
       </main>
+      
+      <div className="md:hidden">
+        <MobileNavBar />
+      </div>
       
       <AppFooter />
     </div>
