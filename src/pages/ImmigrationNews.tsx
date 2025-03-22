@@ -185,8 +185,8 @@ export default function ImmigrationNews() {
                     />
                   </div>
                   
-                  {/* Content Section - More compact with less spacing */}
-                  <div className="flex flex-col p-3">
+                  {/* Content Section - Removed bottom padding */}
+                  <div className="flex flex-col p-3 pb-1">
                     {/* Status/Source Line */}
                     <div className="flex items-center text-xs text-gray-400 mb-1">
                       <Clock className="h-3 w-3 mr-1" />
@@ -195,18 +195,18 @@ export default function ImmigrationNews() {
                       <span>Immigration News</span>
                     </div>
                     
-                    {/* Title - More compact */}
+                    {/* Title */}
                     <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
                       {item.title}
                     </h3>
                     
-                    {/* Description - More compact, 2 lines only */}
-                    <p className="text-sm text-gray-300 mb-3 line-clamp-2">
+                    {/* Description - Reduced bottom margin */}
+                    <p className="text-sm text-gray-300 mb-2 line-clamp-2">
                       {item.description}
                     </p>
                     
-                    {/* Actions Row - More compact */}
-                    <div className="flex items-center justify-between mt-auto">
+                    {/* Actions Row - No bottom margin */}
+                    <div className="flex items-center justify-between">
                       <div className="flex space-x-3">
                         <button 
                           onClick={() => handleShare(item)} 
