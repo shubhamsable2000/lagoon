@@ -1,7 +1,6 @@
-
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
-import { Clock, ExternalLink, Share, Bookmark, ThumbsUp, ThumbsDown, MessageSquare } from "lucide-react";
+import { ChevronUp, ExternalLink, Share, Bookmark, ThumbsUp, ThumbsDown, MessageSquare, Clock, X, Heart, MoreVertical } from "lucide-react";
 import {
   Carousel,
   CarouselContent,
@@ -11,6 +10,7 @@ import {
 } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface NewsItem {
   title: string;
@@ -37,7 +37,9 @@ export const FlipboardNewsModal = ({
   isLoading,
 }: FlipboardNewsModalProps) => {
   const [activeNews, setActiveNews] = useState<NewsItem[]>(news || []);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (news && news.length > 0) {
@@ -70,10 +72,19 @@ export const FlipboardNewsModal = ({
     });
   };
 
+  const handleLike = () => {
+    toast({
+      title: "Article liked",
+      description: "You've liked this article",
+      duration: 2000,
+    });
+  };
+
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl bg-[#121212] text-white border-gray-800">
+          <DialogTitle className="sr-only">Loading Immigration News</DialogTitle>
           <div className="flex justify-center items-center p-20">
             <div className="flex space-x-3">
               <div className="h-3 w-3 rounded-full bg-chat-primary animate-bounce" style={{ animationDelay: '0ms' }}></div>
@@ -90,6 +101,7 @@ export const FlipboardNewsModal = ({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl bg-[#121212] text-white border-gray-800">
+          <DialogTitle className="sr-only">No Immigration News</DialogTitle>
           <div className="text-center p-10">
             <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
             <p className="text-gray-400">
@@ -102,9 +114,138 @@ export const FlipboardNewsModal = ({
     );
   }
 
+  if (isMobile) {
+    const currentNews = activeNews[currentIndex];
+    
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-full w-full h-[100dvh] p-0 m-0 bg-black text-white border-0 rounded-none overflow-hidden" aria-labelledby="flipboard-news-title">
+          <DialogTitle id="flipboard-news-title" className="sr-only">Immigration News Updates</DialogTitle>
+          
+          <Carousel 
+            className="w-full h-full" 
+            orientation="vertical"
+            opts={{ axis: 'y', loop: true }}
+            onSelect={(api) => {
+              if (api) {
+                setCurrentIndex(api.selectedScrollSnap());
+              }
+            }}
+          >
+            <CarouselContent className="-mt-0 h-full">
+              {activeNews.map((item, index) => (
+                <CarouselItem key={index} className="pt-0 h-full">
+                  <div className="relative w-full h-full">
+                    <div className="absolute inset-0 w-full h-full">
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60";
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    </div>
+
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <div className="w-16 h-16 rounded-full bg-black/40 flex items-center justify-center">
+                        <div className="w-14 h-14 rounded-full border-2 border-white/80 flex items-center justify-center">
+                          <div className="w-0 h-0 border-t-8 border-t-transparent border-l-12 border-l-white/80 border-b-8 border-b-transparent ml-1"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button 
+                      onClick={() => onOpenChange(false)}
+                      className="absolute top-4 left-4 z-10 text-white"
+                      aria-label="Close"
+                    >
+                      <X className="h-6 w-6" />
+                    </button>
+                    
+                    <div className="absolute bottom-0 left-0 right-0 p-6 pb-20">
+                      <h2 className="text-2xl font-bold mb-2 text-white">
+                        {item.title}
+                      </h2>
+                      <p className="text-white/90 mb-4">
+                        {item.description}
+                      </p>
+                      
+                      <div className="flex items-center mb-2 text-sm text-white/70">
+                        <img
+                          src="https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=800&auto=format&fit=crop&q=60"
+                          alt={item.source || "News source"}
+                          className="w-8 h-8 rounded-full mr-2 object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.src = "https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=800&auto=format&fit=crop&q=60";
+                          }}
+                        />
+                        <div>
+                          <div className="font-semibold">{item.source || "Immigration News"}</div>
+                          <div className="text-xs">flipped into Immigration Updates</div>
+                        </div>
+                        <MoreVertical className="h-5 w-5 ml-auto" />
+                      </div>
+                    </div>
+                    
+                    <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center">
+                      <div className="flex space-x-10">
+                        <button 
+                          onClick={handleLike}
+                          className="flex flex-col items-center"
+                          aria-label="Like"
+                        >
+                          <Heart className="h-7 w-7 text-white" />
+                          <span className="text-xs text-white mt-1">2</span>
+                        </button>
+                        <button 
+                          className="flex flex-col items-center"
+                          aria-label="Comment"
+                        >
+                          <MessageSquare className="h-7 w-7 text-white" />
+                          <span className="text-xs text-white mt-1">10</span>
+                        </button>
+                      </div>
+                      
+                      <div>
+                        <a 
+                          href={item.url} 
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-white/20 backdrop-blur-sm text-white rounded-full p-2"
+                          aria-label="Share"
+                        >
+                          <Share className="h-6 w-6" />
+                        </a>
+                      </div>
+                    </div>
+                    
+                    <div className="absolute bottom-0 left-0 right-0 flex justify-center items-center pb-2 pt-4 bg-gradient-to-t from-black/70 to-transparent">
+                      <div className="uppercase text-sm tracking-wider font-semibold">For You</div>
+                    </div>
+                    
+                    <div className="absolute bottom-24 left-0 right-0 flex justify-center">
+                      <div className="animate-bounce text-white/50">
+                        <ChevronUp className="h-6 w-6" />
+                      </div>
+                    </div>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </Carousel>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl p-0 bg-[#121212] text-white border-gray-800 overflow-hidden">
+        <DialogTitle className="sr-only">Immigration News Updates</DialogTitle>
         <div className="p-4 border-b border-gray-800">
           <h2 className="text-xl font-semibold">Immigration Updates for {visaStatus} Holders</h2>
         </div>
@@ -184,7 +325,7 @@ export const FlipboardNewsModal = ({
                 {activeNews.map((_, index) => (
                   <div 
                     key={index} 
-                    className={`h-1.5 rounded-full bg-white/50 w-8`}
+                    className={`h-1.5 rounded-full ${currentIndex === index ? 'bg-white w-8' : 'bg-white/50 w-4'} transition-all duration-300`}
                   />
                 ))}
               </div>
