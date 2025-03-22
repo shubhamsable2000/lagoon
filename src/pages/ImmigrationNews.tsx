@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
@@ -10,7 +9,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileNavBar } from "@/components/MobileNavBar";
-import { FlipboardNewsModal } from "@/components/FlipboardNewsModal";
 
 interface NewsItem {
   title: string;
@@ -26,7 +24,6 @@ export default function ImmigrationNews() {
   const [isLoading, setIsLoading] = useState(true);
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
-  const [showFlipboardModal, setShowFlipboardModal] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -35,13 +32,6 @@ export default function ImmigrationNews() {
   useEffect(() => {
     loadUserProfile();
   }, []);
-
-  useEffect(() => {
-    // Auto-open the flipboard modal on mobile
-    if (isMobile && news.length > 0 && !showFlipboardModal) {
-      setShowFlipboardModal(true);
-    }
-  }, [isMobile, news.length, showFlipboardModal]);
 
   const loadUserProfile = async () => {
     try {
@@ -147,16 +137,6 @@ export default function ImmigrationNews() {
     const randomIndex = Math.floor(Math.random() * sampleImages.length);
     return sampleImages[randomIndex];
   };
-
-  // Mobile Floating Action Button to open Flipboard view
-  const FloatingActionButton = () => (
-    <button 
-      onClick={() => setShowFlipboardModal(true)}
-      className="fixed bottom-20 right-4 z-30 bg-chat-primary text-black p-3 rounded-full shadow-lg flex items-center justify-center"
-    >
-      <ExternalLink className="h-6 w-6" />
-    </button>
-  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#121212]">
@@ -292,18 +272,6 @@ export default function ImmigrationNews() {
           </>
         )}
       </main>
-      
-      {isMobile && !isLoading && news.length > 0 && (
-        <FloatingActionButton />
-      )}
-      
-      <FlipboardNewsModal 
-        open={showFlipboardModal} 
-        onOpenChange={setShowFlipboardModal}
-        news={news}
-        visaStatus={visaStatus}
-        isLoading={isLoading}
-      />
       
       <div className="md:hidden">
         <MobileNavBar />
