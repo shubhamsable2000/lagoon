@@ -1,13 +1,14 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { Card } from "@/components/ui/card";
-import { ArrowLeft, Share, Bookmark, ExternalLink, Clock, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Clock, Share, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+
 interface NewsItem {
   title: string;
   description: string;
@@ -16,33 +17,29 @@ interface NewsItem {
   source?: string;
   author?: string;
 }
+
 export default function ImmigrationNews() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
   const navigate = useNavigate();
-  const itemsPerPage = 6;
+  const itemsPerPage = 9; // Show 3x3 grid
+
   useEffect(() => {
     loadUserProfile();
   }, []);
+
   const loadUserProfile = async () => {
     try {
-      const {
-        data: {
-          session
-        }
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         fetchImmigrationNews("Immigration");
         return;
       }
-      const {
-        data: profile
-      } = await supabase.from('profiles').select('visa_status').eq('id', session.user.id).single();
+
+      const { data: profile } = await supabase.from('profiles').select('visa_status').eq('id', session.user.id).single();
       if (profile?.visa_status) {
         setVisaStatus(profile.visa_status);
         fetchImmigrationNews(profile.visa_status);
@@ -54,17 +51,16 @@ export default function ImmigrationNews() {
       fetchImmigrationNews("Immigration");
     }
   };
+
   const fetchImmigrationNews = async (visa: string) => {
     try {
       setIsLoading(true);
-      const {
-        data: newsData,
-        error
-      } = await supabase.functions.invoke('fetch-immigration-news', {
+      const { data: newsData, error } = await supabase.functions.invoke('fetch-immigration-news', {
         body: {
           visa_status: visa
         }
       });
+
       if (error) {
         console.error('Error fetching news:', error);
         toast({
@@ -74,6 +70,7 @@ export default function ImmigrationNews() {
         });
         return;
       }
+
       if (newsData?.news) {
         setNews(newsData.news.map((item: any) => ({
           title: item.title,
@@ -90,9 +87,11 @@ export default function ImmigrationNews() {
       setIsLoading(false);
     }
   };
+
   const goBack = () => {
     navigate(-1);
   };
+
   const handleShare = (newsItem: NewsItem) => {
     if (navigator.share) {
       navigator.share({
@@ -109,6 +108,7 @@ export default function ImmigrationNews() {
       });
     }
   };
+
   const handleBookmark = (newsItem: NewsItem) => {
     toast({
       title: "Article bookmarked",
@@ -116,11 +116,29 @@ export default function ImmigrationNews() {
       duration: 2000
     });
   };
+
   const totalPages = Math.ceil(news.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentItems = news.slice(startIndex, endIndex);
-  return <div className="min-h-screen flex flex-col bg-[#121212]">
+
+  // Education/student-focused sample images
+  const sampleImages = [
+    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60", // Students studying
+    "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60", // International classroom
+    "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?w=800&auto=format&fit=crop&q=60", // Student with laptop
+    "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&auto=format&fit=crop&q=60", // Group study
+    "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&auto=format&fit=crop&q=60",  // Campus life
+    "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=800&auto=format&fit=crop&q=60", // Library
+  ];
+
+  const getRandomSampleImage = () => {
+    const randomIndex = Math.floor(Math.random() * sampleImages.length);
+    return sampleImages[randomIndex];
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#121212]">
       <AppHeader />
       
       <main className="flex-1 container mx-auto px-4 py-8">
@@ -136,84 +154,126 @@ export default function ImmigrationNews() {
           </div>
         </div>
 
-        {isLoading ? <div className="flex justify-center items-center py-20">
-            <Loader2 className="h-8 w-8 text-chat-primary animate-spin" />
+        {isLoading ? (
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin h-8 w-8 border-2 border-white border-t-transparent rounded-full"></div>
             <span className="ml-3 text-white">Loading immigration updates...</span>
-          </div> : news.length === 0 ? <Card className="p-6 text-center bg-[#221F26] text-white border-gray-800">
+          </div>
+        ) : news.length === 0 ? (
+          <div className="p-6 text-center bg-[#1e1e1e] text-white rounded-lg border border-gray-800">
             <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
             <p className="text-gray-400">
               We're constantly monitoring for new immigration updates relevant to {visaStatus} visa holders. 
               Check back soon for the latest news.
             </p>
-          </Card> : <>
+          </div>
+        ) : (
+          <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {currentItems.map((item, index) => <Card key={index} className="overflow-hidden bg-[#221F26] border-gray-800 flex flex-col h-full">
-                  <div className="aspect-[16/9] relative">
-                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" onError={e => {
-                const target = e.target as HTMLImageElement;
-                target.src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60";
-              }} />
+              {currentItems.map((item, index) => (
+                <div key={index} className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col">
+                  {/* Image Section */}
+                  <div className="w-full aspect-[3/2]">
+                    <img 
+                      src={item.imageUrl || getRandomSampleImage()} 
+                      alt={item.title} 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = getRandomSampleImage();
+                      }}
+                    />
                   </div>
                   
-                  <div className="p-5 flex flex-col flex-grow">
-                    <div className="flex items-center text-xs text-gray-400 mb-2">
-                      <Clock className="h-3 w-3 mr-1" />
+                  {/* Content Section */}
+                  <div className="flex flex-col p-4">
+                    {/* Status/Source Line */}
+                    <div className="flex items-center text-sm text-gray-400 mb-2">
+                      <Clock className="h-4 w-4 mr-1" />
                       <span>Recent update</span>
-                      {item.source && <>
-                          <span className="mx-1">•</span>
-                          <span>{item.source}</span>
-                        </>}
+                      <span className="mx-1.5">•</span>
+                      <span>Immigration News</span>
                     </div>
                     
-                    <h3 className="text-lg font-semibold text-white mb-2 line-clamp-2">
+                    {/* Title */}
+                    <h3 className="text-xl font-bold text-white mb-2">
                       {item.title}
                     </h3>
                     
-                    <p className="text-gray-300 mb-4 flex-grow line-clamp-3">
+                    {/* Description */}
+                    <p className="text-gray-300 mb-4 line-clamp-3">
                       {item.description}
                     </p>
                     
-                    <div className="flex justify-between items-center mt-auto pt-3 border-t border-gray-800">
-                      <div className="flex space-x-3">
-                        <button onClick={() => handleShare(item)} className="text-gray-400 hover:text-white transition-colors" aria-label="Share article">
+                    {/* Actions Row */}
+                    <div className="flex items-center justify-between mt-auto">
+                      <div className="flex space-x-4">
+                        <button 
+                          onClick={() => handleShare(item)} 
+                          className="text-gray-400"
+                          aria-label="Share"
+                        >
                           <Share className="h-5 w-5" />
                         </button>
-                        <button onClick={() => handleBookmark(item)} className="text-gray-400 hover:text-white transition-colors" aria-label="Bookmark article">
+                        <button 
+                          onClick={() => handleBookmark(item)} 
+                          className="text-gray-400"
+                          aria-label="Bookmark"
+                        >
                           <Bookmark className="h-5 w-5" />
                         </button>
                       </div>
                       
-                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center text-chat-primary hover:text-chat-primary/80 transition-colors">
+                      <a 
+                        href={item.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="flex items-center text-white font-medium hover:text-gray-200 transition-colors"
+                      >
                         Read More
                         <ExternalLink className="h-4 w-4 ml-1" />
                       </a>
                     </div>
                   </div>
-                </Card>)}
+                </div>
+              ))}
             </div>
             
-            {totalPages > 1 && <Pagination className="mt-8">
+            {totalPages > 1 && (
+              <Pagination className="mt-8">
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""} />
+                    <PaginationPrevious 
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} 
+                      className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""}
+                    />
                   </PaginationItem>
                   
-                  {Array.from({
-              length: totalPages
-            }, (_, i) => i + 1).map(page => <PaginationItem key={page}>
-                      <PaginationLink isActive={currentPage === page} onClick={() => setCurrentPage(page)}>
+                  {Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
+                    <PaginationItem key={page}>
+                      <PaginationLink 
+                        isActive={currentPage === page} 
+                        onClick={() => setCurrentPage(page)}
+                      >
                         {page}
                       </PaginationLink>
-                    </PaginationItem>)}
+                    </PaginationItem>
+                  ))}
                   
                   <PaginationItem>
-                    <PaginationNext onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""} />
+                    <PaginationNext 
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} 
+                      className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""}
+                    />
                   </PaginationItem>
                 </PaginationContent>
-              </Pagination>}
-          </>}
+              </Pagination>
+            )}
+          </>
+        )}
       </main>
       
       <AppFooter />
-    </div>;
+    </div>
+  );
 }
