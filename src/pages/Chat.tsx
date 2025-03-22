@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, LogIn, Menu, X, AlertCircle, Home, MessageSquare, Search, User, FileText } from 'lucide-react';
+import { Bot, LogIn, Menu, X, AlertCircle } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
 import { ChatSidebar } from '@/components/ChatSidebar';
@@ -396,9 +396,7 @@ const Chat = () => {
                     disabled={isLoadingResponse}
                   />
                   
-                  {isMobile && (
-                    <MobileNavBar />
-                  )}
+                  {isMobile && <MobileNavBar />}
                 </div>
               </>
             )}

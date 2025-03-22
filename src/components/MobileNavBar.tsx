@@ -35,7 +35,7 @@ export const MobileNavBar = () => {
   ];
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#121212] border-t border-white/5 py-3 px-1 backdrop-blur-lg z-20">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#121212] border-t border-white/5 py-3 px-1 backdrop-blur-lg z-30">
       <nav className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
