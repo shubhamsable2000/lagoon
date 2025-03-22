@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-
 interface NewsItem {
   title: string;
   description: string;
@@ -17,20 +16,19 @@ interface NewsItem {
   source?: string;
   author?: string;
 }
-
 export default function ImmigrationNews() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
-  const { toast } = useToast();
+  const {
+    toast
+  } = useToast();
   const navigate = useNavigate();
-  const itemsPerPage = 9;
-
+  const itemsPerPage = 6;
   useEffect(() => {
     loadUserProfile();
   }, []);
-
   const loadUserProfile = async () => {
     try {
       const {
@@ -56,7 +54,6 @@ export default function ImmigrationNews() {
       fetchImmigrationNews("Immigration");
     }
   };
-
   const fetchImmigrationNews = async (visa: string) => {
     try {
       setIsLoading(true);
@@ -93,11 +90,9 @@ export default function ImmigrationNews() {
       setIsLoading(false);
     }
   };
-
   const goBack = () => {
     navigate(-1);
   };
-
   const handleShare = (newsItem: NewsItem) => {
     if (navigator.share) {
       navigator.share({
@@ -114,7 +109,6 @@ export default function ImmigrationNews() {
       });
     }
   };
-
   const handleBookmark = (newsItem: NewsItem) => {
     toast({
       title: "Article bookmarked",
@@ -122,12 +116,10 @@ export default function ImmigrationNews() {
       duration: 2000
     });
   };
-
   const totalPages = Math.ceil(news.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const currentItems = news.slice(startIndex, endIndex);
-
   return <div className="min-h-screen flex flex-col bg-[#121212]">
       <AppHeader />
       
@@ -144,124 +136,82 @@ export default function ImmigrationNews() {
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center items-center py-20">
+        {isLoading ? <div className="flex justify-center items-center py-20">
             <Loader2 className="h-8 w-8 text-chat-primary animate-spin" />
             <span className="ml-3 text-white">Loading immigration updates...</span>
-          </div>
-        ) : news.length === 0 ? (
-          <Card className="p-6 text-center bg-[#221F26] text-white border-gray-800">
+          </div> : news.length === 0 ? <Card className="p-6 text-center bg-[#221F26] text-white border-gray-800">
             <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
             <p className="text-gray-400">
               We're constantly monitoring for new immigration updates relevant to {visaStatus} visa holders. 
               Check back soon for the latest news.
             </p>
-          </Card>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {currentItems.map((item, index) => (
-                <Card 
-                  key={index} 
-                  className="overflow-hidden bg-[#121212] border border-gray-800 flex flex-col"
-                >
-                  <div className="aspect-video relative">
-                    <img 
-                      src={item.imageUrl} 
-                      alt={item.title} 
-                      className="w-full h-full object-cover"
-                      onError={e => {
-                        const target = e.target as HTMLImageElement;
-                        target.src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60";
-                      }} 
-                    />
+          </Card> : <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {currentItems.map((item, index) => <Card key={index} className="overflow-hidden bg-[#221F26] border-gray-800 flex flex-col h-full">
+                  <div className="aspect-[16/9] relative">
+                    <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" onError={e => {
+                const target = e.target as HTMLImageElement;
+                target.src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60";
+              }} />
                   </div>
                   
-                  <div className="p-4 flex flex-col flex-grow space-y-2">
-                    <div className="flex items-center text-xs text-gray-400">
+                  <div className="p-5 flex flex-col flex-grow">
+                    <div className="flex items-center text-xs text-gray-400 mb-2">
                       <Clock className="h-3 w-3 mr-1" />
                       <span>Recent update</span>
-                      {item.source && (
-                        <>
+                      {item.source && <>
                           <span className="mx-1">•</span>
                           <span>{item.source}</span>
-                        </>
-                      )}
+                        </>}
                     </div>
                     
-                    <h3 className="text-lg font-semibold text-white line-clamp-2">
+                    <h3 className="text-lg font-semibold text-white mb-2 line-clamp-2">
                       {item.title}
                     </h3>
                     
-                    <p className="text-gray-300 line-clamp-2 text-sm">
+                    <p className="text-gray-300 mb-4 flex-grow line-clamp-3">
                       {item.description}
                     </p>
                     
-                    <div className="flex justify-between items-center mt-auto pt-2">
+                    <div className="flex justify-between items-center mt-auto pt-3 border-t border-gray-800">
                       <div className="flex space-x-3">
-                        <button 
-                          onClick={() => handleShare(item)} 
-                          className="text-gray-400 hover:text-white transition-colors"
-                          aria-label="Share article"
-                        >
-                          <Share className="h-4 w-4" />
+                        <button onClick={() => handleShare(item)} className="text-gray-400 hover:text-white transition-colors" aria-label="Share article">
+                          <Share className="h-5 w-5" />
                         </button>
-                        <button 
-                          onClick={() => handleBookmark(item)} 
-                          className="text-gray-400 hover:text-white transition-colors"
-                          aria-label="Bookmark article"
-                        >
-                          <Bookmark className="h-4 w-4" />
+                        <button onClick={() => handleBookmark(item)} className="text-gray-400 hover:text-white transition-colors" aria-label="Bookmark article">
+                          <Bookmark className="h-5 w-5" />
                         </button>
                       </div>
                       
-                      <a 
-                        href={item.url} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="flex items-center text-chat-primary hover:text-chat-primary/80 transition-colors text-sm"
-                      >
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-center text-chat-primary hover:text-chat-primary/80 transition-colors">
                         Read More
-                        <ExternalLink className="h-3 w-3 ml-1" />
+                        <ExternalLink className="h-4 w-4 ml-1" />
                       </a>
                     </div>
                   </div>
-                </Card>
-              ))}
+                </Card>)}
             </div>
             
-            {totalPages > 1 && (
-              <Pagination className="mt-8">
+            {totalPages > 1 && <Pagination className="mt-8">
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious 
-                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} 
-                      className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""} 
-                    />
+                    <PaginationPrevious onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""} />
                   </PaginationItem>
                   
-                  {Array.from({length: totalPages}, (_, i) => i + 1).map(page => (
-                    <PaginationItem key={page}>
-                      <PaginationLink 
-                        isActive={currentPage === page} 
-                        onClick={() => setCurrentPage(page)}
-                      >
+                  {Array.from({
+              length: totalPages
+            }, (_, i) => i + 1).map(page => <PaginationItem key={page}>
+                      <PaginationLink isActive={currentPage === page} onClick={() => setCurrentPage(page)}>
                         {page}
                       </PaginationLink>
-                    </PaginationItem>
-                  ))}
+                    </PaginationItem>)}
                   
                   <PaginationItem>
-                    <PaginationNext 
-                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} 
-                      className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""} 
-                    />
+                    <PaginationNext onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} className={currentPage >= totalPages ? "pointer-events-none opacity-50" : ""} />
                   </PaginationItem>
                 </PaginationContent>
-              </Pagination>
-            )}
-          </>
-        )}
+              </Pagination>}
+          </>}
       </main>
       
       <AppFooter />
