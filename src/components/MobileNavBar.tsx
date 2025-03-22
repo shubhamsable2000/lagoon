@@ -35,7 +35,7 @@ export const MobileNavBar = () => {
   ];
 
   return (
-    <div className="md:hidden bg-[#1a1a1a] border-t border-white/10 py-2 px-1 backdrop-blur-lg">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#121212] border-t border-white/5 py-3 px-1 backdrop-blur-lg z-20">
       <nav className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
@@ -44,18 +44,26 @@ export const MobileNavBar = () => {
             <Link 
               key={item.name}
               to={item.path}
-              className={cn(
-                "flex flex-col items-center justify-center py-1 px-3 rounded-lg transition-colors",
-                isActive 
-                  ? "text-white" 
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              )}
+              className="flex flex-col items-center justify-center"
             >
-              <item.icon className={cn(
-                "h-5 w-5 mb-1",
-                isActive ? "text-white" : "text-gray-400"
-              )} />
-              <span className="text-xs font-medium">{item.name}</span>
+              <div className={cn(
+                "flex flex-col items-center justify-center",
+                isActive && "relative"
+              )}>
+                {isActive && (
+                  <div className="absolute -top-3 w-5 h-1 bg-white rounded-full" />
+                )}
+                <item.icon className={cn(
+                  "h-6 w-6 mb-1",
+                  isActive ? "text-white" : "text-gray-500"
+                )} />
+                <span className={cn(
+                  "text-xs font-medium",
+                  isActive ? "text-white" : "text-gray-500"
+                )}>
+                  {item.name}
+                </span>
+              </div>
             </Link>
           );
         })}
