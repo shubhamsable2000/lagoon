@@ -173,7 +173,7 @@ export default function ImmigrationNews() {
               {currentItems.map((item, index) => (
                 <div key={index} className="rounded-xl overflow-hidden bg-[#1e1e1e] flex flex-col">
                   {/* Image Section */}
-                  <div className="w-full aspect-[3/2]">
+                  <div className="w-full aspect-video">
                     <img 
                       src={item.imageUrl || getRandomSampleImage()} 
                       alt={item.title} 
@@ -185,42 +185,42 @@ export default function ImmigrationNews() {
                     />
                   </div>
                   
-                  {/* Content Section */}
-                  <div className="flex flex-col p-4">
-                    {/* Status/Source Line */}
-                    <div className="flex items-center text-sm text-gray-400 mb-2">
-                      <Clock className="h-4 w-4 mr-1" />
+                  {/* Content Section - Reduced padding */}
+                  <div className="flex flex-col p-3">
+                    {/* Status/Source Line - Reduced text size */}
+                    <div className="flex items-center text-xs text-gray-400 mb-1">
+                      <Clock className="h-3 w-3 mr-1" />
                       <span>Recent update</span>
-                      <span className="mx-1.5">•</span>
+                      <span className="mx-1">•</span>
                       <span>Immigration News</span>
                     </div>
                     
-                    {/* Title */}
-                    <h3 className="text-xl font-bold text-white mb-2">
+                    {/* Title - Reduced font size and margin */}
+                    <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
                       {item.title}
                     </h3>
                     
-                    {/* Description */}
-                    <p className="text-gray-300 mb-4 line-clamp-3">
+                    {/* Description - Reduced to 2 lines and smaller text */}
+                    <p className="text-sm text-gray-300 mb-3 line-clamp-2">
                       {item.description}
                     </p>
                     
-                    {/* Actions Row */}
+                    {/* Actions Row - Made more compact */}
                     <div className="flex items-center justify-between mt-auto">
-                      <div className="flex space-x-4">
+                      <div className="flex space-x-3">
                         <button 
                           onClick={() => handleShare(item)} 
                           className="text-gray-400"
                           aria-label="Share"
                         >
-                          <Share className="h-5 w-5" />
+                          <Share className="h-4 w-4" />
                         </button>
                         <button 
                           onClick={() => handleBookmark(item)} 
                           className="text-gray-400"
                           aria-label="Bookmark"
                         >
-                          <Bookmark className="h-5 w-5" />
+                          <Bookmark className="h-4 w-4" />
                         </button>
                       </div>
                       
@@ -228,10 +228,10 @@ export default function ImmigrationNews() {
                         href={item.url} 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        className="flex items-center text-white font-medium hover:text-gray-200 transition-colors"
+                        className="flex items-center text-white text-sm font-medium hover:text-gray-200 transition-colors"
                       >
                         Read More
-                        <ExternalLink className="h-4 w-4 ml-1" />
+                        <ExternalLink className="h-3 w-3 ml-1" />
                       </a>
                     </div>
                   </div>
