@@ -1,3 +1,4 @@
+
 import * as React from "react"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
@@ -17,6 +18,7 @@ type CarouselProps = {
   plugins?: CarouselPlugin
   orientation?: "horizontal" | "vertical"
   setApi?: (api: CarouselApi) => void
+  onSelect?: (api: CarouselApi) => void
 }
 
 type CarouselContextProps = {
@@ -49,6 +51,7 @@ const Carousel = React.forwardRef<
       orientation = "horizontal",
       opts,
       setApi,
+      onSelect: onSelectProp,
       plugins,
       className,
       children,
@@ -73,7 +76,12 @@ const Carousel = React.forwardRef<
 
       setCanScrollPrev(api.canScrollPrev())
       setCanScrollNext(api.canScrollNext())
-    }, [])
+      
+      // Call the onSelect prop if it exists
+      if (onSelectProp) {
+        onSelectProp(api)
+      }
+    }, [onSelectProp])
 
     const scrollPrev = React.useCallback(() => {
       api?.scrollPrev()
@@ -130,6 +138,8 @@ const Carousel = React.forwardRef<
           scrollNext,
           canScrollPrev,
           canScrollNext,
+          setApi,
+          onSelect: onSelectProp,
         }}
       >
         <div

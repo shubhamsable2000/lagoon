@@ -1,3 +1,4 @@
+
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { ChevronUp, ExternalLink, Share, Bookmark, ThumbsUp, ThumbsDown, MessageSquare, Clock, X, Heart, MoreVertical } from "lucide-react";
@@ -39,6 +40,7 @@ export const FlipboardNewsModal = ({
 }: FlipboardNewsModalProps) => {
   const [activeNews, setActiveNews] = useState<NewsItem[]>(news || []);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [api, setApi] = useState<CarouselApi | null>(null);
   const { toast } = useToast();
   const isMobile = useIsMobile();
   
@@ -47,6 +49,22 @@ export const FlipboardNewsModal = ({
       setActiveNews(news);
     }
   }, [news]);
+
+  // Update the current index when the carousel slides change
+  useEffect(() => {
+    if (!api) return;
+
+    const onSelect = () => {
+      setCurrentIndex(api.selectedScrollSnap());
+    };
+
+    api.on("select", onSelect);
+
+    // Cleanup
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api]);
 
   const handleShare = (newsItem: NewsItem) => {
     if (navigator.share) {
@@ -127,11 +145,7 @@ export const FlipboardNewsModal = ({
             className="w-full h-full" 
             orientation="vertical"
             opts={{ axis: 'y', loop: true }}
-            onSelect={(api: CarouselApi) => {
-              if (api) {
-                setCurrentIndex(api.selectedScrollSnap());
-              }
-            }}
+            setApi={setApi}
           >
             <CarouselContent className="-mt-0 h-full">
               {activeNews.map((item, index) => (
