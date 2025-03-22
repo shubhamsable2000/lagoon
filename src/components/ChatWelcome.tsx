@@ -2,45 +2,20 @@
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
-import { ImmigrationNewsGrid } from "./ImmigrationNewsGrid";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 
 interface ChatWelcomeProps {
   onSendMessage: (message: string) => void;
 }
 
-interface NewsItem {
-  title: string;
-  description: string;
-  url: string;
-  imageUrl?: string;
-}
-
-const getFAQsByVisaStatus = (visaStatus: string): string[] => {
-  const commonQuestions = ["How to extend my visa?", "Can I work on my visa?"];
-  const visaSpecificQuestions: Record<string, string[]> = {
-    'H1B': ["How long can I stay in the US?", "Can my spouse work on H4?"],
-    'F1': ["OPT requirements?", "Work hours limit?"],
-    'B1': ["Allowed business activities?", "Payment restrictions?"],
-    'B2': ["Tourist visa duration?", "Can I study on B2?"]
-  };
-  return visaSpecificQuestions[visaStatus] || commonQuestions;
-};
-
 export const ChatWelcome = ({
   onSendMessage
 }: ChatWelcomeProps) => {
   const [message, setMessage] = useState("");
-  const [news, setNews] = useState<NewsItem[]>([]);
   const [userProfile, setUserProfile] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const {
-    toast
-  } = useToast();
-  const [faqs, setFaqs] = useState<string[]>([]);
+  const { toast } = useToast();
   
   const placeholderSuggestions = [
     "Ask Donna about visa extensions...",
@@ -69,22 +44,19 @@ export const ChatWelcome = ({
   }, []);
 
   useEffect(() => {
-    const fetchUserProfileAndNews = async () => {
+    const fetchUserProfile = async () => {
       try {
-        setIsLoading(true);
-        const {
-          data: {
-            session
-          }
-        } = await supabase.auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
           console.error('No session found');
           return;
         }
-        const {
-          data: profile,
-          error: profileError
-        } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+          
         if (profileError) {
           console.error('Error fetching profile:', profileError);
           throw profileError;
@@ -92,40 +64,12 @@ export const ChatWelcome = ({
         if (profile) {
           console.log('Retrieved profile:', profile);
           setUserProfile(profile);
-          setFaqs(getFAQsByVisaStatus(profile.visa_status));
-          const {
-            data: newsData,
-            error: newsError
-          } = await supabase.functions.invoke('fetch-immigration-news', {
-            body: {
-              visa_status: profile.visa_status
-            }
-          });
-          if (newsError) {
-            console.error('Error fetching news:', newsError);
-            throw newsError;
-          }
-          if (newsData?.news) {
-            setNews(newsData.news.map((item: any) => ({
-              title: item.title,
-              description: item.description,
-              url: item.url,
-              imageUrl: item.image_url
-            })));
-          }
         }
       } catch (error: any) {
-        console.error('Error fetching data:', error);
-        toast({
-          title: "Error",
-          description: "Failed to load immigration news. Please try again later.",
-          variant: "destructive"
-        });
-      } finally {
-        setIsLoading(false);
+        console.error('Error fetching profile data:', error);
       }
     };
-    fetchUserProfileAndNews();
+    fetchUserProfile();
   }, [toast]);
 
   const [placeholderMessage, setPlaceholderMessage] = useState("Ask Donna about visa extensions...");
@@ -140,7 +84,7 @@ export const ChatWelcome = ({
     }
   };
 
-  const handleFAQClick = (question: string) => {
+  const handleQuestionClick = (question: string) => {
     onSendMessage(question);
   };
 
@@ -150,10 +94,6 @@ export const ChatWelcome = ({
     "How can I transition from H1B to green card?",
     "What visa do I need to start a business in the US?"
   ];
-
-  const handleQuestionClick = (question: string) => {
-    onSendMessage(question);
-  };
 
   return <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4">
       <div className="text-center mb-6 sm:mb-8 animate-fade-in pt-4 sm:pt-6">
@@ -229,16 +169,6 @@ export const ChatWelcome = ({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="mb-8">
-          <h2 className="text-lg font-medium text-white mb-4">Latest Immigration Updates</h2>
-          <ImmigrationNewsGrid 
-            news={news} 
-            visaStatus={userProfile?.visa_status || "your visa"} 
-            onAskQuestion={onSendMessage}
-            isLoading={isLoading}
-          />
         </div>
       </div>
     </div>;

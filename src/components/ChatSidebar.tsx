@@ -1,4 +1,5 @@
-import { MessageSquarePlus, Library, LogIn, Bot, X, Plus } from "lucide-react";
+
+import { MessageSquarePlus, Library, LogIn, Bot, X, Plus, Newspaper } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   Sidebar,
@@ -8,6 +9,9 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
 } from "./ui/sidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,10 +20,19 @@ import { WaitlistModal } from "./WaitlistModal";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
+import { useToast } from "@/hooks/use-toast";
 
 interface SavedChat {
   conversation_title: string;
   conversation_id: string;
+}
+
+interface NewsItem {
+  title: string;
+  description: string;
+  url: string;
+  imageUrl?: string;
 }
 
 export function ChatSidebar({ 
@@ -37,8 +50,12 @@ export function ChatSidebar({
   const [userProfile, setUserProfile] = useState<any>(null);
   const [isWaitlistModalOpen, setIsWaitlistModalOpen] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(true);
+  const [isNewsOpen, setIsNewsOpen] = useState(true);
+  const [news, setNews] = useState<NewsItem[]>([]);
+  const [isLoadingNews, setIsLoadingNews] = useState(false);
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const { toast } = useToast();
 
   useEffect(() => {
     loadUserProfile();
@@ -58,9 +75,44 @@ export function ChatSidebar({
 
       if (profile) {
         setUserProfile(profile);
+        fetchImmigrationNews(profile.visa_status);
       }
     } catch (error) {
       console.error("Error loading user profile:", error);
+    }
+  };
+
+  const fetchImmigrationNews = async (visaStatus: string) => {
+    if (!visaStatus) return;
+    
+    try {
+      setIsLoadingNews(true);
+      const { data: newsData, error } = await supabase.functions.invoke('fetch-immigration-news', {
+        body: { visa_status: visaStatus }
+      });
+      
+      if (error) {
+        console.error('Error fetching news:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load immigration news. Please try again later.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      if (newsData?.news) {
+        setNews(newsData.news.map((item: any) => ({
+          title: item.title,
+          description: item.description,
+          url: item.url,
+          imageUrl: item.image_url
+        })));
+      }
+    } catch (error) {
+      console.error('Error in fetchImmigrationNews:', error);
+    } finally {
+      setIsLoadingNews(false);
     }
   };
 
@@ -213,10 +265,10 @@ export function ChatSidebar({
             <span className="text-sm font-medium">New Chat</span>
           </Button>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className="overflow-y-auto">
           <SidebarMenu>
             {userProfile && (
-              <div>
+              <>
                 <Collapsible
                   open={isLibraryOpen}
                   onOpenChange={setIsLibraryOpen}
@@ -245,7 +297,42 @@ export function ChatSidebar({
                     ))}
                   </CollapsibleContent>
                 </Collapsible>
-              </div>
+
+                <Collapsible
+                  open={isNewsOpen}
+                  onOpenChange={setIsNewsOpen}
+                  className="w-full mt-4"
+                >
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton
+                      className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Newspaper className="h-4 w-4" />
+                        <span>Immigration Updates</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="space-y-3 px-4 py-2">
+                    {isLoadingNews ? (
+                      <div className="flex justify-center py-4">
+                        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-chat-primary"></div>
+                      </div>
+                    ) : news.length > 0 ? (
+                      news.map((item, index) => (
+                        <ImmigrationNewsCard 
+                          key={`news-${index}`} 
+                          news={item} 
+                        />
+                      ))
+                    ) : (
+                      <div className="text-sm text-chat-foreground/60 text-center py-2">
+                        No updates available
+                      </div>
+                    )}
+                  </CollapsibleContent>
+                </Collapsible>
+              </>
             )}
           </SidebarMenu>
         </SidebarContent>
