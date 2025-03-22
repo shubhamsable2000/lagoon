@@ -20,6 +20,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collap
 import { useNavigate } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
+import { FlipboardNewsModal } from "./FlipboardNewsModal";
 import { useToast } from "@/hooks/use-toast";
 
 interface SavedChat {
@@ -32,6 +33,8 @@ interface NewsItem {
   description: string;
   url: string;
   imageUrl?: string;
+  source?: string;
+  author?: string;
 }
 
 export function ChatSidebar({ 
@@ -52,6 +55,7 @@ export function ChatSidebar({
   const [isNewsOpen, setIsNewsOpen] = useState(true);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState(false);
+  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const { toast } = useToast();
@@ -105,7 +109,9 @@ export function ChatSidebar({
           title: item.title,
           description: item.description,
           url: item.url,
-          imageUrl: item.image_url
+          imageUrl: item.image_url,
+          source: item.source || "Immigration News",
+          author: item.author
         })));
       }
     } catch (error) {
@@ -238,6 +244,10 @@ export function ChatSidebar({
     </div>
   );
 
+  const handleNewsClick = () => {
+    setIsNewsModalOpen(true);
+  };
+
   console.log("User profile state:", userProfile);
 
   return (
@@ -302,40 +312,23 @@ export function ChatSidebar({
         
         {userProfile && (
           <div className="px-2 mb-2">
-            <Collapsible
-              open={isNewsOpen}
-              onOpenChange={setIsNewsOpen}
-              className="w-full"
+            <SidebarMenuButton
+              onClick={handleNewsClick}
+              className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
             >
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton
-                  className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
-                >
-                  <div className="flex items-center gap-3">
-                    <Newspaper className="h-4 w-4" />
-                    <span>Immigration Updates</span>
-                  </div>
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="space-y-3 px-4 py-2">
-                {isLoadingNews ? (
-                  <div className="flex justify-center py-4">
-                    <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-chat-primary"></div>
-                  </div>
-                ) : news.length > 0 ? (
-                  news.map((item, index) => (
-                    <ImmigrationNewsCard 
-                      key={`news-${index}`} 
-                      news={item} 
-                    />
-                  ))
-                ) : (
-                  <div className="text-sm text-chat-foreground/60 text-center py-2">
-                    No updates available
-                  </div>
-                )}
-              </CollapsibleContent>
-            </Collapsible>
+              <div className="flex items-center gap-3">
+                <Newspaper className="h-4 w-4" />
+                <span>Immigration Updates</span>
+              </div>
+            </SidebarMenuButton>
+            
+            {news.length > 0 && (
+              <div className="px-4 mb-4" onClick={handleNewsClick}>
+                <div className="cursor-pointer hover:bg-chat-accent/5 rounded-xl p-1">
+                  <ImmigrationNewsCard news={news[0]} />
+                </div>
+              </div>
+            )}
           </div>
         )}
         
@@ -343,9 +336,18 @@ export function ChatSidebar({
           {userProfile ? renderAuthenticatedFooter() : renderGuestFooter()}
         </SidebarFooter>
       </Sidebar>
+      
       <WaitlistModal 
         open={isWaitlistModalOpen} 
         onOpenChange={setIsWaitlistModalOpen}
+      />
+      
+      <FlipboardNewsModal 
+        open={isNewsModalOpen}
+        onOpenChange={setIsNewsModalOpen}
+        news={news}
+        visaStatus={userProfile?.visa_status || "Immigration"}
+        isLoading={isLoadingNews}
       />
     </>
   );

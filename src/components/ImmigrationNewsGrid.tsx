@@ -3,12 +3,16 @@ import { Card } from "@/components/ui/card";
 import { Newspaper, GraduationCap, BookOpen, Globe2 } from "lucide-react";
 import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
 import { useEffect, useState } from "react";
+import { Button } from "./ui/button";
+import { FlipboardNewsModal } from "./FlipboardNewsModal";
 
 interface NewsItem {
   title: string;
   description: string;
   url: string;
   imageUrl?: string;
+  source?: string;
+  author?: string;
 }
 
 interface ImmigrationNewsGridProps {
@@ -20,6 +24,7 @@ interface ImmigrationNewsGridProps {
 
 export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
   const displayedNews = news.slice(0, 3);
 
   useEffect(() => {
@@ -31,6 +36,10 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
 
     return () => clearInterval(interval);
   }, [displayedNews.length]);
+
+  const handleOpenFlipboard = () => {
+    setIsNewsModalOpen(true);
+  };
 
   if (isLoading) {
     return (
@@ -55,9 +64,21 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
   }
 
   return (
-    <div className="flex flex-col gap-2 max-w-xl mx-auto">
+    <div className="flex flex-col gap-4 max-w-xl mx-auto">
       {displayedNews.length > 0 ? (
         <>
+          <div className="flex justify-between items-center mb-1">
+            <h3 className="text-lg font-semibold text-white">Latest Immigration Updates</h3>
+            <Button 
+              variant="ghost"
+              size="sm"
+              className="text-chat-primary hover:text-chat-primary/80 hover:bg-chat-primary/10"
+              onClick={handleOpenFlipboard}
+            >
+              View All
+            </Button>
+          </div>
+
           {/* Mobile view with auto-scrolling */}
           <div className="md:hidden relative overflow-hidden">
             <div 
@@ -66,12 +87,9 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
             >
               {displayedNews.map((item, index) => (
                 <div key={index} className="w-full flex-shrink-0">
-                  <ImmigrationNewsCard news={{
-                    title: item.title,
-                    description: item.description,
-                    url: item.url,
-                    imageUrl: item.imageUrl
-                  }} />
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl">
+                    <ImmigrationNewsCard news={item} onlyImage={true} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -89,20 +107,22 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
             )}
           </div>
 
-          {/* Desktop view with all articles */}
-          <div className="hidden md:flex md:flex-col gap-2">
+          {/* Desktop view with grid layout */}
+          <div className="hidden md:grid md:grid-cols-3 gap-4">
             {displayedNews.map((item, index) => (
-              <ImmigrationNewsCard
-                key={index}
-                news={{
-                  title: item.title,
-                  description: item.description,
-                  url: item.url,
-                  imageUrl: item.imageUrl
-                }}
-              />
+              <div key={index} className="aspect-[4/3] overflow-hidden rounded-xl" onClick={handleOpenFlipboard}>
+                <ImmigrationNewsCard news={item} onlyImage={true} />
+              </div>
             ))}
           </div>
+          
+          <FlipboardNewsModal
+            open={isNewsModalOpen}
+            onOpenChange={setIsNewsModalOpen}
+            news={news}
+            visaStatus={visaStatus}
+            isLoading={false}
+          />
         </>
       ) : (
         <Card className="bg-chat-secondary/30 backdrop-blur-sm border-gray-800/30 p-4 text-center">

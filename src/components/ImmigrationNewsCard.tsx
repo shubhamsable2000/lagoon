@@ -1,19 +1,22 @@
 
 import { Card } from "@/components/ui/card";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Clock } from "lucide-react";
 
 interface NewsItem {
   title: string;
   description: string;
   url: string;
   imageUrl?: string;
+  source?: string;
+  author?: string;
 }
 
 interface ImmigrationNewsCardProps {
   news: NewsItem;
+  onlyImage?: boolean;
 }
 
-export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
+export const ImmigrationNewsCard = ({ news, onlyImage = false }: ImmigrationNewsCardProps) => {
   // Education/student-focused sample images
   const sampleImages = [
     "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60", // Students studying
@@ -29,12 +32,33 @@ export const ImmigrationNewsCard = ({ news }: ImmigrationNewsCardProps) => {
   };
 
   const imageUrl = news.imageUrl || getRandomSampleImage();
+  
+  if (onlyImage) {
+    return (
+      <Card className="w-full h-full overflow-hidden relative">
+        <div className="absolute inset-0">
+          <img 
+            src={imageUrl}
+            alt={news.title}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = getRandomSampleImage();
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+        </div>
+        <div className="absolute bottom-0 left-0 p-4 text-white">
+          <h3 className="text-lg font-bold mb-2 line-clamp-2">{news.title}</h3>
+          <p className="text-sm text-white/70 line-clamp-2">{news.description}</p>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <a 
-      href={news.url}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="#"
       className="block transition-all duration-300 hover:scale-[1.02]"
     >
       <Card className="glass-morphism overflow-hidden hover:border-chat-primary/50 transition-colors">
