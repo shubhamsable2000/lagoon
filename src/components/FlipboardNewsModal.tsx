@@ -73,7 +73,7 @@ export const FlipboardNewsModal = ({
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl bg-[#221F26] text-white border-gray-800">
+        <DialogContent className="max-w-4xl bg-[#121212] text-white border-gray-800">
           <div className="flex justify-center items-center p-20">
             <div className="flex space-x-3">
               <div className="h-3 w-3 rounded-full bg-chat-primary animate-bounce" style={{ animationDelay: '0ms' }}></div>
@@ -89,7 +89,7 @@ export const FlipboardNewsModal = ({
   if (activeNews.length === 0) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl bg-[#221F26] text-white border-gray-800">
+        <DialogContent className="max-w-4xl bg-[#121212] text-white border-gray-800">
           <div className="text-center p-10">
             <h2 className="text-xl font-semibold mb-4">No Immigration Updates Available</h2>
             <p className="text-gray-400">
@@ -104,7 +104,7 @@ export const FlipboardNewsModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl p-0 bg-[#221F26] text-white border-gray-800 overflow-hidden">
+      <DialogContent className="max-w-5xl p-0 bg-[#121212] text-white border-gray-800 overflow-hidden">
         <div className="p-4 border-b border-gray-800">
           <h2 className="text-xl font-semibold">Immigration Updates for {visaStatus} Holders</h2>
         </div>
