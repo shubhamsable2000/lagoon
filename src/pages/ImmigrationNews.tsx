@@ -185,9 +185,9 @@ export default function ImmigrationNews() {
                     />
                   </div>
                   
-                  {/* Content Section - Reduced padding */}
+                  {/* Content Section - More compact with less spacing */}
                   <div className="flex flex-col p-3">
-                    {/* Status/Source Line - Reduced text size */}
+                    {/* Status/Source Line */}
                     <div className="flex items-center text-xs text-gray-400 mb-1">
                       <Clock className="h-3 w-3 mr-1" />
                       <span>Recent update</span>
@@ -195,17 +195,17 @@ export default function ImmigrationNews() {
                       <span>Immigration News</span>
                     </div>
                     
-                    {/* Title - Reduced font size and margin */}
+                    {/* Title - More compact */}
                     <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
                       {item.title}
                     </h3>
                     
-                    {/* Description - Reduced to 2 lines and smaller text */}
+                    {/* Description - More compact, 2 lines only */}
                     <p className="text-sm text-gray-300 mb-3 line-clamp-2">
                       {item.description}
                     </p>
                     
-                    {/* Actions Row - Made more compact */}
+                    {/* Actions Row - More compact */}
                     <div className="flex items-center justify-between mt-auto">
                       <div className="flex space-x-3">
                         <button 
