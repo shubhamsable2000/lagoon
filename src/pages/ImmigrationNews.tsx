@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileNavBar } from "@/components/MobileNavBar";
-import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface NewsItem {
@@ -27,6 +27,7 @@ export default function ImmigrationNews() {
   const [visaStatus, setVisaStatus] = useState<string>("Immigration");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileArticleIndex, setMobileArticleIndex] = useState(0);
+  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const { toast } = useToast();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
@@ -35,6 +36,26 @@ export default function ImmigrationNews() {
   useEffect(() => {
     loadUserProfile();
   }, []);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    
+    const onSelect = () => {
+      setMobileArticleIndex(carouselApi.selectedScrollSnap());
+    };
+    
+    carouselApi.on("select", onSelect);
+    
+    return () => {
+      carouselApi.off("select", onSelect);
+    };
+  }, [carouselApi]);
+
+  useEffect(() => {
+    if (carouselApi) {
+      carouselApi.scrollTo(mobileArticleIndex);
+    }
+  }, [carouselApi, mobileArticleIndex]);
 
   const loadUserProfile = async () => {
     try {
@@ -139,10 +160,6 @@ export default function ImmigrationNews() {
     }
   };
 
-  const handleCarouselChange = useCallback((index: number) => {
-    setMobileArticleIndex(index);
-  }, []);
-
   const sampleImages = [
     "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=60",
     "https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?w=800&auto=format&fit=crop&q=60",
@@ -225,10 +242,7 @@ export default function ImmigrationNews() {
                 axis: 'y',
                 dragFree: true,
               }}
-              onSelect={(api) => {
-                const index = api?.selectedScrollSnap() || 0;
-                handleCarouselChange(index);
-              }}
+              setApi={setCarouselApi}
             >
               <CarouselContent className="-mt-1 h-full">
                 {news.map((article, index) => (
