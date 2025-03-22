@@ -10,6 +10,7 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileNavBar } from "@/components/MobileNavBar";
 import { NewsCardFlip } from "@/components/NewsCardFlip";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface NewsItem {
   title: string;
@@ -299,9 +300,9 @@ export default function ImmigrationNews() {
                       <span>{currentMobileArticle.source || "Immigration News"}</span>
                     </div>
                     
-                    <div className="overflow-y-auto flex-1 text-sm text-gray-300 mb-4">
+                    <ScrollArea className="flex-1 text-sm text-gray-300 mb-4 scrollbar-none">
                       <p>{currentMobileArticle.description}</p>
-                    </div>
+                    </ScrollArea>
                     
                     <div className="flex items-center justify-between mt-2">
                       <div className="flex space-x-3">
