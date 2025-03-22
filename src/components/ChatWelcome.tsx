@@ -117,31 +117,31 @@ export const ChatWelcome = ({
         </div>
 
         <form onSubmit={handleSubmit} className="mb-6">
-          <Input 
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            className="w-full border-2 border-white/60 hover:border-white/80 focus:border-white bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
-            movingPlaceholder={placeholderSuggestions}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                if (message.trim()) {
-                  onSendMessage(message.trim());
-                  setMessage('');
+          <div className="relative">
+            <Input 
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="w-full border-2 border-white/60 hover:border-white/80 focus:border-white bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
+              placeholder={placeholderMessage}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  if (message.trim()) {
+                    onSendMessage(message.trim());
+                    setMessage('');
+                  }
                 }
-              }
-            }}
-            rightElement={
-              <Button
-                type="submit"
-                size="icon"
-                className="bg-white text-black hover:bg-white/90 mr-1 h-8 w-8"
-                disabled={!message.trim()}
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            }
-          />
+              }}
+            />
+            <Button
+              type="submit"
+              size="icon"
+              className="absolute right-2 top-2 bg-white text-black hover:bg-white/90 h-8 w-8"
+              disabled={!message.trim()}
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
         </form>
 
         <div className="relative w-full overflow-hidden h-8 mb-8">
