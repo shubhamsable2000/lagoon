@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Send, Scale } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -230,7 +231,15 @@ export const ChatWelcome = ({
           </div>
         </div>
 
-        {/* Removed the grid with Popular Questions and Latest Immigration Updates */}
+        <div className="mb-8">
+          <h2 className="text-lg font-medium text-white mb-4">Latest Immigration Updates</h2>
+          <ImmigrationNewsGrid 
+            news={news} 
+            visaStatus={userProfile?.visa_status || "your visa"} 
+            onAskQuestion={onSendMessage}
+            isLoading={isLoading}
+          />
+        </div>
       </div>
     </div>;
 };
