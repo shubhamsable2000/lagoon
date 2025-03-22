@@ -4,7 +4,7 @@ import { Newspaper, GraduationCap, BookOpen, Globe2 } from "lucide-react";
 import { ImmigrationNewsCard } from "./ImmigrationNewsCard";
 import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
-import { FlipboardNewsModal } from "./FlipboardNewsModal";
+import { useNavigate } from "react-router-dom";
 
 interface NewsItem {
   title: string;
@@ -24,8 +24,8 @@ interface ImmigrationNewsGridProps {
 
 export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading }: ImmigrationNewsGridProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
   const displayedNews = news.slice(0, 3);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (displayedNews.length <= 1) return;
@@ -37,8 +37,8 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
     return () => clearInterval(interval);
   }, [displayedNews.length]);
 
-  const handleOpenFlipboard = () => {
-    setIsNewsModalOpen(true);
+  const handleOpenNews = () => {
+    navigate('/immigration-news');
   };
 
   if (isLoading) {
@@ -73,7 +73,7 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
               variant="ghost"
               size="sm"
               className="text-chat-primary hover:text-chat-primary/80 hover:bg-chat-primary/10"
-              onClick={handleOpenFlipboard}
+              onClick={handleOpenNews}
             >
               View All
             </Button>
@@ -86,7 +86,7 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
               style={{ transform: `translateX(-${currentIndex * 100}%)` }}
             >
               {displayedNews.map((item, index) => (
-                <div key={index} className="w-full flex-shrink-0">
+                <div key={index} className="w-full flex-shrink-0" onClick={handleOpenNews}>
                   <div className="aspect-[4/3] overflow-hidden rounded-xl">
                     <ImmigrationNewsCard news={item} onlyImage={true} />
                   </div>
@@ -110,19 +110,11 @@ export const ImmigrationNewsGrid = ({ news, visaStatus, onAskQuestion, isLoading
           {/* Desktop view with grid layout */}
           <div className="hidden md:grid md:grid-cols-3 gap-4">
             {displayedNews.map((item, index) => (
-              <div key={index} className="aspect-[4/3] overflow-hidden rounded-xl" onClick={handleOpenFlipboard}>
+              <div key={index} className="aspect-[4/3] overflow-hidden rounded-xl" onClick={handleOpenNews}>
                 <ImmigrationNewsCard news={item} onlyImage={true} />
               </div>
             ))}
           </div>
-          
-          <FlipboardNewsModal
-            open={isNewsModalOpen}
-            onOpenChange={setIsNewsModalOpen}
-            news={news}
-            visaStatus={visaStatus}
-            isLoading={false}
-          />
         </>
       ) : (
         <Card className="bg-chat-secondary/30 backdrop-blur-sm border-gray-800/30 p-4 text-center">

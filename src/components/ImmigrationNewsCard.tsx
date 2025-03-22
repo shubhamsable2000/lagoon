@@ -57,10 +57,7 @@ export const ImmigrationNewsCard = ({ news, onlyImage = false }: ImmigrationNews
   }
 
   return (
-    <a 
-      href="#"
-      className="block transition-all duration-300 hover:scale-[1.02]"
-    >
+    <div className="block transition-all duration-300 hover:scale-[1.02]">
       <Card className="glass-morphism overflow-hidden hover:border-chat-primary/50 transition-colors">
         <div className="flex items-center gap-3 p-3">
           <div className="w-16 h-16 relative flex-shrink-0 overflow-hidden rounded-lg">
@@ -84,6 +81,6 @@ export const ImmigrationNewsCard = ({ news, onlyImage = false }: ImmigrationNews
           </div>
         </div>
       </Card>
-    </a>
+    </div>
   );
 };

@@ -245,7 +245,7 @@ export function ChatSidebar({
   );
 
   const handleNewsClick = () => {
-    setIsNewsModalOpen(true);
+    navigate('/immigration-news');
   };
 
   console.log("User profile state:", userProfile);
