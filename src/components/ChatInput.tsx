@@ -47,7 +47,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className={`fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10 z-10 ${isMobile ? 'pb-16' : ''}`}
+      className={`fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10 z-20 ${isMobile ? 'pb-20' : ''}`}
     >
       <div className="max-w-[100%] mx-auto px-4 py-4">
         <div className="relative flex items-center">
