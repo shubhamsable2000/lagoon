@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -87,8 +86,8 @@ export function TypeformModal({ isOpen, onClose }: TypeformModalProps) {
       variant: "default",
     });
     
-    // Navigate to chat page
-    navigate("/chat", { state: { fromProSignup: true } });
+    // Navigate to video consultation page instead of chat page
+    navigate("/video-consultation", { state: { fromProSignup: true } });
   };
   
   const goToNextStep = () => {
