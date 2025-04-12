@@ -39,6 +39,7 @@ import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { TypeformModal } from '@/components/TypeformModal';
 
 function Index() {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ function Index() {
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const isMobile = useIsMobile();
+  const [isTypeformOpen, setIsTypeformOpen] = useState(false);
 
   const [selectedQuestion, setSelectedQuestion] = useState(
     'How can I transition from F-1 OPT to an H-1B visa?'
@@ -420,9 +422,9 @@ function Index() {
               } ${
                 isScrolled ? 'text-white' : 'text-black'
               } font-medium shadow-sm`}
-              onClick={() => navigate('/chat')}
+              onClick={() => setIsTypeformOpen(true)}
             >
-              Try Donna
+              Try Donna Pro
             </Button>
           </div>
         </div>
@@ -513,6 +515,11 @@ function Index() {
           <div className="absolute top-64 right-40 w-40 h-40 rounded-full border border-white/5 animate-pulse opacity-30"></div>
         </div>
       </div>
+
+      <TypeformModal 
+        isOpen={isTypeformOpen} 
+        onClose={() => setIsTypeformOpen(false)} 
+      />
 
       <div
         id="why-we-started"
