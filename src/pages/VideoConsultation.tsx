@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import RoadmapGenerator from "@/components/RoadmapGenerator";
+import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
   const [userName, setUserName] = useState("shubham sable");
@@ -77,11 +78,6 @@ const VideoConsultation = () => {
         console.error("Error setting video source:", err);
         setVideoError(`Error setting video: ${err instanceof Error ? err.message : "Unknown error"}`);
       }
-    } else if (!stream && cameraOn && !inMeeting) {
-      console.log("Stream is null but camera is on - possible initialization issue");
-    } else if (!videoRef.current && cameraOn && !inMeeting) {
-      console.error("Video reference is null when trying to set stream");
-      setVideoError("Video element not found");
     }
   }, [stream, videoRef, cameraOn, inMeeting]);
 
@@ -111,7 +107,6 @@ const VideoConsultation = () => {
         if (videoTracks.length === 0) {
           throw new Error("No video tracks found in the media stream");
         }
-        console.log("Video tracks:", videoTracks.map(t => t.label));
         
         setStream(mediaStream);
         setCameraOn(true);
@@ -289,206 +284,135 @@ const VideoConsultation = () => {
 
   if (inMeeting) {
     return (
-      <div className="min-h-screen bg-black">
-        <AppHeader />
-        <div className="pt-16 p-4 lg:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 max-w-7xl mx-auto">
-            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
-              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
-                <h3 className="font-medium">Video Consultation</h3>
-                <span className="text-xs bg-green-500 px-2 py-1 rounded-full">Live</span>
-              </div>
-              
-              <div className="p-4 space-y-4">
-                <div className="relative bg-gray-800 rounded-lg overflow-hidden aspect-video">
-                  <div className="flex items-center justify-center h-full">
-                    <Avatar className="h-24 w-24 md:h-32 md:w-32">
-                      <AvatarImage alt="Donna" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
-                      <AvatarFallback className="bg-primary text-white text-4xl">D</AvatarFallback>
-                    </Avatar>
-                  </div>
-                  <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-white text-xs">
-                    Donna (AI Assistant)
-                  </div>
-                </div>
-                
-                <div className="relative bg-gray-800 rounded-lg overflow-hidden aspect-video">
-                  {cameraOn ? (
-                    <video 
-                      ref={videoRef} 
-                      autoPlay 
-                      playsInline 
-                      muted 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full">
-                      <Avatar className="h-24 w-24">
-                        <AvatarFallback className="bg-gray-700 text-4xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
-                      </Avatar>
-                    </div>
-                  )}
-                  <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-white text-xs flex items-center">
-                    <span>{userName} (You)</span>
-                    {!micOn && <MicOff size={12} className="ml-1" />}
-                  </div>
-                </div>
-                
-                <div className="flex justify-center space-x-2 pt-2">
-                  <button 
-                    onClick={toggleMic} 
-                    className={cn(
-                      "rounded-full p-2 flex items-center justify-center", 
-                      micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
-                    )} 
-                  >
-                    {micOn ? <Mic size={18} className="text-white" /> : <MicOff size={18} className="text-white" />}
-                  </button>
-                  
-                  <button 
-                    onClick={toggleCamera} 
-                    className={cn(
-                      "rounded-full p-2 flex items-center justify-center", 
-                      cameraOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
-                    )} 
-                  >
-                    {cameraOn ? <Camera size={18} className="text-white" /> : <CameraOff size={18} className="text-white" />}
-                  </button>
-                  
-                  <button 
-                    onClick={endCall}
-                    className="rounded-full p-2 flex items-center justify-center bg-red-500 hover:bg-red-600"
-                  >
-                    <MicOff size={18} className="text-white" />
-                  </button>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <h4 className="text-white text-sm font-medium">Try asking:</h4>
-                  <div className="grid grid-cols-1 gap-2">
-                    <Button 
-                      variant="outline" 
-                      className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                      onClick={() => handleUserQuery("Can you give me a roadmap for O-1 visa?")}
-                    >
-                      Can you give me a roadmap for O-1 visa?
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                      onClick={() => handleUserQuery("I need help with H-1B visa roadmap")}
-                    >
-                      I need help with H-1B visa roadmap
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
-              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
-                <h3 className="font-medium">Donna's Thought Process</h3>
-                <div className="flex items-center">
-                  {processingStage === "analyzing" && (
-                    <span className="text-xs bg-blue-500 px-2 py-1 rounded-full flex items-center">
-                      <span className="animate-pulse mr-1">•</span> Analyzing
-                    </span>
-                  )}
-                  {processingStage === "creating" && (
-                    <span className="text-xs bg-yellow-500 px-2 py-1 rounded-full flex items-center">
-                      <span className="animate-pulse mr-1">•</span> Creating
-                    </span>
-                  )}
-                  {processingStage === "complete" && (
-                    <span className="text-xs bg-green-500 px-2 py-1 rounded-full flex items-center">
-                      <span className="mr-1">✓</span> Complete
-                    </span>
-                  )}
-                </div>
-              </div>
-              
-              <div className="p-4 h-[600px] overflow-y-auto">
-                {currentQuery && (
-                  <div className="mb-4">
-                    <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
-                      <h4 className="text-blue-400 text-sm font-medium mb-1">User Query:</h4>
-                      <p className="text-white">{currentQuery}</p>
-                    </div>
-                  </div>
-                )}
-                
-                <div className="space-y-3">
-                  {aiThoughts.length > 0 ? (
-                    aiThoughts.map((thought, index) => (
-                      <div 
-                        key={index} 
-                        className={`bg-gray-800 rounded-lg p-3 transition-all ${
-                          index === aiThoughts.length - 1 ? 'animate-fade-in' : ''
-                        }`}
-                      >
-                        <p className="text-white text-sm">{thought}</p>
+      <div className="h-screen w-full overflow-hidden bg-black">
+        <MeetingInterface 
+          stream={stream}
+          userName={userName}
+          onEndCall={endCall}
+          micOn={micOn}
+          cameraOn={cameraOn}
+          toggleMic={toggleMic}
+          toggleCamera={toggleCamera}
+        />
+        
+        <div className="absolute inset-0 grid grid-cols-1 md:grid-cols-3 gap-0 pointer-events-none">
+          <div className="col-span-1 md:col-span-2 pointer-events-none"></div>
+          
+          <div className="col-span-1 bg-transparent">
+            <div className="h-full flex flex-col">
+              <div className="flex-1 bg-transparent pointer-events-auto">
+                <div className="p-4 lg:p-6 pt-16 h-full flex flex-col">
+                  <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10 flex-1 flex flex-col">
+                    <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
+                      <h3 className="font-medium">Donna's Thought Process</h3>
+                      <div className="flex items-center">
+                        {processingStage === "analyzing" && (
+                          <span className="text-xs bg-blue-500 px-2 py-1 rounded-full flex items-center">
+                            <span className="animate-pulse mr-1">•</span> Analyzing
+                          </span>
+                        )}
+                        {processingStage === "creating" && (
+                          <span className="text-xs bg-yellow-500 px-2 py-1 rounded-full flex items-center">
+                            <span className="animate-pulse mr-1">•</span> Creating
+                          </span>
+                        )}
+                        {processingStage === "complete" && (
+                          <span className="text-xs bg-green-500 px-2 py-1 rounded-full flex items-center">
+                            <span className="mr-1">✓</span> Complete
+                          </span>
+                        )}
                       </div>
-                    ))
-                  ) : (
-                    <div className="flex flex-col items-center justify-center h-[400px] text-center">
-                      <div className="text-gray-400 mb-2">
-                        <MoreVertical size={40} strokeWidth={1} />
-                      </div>
-                      <h3 className="text-white text-lg font-medium mb-2">Ask me a question</h3>
-                      <p className="text-gray-400 text-sm max-w-xs">
-                        I'll help you understand visa requirements and create personalized roadmaps
-                      </p>
                     </div>
-                  )}
+                    
+                    <div className="p-4 overflow-y-auto flex-1">
+                      {currentQuery && (
+                        <div className="mb-4">
+                          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+                            <h4 className="text-blue-400 text-sm font-medium mb-1">User Query:</h4>
+                            <p className="text-white">{currentQuery}</p>
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div className="space-y-3">
+                        {aiThoughts.length > 0 ? (
+                          aiThoughts.map((thought, index) => (
+                            <div 
+                              key={index} 
+                              className={`bg-gray-800 rounded-lg p-3 transition-all ${
+                                index === aiThoughts.length - 1 ? 'animate-fade-in' : ''
+                              }`}
+                            >
+                              <p className="text-white text-sm">{thought}</p>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="flex flex-col items-center justify-center h-[300px] text-center">
+                            <div className="text-gray-400 mb-2">
+                              <MoreVertical size={40} strokeWidth={1} />
+                            </div>
+                            <h3 className="text-white text-lg font-medium mb-2">Ask me a question</h3>
+                            <p className="text-gray-400 text-sm max-w-xs">
+                              I'll help you understand visa requirements and create personalized roadmaps
+                            </p>
+                          </div>
+                        )}
+                        
+                        {(processingStage === "analyzing" || processingStage === "creating") && (
+                          <div className="bg-gray-800 rounded-lg p-4 animate-pulse">
+                            <div className="flex space-x-2">
+                              <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+                              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div className="p-4 border-t border-white/10 bg-gray-900/80">
+                      <h4 className="text-white text-sm font-medium mb-2">Try asking:</h4>
+                      <div className="grid grid-cols-1 gap-2">
+                        <Button 
+                          variant="outline" 
+                          className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                          onClick={() => handleUserQuery("Can you give me a roadmap for O-1 visa?")}
+                        >
+                          Can you give me a roadmap for O-1 visa?
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                          onClick={() => handleUserQuery("I need help with H-1B visa roadmap")}
+                        >
+                          I need help with H-1B visa roadmap
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                   
-                  {(processingStage === "analyzing" || processingStage === "creating") && (
-                    <div className="bg-gray-800 rounded-lg p-4 animate-pulse">
-                      <div className="flex space-x-2">
-                        <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                        <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                  {showRoadmap && (
+                    <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10 mt-4 flex flex-col">
+                      <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
+                        <h3 className="font-medium">
+                          {visaType ? `${visaType} Visa Roadmap` : "Your Personalized Roadmap"}
+                        </h3>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                          onClick={downloadRoadmap}
+                        >
+                          <Download size={14} className="mr-1" /> Download
+                        </Button>
+                      </div>
+                      
+                      <div className="p-4 h-[400px] overflow-y-auto">
+                        <RoadmapGenerator visaType={visaType || "O-1"} />
                       </div>
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-            
-            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
-              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
-                <h3 className="font-medium">
-                  {visaType ? `${visaType} Visa Roadmap` : "Your Personalized Roadmap"}
-                </h3>
-                {showRoadmap && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                    onClick={downloadRoadmap}
-                  >
-                    <Download size={14} className="mr-1" /> Download
-                  </Button>
-                )}
-              </div>
-              
-              <div className="p-4 h-[600px] overflow-y-auto">
-                {showRoadmap ? (
-                  <RoadmapGenerator visaType={visaType || "O-1"} />
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-center">
-                    <div className="text-gray-400 mb-4">
-                      <img 
-                        src="/lovable-uploads/62d14bd5-a782-4d6b-86b4-00e660cc14b9.png" 
-                        alt="Roadmap preview" 
-                        className="w-48 h-48 object-contain opacity-30"
-                      />
-                    </div>
-                    <h3 className="text-white text-lg font-medium mb-2">Visa Roadmap Visualizer</h3>
-                    <p className="text-gray-400 text-sm max-w-xs">
-                      Ask Donna about a specific visa type to generate a personalized roadmap
-                    </p>
-                  </div>
-                )}
               </div>
             </div>
           </div>

@@ -1,8 +1,8 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Camera, CameraOff, Mic, MicOff, PhoneOff, MoreVertical, Share, MessageSquare, Users } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, PhoneOff, Share, MessageSquare, Users, Download, MoreVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -28,21 +28,43 @@ const MeetingInterface = ({
   const [chatOpen, setChatOpen] = useState(false);
   const [participantsOpen, setParticipantsOpen] = useState(false);
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [callDuration, setCallDuration] = useState(0);
 
   // Set stream to video element when component mounts or stream changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
+  // Update call duration timer
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+      setCallDuration(prev => prev + 1);
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, []);
+
+  // Format duration as mm:ss
+  const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
   return (
-    <div className="flex flex-col h-screen w-full bg-black">
+    <div className="flex flex-col h-screen bg-black overflow-hidden">
       {/* Meeting header */}
-      <div className="flex justify-between items-center px-4 py-3 bg-gray-900 border-b border-white/10">
+      <div className="flex justify-between items-center px-6 py-3 bg-gray-900 border-b border-white/10 z-10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
-          <span className="ml-2 text-sm text-gray-400">1:23</span>
+          <div className="ml-4 px-3 py-1 rounded-full bg-black/30 text-white/80 text-sm flex items-center">
+            <span className="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+            {formatDuration(callDuration)}
+          </div>
         </div>
         <div className="flex items-center space-x-4">
           <Button variant="ghost" size="sm" className="text-white" onClick={() => toast.info("Recording feature coming soon")}>
@@ -51,28 +73,32 @@ const MeetingInterface = ({
               REC
             </div>
           </Button>
+          <span className="text-white/50">{currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       </div>
 
       {/* Meeting content */}
-      <div className="flex flex-1 h-full">
+      <div className="flex flex-1 h-full overflow-hidden">
         {/* Main video area */}
         <div className="flex-1 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
             {/* Donna's video */}
-            <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video flex items-center justify-center">
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5">
               <Avatar className="h-32 w-32">
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
                 <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
+              <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
                 <span>Donna</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
+              </div>
+              <div className="absolute top-4 right-4 flex space-x-2">
+                <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
               </div>
             </div>
 
             {/* User's video */}
-            <div className="bg-gray-800 rounded-lg overflow-hidden relative aspect-video">
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5">
               {cameraOn ? (
                 <video
                   ref={setLocalVideoRef}
@@ -88,16 +114,19 @@ const MeetingInterface = ({
                   </Avatar>
                 </div>
               )}
-              <div className="absolute bottom-4 left-4 bg-black/50 px-3 py-1 rounded-md text-white text-sm flex items-center">
+              <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
                 <span>{userName} (You)</span>
                 {!micOn && <MicOff size={16} className="ml-2" />}
+              </div>
+              <div className="absolute top-4 right-4 flex space-x-2">
+                <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
               </div>
             </div>
           </div>
 
           {/* Side panel (chat or participants) */}
           {(chatOpen || participantsOpen) && (
-            <div className="absolute top-0 right-0 h-full bg-gray-900 w-80 border-l border-white/10 overflow-y-auto">
+            <div className="absolute top-0 right-0 h-full bg-gray-900/95 backdrop-blur-sm w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
                 <div className="p-4">
                   <div className="flex justify-between items-center mb-4">
@@ -156,16 +185,16 @@ const MeetingInterface = ({
       </div>
 
       {/* Meeting controls */}
-      <div className="bg-gray-900 px-4 py-3 flex justify-between items-center border-t border-white/10">
-        <div className="flex items-center gap-2 text-gray-400 text-sm">
-          <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+      <div className="bg-gray-900 px-6 py-4 flex justify-between items-center border-t border-white/10">
+        <div className="hidden md:flex items-center gap-2 text-gray-400 text-sm">
+          <span>End-to-end encrypted</span>
         </div>
         
         <div className="flex items-center gap-3">
           <button 
             onClick={toggleMic} 
             className={cn(
-              "rounded-full p-3 flex items-center justify-center", 
+              "rounded-full p-3 flex items-center justify-center transition-all", 
               micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
             )} 
             style={{
@@ -179,7 +208,7 @@ const MeetingInterface = ({
           <button 
             onClick={toggleCamera} 
             className={cn(
-              "rounded-full p-3 flex items-center justify-center", 
+              "rounded-full p-3 flex items-center justify-center transition-all", 
               cameraOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
             )} 
             style={{
@@ -193,7 +222,7 @@ const MeetingInterface = ({
           <button 
             onClick={() => setChatOpen(!chatOpen)}
             className={cn(
-              "rounded-full p-3 flex items-center justify-center",
+              "rounded-full p-3 flex items-center justify-center transition-all",
               chatOpen ? "bg-blue-600 hover:bg-blue-700" : "bg-gray-700 hover:bg-gray-600"
             )} 
             style={{
@@ -207,7 +236,7 @@ const MeetingInterface = ({
           <button 
             onClick={() => setParticipantsOpen(!participantsOpen)}
             className={cn(
-              "rounded-full p-3 flex items-center justify-center",
+              "rounded-full p-3 flex items-center justify-center transition-all",
               participantsOpen ? "bg-blue-600 hover:bg-blue-700" : "bg-gray-700 hover:bg-gray-600"
             )} 
             style={{
@@ -220,7 +249,7 @@ const MeetingInterface = ({
           
           <button 
             onClick={onEndCall}
-            className="rounded-full p-3 flex items-center justify-center bg-red-500 hover:bg-red-600" 
+            className="rounded-full p-3 flex items-center justify-center bg-red-500 hover:bg-red-600 transition-all" 
             style={{
               width: "48px",
               height: "48px"
@@ -231,9 +260,22 @@ const MeetingInterface = ({
         </div>
         
         <div>
-          <Button variant="ghost" size="sm" className="text-white" onClick={() => toast.info("Share feature coming soon")}>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-white hidden md:flex" 
+            onClick={() => toast.info("Share feature coming soon")}
+          >
             <Share size={18} />
             <span className="ml-2">Share</span>
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="text-white md:hidden" 
+            onClick={() => toast.info("Share feature coming soon")}
+          >
+            <Share size={18} />
           </Button>
         </div>
       </div>
