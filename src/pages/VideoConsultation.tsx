@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
@@ -7,17 +7,22 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import { Skeleton } from "@/components/ui/skeleton";
-import MeetingInterface from "@/components/MeetingInterface";
+import RoadmapGenerator from "@/components/RoadmapGenerator";
 
 const VideoConsultation = () => {
-  const [cameraOn, setCameraOn] = useState(false);
-  const [micOn, setMicOn] = useState(false);
   const [userName, setUserName] = useState("shubham sable");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [inMeeting, setInMeeting] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [micOn, setMicOn] = useState(false);
+  const [showRoadmap, setShowRoadmap] = useState(false);
+  const [aiThoughts, setAiThoughts] = useState<string[]>([]);
+  const [currentQuery, setCurrentQuery] = useState("");
+  const [processingStage, setProcessingStage] = useState<"listening" | "analyzing" | "creating" | "complete">("listening");
+  const [visaType, setVisaType] = useState<string | null>(null);
 
   useEffect(() => {
     const getUserName = async () => {
@@ -155,25 +160,340 @@ const VideoConsultation = () => {
   const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
-    toast.success("You've joined the meeting!");
+    toast.success("You've joined the consultation with Donna!");
+    
+    setTimeout(() => {
+      simulateDonnaInteraction();
+    }, 2000);
   };
 
   const endCall = () => {
     setInMeeting(false);
+    setShowRoadmap(false);
+    setAiThoughts([]);
+    setCurrentQuery("");
+    setProcessingStage("listening");
+    setVisaType(null);
     toast.info("Call ended");
+  };
+
+  const simulateDonnaInteraction = () => {
+    const donnaGreeting = "Hi there! I'm Donna, your AI immigration assistant. How can I help you today?";
+    toast.info(donnaGreeting, { duration: 4000 });
+  };
+
+  const handleUserQuery = (query: string) => {
+    if (!query) return;
+    
+    setCurrentQuery(query);
+    
+    if (query.toLowerCase().includes("roadmap") && query.toLowerCase().includes("o-1")) {
+      setVisaType("O-1");
+      processO1VisaRequest();
+    } else if (query.toLowerCase().includes("roadmap") && query.toLowerCase().includes("h-1b")) {
+      setVisaType("H-1B");
+      processH1BVisaRequest();
+    } else {
+      processGenericQuery(query);
+    }
+  };
+
+  const processO1VisaRequest = () => {
+    setProcessingStage("analyzing");
+    setAiThoughts([
+      "Query detected: O-1 visa roadmap request",
+      "Analyzing O-1 visa requirements from USCIS guidelines...",
+      "Checking eligibility criteria for extraordinary ability visa...",
+    ]);
+
+    setTimeout(() => {
+      setAiThoughts(prev => [...prev, 
+        "User needs to demonstrate extraordinary ability in sciences, arts, education, business, or athletics",
+        "Gathering information on documentation requirements...",
+        "Determining application timeline and process steps..."
+      ]);
+      
+      setProcessingStage("creating");
+      
+      setTimeout(() => {
+        setAiThoughts(prev => [...prev, 
+          "Creating personalized O-1 visa roadmap...",
+          "Generating visual representation of the application process...",
+          "Finalizing timeline estimates based on current USCIS processing times..."
+        ]);
+        
+        setTimeout(() => {
+          setProcessingStage("complete");
+          setShowRoadmap(true);
+          toast.success("Your personalized O-1 visa roadmap is ready!");
+        }, 3000);
+      }, 3000);
+    }, 4000);
+  };
+
+  const processH1BVisaRequest = () => {
+    setProcessingStage("analyzing");
+    setAiThoughts([
+      "Query detected: H-1B visa roadmap request",
+      "Analyzing H-1B visa requirements and annual quota system...",
+      "Checking employer sponsorship requirements..."
+    ]);
+
+    setTimeout(() => {
+      setAiThoughts(prev => [...prev, 
+        "H-1B requires specialty occupation with bachelor's degree or equivalent",
+        "Evaluating annual lottery and filing periods...",
+        "Gathering information on Labor Condition Application requirements..."
+      ]);
+      
+      setProcessingStage("creating");
+      
+      setTimeout(() => {
+        setAiThoughts(prev => [...prev, 
+          "Creating personalized H-1B visa roadmap...",
+          "Accounting for lottery timelines and caps...",
+          "Generating visual representation of application process..."
+        ]);
+        
+        setTimeout(() => {
+          setProcessingStage("complete");
+          setShowRoadmap(true);
+          toast.success("Your personalized H-1B visa roadmap is ready!");
+        }, 3000);
+      }, 3000);
+    }, 4000);
+  };
+
+  const processGenericQuery = (query: string) => {
+    setProcessingStage("analyzing");
+    setAiThoughts([
+      `Query received: "${query}"`,
+      "Processing query intent...",
+      "Searching immigration knowledge base..."
+    ]);
+
+    setTimeout(() => {
+      setAiThoughts(prev => [...prev, 
+        "No specific visa type detected. Please specify which visa type you're interested in.",
+        "I can provide detailed roadmaps for: O-1, H-1B, L-1, EB-1, EB-2, etc.",
+        "Waiting for clarification..."
+      ]);
+      
+      setProcessingStage("listening");
+    }, 3000);
+  };
+
+  const downloadRoadmap = () => {
+    toast.success("Roadmap downloaded successfully!");
   };
 
   if (inMeeting) {
     return (
-      <MeetingInterface
-        stream={stream}
-        userName={userName}
-        onEndCall={endCall}
-        micOn={micOn}
-        cameraOn={cameraOn}
-        toggleMic={toggleMic}
-        toggleCamera={toggleCamera}
-      />
+      <div className="min-h-screen bg-black">
+        <AppHeader />
+        <div className="pt-16 p-4 lg:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 max-w-7xl mx-auto">
+            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
+              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
+                <h3 className="font-medium">Video Consultation</h3>
+                <span className="text-xs bg-green-500 px-2 py-1 rounded-full">Live</span>
+              </div>
+              
+              <div className="p-4 space-y-4">
+                <div className="relative bg-gray-800 rounded-lg overflow-hidden aspect-video">
+                  <div className="flex items-center justify-center h-full">
+                    <Avatar className="h-24 w-24 md:h-32 md:w-32">
+                      <AvatarImage alt="Donna" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
+                      <AvatarFallback className="bg-primary text-white text-4xl">D</AvatarFallback>
+                    </Avatar>
+                  </div>
+                  <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-white text-xs">
+                    Donna (AI Assistant)
+                  </div>
+                </div>
+                
+                <div className="relative bg-gray-800 rounded-lg overflow-hidden aspect-video">
+                  {cameraOn ? (
+                    <video 
+                      ref={videoRef} 
+                      autoPlay 
+                      playsInline 
+                      muted 
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center h-full">
+                      <Avatar className="h-24 w-24">
+                        <AvatarFallback className="bg-gray-700 text-4xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
+                      </Avatar>
+                    </div>
+                  )}
+                  <div className="absolute bottom-2 left-2 bg-black/50 px-2 py-1 rounded text-white text-xs flex items-center">
+                    <span>{userName} (You)</span>
+                    {!micOn && <MicOff size={12} className="ml-1" />}
+                  </div>
+                </div>
+                
+                <div className="flex justify-center space-x-2 pt-2">
+                  <button 
+                    onClick={toggleMic} 
+                    className={cn(
+                      "rounded-full p-2 flex items-center justify-center", 
+                      micOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
+                    )} 
+                  >
+                    {micOn ? <Mic size={18} className="text-white" /> : <MicOff size={18} className="text-white" />}
+                  </button>
+                  
+                  <button 
+                    onClick={toggleCamera} 
+                    className={cn(
+                      "rounded-full p-2 flex items-center justify-center", 
+                      cameraOn ? "bg-gray-700 hover:bg-gray-600" : "bg-red-500 hover:bg-red-600"
+                    )} 
+                  >
+                    {cameraOn ? <Camera size={18} className="text-white" /> : <CameraOff size={18} className="text-white" />}
+                  </button>
+                  
+                  <button 
+                    onClick={endCall}
+                    className="rounded-full p-2 flex items-center justify-center bg-red-500 hover:bg-red-600"
+                  >
+                    <MicOff size={18} className="text-white" />
+                  </button>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-white text-sm font-medium">Try asking:</h4>
+                  <div className="grid grid-cols-1 gap-2">
+                    <Button 
+                      variant="outline" 
+                      className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                      onClick={() => handleUserQuery("Can you give me a roadmap for O-1 visa?")}
+                    >
+                      Can you give me a roadmap for O-1 visa?
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                      onClick={() => handleUserQuery("I need help with H-1B visa roadmap")}
+                    >
+                      I need help with H-1B visa roadmap
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
+              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
+                <h3 className="font-medium">Donna's Thought Process</h3>
+                <div className="flex items-center">
+                  {processingStage === "analyzing" && (
+                    <span className="text-xs bg-blue-500 px-2 py-1 rounded-full flex items-center">
+                      <span className="animate-pulse mr-1">•</span> Analyzing
+                    </span>
+                  )}
+                  {processingStage === "creating" && (
+                    <span className="text-xs bg-yellow-500 px-2 py-1 rounded-full flex items-center">
+                      <span className="animate-pulse mr-1">•</span> Creating
+                    </span>
+                  )}
+                  {processingStage === "complete" && (
+                    <span className="text-xs bg-green-500 px-2 py-1 rounded-full flex items-center">
+                      <span className="mr-1">✓</span> Complete
+                    </span>
+                  )}
+                </div>
+              </div>
+              
+              <div className="p-4 h-[600px] overflow-y-auto">
+                {currentQuery && (
+                  <div className="mb-4">
+                    <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+                      <h4 className="text-blue-400 text-sm font-medium mb-1">User Query:</h4>
+                      <p className="text-white">{currentQuery}</p>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="space-y-3">
+                  {aiThoughts.length > 0 ? (
+                    aiThoughts.map((thought, index) => (
+                      <div 
+                        key={index} 
+                        className={`bg-gray-800 rounded-lg p-3 transition-all ${
+                          index === aiThoughts.length - 1 ? 'animate-fade-in' : ''
+                        }`}
+                      >
+                        <p className="text-white text-sm">{thought}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-[400px] text-center">
+                      <div className="text-gray-400 mb-2">
+                        <MoreVertical size={40} strokeWidth={1} />
+                      </div>
+                      <h3 className="text-white text-lg font-medium mb-2">Ask me a question</h3>
+                      <p className="text-gray-400 text-sm max-w-xs">
+                        I'll help you understand visa requirements and create personalized roadmaps
+                      </p>
+                    </div>
+                  )}
+                  
+                  {(processingStage === "analyzing" || processingStage === "creating") && (
+                    <div className="bg-gray-800 rounded-lg p-4 animate-pulse">
+                      <div className="flex space-x-2">
+                        <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10">
+              <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
+                <h3 className="font-medium">
+                  {visaType ? `${visaType} Visa Roadmap` : "Your Personalized Roadmap"}
+                </h3>
+                {showRoadmap && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
+                    onClick={downloadRoadmap}
+                  >
+                    <Download size={14} className="mr-1" /> Download
+                  </Button>
+                )}
+              </div>
+              
+              <div className="p-4 h-[600px] overflow-y-auto">
+                {showRoadmap ? (
+                  <RoadmapGenerator visaType={visaType || "O-1"} />
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-center">
+                    <div className="text-gray-400 mb-4">
+                      <img 
+                        src="/lovable-uploads/62d14bd5-a782-4d6b-86b4-00e660cc14b9.png" 
+                        alt="Roadmap preview" 
+                        className="w-48 h-48 object-contain opacity-30"
+                      />
+                    </div>
+                    <h3 className="text-white text-lg font-medium mb-2">Visa Roadmap Visualizer</h3>
+                    <p className="text-gray-400 text-sm max-w-xs">
+                      Ask Donna about a specific visa type to generate a personalized roadmap
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
