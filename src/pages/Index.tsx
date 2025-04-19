@@ -282,7 +282,7 @@ function Index() {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-5 w-5" />
-                <span className="text-sm font-medium">24/7 Availability, Free</span>
+                <span className="text-sm font-medium">24/7 Availability</span>
               </div>
             </div>
 
@@ -323,7 +323,7 @@ function Index() {
                 </div>
                 <div className="flex items-center">
                   <Clock className="h-4 w-4 mr-2 text-black/70" />
-                  <span>24/7 Availability, Free</span>
+                  <span>24/7 Availability</span>
                 </div>
               </div>
             </div>
