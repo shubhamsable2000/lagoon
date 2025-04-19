@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -36,6 +37,8 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { AppFooter } from '@/components/AppFooter';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypeformModal } from '@/components/TypeformModal';
 
