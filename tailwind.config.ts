@@ -24,36 +24,49 @@ export default {
       },
       colors: {
         chat: {
-          background: '#FFFFFF',
-          foreground: '#000000',
-          primary: '#000000',
-          secondary: '#F4F4F4',
-          accent: '#E0E0E0',
+          background: '#000000',
+          foreground: '#FFFFFF',
+          primary: '#FFFFFF',
+          secondary: '#333333',
+          accent: '#555555',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        background: '#FFFFFF',
-        foreground: '#000000',
+        background: 'hsl(var(--background))',
+        foreground: 'hsl(var(--foreground))',
         primary: {
           DEFAULT: '#000000',
           foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: '#F4F4F4',
-          foreground: '#000000',
+          DEFAULT: '#161616',
+          foreground: '#FFFFFF',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
         muted: {
-          DEFAULT: '#F4F4F4',
-          foreground: '#666666',
+          DEFAULT: '#333333',
+          foreground: '#DDDDDD',
         },
         accent: {
-          DEFAULT: '#F4F4F4',
-          foreground: '#000000',
+          DEFAULT: '#242424',
+          foreground: '#FFFFFF',
+        },
+        popover: {
+          DEFAULT: 'hsl(var(--popover))',
+          foreground: 'hsl(var(--popover-foreground))',
+        },
+        card: {
+          DEFAULT: 'hsl(var(--card))',
+          foreground: 'hsl(var(--card-foreground))',
+        },
+        purple: {
+          light: '#9b87f5',
+          DEFAULT: '#7E69AB',
+          dark: '#6E59A5',
         },
       },
       keyframes: {
