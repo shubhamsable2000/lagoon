@@ -286,7 +286,7 @@ function Index() {
               </div>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
+            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
 
