@@ -282,11 +282,11 @@ function Index() {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-5 w-5" />
-                <span className="text-sm font-medium">24/7 Availability, Free</span>
+                <span className="text-sm font-medium">24/7 Availability</span>
               </div>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
+            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
 
@@ -323,7 +323,7 @@ function Index() {
                 </div>
                 <div className="flex items-center">
                   <Clock className="h-4 w-4 mr-2 text-black/70" />
-                  <span>24/7 Availability, Free</span>
+                  <span>24/7 Availability</span>
                 </div>
               </div>
             </div>
