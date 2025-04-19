@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -230,8 +229,7 @@ function Index() {
     tagline: 'Trained on thousands of immigration cases'
   }];
 
-  return (
-    <div className="min-h-screen bg-white text-black">
+  return <div className="min-h-screen bg-white text-black">
       <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
@@ -288,13 +286,13 @@ function Index() {
               </div>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
+            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-8"></div>
 
-            <p className="text-base md:text-xl text-[#858481] mt-2 mb-2">
+            <p className="text-base md:text-xl text-[#858481] mt-6 max-w-2xl my-[2px]">
               Meet Donna, your personal legal assistant for immigration. Get
               clear guidance on visas and green cards - whenever you need it.
             </p>
@@ -311,11 +309,9 @@ function Index() {
 
             <div className="mb-8">
               <div className="flex flex-wrap justify-center gap-3">
-                {demoQuestions.map((question, index) => (
-                  <button key={index} onClick={() => handleQuestionClick(question)} className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${prompt === question ? 'bg-black text-white font-medium' : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'}`}>
+                {demoQuestions.map((question, index) => <button key={index} onClick={() => handleQuestionClick(question)} className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${prompt === question ? 'bg-black text-white font-medium' : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'}`}>
                     {question}
-                  </button>
-                ))}
+                  </button>)}
               </div>
             </div>
 
@@ -357,11 +353,9 @@ function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
-            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => (
-              <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
+            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
                 {comparisonData[key].title}
-              </button>
-            ))}
+              </button>)}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
@@ -388,12 +382,10 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/80">{point}</span>
-                    </li>
-                  ))}
+                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => <li key={index} className="flex items-start">
+                        <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
+                        <span className="text-white/80">{point}</span>
+                      </li>)}
                 </ul>
               </div>
 
@@ -423,14 +415,12 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <div className="mt-1">
-                        <X className="h-5 w-5 text-red-500 shrink-0" />
-                      </div>
-                      <span className="ml-3 text-white/60">{point}</span>
-                    </li>
-                  ))}
+                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => <li key={index} className="flex items-start">
+                        <div className="mt-1">
+                          <X className="h-5 w-5 text-red-500 shrink-0" />
+                        </div>
+                        <span className="ml-3 text-white/60">{point}</span>
+                      </li>)}
                 </ul>
               </div>
 
@@ -529,8 +519,7 @@ function Index() {
         </div>
       </div>
       <AppFooter />
-    </div>
-  );
+    </div>;
 }
 
 export default Index;
