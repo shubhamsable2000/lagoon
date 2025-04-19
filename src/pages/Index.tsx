@@ -362,7 +362,7 @@ function Index() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-black">
       <nav
         className={`fixed w-full z-50 transition-all duration-300 ${
           isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-black bg-opacity-90'
@@ -743,7 +743,7 @@ function Index() {
               <div className="absolute -left-12 -bottom-12 w-40 h-40 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl"></div>
 
               <div className="flex items-center mb-8">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 border border-white/10">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center mr-4 border border-white/5">
                   <BrainCircuit className="h-8 w-8 text-white" />
                 </div>
                 <div className="ml-6">
