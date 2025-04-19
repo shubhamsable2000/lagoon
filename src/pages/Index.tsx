@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -437,19 +438,19 @@ function Index() {
         <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
             <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
-              <span className="text-white/80 text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2 text-white" /> Your Immigration
+              <span className="text-black text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
                 Companion
               </span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-caslon text-white leading-tight mt-6 max-w-4xl font-bold">
+            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
 
-            <div className="h-px w-24 bg-gradient-to-r from-transparent via-white/30 to-transparent my-8"></div>
+            <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-8"></div>
 
-            <p className="text-base md:text-xl text-white/70 mt-6 max-w-2xl">
+            <p className="text-base md:text-xl text-gray-800 mt-6 max-w-2xl">
               Meet Donna, your personal legal assistant for immigration. Get
               clear guidance on visas and green cards - whenever you need it.
             </p>
@@ -459,7 +460,7 @@ function Index() {
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <div className="relative max-w-2xl">
                 <Input
-                  className="w-full border-2 border-white/20 hover:border-white/40 focus:border-white/60 bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-white/30"
+                  className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   movingPlaceholder={placeholderSuggestions}
@@ -469,7 +470,7 @@ function Index() {
                       variant="default"
                       size="sm"
                       type="submit"
-                      className="bg-white text-black hover:bg-white/90 transition-all duration-300 pointer-events-auto"
+                      className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto"
                     >
                       Ask Donna
                     </Button>
@@ -486,8 +487,8 @@ function Index() {
                     onClick={() => handleQuestionClick(question)}
                     className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
                       prompt === question
-                        ? 'bg-white text-black font-medium'
-                        : 'bg-black/50 text-white/70 hover:bg-white/10 backdrop-blur-sm border border-white/10'
+                        ? 'bg-black text-white font-medium'
+                        : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'
                     }`}
                   >
                     {question}
@@ -497,22 +498,22 @@ function Index() {
             </div>
 
             <div className="mb-8">
-              <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-8 space-y-4 sm:space-y-0 text-sm text-white/50 mt-16">
+              <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-8 space-y-4 sm:space-y-0 text-sm text-black/50 mt-16">
                 <div className="flex items-center">
-                  <ShieldCheck className="h-4 w-4 mr-2 text-white/70" />
+                  <ShieldCheck className="h-4 w-4 mr-2 text-black/70" />
                   <span>Private and Secure</span>
                 </div>
                 <div className="flex items-center">
-                  <Clock className="h-4 w-4 mr-2 text-white/70" />
+                  <Clock className="h-4 w-4 mr-2 text-black/70" />
                   <span>24/7 Availability</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="absolute md:top-24 top-[-4rem] left-10 w-64 h-64 rounded-full border border-white/5 animate-pulse opacity-30"></div>
-          <div className="absolute bottom-24 right-10 w-80 h-80 rounded-full border border-white/5 animate-pulse opacity-30"></div>
-          <div className="absolute top-64 right-40 w-40 h-40 rounded-full border border-white/5 animate-pulse opacity-30"></div>
+          <div className="absolute md:top-24 top-[-4rem] left-10 w-64 h-64 rounded-full border border-black/5 animate-pulse opacity-30"></div>
+          <div className="absolute bottom-24 right-10 w-80 h-80 rounded-full border border-black/5 animate-pulse opacity-30"></div>
+          <div className="absolute top-64 right-40 w-40 h-40 rounded-full border border-black/5 animate-pulse opacity-30"></div>
         </div>
       </div>
 
@@ -731,3 +732,15 @@ function Index() {
                   <span className="ml-3 text-white/70">
                     Minimum billing increments waste your money
                   </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <AppFooter />
+    </div>
+  );
+}
+
+export default Index;
