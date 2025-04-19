@@ -275,6 +275,17 @@ function Index() {
               </span>
             </div>
 
+            <div className="flex items-center justify-center gap-8 mb-8 text-black/70">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5" />
+                <span className="text-sm font-medium">Private and Secure</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                <span className="text-sm font-medium">24/7 Availability</span>
+              </div>
+            </div>
+
             <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
