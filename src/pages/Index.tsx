@@ -433,7 +433,7 @@ function Index() {
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-8"></div>
 
-            <p className="text-base md:text-xl text-gray-800 mt-6 max-w-2xl">
+            <p className="text-base md:text-xl text-[#858481] mt-6 max-w-2xl">
               Meet Donna, your personal legal assistant for immigration. Get
               clear guidance on visas and green cards - whenever you need it.
             </p>
