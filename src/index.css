@@ -18,7 +18,9 @@
     @apply border-border;
   }
 
-  body {
+  html, body {
     @apply bg-white text-black antialiased;
+    background-color: white;
+    color: black;
   }
 }
