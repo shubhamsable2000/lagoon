@@ -87,7 +87,7 @@ export const AppFooter = () => {
                 <a href="#" className="hover:text-purple-400 transition-colors">Privacy Policy</a>
               </li>
               <li>
-                <a href="#" className="hover:text-purple-4 ৪০০ transition-colors">Terms of Service</a>
+                <a href="#" className="hover:text-purple-400 transition-colors">Terms of Service</a>
               </li>
             </ul>
           </div>

@@ -388,7 +388,7 @@ function Index() {
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <LagoonLogo className="w-8 h-8 mr-2 text-primary" />
-              <span className="text-2xl font-semibold">Lagoon</span>
+              <span className="text-2xl font-semibold text-white">Lagoon</span>
             </div>
 
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
@@ -755,7 +755,7 @@ function Index() {
               <div className="absolute -left-12 -bottom-12 w-40 h-40 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl"></div>
 
               <div className="flex items-center mb-8">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 border border-white/10">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center mr-4 border border-white/10">
                   <BrainCircuit className="h-8 w-8 text-white" />
                 </div>
                 <div className="ml-6">
