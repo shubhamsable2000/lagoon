@@ -37,8 +37,8 @@
 
 .card {
   padding: 2em;
-  background: rgba(0, 0, 0, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #FFFFFF;
+  border: 1px solid #E0E0E0;
   backdrop-filter: blur(10px);
   border-radius: 1rem;
 }
@@ -130,10 +130,9 @@
 
 /* Hero-style input styles */
 .glass-morphism {
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
-  background-color: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
 }
 
@@ -144,7 +143,7 @@
 
 /* Enhanced message formatting */
 .prose {
-  color: #f3f4f6;
+  color: #333333;
   line-height: 1.6;
 }
 
@@ -170,7 +169,7 @@
 }
 
 .prose a {
-  color: #93c5fd;
+  color: #1A73E8;
   text-decoration: underline;
   transition: color 0.2s;
 }
@@ -307,4 +306,9 @@
   pointer-events: none;
   animation: swipe-hint 2s infinite;
   z-index: 10;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #000000;
 }
