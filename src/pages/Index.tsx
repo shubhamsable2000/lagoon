@@ -1,46 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Send,
-  ExternalLink,
-  Clock,
-  DollarSign,
-  Globe,
-  Users,
-  BrainCircuit,
-  ShieldCheck,
-  MessageSquare,
-  Award,
-  Sparkle,
-  Zap,
-  Star,
-  ThumbsUp,
-  Quote,
-  Heart,
-  Lightbulb,
-  Check,
-  X,
-  BadgeCheck,
-  BadgeAlert,
-  Info,
-  Dices,
-  Gavel,
-  Briefcase,
-  FileText,
-  Bell,
-  Map,
-  Search,
-  GitBranch,
-} from 'lucide-react';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase, FileText, Bell, Map, Search, GitBranch } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypeformModal } from '@/components/TypeformModal';
-
 function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
@@ -48,22 +15,11 @@ function Index() {
   const [isScrolled, setIsScrolled] = useState(false);
   const isMobile = useIsMobile();
   const [isTypeformOpen, setIsTypeformOpen] = useState(false);
-
-  const [selectedQuestion, setSelectedQuestion] = useState(
-    'How can I transition from F-1 OPT to an H-1B visa?'
-  );
+  const [selectedQuestion, setSelectedQuestion] = useState('How can I transition from F-1 OPT to an H-1B visa?');
   const [isTyping, setIsTyping] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [activeComparisonTab, setActiveComparisonTab] = useState<
-    'legal' | 'accuracy' | 'expertise' | 'cost' | 'convenience'
-  >('legal');
-
-  const placeholderSuggestions = [
-    'Ask Donna about H-1B visa requirements...',
-    'Ask Donna how to apply for a green card...',
-    'Ask Donna about O-1 visa eligibility...',
-  ];
-
+  const [activeComparisonTab, setActiveComparisonTab] = useState<'legal' | 'accuracy' | 'expertise' | 'cost' | 'convenience'>('legal');
+  const placeholderSuggestions = ['Ask Donna about H-1B visa requirements...', 'Ask Donna how to apply for a green card...', 'Ask Donna about O-1 visa eligibility...'];
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 50) {
@@ -72,342 +28,220 @@ function Index() {
         setIsScrolled(false);
       }
     };
-
     window.addEventListener('scroll', handleScroll);
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
-
-  const demoQuestions = [
-    'How can I transition from F-1 OPT to an H-1B visa?',
-    'What are the requirements for an O-1 visa?',
-    'Can I work while my green card is pending?',
-  ];
-
+  const demoQuestions = ['How can I transition from F-1 OPT to an H-1B visa?', 'What are the requirements for an O-1 visa?', 'Can I work while my green card is pending?'];
   const handleQuestionClick = (question: string) => {
     setPrompt(question);
   };
-
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log("Form submitted, prompt:", prompt);
     if (prompt.trim()) {
-      navigate('/chat', { state: { initialPrompt: prompt } });
+      navigate('/chat', {
+        state: {
+          initialPrompt: prompt
+        }
+      });
     } else {
       navigate('/chat');
     }
   };
-
   const handleGetStarted = () => {
     console.log("Get Started clicked, prompt:", prompt);
     if (prompt.trim()) {
-      navigate('/chat', { state: { initialPrompt: prompt } });
+      navigate('/chat', {
+        state: {
+          initialPrompt: prompt
+        }
+      });
     } else {
       navigate('/chat');
     }
   };
-
-  const features = [
-    {
-      icon: <DollarSign className="h-8 w-8 text-white" />,
-      title: 'Save Money',
-      description:
-        'Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.',
-      color: 'from-gray-700 to-black',
-    },
-    {
-      icon: <Clock className="h-8 w-8 text-white" />,
-      title: 'Instant Answers',
-      description:
-        'No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.',
-      color: 'from-gray-800 to-black',
-    },
-    {
-      icon: <BrainCircuit className="h-8 w-8 text-white" />,
-      title: 'More Accurate Than ChatGPT',
-      description:
-        'Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.',
-      color: 'from-gray-700 to-black',
-    },
-    {
-      icon: <Globe className="h-8 w-8 text-white" />,
-      title: 'Comprehensive Coverage',
-      description:
-        'Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.',
-      color: 'from-gray-800 to-black',
-    },
-    {
-      icon: <MessageSquare className="h-8 w-8 text-white" />,
-      title: 'Immigration Roadmaps',
-      description:
-        'Get personalized step-by-step guidance for your specific immigration journey and goals.',
-      color: 'from-gray-700 to-black',
-    },
-    {
-      icon: <Gavel className="h-8 w-8 text-white" />,
-      title: 'Lawyer Access',
-      description:
-        'Connect with top immigration lawyers at affordable rates when you need personalized legal advice.',
-      color: 'from-gray-800 to-black',
-    },
-    {
-      icon: <ShieldCheck className="h-8 w-8 text-white" />,
-      title: 'Privacy Guaranteed',
-      description:
-        'Your sensitive immigration information is protected with enterprise-grade encryption and security measures.',
-      color: 'from-gray-700 to-black',
-    },
-  ];
-
-  const workingSteps = [
-    {
-      icon: <MessageSquare className="h-8 w-8 text-white" />,
-      title: 'Ask Your Question',
-      description:
-        'Type any immigration-related question in natural language. No need for legal jargon.',
-      color: 'from-gray-600 to-black',
-      animation: 'floating-element',
-      number: '1',
-    },
-    {
-      icon: <BrainCircuit className="h-8 w-8 text-white" />,
-      title: 'Get Accurate Answers',
-      description:
-        'Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.',
-      color: 'from-gray-700 to-black',
-      animation: 'animate-pulse',
-      number: '2',
-    },
-    {
-      icon: <Zap className="h-8 w-8 text-white" />,
-      title: 'Take Action',
-      description:
-        'Follow the guidance, download resources, or connect with a lawyer if needed for complex cases',
-      color: 'from-gray-800 to-black',
-      animation: 'animate-bounce',
-      number: '3',
-    },
-  ];
-
+  const features = [{
+    icon: <DollarSign className="h-8 w-8 text-white" />,
+    title: 'Save Money',
+    description: 'Get answers for a fraction of the $300/30-min lawyer consultation fee. Only pay for what you need.',
+    color: 'from-gray-700 to-black'
+  }, {
+    icon: <Clock className="h-8 w-8 text-white" />,
+    title: 'Instant Answers',
+    description: 'No scheduling, no waiting. Get immediate responses to your immigration questions 24/7.',
+    color: 'from-gray-800 to-black'
+  }, {
+    icon: <BrainCircuit className="h-8 w-8 text-white" />,
+    title: 'More Accurate Than ChatGPT',
+    description: 'Specialized in immigration law with up-to-date information, unlike general AI models with outdated data.',
+    color: 'from-gray-700 to-black'
+  }, {
+    icon: <Globe className="h-8 w-8 text-white" />,
+    title: 'Comprehensive Coverage',
+    description: 'Covers all visa types: F-1, H-1B, O-1, EB-1, EB-2, EB-3, Green Card applications, and more.',
+    color: 'from-gray-800 to-black'
+  }, {
+    icon: <MessageSquare className="h-8 w-8 text-white" />,
+    title: 'Immigration Roadmaps',
+    description: 'Get personalized step-by-step guidance for your specific immigration journey and goals.',
+    color: 'from-gray-700 to-black'
+  }, {
+    icon: <Gavel className="h-8 w-8 text-white" />,
+    title: 'Lawyer Access',
+    description: 'Connect with top immigration lawyers at affordable rates when you need personalized legal advice.',
+    color: 'from-gray-800 to-black'
+  }, {
+    icon: <ShieldCheck className="h-8 w-8 text-white" />,
+    title: 'Privacy Guaranteed',
+    description: 'Your sensitive immigration information is protected with enterprise-grade encryption and security measures.',
+    color: 'from-gray-700 to-black'
+  }];
+  const workingSteps = [{
+    icon: <MessageSquare className="h-8 w-8 text-white" />,
+    title: 'Ask Your Question',
+    description: 'Type any immigration-related question in natural language. No need for legal jargon.',
+    color: 'from-gray-600 to-black',
+    animation: 'floating-element',
+    number: '1'
+  }, {
+    icon: <BrainCircuit className="h-8 w-8 text-white" />,
+    title: 'Get Accurate Answers',
+    description: 'Donna analyzes thousands of immigration cases, USCIS policies, and legal precedents to provide accurate information.',
+    color: 'from-gray-700 to-black',
+    animation: 'animate-pulse',
+    number: '2'
+  }, {
+    icon: <Zap className="h-8 w-8 text-white" />,
+    title: 'Take Action',
+    description: 'Follow the guidance, download resources, or connect with a lawyer if needed for complex cases',
+    color: 'from-gray-800 to-black',
+    animation: 'animate-bounce',
+    number: '3'
+  }];
   const comparisonData = {
     legal: {
       title: 'Legal Support',
       donna: {
-        points: [
-          'Direct chat with immigration lawyers',
-          'Affordable legal consultations',
-          'Network of verified immigration attorneys',
-          'Seamless handoff from AI to human experts',
-          'Case-specific legal guidance',
-        ],
-        icon: <Briefcase className="h-6 w-6 text-white" />,
+        points: ['Direct chat with immigration lawyers', 'Affordable legal consultations', 'Network of verified immigration attorneys', 'Seamless handoff from AI to human experts', 'Case-specific legal guidance'],
+        icon: <Briefcase className="h-6 w-6 text-white" />
       },
       chatgpt: {
-        points: [
-          'No integrated legal support',
-          'Cannot connect you with lawyers',
-          'No verification of legal advice',
-          'No attorney network',
-          'Cannot provide case-specific legal counsel',
-        ],
-        icon: <X className="h-6 w-6 text-white" />,
-      },
+        points: ['No integrated legal support', 'Cannot connect you with lawyers', 'No verification of legal advice', 'No attorney network', 'Cannot provide case-specific legal counsel'],
+        icon: <X className="h-6 w-6 text-white" />
+      }
     },
     accuracy: {
       title: 'Accuracy',
       donna: {
-        points: [
-          'Immigration-specific knowledge base',
-          'Trained on thousands of USCIS policies',
-          'Updated with latest immigration changes',
-          'Validated by immigration attorneys',
-          'Factual responses with legal citations',
-        ],
-        icon: <BadgeCheck className="h-6 w-6 text-white" />,
+        points: ['Immigration-specific knowledge base', 'Trained on thousands of USCIS policies', 'Updated with latest immigration changes', 'Validated by immigration attorneys', 'Factual responses with legal citations'],
+        icon: <BadgeCheck className="h-6 w-6 text-white" />
       },
       chatgpt: {
-        points: [
-          'General knowledge across many domains',
-          'Training data cutoff limits recent policy changes',
-          'May hallucinate immigration requirements',
-          'No specialized immigration expertise',
-          'Broad but shallow legal knowledge',
-        ],
-        icon: <Info className="h-6 w-6 text-white" />,
-      },
+        points: ['General knowledge across many domains', 'Training data cutoff limits recent policy changes', 'May hallucinate immigration requirements', 'No specialized immigration expertise', 'Broad but shallow legal knowledge'],
+        icon: <Info className="h-6 w-6 text-white" />
+      }
     },
     expertise: {
       title: 'Immigration Expertise',
       donna: {
-        points: [
-          'Specifically built for immigration law',
-          'Understands immigration form requirements',
-          'Can provide visa-specific guidance',
-          'Adapts to your specific immigration situation',
-          'Immigration case analysis capabilities',
-        ],
-        icon: <Star className="h-6 w-6 text-white" />,
+        points: ['Specifically built for immigration law', 'Understands immigration form requirements', 'Can provide visa-specific guidance', 'Adapts to your specific immigration situation', 'Immigration case analysis capabilities'],
+        icon: <Star className="h-6 w-6 text-white" />
       },
       chatgpt: {
-        points: [
-          'Jack of all trades, master of none',
-          'Cannot analyze immigration cases',
-          'Limited understanding of visa pathways',
-          'Generic advice not tailored to your status',
-          'Cannot interpret complex immigration scenarios',
-        ],
-        icon: <Dices className="h-6 w-6 text-white" />,
-      },
+        points: ['Jack of all trades, master of none', 'Cannot analyze immigration cases', 'Limited understanding of visa pathways', 'Generic advice not tailored to your status', 'Cannot interpret complex immigration scenarios'],
+        icon: <Dices className="h-6 w-6 text-white" />
+      }
     },
     cost: {
       title: 'Cost Efficiency',
       donna: {
-        points: [
-          'Fraction of lawyer consultation fees',
-          'Pay only for what you need',
-          'No minimum usage requirements',
-          'Saves expensive lawyer time for complex issues',
-          'Try basic features for free',
-        ],
-        icon: <DollarSign className="h-6 w-6 text-white" />,
+        points: ['Fraction of lawyer consultation fees', 'Pay only for what you need', 'No minimum usage requirements', 'Saves expensive lawyer time for complex issues', 'Try basic features for free'],
+        icon: <DollarSign className="h-6 w-6 text-white" />
       },
       chatgpt: {
-        points: [
-          'Free tier with limited functionality',
-          'Paid version not immigration-focused',
-          'Requires lawyer verification (added cost)',
-          'Savings lost when information is incorrect',
-          'Subscription model not optimized for occasional use',
-        ],
-        icon: <DollarSign className="h-6 w-6 text-white" />,
-      },
+        points: ['Free tier with limited functionality', 'Paid version not immigration-focused', 'Requires lawyer verification (added cost)', 'Savings lost when information is incorrect', 'Subscription model not optimized for occasional use'],
+        icon: <DollarSign className="h-6 w-6 text-white" />
+      }
     },
     convenience: {
       title: 'User Experience',
       donna: {
-        points: [
-          'Immigration-specific interface',
-          'Suggested follow-up questions',
-          'Downloadable immigration resources',
-          'Step-by-step immigration guides',
-          'Direct chat with immigration lawyers',
-        ],
-        icon: <ThumbsUp className="h-6 w-6 text-white" />,
+        points: ['Immigration-specific interface', 'Suggested follow-up questions', 'Downloadable immigration resources', 'Step-by-step immigration guides', 'Direct chat with immigration lawyers'],
+        icon: <ThumbsUp className="h-6 w-6 text-white" />
       },
       chatgpt: {
-        points: [
-          'General conversation interface',
-          'No immigration-specific features',
-          'No downloadable USCIS resources',
-          'Requires precise prompting for good results',
-          'No lawyer referral network',
-        ],
-        icon: <MessageSquare className="h-6 w-6 text-white" />,
-      },
-    },
+        points: ['General conversation interface', 'No immigration-specific features', 'No downloadable USCIS resources', 'Requires precise prompting for good results', 'No lawyer referral network'],
+        icon: <MessageSquare className="h-6 w-6 text-white" />
+      }
+    }
   };
-
-  const revolutionizingFeatures = [
-    {
-      icon: <GitBranch className="h-8 w-8 text-[#8B5CF6]" />,
-      title: 'Personalized Visa Pathways',
-      description:
-        'Receive a custom immigration roadmap based on your unique profile, education, and work experience. Donna helps you navigate the complex visa landscape with clarity and confidence.',
-      color: 'from-[#8B5CF6]/20 to-[#D946EF]/20',
-      iconBg: '[#8B5CF6]/10',
-      iconColor: 'text-[#8B5CF6]',
-      tagline: 'Powered by advanced profile analysis',
-    },
-    {
-      icon: <FileText className="h-8 w-8 text-[#0EA5E9]" />,
-      title: 'Automated Document Generation',
-      description:
-        'Generate error-free immigration forms, cover letters, and supporting documents in minutes. Avoid common mistakes and ensure all your paperwork meets USCIS requirements.',
-      color: 'from-[#0EA5E9]/20 to-[#33C3F0]/20',
-      iconBg: '[#0EA5E9]/10',
-      iconColor: 'text-[#0EA5E9]',
-      tagline: 'Always up-to-date with latest form versions',
-    },
-    {
-      icon: <Bell className="h-8 w-8 text-[#F97316]" />,
-      title: 'Real-Time Status Tracking',
-      description:
-        'Never miss an important update. Receive timely notifications about case progress, required actions, and critical deadlines to keep your immigration journey on track.',
-      color: 'from-[#F97316]/20 to-[#FB7185]/20',
-      iconBg: '[#F97316]/10',
-      iconColor: 'text-[#F97316]',
-      tagline: 'Instant alerts for any status changes',
-    },
-    {
-      icon: <Gavel className="h-8 w-8 text-[#22C55E]" />,
-      title: 'Smart Legal Referrals',
-      description:
-        "When AI isn't enough, get matched with pre-vetted immigration attorneys specialized in your specific case type, at negotiated rates much lower than market standard.",
-      color: 'from-[#22C55E]/20 to-[#84cc16]/20',
-      iconBg: '[#22C55E]/10',
-      iconColor: 'text-[#22C55E]',
-      tagline: 'Pre-negotiated attorney rates save you money',
-    },
-    {
-      icon: <BrainCircuit className="h-8 w-8 text-[#8B5CF6]" />,
-      title: 'AI-Powered Legal Guidance',
-      description:
-        'Get accurate answers to complex immigration questions instantly. Donna provides personalized legal advice based on your specific circumstances and stays updated on policy changes.',
-      color: 'from-[#8B5CF6]/20 to-[#D946EF]/20',
-      iconBg: '[#8B5CF6]/10',
-      iconColor: 'text-[#8B5CF6]',
-      tagline: 'Trained on thousands of immigration cases',
-    },
-  ];
-
-  return (
-    <div className="min-h-screen bg-white text-black">
-      <nav
-        className={`fixed w-full z-50 transition-all duration-300 ${
-          isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'
-        }`}
-      >
+  const revolutionizingFeatures = [{
+    icon: <GitBranch className="h-8 w-8 text-[#8B5CF6]" />,
+    title: 'Personalized Visa Pathways',
+    description: 'Receive a custom immigration roadmap based on your unique profile, education, and work experience. Donna helps you navigate the complex visa landscape with clarity and confidence.',
+    color: 'from-[#8B5CF6]/20 to-[#D946EF]/20',
+    iconBg: '[#8B5CF6]/10',
+    iconColor: 'text-[#8B5CF6]',
+    tagline: 'Powered by advanced profile analysis'
+  }, {
+    icon: <FileText className="h-8 w-8 text-[#0EA5E9]" />,
+    title: 'Automated Document Generation',
+    description: 'Generate error-free immigration forms, cover letters, and supporting documents in minutes. Avoid common mistakes and ensure all your paperwork meets USCIS requirements.',
+    color: 'from-[#0EA5E9]/20 to-[#33C3F0]/20',
+    iconBg: '[#0EA5E9]/10',
+    iconColor: 'text-[#0EA5E9]',
+    tagline: 'Always up-to-date with latest form versions'
+  }, {
+    icon: <Bell className="h-8 w-8 text-[#F97316]" />,
+    title: 'Real-Time Status Tracking',
+    description: 'Never miss an important update. Receive timely notifications about case progress, required actions, and critical deadlines to keep your immigration journey on track.',
+    color: 'from-[#F97316]/20 to-[#FB7185]/20',
+    iconBg: '[#F97316]/10',
+    iconColor: 'text-[#F97316]',
+    tagline: 'Instant alerts for any status changes'
+  }, {
+    icon: <Gavel className="h-8 w-8 text-[#22C55E]" />,
+    title: 'Smart Legal Referrals',
+    description: "When AI isn't enough, get matched with pre-vetted immigration attorneys specialized in your specific case type, at negotiated rates much lower than market standard.",
+    color: 'from-[#22C55E]/20 to-[#84cc16]/20',
+    iconBg: '[#22C55E]/10',
+    iconColor: 'text-[#22C55E]',
+    tagline: 'Pre-negotiated attorney rates save you money'
+  }, {
+    icon: <BrainCircuit className="h-8 w-8 text-[#8B5CF6]" />,
+    title: 'AI-Powered Legal Guidance',
+    description: 'Get accurate answers to complex immigration questions instantly. Donna provides personalized legal advice based on your specific circumstances and stays updated on policy changes.',
+    color: 'from-[#8B5CF6]/20 to-[#D946EF]/20',
+    iconBg: '[#8B5CF6]/10',
+    iconColor: 'text-[#8B5CF6]',
+    tagline: 'Trained on thousands of immigration cases'
+  }];
+  return <div className="min-h-screen bg-white text-black">
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <a
-              href="/"
-              className="text-2xl font-bold text-black"
-            >
+            <a href="/" className="text-2xl font-bold text-black">
               Donna
             </a>
 
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-              <a
-                href="#save-money"
-                className="text-gray-700 hover:text-gray-500 transition-colors"
-              >
+              <a href="#save-money" className="text-gray-700 hover:text-gray-500 transition-colors">
                 Save Money
               </a>
-              <a
-                href="#how-it-works"
-                className="text-gray-700 hover:text-gray-500 transition-colors"
-              >
+              <a href="#how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">
                 How it works
               </a>
-              <a
-                href="#why-we-started"
-                className="text-gray-700 hover:text-gray-500 transition-colors"
-              >
+              <a href="#why-we-started" className="text-gray-700 hover:text-gray-500 transition-colors">
                 Why Donna
               </a>
-              <a
-                href="#faq"
-                className="text-gray-700 hover:text-gray-500 transition-colors"
-              >
+              <a href="#faq" className="text-gray-700 hover:text-gray-500 transition-colors">
                 FAQ
               </a>
             </div>
 
-            <Button
-              className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm"
-              onClick={() => setIsTypeformOpen(true)}
-            >
+            <Button className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm" onClick={() => setIsTypeformOpen(true)}>
               Try Donna Pro
             </Button>
           </div>
@@ -433,7 +267,7 @@ function Index() {
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-8"></div>
 
-            <p className="text-base md:text-xl text-[#858481] mt-6 max-w-2xl">
+            <p className="text-base md:text-xl text-[#858481] mt-6 max-w-2xl my-[2px]">
               Meet Donna, your personal legal assistant for immigration. Get
               clear guidance on visas and green cards - whenever you need it.
             </p>
@@ -442,41 +276,17 @@ function Index() {
           <div className="max-w-2xl mx-auto mt-16 px-4 sm:px-0">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <div className="relative max-w-2xl">
-                <Input
-                  className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  movingPlaceholder={placeholderSuggestions}
-                  type="text"
-                  rightElement={
-                    <Button
-                      variant="default"
-                      size="sm"
-                      type="submit"
-                      className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto"
-                    >
+                <Input className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30" value={prompt} onChange={e => setPrompt(e.target.value)} movingPlaceholder={placeholderSuggestions} type="text" rightElement={<Button variant="default" size="sm" type="submit" className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto">
                       Ask Donna
-                    </Button>
-                  }
-                />
+                    </Button>} />
               </div>
             </form>
 
             <div className="mb-8">
               <div className="flex flex-wrap justify-center gap-3">
-                {demoQuestions.map((question, index) => (
-                  <button
-                    key={index}
-                    onClick={() => handleQuestionClick(question)}
-                    className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
-                      prompt === question
-                        ? 'bg-black text-white font-medium'
-                        : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'
-                    }`}
-                  >
+                {demoQuestions.map((question, index) => <button key={index} onClick={() => handleQuestionClick(question)} className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${prompt === question ? 'bg-black text-white font-medium' : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'}`}>
                     {question}
-                  </button>
-                ))}
+                  </button>)}
               </div>
             </div>
 
@@ -496,15 +306,9 @@ function Index() {
         </div>
       </div>
 
-      <TypeformModal 
-        isOpen={isTypeformOpen} 
-        onClose={() => setIsTypeformOpen(false)} 
-      />
+      <TypeformModal isOpen={isTypeformOpen} onClose={() => setIsTypeformOpen(false)} />
 
-      <div
-        id="why-we-started"
-        className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden"
-      >
+      <div id="why-we-started" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
 
         <div className="container mx-auto px-4 relative z-10">
@@ -524,21 +328,9 @@ function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
-            {(
-              Object.keys(comparisonData) as Array<keyof typeof comparisonData>
-            ).map((key) => (
-              <button
-                key={key}
-                onClick={() => setActiveComparisonTab(key)}
-                className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${
-                  activeComparisonTab === key
-                    ? 'bg-white text-black shadow-lg shadow-white/20'
-                    : 'bg-gray-900 text-white/70 hover:bg-gray-800'
-                }`}
-              >
+            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
                 {comparisonData[key].title}
-              </button>
-            ))}
+              </button>)}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
@@ -565,22 +357,14 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map(
-                    (point, index) => (
-                      <li key={index} className="flex items-start">
+                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => <li key={index} className="flex items-start">
                         <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
                         <span className="text-white/80">{point}</span>
-                      </li>
-                    )
-                  )}
+                      </li>)}
                 </ul>
               </div>
 
-              <Button
-                variant="outline"
-                className="w-full mt-6 border-white/20 text-white hover:bg-white hover:text-black"
-                onClick={() => navigate('/chat')}
-              >
+              <Button variant="outline" className="w-full mt-6 border-white/20 text-white hover:bg-white hover:text-black" onClick={() => navigate('/chat')}>
                 Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -606,24 +390,16 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].chatgpt.points.map(
-                    (point, index) => (
-                      <li key={index} className="flex items-start">
+                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => <li key={index} className="flex items-start">
                         <div className="mt-1">
                           <X className="h-5 w-5 text-red-500 shrink-0" />
                         </div>
                         <span className="ml-3 text-white/60">{point}</span>
-                      </li>
-                    )
-                  )}
+                      </li>)}
                 </ul>
               </div>
 
-              <Button
-                variant="ghost"
-                className="w-full mt-6 text-white/50 hover:text-white/80 hover:bg-white/5"
-                disabled
-              >
+              <Button variant="ghost" className="w-full mt-6 text-white/50 hover:text-white/80 hover:bg-white/5" disabled>
                 Generic Solution <Info className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -718,8 +494,6 @@ function Index() {
         </div>
       </div>
       <AppFooter />
-    </div>
-  );
+    </div>;
 }
-
 export default Index;
