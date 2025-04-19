@@ -292,7 +292,7 @@ function Index() {
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-8"></div>
 
-            <p className="text-base md:text-xl text-[#858481]">
+            <p className="text-base md:text-xl text-[#858481] mt-2 mb-2">
               Meet Donna, your personal legal assistant for immigration. Get
               clear guidance on visas and green cards - whenever you need it.
             </p>
@@ -499,27 +499,3 @@ function Index() {
                 </li>
                 <li className="flex items-start">
                   <div className="mt-1">
-                    <X className="h-5 w-5 text-red-500" />
-                  </div>
-                  <span className="ml-3 text-white/70">
-                    Limited availability during business hours
-                  </span>
-                </li>
-                <li className="flex items-start">
-                  <div className="mt-1">
-                    <X className="h-5 w-5 text-red-500" />
-                  </div>
-                  <span className="ml-3 text-white/70">
-                    Minimum billing increments waste your money
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-      <AppFooter />
-    </div>;
-}
-
-export default Index;
