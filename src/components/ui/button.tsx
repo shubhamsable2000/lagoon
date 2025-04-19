@@ -10,15 +10,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-black text-white hover:bg-gray-800 shadow-sm",
+        default: "bg-white text-black hover:bg-gray-200 shadow-sm",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
         outline:
-          "border border-black/20 bg-transparent hover:bg-black/10 text-black",
+          "border border-white/20 bg-transparent hover:bg-white/10 hover:text-white text-white",
         secondary:
           "bg-gray-200 text-black hover:bg-gray-300 shadow-sm",
-        ghost: "hover:bg-black/10 text-black",
-        link: "text-black underline-offset-4 hover:underline",
+        ghost: "hover:bg-white/10 hover:text-white text-white",
+        link: "text-white underline-offset-4 hover:underline",
+        purple: "bg-white text-black hover:bg-gray-200 shadow-sm hover:shadow-md hover:shadow-white/20",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -45,9 +46,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, onClick, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     
+    // Enhance the onClick handler to ensure proper event propagation
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      // Stop propagation to prevent parent elements from capturing the click
       e.stopPropagation();
       
+      // Call the original onClick handler if it exists
       if (onClick) {
         onClick(e);
       }
@@ -66,4 +70,3 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = "Button"
 
 export { Button, buttonVariants }
-
