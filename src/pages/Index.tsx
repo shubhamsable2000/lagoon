@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -366,16 +365,16 @@ function Index() {
     <div className="min-h-screen bg-white text-black">
       <nav
         className={`fixed w-full z-50 transition-all duration-300 ${
-          isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-black bg-opacity-90'
+          isScrolled 
+            ? 'py-2 bg-white shadow-md' 
+            : 'py-4 bg-white shadow-md'
         }`}
       >
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
             <a
               href="/"
-              className={`text-2xl font-bold ${
-                isScrolled ? 'text-black' : 'text-white'
-              }`}
+              className="text-2xl font-bold text-black"
             >
               Donna
             </a>
@@ -383,46 +382,32 @@ function Index() {
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
               <a
                 href="#save-money"
-                className={`${
-                  isScrolled ? 'text-gray-700' : 'text-gray-300'
-                } hover:text-gray-500 transition-colors`}
+                className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 Save Money
               </a>
               <a
                 href="#how-it-works"
-                className={`${
-                  isScrolled ? 'text-gray-700' : 'text-gray-300'
-                } hover:text-gray-500 transition-colors`}
+                className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 How it works
               </a>
               <a
                 href="#why-we-started"
-                className={`${
-                  isScrolled ? 'text-gray-700' : 'text-gray-300'
-                } hover:text-gray-500 transition-colors`}
+                className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 Why Donna
               </a>
               <a
                 href="#faq"
-                className={`${
-                  isScrolled ? 'text-gray-700' : 'text-gray-300'
-                } hover:text-gray-500 transition-colors`}
+                className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 FAQ
               </a>
             </div>
 
             <Button
-              className={`${
-                isScrolled
-                  ? 'bg-black hover:bg-gray-800'
-                  : 'bg-white hover:bg-gray-200'
-              } ${
-                isScrolled ? 'text-white' : 'text-black'
-              } font-medium shadow-sm`}
+              className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm"
               onClick={() => setIsTypeformOpen(true)}
             >
               Try Donna Pro
