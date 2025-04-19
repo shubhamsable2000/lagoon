@@ -481,7 +481,7 @@ function Index() {
                       variant="default"
                       size="sm"
                       type="submit"
-                      className="bg-white text-black hover:bg-white/90 transition-all duration-300 pointer-events-auto"
+                      className="bg-black text-white hover:bg-gray-800 transition-all duration-300 pointer-events-auto"
                     >
                       Ask Donna
                     </Button>
