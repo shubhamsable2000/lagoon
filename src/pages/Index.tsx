@@ -378,7 +378,7 @@ function Index() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-black">
       <nav
         className={`fixed w-full z-50 transition-all duration-300 ${
           isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-black bg-opacity-90'
