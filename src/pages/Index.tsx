@@ -273,6 +273,7 @@ function Index() {
                 <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
                 Companion
               </span>
+              <span className="block text-xs text-[#858481] mt-1 text-center">Personalized legal guidance, anytime</span>
             </div>
 
             <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-6 max-w-4xl font-bold">
