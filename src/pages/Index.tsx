@@ -1,44 +1,11 @@
-
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Send, 
-  ExternalLink, 
-  Clock, 
-  BadgeCheck, 
-  DollarSign, 
-  Globe, 
-  Users, 
-  BrainCircuit, 
-  ShieldCheck, 
-  MessageSquare, 
-  Award, 
-  Sparkle, 
-  Zap, 
-  Star, 
-  ThumbsUp, 
-  Quote, 
-  Heart, 
-  Lightbulb, 
-  Check, 
-  X, 
-  BadgeAlert, 
-  Info, 
-  Dices, 
-  Gavel, 
-  Briefcase, 
-  FileText, 
-  Bell, 
-  Map, 
-  Search, 
-  GitBranch 
-} from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Send, ExternalLink, Clock, DollarSign, Globe, Users, BrainCircuit, ShieldCheck, MessageSquare, Award, Sparkle, Zap, Star, ThumbsUp, Quote, Heart, Lightbulb, Check, X, BadgeCheck, BadgeAlert, Info, Dices, Gavel, Briefcase, FileText, Bell, Map, Search, GitBranch } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypeformModal } from '@/components/TypeformModal';
 
@@ -315,9 +282,7 @@ function Index() {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-5 w-5" />
-                <span className="text-sm font-medium">24/7 Availability</span>
-                <BadgeCheck className="h-4 w-4 text-green-500 ml-1" />
-                <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full ml-1">Free</span>
+                <span className="text-sm font-medium">24/7 Availability, Free</span>
               </div>
             </div>
 
@@ -358,9 +323,7 @@ function Index() {
                 </div>
                 <div className="flex items-center">
                   <Clock className="h-4 w-4 mr-2 text-black/70" />
-                  <span>24/7 Availability</span>
-                  <BadgeCheck className="h-4 w-4 text-green-500 ml-1" />
-                  <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full ml-1">Free</span>
+                  <span>24/7 Availability, Free</span>
                 </div>
               </div>
             </div>
