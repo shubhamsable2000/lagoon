@@ -365,9 +365,7 @@ function Index() {
     <div className="min-h-screen bg-white text-black">
       <nav
         className={`fixed w-full z-50 transition-all duration-300 ${
-          isScrolled 
-            ? 'py-2 bg-white shadow-md' 
-            : 'py-4 bg-white shadow-md'
+          isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'
         }`}
       >
         <div className="container max-w-6xl mx-auto px-4">
