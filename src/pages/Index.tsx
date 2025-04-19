@@ -456,7 +456,7 @@ function Index() {
               Get instant, accurate guidance for your immigration journey. From visa applications to legal advice, Donna is here 24/7.
             </p>
             <form onSubmit={handlePromptSubmit} className="flex space-x-2">
-              <input
+              <Input
                 type="text"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
