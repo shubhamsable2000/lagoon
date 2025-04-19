@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -704,4 +705,149 @@ function Index() {
             <div className="bg-gradient-to-br from-gray-100 to-white border border-black/10 rounded-2xl p-10 shadow-lg shadow-black/5 relative overflow-hidden">
               <div className="absolute -left-12 -bottom-12 w-40 h-40 bg-gradient-to-br from-black/5 to-transparent rounded-full blur-2xl"></div>
 
-              <div className="flex items-center mb-
+              <div className="flex items-center mb-8">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-200 to-white flex items-center justify-center shadow-lg shadow-black/5 border border-black/10">
+                  <MessageSquare className="h-8 w-8 text-black" />
+                </div>
+                <div className="ml-6">
+                  <h3 className="text-3xl font-bold text-black">
+                    Donna AI Assistant
+                  </h3>
+                  <div className="flex items-center mt-2">
+                    <DollarSign className="h-5 w-5 text-green-500" />
+                    <span className="text-green-500 font-semibold">
+                      Free for basic questions
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-black/70">
+                    Instant answers 24/7, no scheduling needed
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-black/70">
+                    Pay only for premium features, basic help is free
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-black/70">
+                    Available anytime, anywhere, on any device
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-black/70">
+                    No minimum usage, ask as many questions as you need
+                  </span>
+                </li>
+              </ul>
+
+              <div className="pt-6 border-t border-black/10">
+                <div className="text-black/40 text-sm">— Save time and money</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="how-it-works" className="py-16 bg-gray-50">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-12">
+            How It Works
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {workingSteps.map((step, index) => (
+              <div
+                key={index}
+                className="flex flex-col items-center justify-center p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+              >
+                <div className="relative">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-gradient-to-br ${step.color}`}>
+                    {step.icon}
+                  </div>
+                  <div className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-semibold">
+                    {step.number}
+                  </div>
+                </div>
+                <h3 className="text-xl font-semibold mb-2">{step.title}</h3>
+                <p className="text-gray-600 text-center">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="py-16 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-8">
+            Frequently Asked Questions
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                What types of immigration questions can Donna answer?
+              </h3>
+              <p className="text-gray-600">
+                Donna can answer a wide range of immigration questions,
+                including those related to visas, green cards, asylum, and
+                citizenship.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                How accurate is the information provided by Donna?
+              </h3>
+              <p className="text-gray-600">
+                Donna is trained on the latest immigration laws and
+                regulations, and her responses are regularly reviewed by
+                immigration attorneys.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                Can Donna help me prepare my immigration application?
+              </h3>
+              <p className="text-gray-600">
+                Donna can provide guidance on the documents and information
+                needed for your application, but she cannot fill out the
+                application for you.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                Is my information kept confidential when using Donna?
+              </h3>
+              <p className="text-gray-600">
+                Yes, your information is kept confidential and is not shared
+                with third parties.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <AppFooter />
+      <TypeformModal
+        isOpen={isTypeformOpen}
+        onClose={() => setIsTypeformOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default Index;
