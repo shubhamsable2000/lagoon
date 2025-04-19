@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Github, Twitter, Linkedin, Mail, Heart, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,7 +11,7 @@ export const AppFooter = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
           <div>
-            <h3 className="text-white font-semibold text-lg mb-4">Donna Legal</h3>
+            <h3 className="text-white font-semibold text-lg mb-4">Lagoon Legal</h3>
             <p className="mb-4 text-sm">
               Your trusted AI companion for navigating the complex U.S. immigration system with ease and confidence.
             </p>
@@ -88,20 +87,10 @@ export const AppFooter = () => {
                 <a href="#" className="hover:text-purple-400 transition-colors">Privacy Policy</a>
               </li>
               <li>
-                <a href="#" className="hover:text-purple-400 transition-colors">Terms of Service</a>
+                <a href="#" className="hover:text-purple-4 ৪০০ transition-colors">Terms of Service</a>
               </li>
             </ul>
           </div>
-        </div>
-        
-        {/* Bottom section with copyright */}
-        <div className="pt-6 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm mb-4 md:mb-0">
-            © {currentYear} Donna Legal. All rights reserved.
-          </p>
-          <p className="text-sm flex items-center">
-            Made with <Heart className="mx-1 text-red-500" size={14} /> in the USA
-          </p>
         </div>
       </div>
     </footer>
