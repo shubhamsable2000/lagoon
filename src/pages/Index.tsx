@@ -223,7 +223,7 @@ function Index() {
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
             <a href="/" className="text-2xl font-bold text-black">
-              Donna
+              Lagoon
             </a>
 
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
