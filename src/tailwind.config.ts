@@ -26,7 +26,7 @@ export default {
         chat: {
           background: '#FFFFFF',
           foreground: '#000000',
-          primary: '#000000', // Black primary color
+          primary: '#000000',
           secondary: '#F4F4F4',
           accent: '#E0E0E0',
         },
@@ -36,8 +36,8 @@ export default {
         background: '#FFFFFF',
         foreground: '#000000',
         primary: {
-          DEFAULT: '#000000', // Black button background
-          foreground: '#FFFFFF', // White button text
+          DEFAULT: '#000000',
+          foreground: '#FFFFFF',
         },
         secondary: {
           DEFAULT: '#F4F4F4',
