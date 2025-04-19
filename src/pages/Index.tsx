@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -442,7 +442,300 @@ function Index() {
         </div>
       </nav>
 
-      {/* ... rest of the component remains unchanged */}
+      {/* Hero Section */}
+      <div className="container mx-auto px-4 pt-24 md:pt-32 lg:pt-40 max-w-6xl">
+        <div className="grid md:grid-cols-2 gap-8 items-center">
+          <div className="space-y-6">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-black">
+              Your AI Immigration Assistant
+            </h1>
+            <p className="text-lg md:text-xl text-gray-700 leading-relaxed">
+              Get instant, accurate guidance for your immigration journey. From visa applications to legal advice, Donna is here 24/7.
+            </p>
+            <form onSubmit={handlePromptSubmit} className="flex space-x-2">
+              <input
+                type="text"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Ask about visas, green cards, or immigration process..."
+                className="flex-grow px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
+              />
+              <Button 
+                type="submit" 
+                className="bg-black text-white hover:bg-gray-800"
+              >
+                <Send className="mr-2 h-4 w-4" /> Ask Donna
+              </Button>
+            </form>
+          </div>
+          <div className="hidden md:block">
+            {/* Placeholder for hero image or illustration */}
+            <div className="bg-gray-100 rounded-lg h-[400px] flex items-center justify-center text-gray-500">
+              Immigration Journey Visualization
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="save-money" className="py-12 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-8">
+            Why Choose Donna?
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, index) => (
+              <Card
+                key={index}
+                className="bg-white text-black shadow-md hover:shadow-lg transition-shadow duration-300"
+                style={{
+                  backgroundImage: `linear-gradient(to bottom right, rgba(249,250,251,0.7), rgba(229,231,235,0.7))`
+                }}
+              >
+                <CardContent className="p-6 flex flex-col items-start">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-gradient-to-br ${feature.color}`}>
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                  <p className="text-gray-600">{feature.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="py-16 bg-gray-50">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-12">
+            How It Works
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {workingSteps.map((step, index) => (
+              <div
+                key={index}
+                className="flex flex-col items-center justify-center p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+              >
+                <div className="relative">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-gradient-to-br ${step.color}`}>
+                    {step.icon}
+                  </div>
+                  <div className="absolute top-0 right-0 translate-x-1/3 -translate-y-1/3 bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-semibold">
+                    {step.number}
+                  </div>
+                </div>
+                <h3 className="text-xl font-semibold mb-2">{step.title}</h3>
+                <p className="text-gray-600 text-center">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="why-we-started" className="py-16 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-8">
+            Why Donna?
+          </h2>
+          <p className="text-gray-700 text-center text-lg mb-12">
+            Donna is more than just an AI assistant. She's your dedicated
+            immigration guide, offering unparalleled accuracy, expertise, and
+            support.
+          </p>
+          <div className="flex flex-col md:flex-row justify-center items-center mb-8">
+            <Button
+              className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm mb-4 md:mb-0 md:mr-4"
+              onClick={() => handleGetStarted()}
+            >
+              Get Started
+            </Button>
+            <Button
+              className="bg-white text-black border border-gray-300 hover:bg-gray-100 font-medium shadow-sm"
+              onClick={() => setIsTypeformOpen(true)}
+            >
+              Learn More
+            </Button>
+          </div>
+          <div className="flex justify-center">
+            <Card className="w-full max-w-4xl shadow-lg">
+              <CardContent className="p-8">
+                <h3 className="text-2xl font-semibold mb-4">
+                  Donna vs. ChatGPT: The Clear Choice for Immigration
+                </h3>
+                <div className="flex justify-around mb-6">
+                  <button
+                    className={`px-4 py-2 rounded-full ${
+                      activeComparisonTab === 'legal'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    onClick={() => setActiveComparisonTab('legal')}
+                  >
+                    Legal Support
+                  </button>
+                  <button
+                    className={`px-4 py-2 rounded-full ${
+                      activeComparisonTab === 'accuracy'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    onClick={() => setActiveComparisonTab('accuracy')}
+                  >
+                    Accuracy
+                  </button>
+                  <button
+                    className={`px-4 py-2 rounded-full ${
+                      activeComparisonTab === 'expertise'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    onClick={() => setActiveComparisonTab('expertise')}
+                  >
+                    Expertise
+                  </button>
+                  <button
+                    className={`px-4 py-2 rounded-full ${
+                      activeComparisonTab === 'cost'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    onClick={() => setActiveComparisonTab('cost')}
+                  >
+                    Cost
+                  </button>
+                  <button
+                    className={`px-4 py-2 rounded-full ${
+                      activeComparisonTab === 'convenience'
+                        ? 'bg-black text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
+                    onClick={() => setActiveComparisonTab('convenience')}
+                  >
+                    Convenience
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <h4 className="text-xl font-semibold mb-2 flex items-center">
+                      <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center mr-2">
+                        {comparisonData[activeComparisonTab].donna.icon}
+                      </div>
+                      Donna
+                    </h4>
+                    <ul>
+                      {comparisonData[activeComparisonTab].donna.points.map(
+                        (point, index) => (
+                          <li key={index} className="mb-1 flex items-center">
+                            <Check className="h-4 w-4 mr-2 text-green-500" />
+                            {point}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="text-xl font-semibold mb-2 flex items-center">
+                      <div className="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mr-2">
+                        {comparisonData[activeComparisonTab].chatgpt.icon}
+                      </div>
+                      ChatGPT
+                    </h4>
+                    <ul>
+                      {comparisonData[activeComparisonTab].chatgpt.points.map(
+                        (point, index) => (
+                          <li key={index} className="mb-1 flex items-center">
+                            <X className="h-4 w-4 mr-2 text-red-500" />
+                            {point}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 bg-gray-50">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-12">
+            Revolutionizing Immigration with AI
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {revolutionizingFeatures.map((feature, index) => (
+              <Card
+                key={index}
+                className="bg-white text-black shadow-md hover:shadow-lg transition-shadow duration-300"
+              >
+                <CardContent className="p-6 flex flex-col items-start">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-gradient-to-br ${feature.color}`}>
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                  <p className="text-gray-600">{feature.description}</p>
+                  <p className="text-sm text-gray-500 mt-2">{feature.tagline}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="py-16 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          <h2 className="text-3xl font-semibold text-center mb-8">
+            Frequently Asked Questions
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                What types of immigration questions can Donna answer?
+              </h3>
+              <p className="text-gray-600">
+                Donna can answer a wide range of immigration questions,
+                including those related to visas, green cards, asylum, and
+                citizenship.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                How accurate is the information provided by Donna?
+              </h3>
+              <p className="text-gray-600">
+                Donna is trained on the latest immigration laws and
+                regulations, and her responses are regularly reviewed by
+                immigration attorneys.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                Can Donna help me prepare my immigration application?
+              </h3>
+              <p className="text-gray-600">
+                Donna can provide guidance on the documents and information
+                needed for your application, but she cannot fill out the
+                application for you.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold mb-2">
+                Is my information kept confidential when using Donna?
+              </h3>
+              <p className="text-gray-600">
+                Yes, your information is kept confidential and is not shared
+                with third parties.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <AppFooter />
+      <TypeformModal
+        isOpen={isTypeformOpen}
+        onClose={() => setIsTypeformOpen(false)}
+      />
     </div>
   );
 }
