@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
-import TypeformPopup from "@/components/TypeformPopup";
+import { TypeformModal } from "@/components/TypeformModal";
 import { useLocation } from 'react-router-dom';
 
 function Index() {
@@ -22,32 +23,8 @@ function Index() {
     };
   }, []);
 
-  useEffect(() => {
-    // Track page view in Typeform only for the Index page
-    if (location.pathname === "/") {
-      if (window.tf && typeof window.tf.createForm === 'function') {
-        window.tf.createForm({
-          formId: "RpLGsj",
-          container: document.body,
-          hideHeaders: true,
-          hideFooter: true,
-          disableScroll: true,
-          onReady: () => {
-            console.log('Typeform is ready');
-          },
-          onSubmit: () => {
-            console.log('Typeform successfully submitted');
-          },
-          onClose: () => {
-            console.log('Typeform is closed');
-            setIsTypeformOpen(false);
-          },
-        });
-      } else {
-        console.error('Typeform script not properly loaded.');
-      }
-    }
-  }, [location]);
+  // Remove the Typeform script integration since we're using our own modal component
+  // and the window.tf properties don't exist
 
   const handlePromptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +75,8 @@ function Index() {
         </div>
       </nav>
 
-      {isTypeformOpen && <TypeformPopup onClose={() => setIsTypeformOpen(false)} />}
+      {/* Use TypeformModal instead of TypeformPopup */}
+      <TypeformModal isOpen={isTypeformOpen} onClose={() => setIsTypeformOpen(false)} />
 
       {/* Hero Section */}
       <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
