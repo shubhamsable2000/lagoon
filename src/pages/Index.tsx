@@ -230,255 +230,253 @@ function Index() {
     tagline: 'Trained on thousands of immigration cases'
   }];
 
-  return (
-    <div className="min-h-screen bg-white text-black">
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
-        <div className="container max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between">
-            <a href="/" className="flex items-center text-2xl font-bold text-black">
-              <svg className="w-8 h-8 mr-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413" stroke="#222222" strokeWidth="2"/>
-              </svg>
-              Lagoon
+  return <div className="min-h-screen bg-white text-black">
+    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
+      <div className="container max-w-6xl mx-auto px-4">
+        <div className="flex items-center justify-between">
+          <a href="/" className="flex items-center text-2xl font-bold text-black">
+            <svg className="w-8 h-8 mr-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413" stroke="#222222" strokeWidth="2"/>
+            </svg>
+            Lagoon
+          </a>
+
+          <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
+            <a href="#save-money" className="text-gray-700 hover:text-gray-500 transition-colors">
+              Save Money
             </a>
-
-            <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
-              <a href="#save-money" className="text-gray-700 hover:text-gray-500 transition-colors">
-                Save Money
-              </a>
-              <a href="#how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">
-                How it works
-              </a>
-              <a href="#why-we-started" className="text-gray-700 hover:text-gray-500 transition-colors">
-                Why Donna
-              </a>
-              <a href="#faq" className="text-gray-700 hover:text-gray-500 transition-colors">
-                FAQ
-              </a>
-            </div>
-
-            <Button className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm" onClick={() => setIsTypeformOpen(true)}>
-              Try Donna Pro
-            </Button>
-          </div>
-        </div>
-      </nav>
-
-      <div className="relative bg-white overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
-        <div className="absolute inset-0 bg-white"></div>
-
-        <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
-          <div className="flex flex-col items-center text-center mb-16">
-            <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
-              <span className="text-black text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
-                Companion
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center gap-8 mb-8 text-black/70">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5" />
-                <span className="text-sm font-medium">Private and Secure</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                <span className="text-sm font-medium">24/7 Availability</span>
-              </div>
-            </div>
-
-            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
-              Immigration answers when you need them
-            </h1>
-
-            <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
-            
-            <div className="flex flex-col items-center mt-12">
-              <div className="flex items-center -space-x-3 mb-4">
-                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
-                  <img 
-                    src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
-                    alt="User avatar" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
-                  <img 
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
-                    alt="User avatar" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
-                  <img 
-                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
-                    alt="User avatar" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
-                  <img 
-                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
-                    alt="User avatar" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
-              </div>
-              
-              <div className="text-sm text-gray-500 text-center max-w-md px-4 mb-8">
-                Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
-              </div>
-            </div>
+            <a href="#how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">
+              How it works
+            </a>
+            <a href="#why-we-started" className="text-gray-700 hover:text-gray-500 transition-colors">
+              Why Donna
+            </a>
+            <a href="#faq" className="text-gray-700 hover:text-gray-500 transition-colors">
+              FAQ
+            </a>
           </div>
 
-          <div className="max-w-2xl mx-auto px-4 sm:px-0">
-            <form onSubmit={handlePromptSubmit} className="mb-4">
-              <div className="relative max-w-2xl">
-                <Input 
-                  className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30" 
-                  value={prompt} 
-                  onChange={e => setPrompt(e.target.value)} 
-                  movingPlaceholder={placeholderSuggestions} 
-                  type="text" 
-                  rightElement={
-                    <Button 
-                      variant="default" 
-                      size="sm" 
-                      type="submit" 
-                      className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto"
-                    >
-                      Ask Donna
-                    </Button>
-                  } 
-                />
-              </div>
-            </form>
-
-            <div className="mb-4">
-              <div className="flex flex-wrap justify-center gap-3">
-                {demoQuestions.map((question, index) => (
-                  <button 
-                    key={index} 
-                    onClick={() => handleQuestionClick(question)} 
-                    className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
-                      prompt === question 
-                        ? 'bg-black text-white font-medium' 
-                        : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'
-                    }`}
-                  >
-                    {question}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          <Button className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm" onClick={() => setIsTypeformOpen(true)}>
+            Try Donna Pro
+          </Button>
         </div>
       </div>
+    </nav>
 
-      <TypeformModal isOpen={isTypeformOpen} onClose={() => setIsTypeformOpen(false)} />
+    <div className="relative bg-white overflow-hidden">
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+      <div className="absolute inset-0 bg-white"></div>
 
-      <div id="why-we-started" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="flex flex-col items-center mb-16">
-            <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
-              <span className="text-white text-sm font-medium flex items-center">
-                <Sparkle className="h-4 w-4 mr-2" /> The Intelligent Choice
-              </span>
-            </div>
-            <h2 className="text-4xl font-bold text-white text-center mb-6">
-              Donna vs. ChatGPT
-            </h2>
-            <p className="text-gray-400 text-center max-w-2xl">
-              Not all AI assistants are created equal. See why Donna is the
-              superior choice for your immigration journey.
-            </p>
+      <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
+        <div className="flex flex-col items-center text-center mb-16">
+          <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
+            <span className="text-black text-sm font-medium flex items-center">
+              <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
+              Companion
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
-            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => (
-              <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
-                {comparisonData[key].title}
-              </button>
-            ))}
+          <div className="flex items-center justify-center gap-8 mb-8 text-black/70">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5" />
+              <span className="text-sm font-medium">Private and Secure</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              <span className="text-sm font-medium">24/7 Availability</span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
-            <div className="p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-900 to-black border border-white/10 shadow-xl transition-all duration-500">
-              <div className="flex items-center mb-8">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 mr-4 border border-white/10">
-                  <Briefcase className="h-6 w-6 text-white" />
-                </div>
-                <h3 className="text-3xl font-bold text-white">Donna</h3>
-                <div className="ml-auto">
-                  <div className="bg-white/10 px-3 py-1 rounded-full">
-                    <span className="text-white text-xs">
-                      Immigration Specialist
-                    </span>
-                  </div>
-                </div>
-              </div>
+          <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
+            Immigration answers when you need them
+          </h1>
 
-              <div className="mb-6">
-                <div className="flex items-center mb-4">
-                  {comparisonData[activeComparisonTab].donna.icon}
-                  <h4 className="text-xl font-semibold text-white ml-2">
-                    {comparisonData[activeComparisonTab].title} Score: Excellent
-                  </h4>
-                </div>
-                <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/80">{point}</span>
-                    </li>
-                  ))}
-                </ul>
+          <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
+          
+          <div className="flex flex-col items-center mt-12">
+            <div className="flex items-center -space-x-3 mb-4">
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
+                  alt="User avatar" 
+                  className="w-full h-full object-cover"
+                />
               </div>
-
-              <Button variant="outline" className="w-full mt-6 border-white/20 text-white hover:bg-white hover:text-black" onClick={() => navigate('/chat')}>
-                Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
             </div>
+            
+            <div className="text-sm text-gray-500 text-center max-w-md px-4 mb-8">
+              Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
+            </div>
+          </div>
+        </div>
 
-            <div className="p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-700 to-gray-800 border border-white/5 transition-all duration-500">
-              <div className="flex items-center mb-8">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-700 to-gray-800 flex items-center justify-center mr-4 border border-white/5">
-                  <MessageSquare className="h-6 w-6 text-white/80" />
-                </div>
-                <h3 className="text-3xl font-bold text-white/90">ChatGPT</h3>
-                <div className="ml-auto">
-                  <div className="bg-white/5 px-3 py-1 rounded-full">
-                    <span className="text-white/70 text-xs">General AI</span>
-                  </div>
-                </div>
-              </div>
+        <div className="max-w-2xl mx-auto px-4 sm:px-0">
+          <form onSubmit={handlePromptSubmit} className="mb-4">
+            <div className="relative max-w-2xl">
+              <Input 
+                className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30" 
+                value={prompt} 
+                onChange={e => setPrompt(e.target.value)} 
+                movingPlaceholder={placeholderSuggestions} 
+                type="text" 
+                rightElement={
+                  <Button 
+                    variant="default" 
+                    size="sm" 
+                    type="submit" 
+                    className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto"
+                  >
+                    Ask Donna
+                  </Button>
+                } 
+              />
+            </div>
+          </form>
 
-              <div className="mb-6">
-                <div className="flex items-center mb-4">
-                  {comparisonData[activeComparisonTab].chatgpt.icon}
-                  <h4 className="text-xl font-semibold text-white/90 ml-2">
-                    {comparisonData[activeComparisonTab].title} Score: Basic
-                  </h4>
-                </div>
-                <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/60">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          <div className="mb-4">
+            <div className="flex flex-wrap justify-center gap-3">
+              {demoQuestions.map((question, index) => (
+                <button 
+                  key={index} 
+                  onClick={() => handleQuestionClick(question)} 
+                  className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
+                    prompt === question 
+                      ? 'bg-black text-white font-medium' 
+                      : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'
+                  }`}
+                >
+                  {question}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </div>
     </div>
-  );
+
+    <TypeformModal isOpen={isTypeformOpen} onClose={() => setIsTypeformOpen(false)} />
+
+    <div id="why-we-started" className="py-28 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDMwaC02YTYgNiAwIDAgMC02IDZ2NmE2IDYgMCAwIDAgNiA2aDZhNiA2IDAgMCAwIDYtNnYtNmE2IDYgMCAwIDAgNi02ek0yNCAyNGgtNmE2IDYgMCAwIDAtNiA2djZhNiA2IDAgMCAwIDYgNmg2YTYgNiAwIDAgMCA2LTZ2LTZhNiA2IDAgMCAwLTYtNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-30"></div>
+
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="flex flex-col items-center mb-16">
+          <div className="inline-block bg-white/10 px-4 py-1 rounded-full mb-4">
+            <span className="text-white text-sm font-medium flex items-center">
+              <Sparkle className="h-4 w-4 mr-2" /> The Intelligent Choice
+            </span>
+          </div>
+          <h2 className="text-4xl font-bold text-white text-center mb-6">
+            Donna vs. ChatGPT
+          </h2>
+          <p className="text-gray-400 text-center max-w-2xl">
+            Not all AI assistants are created equal. See why Donna is the
+            superior choice for your immigration journey.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
+          {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => (
+            <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
+              {comparisonData[key].title}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
+          <div className="p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-900 to-black border border-white/10 shadow-xl transition-all duration-500">
+            <div className="flex items-center mb-8">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-800 to-black flex items-center justify-center shadow-lg shadow-white/5 mr-4 border border-white/10">
+                <Briefcase className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="text-3xl font-bold text-white">Donna</h3>
+              <div className="ml-auto">
+                <div className="bg-white/10 px-3 py-1 rounded-full">
+                  <span className="text-white text-xs">
+                    Immigration Specialist
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <div className="flex items-center mb-4">
+                {comparisonData[activeComparisonTab].donna.icon}
+                <h4 className="text-xl font-semibold text-white ml-2">
+                  {comparisonData[activeComparisonTab].title} Score: Excellent
+                </h4>
+              </div>
+              <ul className="space-y-3">
+                {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
+                  <li key={index} className="flex items-start">
+                    <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
+                    <span className="text-white/80">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Button variant="outline" className="w-full mt-6 border-white/20 text-white hover:bg-white hover:text-black" onClick={() => navigate('/chat')}>
+              Try Donna Now <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="p-6 md:p-10 rounded-2xl bg-gradient-to-br from-gray-700 to-gray-800 border border-white/5 transition-all duration-500">
+            <div className="flex items-center mb-8">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-gray-700 to-gray-800 flex items-center justify-center mr-4 border border-white/5">
+                <MessageSquare className="h-6 w-6 text-white/80" />
+              </div>
+              <h3 className="text-3xl font-bold text-white/90">ChatGPT</h3>
+              <div className="ml-auto">
+                <div className="bg-white/5 px-3 py-1 rounded-full">
+                  <span className="text-white/70 text-xs">General AI</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mb-6">
+              <div className="flex items-center mb-4">
+                {comparisonData[activeComparisonTab].chatgpt.icon}
+                <h4 className="text-xl font-semibold text-white/90 ml-2">
+                  {comparisonData[activeComparisonTab].title} Score: Basic
+                </h4>
+              </div>
+              <ul className="space-y-3">
+                {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
+                  <li key={index} className="flex items-start">
+                    <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
+                    <span className="text-white/60">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>;
 }
 
 export default Index;
