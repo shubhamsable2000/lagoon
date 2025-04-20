@@ -588,7 +588,7 @@ function Index() {
             <div className="flex items-center -space-x-3">
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop" 
+                  src="/lovable-uploads/da12db1c-8b76-4fc0-bb2e-dc14f1dcce24.png" 
                   alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
