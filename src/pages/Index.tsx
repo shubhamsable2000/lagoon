@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -501,4 +502,81 @@ function Index() {
                     Limited availability during business hours
                   </span>
                 </li>
-                <li className="flex items-start
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <X className="h-5 w-5 text-red-500" />
+                  </div>
+                  <span className="ml-3 text-white/70">
+                    Minimum billing increments waste your money
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 border border-white/10 rounded-2xl p-10 transform transition-all duration-300 hover:shadow-xl hover:shadow-white/5 relative overflow-hidden">
+              <div className="absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br from-white/5 to-transparent rounded-full blur-2xl"></div>
+
+              <div className="flex items-center mb-8">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-gray-700 to-gray-800 flex items-center justify-center shadow-lg shadow-white/5 border border-white/10">
+                  <MessageSquare className="h-8 w-8 text-white" />
+                </div>
+                <div className="ml-6">
+                  <h3 className="text-3xl font-bold text-white">
+                    Donna AI
+                  </h3>
+                  <div className="flex items-center mt-2">
+                    <DollarSign className="h-5 w-5 text-green-400" />
+                    <span className="text-green-400 font-semibold">
+                      Starting at just $9.99/month
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-white/70">
+                    Available 24/7 with instant responses
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-white/70">
+                    Unlimited questions at a fixed monthly rate
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-white/70">
+                    Access from anywhere on any device
+                  </span>
+                </li>
+                <li className="flex items-start">
+                  <div className="mt-1">
+                    <Check className="h-5 w-5 text-green-500" />
+                  </div>
+                  <span className="ml-3 text-white/70">
+                    Legal consultation referrals when needed
+                  </span>
+                </li>
+              </ul>
+
+              <Button className="w-full bg-white text-black hover:bg-white/90" onClick={() => navigate('/chat')}>
+                Start Using Donna <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <AppFooter />
+    </div>;
+}
+
+export default Index;
