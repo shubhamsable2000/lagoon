@@ -8,6 +8,7 @@ import AIDocument from "@/pages/AIDocument";
 import Index from "@/pages/Index";
 import VideoConsultation from "@/pages/VideoConsultation";
 import ImmigrationNews from "@/pages/ImmigrationNews";
+import AboutUs from "@/pages/AboutUs";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
       <Route path="/ai-document" element={<AIDocument />} />
       <Route path="/video-consultation" element={<VideoConsultation />} />
       <Route path="/immigration-news" element={<ImmigrationNews />} />
+      <Route path="/about-us" element={<AboutUs />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

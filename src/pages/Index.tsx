@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -30,7 +29,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypeformModal } from '@/components/TypeformModal';
 
-function Index() {
+export default function Index() {
   const navigate = useNavigate();
   const [activeFeature, setActiveFeature] = useState<number | null>(null);
   const [activeStep, setActiveStep] = useState<number | null>(null);
@@ -403,6 +402,12 @@ function Index() {
                 Why Donna
               </a>
               <a
+                href="/about-us"
+                className="text-gray-700 hover:text-gray-500 transition-colors"
+              >
+                About Us
+              </a>
+              <a
                 href="#faq"
                 className="text-gray-700 hover:text-gray-500 transition-colors"
               >
@@ -550,5 +555,3 @@ function Index() {
     </div>
   );
 }
-
-export default Index;
