@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -589,29 +588,29 @@ function Index() {
             <div className="flex items-center -space-x-3">
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
-                  alt="User avatar group" 
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
-                  alt="User avatar group" 
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
-                  alt="User avatar group" 
+                  src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
-                  alt="User avatar group" 
+                  src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
+                  alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
               </div>
