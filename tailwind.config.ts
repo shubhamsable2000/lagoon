@@ -34,7 +34,7 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: {
-          DEFAULT: '#F9F8F5',
+          DEFAULT: '#F2F0EF',
         },
         foreground: 'hsl(var(--foreground))',
         primary: {
