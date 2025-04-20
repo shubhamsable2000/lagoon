@@ -1,4 +1,3 @@
-
 import { Route, Routes } from "react-router-dom";
 import Chat from "@/pages/Chat";
 import Login from "@/pages/Login";
@@ -10,6 +9,7 @@ import VideoConsultation from "@/pages/VideoConsultation";
 import ImmigrationNews from "@/pages/ImmigrationNews";
 import AboutUs from "@/pages/AboutUs";
 import HowItWorks from "@/pages/HowItWorks";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
 
 function App() {
   return (
@@ -23,6 +23,7 @@ function App() {
       <Route path="/immigration-news" element={<ImmigrationNews />} />
       <Route path="/about-us" element={<AboutUs />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/save-money" element={<HowItWorks />} /> 
       <Route path="/why-we-started" element={<AboutUs />} />
       <Route path="/faq" element={<HowItWorks />} />

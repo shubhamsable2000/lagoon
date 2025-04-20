@@ -356,17 +356,12 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-white text-black">
-      <nav
-        className={`fixed w-full z-50 transition-all duration-300 ${
-          isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'
-        }`}
-      >
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${
+        isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'
+      }`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
-            <a
-              href="/"
-              className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2"
-            >
+            <a href="/" className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2">
               <svg
                 className="w-6 h-6 sm:w-8 sm:h-8 mr-1 sm:mr-2"
                 viewBox="0 0 32 32"
@@ -394,6 +389,12 @@ export default function Index() {
                 className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 About Us
+              </a>
+              <a
+                href="/privacy-policy"
+                className="text-gray-700 hover:text-gray-500 transition-colors"
+              >
+                Privacy Policy
               </a>
             </div>
 
