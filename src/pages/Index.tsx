@@ -588,7 +588,7 @@ function Index() {
             <div className="flex items-center -space-x-3">
               <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
                 <img 
-                  src="/lovable-uploads/da12db1c-8b76-4fc0-bb2e-dc14f1dcce24.png" 
+                  src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
                   alt="User avatar" 
                   className="w-full h-full object-cover"
                 />
@@ -615,6 +615,10 @@ function Index() {
                 />
               </div>
               <span className="ml-4 text-xl font-semibold">9.6M+ consultations</span>
+            </div>
+            
+            <div className="text-sm text-gray-500 mt-2 text-center max-w-md px-4">
+              Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
             </div>
           </div>
         </div>
