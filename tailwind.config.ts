@@ -24,7 +24,7 @@ export default {
       },
       colors: {
         chat: {
-          background: '#FFFFFF', // Light background for nav and main sections
+          background: '#F2F0EF', // Light background for nav and main sections
           foreground: '#000000', // Dark text
           primary: '#000000',
           secondary: '#403E43',
@@ -34,7 +34,7 @@ export default {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         background: {
-          DEFAULT: '#F2F0EF',
+          DEFAULT: '#F2F0EF', // Explicit background color
         },
         foreground: 'hsl(var(--foreground))',
         primary: {

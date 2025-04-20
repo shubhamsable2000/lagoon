@@ -28,15 +28,11 @@
     --ring: 252 47% 75%;
     --radius: 0.5rem;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border selection:bg-white/10 selection:text-white;
-  }
   body {
     @apply bg-background text-foreground antialiased min-h-screen;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
+    background-color: #F2F0EF; // Explicit background color
   }
 }
 
