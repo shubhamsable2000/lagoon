@@ -1,6 +1,5 @@
-
 import { Link, useLocation } from 'react-router-dom';
-import { Home, MessageSquare, FileText, User, Search } from 'lucide-react';
+import { Home, MessageSquare, FileText, User, Search, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const MobileNavBar = () => {
@@ -31,6 +30,11 @@ export const MobileNavBar = () => {
       name: 'Profile',
       icon: User,
       path: '/profile',
+    },
+    {
+      name: 'How It Works',
+      icon: HelpCircle,
+      path: '/how-it-works',
     },
   ];
 

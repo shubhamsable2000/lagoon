@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -7,6 +6,7 @@ import {
   Users, 
   ArrowRight 
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const HowItWorks = () => {
   return (
@@ -23,8 +23,8 @@ const HowItWorks = () => {
             </a>
 
             <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
+              <Link to="/how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">How it works</Link>
               <a href="#save-money" className="text-gray-700 hover:text-gray-500 transition-colors">Save Money</a>
-              <a href="#how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">How it works</a>
               <a href="#why-we-started" className="text-gray-700 hover:text-gray-500 transition-colors">Why Donna</a>
               <a href="/about-us" className="text-gray-700 hover:text-gray-500 transition-colors">About Us</a>
               <a href="#faq" className="text-gray-700 hover:text-gray-500 transition-colors">FAQ</a>
