@@ -8,14 +8,14 @@
 @layer base {
   :root {
     --background: 20 20% 94%; /* Converted #F2F0EF to HSL */
-    --foreground: 0 0% 0%;
+    --foreground: 240 3.7% 15.9%; /* Darker foreground for better readability */
     --card: 0 0% 100%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 0%;
-    --primary: 252 47% 75%;
+    --primary: 0 0% 0%; /* Black primary color */
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 3.7% 15.9%;
+    --secondary: 240 3.7% 25.9%; /* Slightly lighter secondary color */
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;

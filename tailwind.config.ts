@@ -24,11 +24,11 @@ export default {
       },
       colors: {
         chat: {
-          background: '#000000',
-          foreground: '#FFFFFF',
-          primary: '#FFFFFF',
-          secondary: '#333333',
-          accent: '#555555',
+          background: '#FFFFFF', // Light background for nav and main sections
+          foreground: '#000000', // Dark text
+          primary: '#000000',
+          secondary: '#403E43',
+          accent: '#6E6D70', // Soft gray for accents
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -38,11 +38,11 @@ export default {
         },
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#000000',
+          DEFAULT: '#000000', // Keep existing dark color for contrast
           foreground: '#FFFFFF',
         },
         secondary: {
-          DEFAULT: '#161616',
+          DEFAULT: '#403E43', // Slightly softer dark color
           foreground: '#FFFFFF',
         },
         destructive: {
