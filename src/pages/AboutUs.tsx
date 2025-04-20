@@ -33,14 +33,6 @@ const AboutUs = () => {
             Doctronic is not just a tool - it is a pioneering experience in AI and healthcare. We invite you to join us on this journey as we begin to unlock the future potential of personalized health. Taking charge of your health and well being should be easy and with Doctronic, it is.
           </p>
         </div>
-        
-        <div className="mt-16">
-          <img 
-            src="/lovable-uploads/f4765d18-0b71-413d-8fa0-1a926d9e99ed.png" 
-            alt="Mountain landscape illustration" 
-            className="w-full h-auto rounded-lg shadow-lg"
-          />
-        </div>
       </div>
     </div>
   );
