@@ -436,28 +436,29 @@ function Index() {
 
         <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
           <div className="flex flex-col items-center text-center mb-16">
-            <div className="inline-block glass-morphism px-3 sm:px-4 py-1 rounded-full mb-4 sm:mb-6">
-              <span className="text-black text-xs sm:text-sm font-medium flex items-center">
-                <Sparkle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 text-black" /> Your Immigration Companion
+            <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
+              <span className="text-black text-sm font-medium flex items-center">
+                <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
+                Companion
               </span>
             </div>
 
-            <div className="flex items-center justify-center gap-2 sm:gap-8 mb-6 sm:mb-8 text-black/70">
-              <div className="flex items-center gap-1 sm:gap-2">
-                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-xs sm:text-sm font-medium">Private & Secure</span>
+            <div className="flex items-center justify-center gap-8 mb-8 text-black/70">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5" />
+                <span className="text-sm font-medium">Private and Secure</span>
               </div>
-              <div className="flex items-center gap-1 sm:gap-2">
-                <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-xs sm:text-sm font-medium">24/7 Access</span>
+              <div className="flex items-center gap-2">
+                <Clock className="h-5 w-5" />
+                <span className="text-sm font-medium">24/7 Availability</span>
               </div>
-              <div className="flex items-center gap-1 sm:gap-2">
-                <Gavel className="h-4 w-4 sm:h-5 sm:w-5" />
-                <span className="text-xs sm:text-sm font-medium">Trusted Attorneys</span>
+              <div className="flex items-center gap-2">
+                <Gavel className="h-5 w-5" />
+                <span className="text-sm font-medium">Trusted Attorneys</span>
               </div>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-caslon text-black leading-tight mt-2 sm:mt-4 max-w-4xl font-bold px-4 sm:px-0">
+            <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mt-4 max-w-4xl font-bold">
               Immigration answers when you need them
             </h1>
 
