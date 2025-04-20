@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -230,7 +231,8 @@ function Index() {
     tagline: 'Trained on thousands of immigration cases'
   }];
 
-  return <div className="min-h-screen bg-white text-black">
+  return (
+    <div className="min-h-screen bg-white text-black">
       <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'py-2 bg-white shadow-md' : 'py-4 bg-white'}`}>
         <div className="container max-w-6xl mx-auto px-4">
           <div className="flex items-center justify-between">
@@ -436,9 +438,11 @@ function Index() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
-            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
+            {(Object.keys(comparisonData) as Array<keyof typeof comparisonData>).map(key => (
+              <button key={key} onClick={() => setActiveComparisonTab(key)} className={`px-5 py-3 rounded-xl transition-all duration-300 text-sm md:text-base font-medium ${activeComparisonTab === key ? 'bg-white text-black shadow-lg shadow-white/20' : 'bg-gray-900 text-white/70 hover:bg-gray-800'}`}>
                 {comparisonData[key].title}
-              </button>)}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
@@ -465,10 +469,12 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => <li key={index} className="flex items-start">
-                        <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
-                        <span className="text-white/80">{point}</span>
-                      </li>)}
+                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
+                    <li key={index} className="flex items-start">
+                      <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
+                      <span className="text-white/80">{point}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -495,3 +501,23 @@ function Index() {
                   {comparisonData[activeComparisonTab].chatgpt.icon}
                   <h4 className="text-xl font-semibold text-white/90 ml-2">
                     {comparisonData[activeComparisonTab].title} Score: Basic
+                  </h4>
+                </div>
+                <ul className="space-y-3">
+                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
+                    <li key={index} className="flex items-start">
+                      <X className="h-5 w-5 text-white/70 shrink-0 mt-0.5 mr-2" />
+                      <span className="text-white/60">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Index;
