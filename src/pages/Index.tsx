@@ -293,7 +293,7 @@ function Index() {
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
           </div>
 
-          <div className="max-w-2xl mx-auto mt-8 px-4 sm:px-0">
+          <div className="max-w-2xl mx-auto mt-4 px-4 sm:px-0">
             <form onSubmit={handlePromptSubmit} className="mb-8">
               <div className="relative max-w-2xl">
                 <Input className="w-full border-2 border-black/20 hover:border-black/40 focus:border-black/60 bg-white backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-lg px-4 py-3 pr-32 focus:outline-none focus:ring-1 focus:ring-black/30" value={prompt} onChange={e => setPrompt(e.target.value)} movingPlaceholder={placeholderSuggestions} type="text" rightElement={<Button variant="default" size="sm" type="submit" className="bg-black text-white hover:bg-black/90 transition-all duration-300 pointer-events-auto">
