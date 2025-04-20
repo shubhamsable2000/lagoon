@@ -38,28 +38,28 @@ const AboutUs = () => {
             Our Philosophy
           </h1>
           <p className="text-sm text-gray-600 mb-12">
-            Updated: April 13, 2025
+            Updated: April 20, 2025
           </p>
           
           <div className="space-y-8 text-lg text-gray-800">
             <p>
-              We believe in empowering you to better understand your health. We built the world's greatest AI Doctor to provide you with personalized and understandable health information on demand. Our goal is to streamline your interactions with a doctor or other healthcare providers, making communication in both directions smoother and more efficient.
+              At Lagoon, we believe in making the immigration process simple, transparent, and accessible to everyone. We've built a revolutionary AI-powered platform that provides personalized immigration guidance and support, helping you navigate complex immigration procedures with confidence.
             </p>
             
             <p>
-              Our AI powered doctor can synthesize and analyze information in real-time. It can also summarize relevant health topics and provide immediate access to pertinent health information. It is designed to generate fluent and accurate responses to all your medical questions, but it does make mistakes and should always be used in consultation with a licensed doctor.
+              Our AI assistant, Donna, can analyze your unique situation in real-time, providing clear explanations of immigration pathways and requirements. While Donna offers comprehensive guidance and support, we always emphasize the importance of consulting with licensed immigration attorneys for final legal decisions.
             </p>
             
             <p>
-              We understand the challenges of communicating health concerns. That's why our platform not only provides real-time health discovery and useful plans of action, but also ensures you can pass this information to a doctor for discussion.
+              We understand the challenges and uncertainties that come with immigration. That's why our platform not only offers instant answers to your questions but also helps you prepare the right documentation and connect with immigration professionals when needed.
             </p>
             
             <p>
-              Your privacy is our priority. We are dedicated to maintaining stringent privacy and security protocols. We don't even want to know who you are - our data is anonymous.
+              Your privacy and security are fundamental to everything we do. We implement rigorous data protection measures and ensure that your sensitive information is handled with the utmost care and confidentiality.
             </p>
             
             <p>
-              Doctronic is not just a tool - it is a pioneering experience in AI and healthcare. We invite you to join us on this journey as we begin to unlock the future potential of personalized health. Taking charge of your health and well being should be easy and with Doctronic, it is.
+              Lagoon isn't just another legal tech tool - it's a comprehensive immigration companion. We're here to transform the way people approach immigration, making it more accessible, understandable, and manageable. Because we believe that pursuing your dreams shouldn't be held back by complex immigration procedures.
             </p>
           </div>
         </div>
