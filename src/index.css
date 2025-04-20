@@ -32,7 +32,7 @@
   body {
     @apply bg-background text-foreground antialiased min-h-screen;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv03";
-    background-color: #F2F0EF; // Explicit background color
+    background-color: #F2F0EF; /* Explicit background color */
   }
 }
 
