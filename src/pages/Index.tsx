@@ -333,19 +333,6 @@ function Index() {
                 ))}
               </div>
             </div>
-
-            <div className="mb-4">
-              <div className="flex flex-col sm:flex-row items-center justify-center sm:space-x-8 space-y-4 sm:space-y-0 text-sm text-black/50">
-                <div className="flex items-center">
-                  <ShieldCheck className="h-4 w-4 mr-2 text-black/70" />
-                  <span>Private and Secure</span>
-                </div>
-                <div className="flex items-center">
-                  <Clock className="h-4 w-4 mr-2 text-black/70" />
-                  <span>24/7 Availability</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
