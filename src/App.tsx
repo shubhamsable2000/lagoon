@@ -9,6 +9,7 @@ import Index from "@/pages/Index";
 import VideoConsultation from "@/pages/VideoConsultation";
 import ImmigrationNews from "@/pages/ImmigrationNews";
 import AboutUs from "@/pages/AboutUs";
+import HowItWorks from "@/pages/HowItWorks";
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
       <Route path="/video-consultation" element={<VideoConsultation />} />
       <Route path="/immigration-news" element={<ImmigrationNews />} />
       <Route path="/about-us" element={<AboutUs />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
