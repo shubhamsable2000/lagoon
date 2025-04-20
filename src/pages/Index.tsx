@@ -292,6 +292,44 @@ function Index() {
             </h1>
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
+            
+            <div className="flex flex-col items-center mt-12">
+              <div className="flex items-center -space-x-3 mb-4">
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
+              </div>
+              
+              <div className="text-sm text-gray-500 text-center max-w-md px-4 mb-8">
+                Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
+              </div>
+            </div>
           </div>
 
           <div className="max-w-2xl mx-auto px-4 sm:px-0">
@@ -614,10 +652,10 @@ function Index() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="ml-4 text-xl font-semibold">9.6M+ consultations</span>
+              <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
             </div>
             
-            <div className="text-sm text-gray-500 mt-2 text-center max-w-md px-4">
+            <div className="text-sm text-gray-500 text-center max-w-md px-4">
               Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
             </div>
           </div>
