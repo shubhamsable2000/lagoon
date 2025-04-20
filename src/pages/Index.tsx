@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -293,6 +292,44 @@ function Index() {
             </h1>
 
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
+            
+            <div className="flex flex-col items-center mt-12">
+              <div className="flex items-center -space-x-3 mb-4">
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
+              </div>
+              
+              <div className="text-sm text-gray-500 text-center max-w-md px-4 mb-8">
+                Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
+              </div>
+            </div>
           </div>
 
           <div className="max-w-2xl mx-auto px-4 sm:px-0">
@@ -333,6 +370,44 @@ function Index() {
                     {question}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center mt-8">
+              <div className="flex items-center -space-x-3 mb-4">
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" 
+                    alt="User avatar" 
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="ml-4 text-xl font-semibold text-black">9.6M+ consultations</span>
+              </div>
+              
+              <div className="text-sm text-gray-500 text-center max-w-md px-4 mb-8">
+                Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
               </div>
             </div>
           </div>
@@ -390,12 +465,10 @@ function Index() {
                   </h4>
                 </div>
                 <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/80">{point}</span>
-                    </li>
-                  ))}
+                  {comparisonData[activeComparisonTab].donna.points.map((point, index) => <li key={index} className="flex items-start">
+                        <Check className="h-5 w-5 text-white shrink-0 mt-0.5 mr-2" />
+                        <span className="text-white/80">{point}</span>
+                      </li>)}
                 </ul>
               </div>
 
@@ -422,26 +495,3 @@ function Index() {
                   {comparisonData[activeComparisonTab].chatgpt.icon}
                   <h4 className="text-xl font-semibold text-white/90 ml-2">
                     {comparisonData[activeComparisonTab].title} Score: Basic
-                  </h4>
-                </div>
-                <ul className="space-y-3">
-                  {comparisonData[activeComparisonTab].chatgpt.points.map((point, index) => (
-                    <li key={index} className="flex items-start">
-                      <X className="h-5 w-5 text-white/80 shrink-0 mt-0.5 mr-2" />
-                      <span className="text-white/60">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Button variant="outline" className="w-full mt-6 border-white/10 text-white/70 hover:text-white/90 hover:border-white/20" disabled>
-                Not Specialized for Immigration
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>;
-}
-
-export default Index;
