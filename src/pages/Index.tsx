@@ -1,41 +1,10 @@
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Send,
-  ExternalLink,
-  Clock,
-  DollarSign,
-  Globe,
-  Users,
-  BrainCircuit,
-  ShieldCheck,
-  MessageSquare,
-  Award,
-  Sparkle,
-  Zap,
-  Star,
-  ThumbsUp,
-  Quote,
-  Heart,
-  Lightbulb,
-  Check,
-  X,
-  BadgeCheck,
-  BadgeAlert,
-  Info,
-  Dices,
-  Gavel,
-  Briefcase,
-  FileText,
-  Bell,
-  GitBranch,
-} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ShieldCheck, Clock, Gavel, Sparkle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TypeformModal } from '@/components/TypeformModal';
@@ -376,10 +345,10 @@ function Index() {
           <div className="flex items-center justify-between">
             <a
               href="/"
-              className="flex items-center text-2xl font-bold text-black"
+              className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2"
             >
               <svg
-                className="w-8 h-8 mr-2"
+                className="w-6 h-6 sm:w-8 sm:h-8 mr-1 sm:mr-2"
                 viewBox="0 0 32 32"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -443,18 +412,18 @@ function Index() {
               </span>
             </div>
 
-            <div className="flex items-center justify-center gap-4 md:gap-8 mb-8 text-black/70">
-              <div className="flex items-center gap-1 md:gap-2">
-                <ShieldCheck className="h-4 w-4 md:h-5 md:w-5" />
-                <span className="text-xs md:text-sm font-medium">Private & Secure</span>
+            <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-8 mb-8 text-black/70">
+              <div className="flex items-center gap-1 sm:gap-2">
+                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="text-[10px] sm:text-xs md:text-sm font-medium">Private & Secure</span>
               </div>
-              <div className="flex items-center gap-1 md:gap-2">
-                <Clock className="h-4 w-4 md:h-5 md:w-5" />
-                <span className="text-xs md:text-sm font-medium">24/7 Access</span>
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="text-[10px] sm:text-xs md:text-sm font-medium">24/7 Access</span>
               </div>
-              <div className="flex items-center gap-1 md:gap-2">
-                <Gavel className="h-4 w-4 md:h-5 md:w-5" />
-                <span className="text-xs md:text-sm font-medium">Trusted Attorneys</span>
+              <div className="flex items-center gap-1 sm:gap-2">
+                <Gavel className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="text-[10px] sm:text-xs md:text-sm font-medium">Trusted Attorneys</span>
               </div>
             </div>
 
