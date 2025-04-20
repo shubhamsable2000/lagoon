@@ -23,6 +23,9 @@ function App() {
       <Route path="/immigration-news" element={<ImmigrationNews />} />
       <Route path="/about-us" element={<AboutUs />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/save-money" element={<HowItWorks />} /> 
+      <Route path="/why-we-started" element={<AboutUs />} />
+      <Route path="/faq" element={<HowItWorks />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
