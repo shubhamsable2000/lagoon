@@ -582,6 +582,40 @@ function Index() {
               </Button>
             </div>
           </div>
+
+          <div className="flex flex-col items-center mt-12 mb-8">
+            <div className="flex items-center -space-x-3">
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
+                  alt="User avatar group" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
+                  alt="User avatar group" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
+                  alt="User avatar group" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="w-12 h-12 rounded-full border-2 border-white overflow-hidden">
+                <img 
+                  src="/lovable-uploads/6d9af5e7-58bb-4735-82e6-26630f1bbf8f.png" 
+                  alt="User avatar group" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <span className="ml-4 text-xl font-semibold">9.6M+ consultations</span>
+            </div>
+          </div>
         </div>
       </div>
       <AppFooter />
