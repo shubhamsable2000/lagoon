@@ -1,42 +1,98 @@
 
 import React from 'react';
+import { Button } from '@/components/ui/button';
 
-export default function PrivacyPolicy() {
+const PrivacyPolicy = () => {
   return (
     <div className="min-h-screen bg-white">
-      <main className="container max-w-4xl mx-auto px-4 py-16 md:py-24">
-        <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
-        <p className="text-sm text-gray-600 mb-8">Updated: April 13, 2025</p>
-        
-        <div className="prose prose-gray max-w-none">
-          <p className="mb-6">This notice describes how medical information about you may be used and disclosed and how you can get access to this information. <strong>Please Review It Carefully.</strong></p>
+      {/* Header */}
+      <nav className="fixed w-full z-50 py-4 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          <div className="flex items-center justify-between">
+            <a href="/" className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2">
+              <svg className="w-6 h-6 sm:w-8 sm:h-8 mr-1 sm:mr-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413" stroke="#222222" strokeWidth="2"/>
+              </svg>
+              Lagoon
+            </a>
 
-          <p className="mb-6">At Doctronic, accessible from https://www.doctronic.ai, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Doctronic and how we use it.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">Your Information. Your Rights. Our Responsibilities</h2>
-          <p>We understand the importance of protecting your health information. We are committed to maintaining the privacy and security of your information and providing you with information about your rights and our responsibilities.</p>
-          
-          <h2 className="text-2xl font-bold mt-8 mb-4">Anonymous Usage vs. Member Accounts</h2>
-          <p>Doctronic offers two ways to use our service:</p>
-          <ul className="list-disc pl-6 mb-6">
-            <li className="mb-2"><strong>Anonymous Usage:</strong> By default, Doctronic provides anonymous access where no personal information is saved.</li>
-            <li className="mb-2"><strong>Member Accounts:</strong> Users who choose to create member accounts can save their medical information and access additional features.</li>
-          </ul>
+            <div className="hidden md:flex items-center space-x-8 text-sm font-medium">
+              <a href="/how-it-works" className="text-gray-700 hover:text-gray-500 transition-colors">How it works</a>
+              <a href="/about-us" className="text-gray-700 hover:text-gray-500 transition-colors">About Us</a>
+              <a href="/privacy-policy" className="text-gray-700 hover:text-gray-500 transition-colors">Privacy Policy</a>
+            </div>
 
-          {/* Continuing with all sections from the provided privacy policy */}
-          <h2 className="text-2xl font-bold mt-8 mb-4">Contact Information</h2>
-          <p>If you have any questions about this Privacy Policy, wish to exercise your rights, or file a complaint, please contact our Privacy Officer:</p>
+            <Button className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm">
+              Try Donna Pro
+            </Button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <main className="flex-grow bg-white pt-24 pb-16">
+        <div className="container max-w-4xl mx-auto px-4">
+          <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mb-8">
+            Privacy Policy
+          </h1>
+          <p className="text-sm text-gray-600 mb-12">
+            Updated: April 20, 2025
+          </p>
           
-          <div className="bg-gray-50 p-6 rounded-lg mt-4">
-            <p className="font-semibold">Privacy Officer</p>
-            <p>Doctronic Inc.</p>
-            <p>170 W 73rd St</p>
-            <p>New York, NY 10023</p>
-            <p>Email: privacy@doctronic.ai</p>
-            <p>Phone: (424) 444-4543</p>
+          <div className="prose prose-gray max-w-none space-y-8 text-lg text-gray-800">
+            <p className="mb-6">
+              This notice describes how medical information about you may be used and disclosed and how you can get access to this information. <strong>Please Review It Carefully.</strong>
+            </p>
+
+            <p className="mb-6">
+              At Lagoon, accessible from https://www.lagoon.ai, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by Lagoon and how we use it.
+            </p>
+            
+            <h2 className="text-2xl font-bold mt-8 mb-4">Your Information. Your Rights. Our Responsibilities</h2>
+            <p>
+              We understand the importance of protecting your health information. We are committed to maintaining the privacy and security of your information and providing you with information about your rights and our responsibilities.
+            </p>
+            
+            <h2 className="text-2xl font-bold mt-8 mb-4">Anonymous Usage vs. Member Accounts</h2>
+            <p>Lagoon offers two ways to use our service:</p>
+            <ul className="list-disc pl-6 mb-6">
+              <li className="mb-2"><strong>Anonymous Usage:</strong> By default, Lagoon provides anonymous access where no personal information is saved.</li>
+              <li className="mb-2"><strong>Member Accounts:</strong> Users who choose to create member accounts can save their medical information and access additional features.</li>
+            </ul>
+
+            <p>
+              We prioritize your privacy and provide transparent options for using our service while protecting your personal information.
+            </p>
           </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <div className="flex flex-col items-center pt-8 pb-12 bg-white">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="flex -space-x-3">
+            <div className="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
+              <img src="/lovable-uploads/49c730ee-2664-4c93-9754-245c97dcc1d8.png" alt="User avatar" className="w-full h-full object-cover" />
+            </div>
+            <div className="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop" alt="User avatar" className="w-full h-full object-cover" />
+            </div>
+            <div className="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" alt="User avatar" className="w-full h-full object-cover" />
+            </div>
+            <div className="w-8 h-8 rounded-full border-2 border-white overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop" alt="User avatar" className="w-full h-full object-cover" />
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-black">1.5K+ consultations</span>
+        </div>
+
+        <div className="text-[8px] text-[#A2A19E] text-center max-w-md px-4">
+          Always discuss immigration AI output with a lawyer. Donna is an AI assistant, not a licensed attorney, does not practice law, and does not provide legal advice. By using Donna, you agree to our Terms of Service & Privacy Policy.
+        </div>
+      </div>
     </div>
   );
-}
+};
+
+export default PrivacyPolicy;
