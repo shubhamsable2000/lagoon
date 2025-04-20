@@ -390,7 +390,7 @@ export default function Index() {
                 Save Money
               </a>
               <a
-                href="#how-it-works"
+                href="how-it-works"
                 className="text-gray-700 hover:text-gray-500 transition-colors"
               >
                 How it works
