@@ -443,18 +443,18 @@ function Index() {
               </span>
             </div>
 
-            <div className="flex items-center justify-center gap-8 mb-8 text-black/70">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5" />
-                <span className="text-sm font-medium">Private and Secure</span>
+            <div className="flex items-center justify-center gap-4 md:gap-8 mb-8 text-black/70">
+              <div className="flex items-center gap-1 md:gap-2">
+                <ShieldCheck className="h-4 w-4 md:h-5 md:w-5" />
+                <span className="text-xs md:text-sm font-medium">Private & Secure</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5" />
-                <span className="text-sm font-medium">24/7 Availability</span>
+              <div className="flex items-center gap-1 md:gap-2">
+                <Clock className="h-4 w-4 md:h-5 md:w-5" />
+                <span className="text-xs md:text-sm font-medium">24/7 Access</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Gavel className="h-5 w-5" />
-                <span className="text-sm font-medium">Trusted Attorneys</span>
+              <div className="flex items-center gap-1 md:gap-2">
+                <Gavel className="h-4 w-4 md:h-5 md:w-5" />
+                <span className="text-xs md:text-sm font-medium">Trusted Attorneys</span>
               </div>
             </div>
 
