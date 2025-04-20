@@ -1,8 +1,29 @@
+
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ShieldCheck, Clock, Gavel, Sparkle } from 'lucide-react';
+import { 
+  ShieldCheck, 
+  Clock, 
+  Gavel, 
+  Sparkle, 
+  DollarSign,
+  BrainCircuit,
+  Globe,
+  MessageSquare,
+  Zap,
+  Briefcase, 
+  X,
+  BadgeCheck,
+  Info,
+  Star,
+  Dices,
+  ThumbsUp,
+  GitBranch,
+  FileText,
+  Bell
+} from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { Textarea } from '@/components/ui/textarea';
