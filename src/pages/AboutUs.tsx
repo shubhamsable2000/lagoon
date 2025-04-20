@@ -32,7 +32,7 @@ const AboutUs = () => {
       </nav>
 
       {/* Main Content */}
-      <main className="flex-grow bg-background pt-24 pb-16">
+      <main className="flex-grow bg-white pt-24 pb-16">
         <div className="container max-w-4xl mx-auto px-4">
           <h1 className="text-5xl md:text-7xl font-caslon text-black leading-tight mb-8">
             Our Philosophy
