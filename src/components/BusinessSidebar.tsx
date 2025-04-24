@@ -65,21 +65,21 @@ const aiItems = [
 
 export function BusinessSidebar() {
   return (
-    <Sidebar className="bg-[#403E43]">
-      <SidebarContent className="pt-16 text-white">
+    <Sidebar className="bg-[#eee]">
+      <SidebarContent className="pt-16 text-black">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-lg font-semibold tracking-wide text-white/90 px-4 mb-2">
+          <SidebarGroupLabel className="text-lg font-semibold tracking-wide text-black/90 px-4 mb-2">
             Business Portal
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarGroupLabel className="text-sm font-medium text-white/70 px-4 mb-2">
+              <SidebarGroupLabel className="text-sm font-medium text-black/70 px-4 mb-2">
                 Admin Features
               </SidebarGroupLabel>
               {adminItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-white hover:text-white/80 transition-colors duration-200">
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-black hover:text-black/80 transition-colors duration-200">
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </Link>
@@ -89,13 +89,13 @@ export function BusinessSidebar() {
             </SidebarMenu>
 
             <SidebarMenu className="mt-6">
-              <SidebarGroupLabel className="text-sm font-medium text-white/70 px-4 mb-2">
+              <SidebarGroupLabel className="text-sm font-medium text-black/70 px-4 mb-2">
                 AI Tools
               </SidebarGroupLabel>
               {aiItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-white hover:text-white/80 transition-colors duration-200">
+                    <Link to={item.url} className="flex items-center gap-3 text-base font-medium text-black hover:text-black/80 transition-colors duration-200">
                       <item.icon className="h-5 w-5" />
                       <span>{item.title}</span>
                     </Link>
