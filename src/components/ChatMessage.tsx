@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase, getGuestId } from "@/integrations/supabase/client";
+
 interface ChatMessageProps {
   message: string;
   isUser: boolean;
@@ -17,6 +18,7 @@ interface ChatMessageProps {
   followUpQuestions?: string[];
   onQuestionSelect?: (question: string) => void;
 }
+
 export const ChatMessage = ({
   message,
   isUser,
@@ -32,18 +34,15 @@ export const ChatMessage = ({
   const {
     toast
   } = useToast();
+
   const renderMessageWithLinks = (text: string) => {
-    // Process markdown-style formatting
     let processedText = text;
 
-    // Split by lines to process each paragraph/section
     const lines = processedText.split('\n');
     return lines.map((line, lineIndex) => {
-      // Process the line for markdown links
       const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
       const parts = line.split(markdownLinkRegex);
 
-      // Check for headers (## and ###)
       if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
         return <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-6 mb-3 text-white border-b border-gray-700 pb-2">
             {line.replace(/^##\s+/, '')}
@@ -55,7 +54,6 @@ export const ChatMessage = ({
           </h3>;
       }
 
-      // Check for bullet points
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         return <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-gray-200">
             <span className="mr-2 text-gray-400">•</span>
@@ -65,33 +63,29 @@ export const ChatMessage = ({
           </div>;
       }
 
-      // Check for bold text
       if (line.includes('**')) {
         return <p key={`line-${lineIndex}`} className="my-3 text-gray-200">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
 
-      // Handle empty lines as spacing
       if (line.trim() === '') {
         return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
 
-      // Regular paragraph
       return <p key={`line-${lineIndex}`} className="my-3 text-blue-950 font-bold">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
   };
+
   const processTextWithBold = (line: string, parts: string[], lineIndex: number) => {
     const boldRegex = /\*\*(.*?)\*\*/g;
     const textParts = line.split(boldRegex);
     return textParts.map((part, index) => {
       if (index % 2 === 1) {
-        // This is content within **...**
         return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-white">{part}</strong>;
       } else {
-        // Check if this part contains markdown links
         const linkParts = part.split(/\[([^\]]+)\]\(([^)]+)\)/g);
         if (linkParts.length > 1) {
           return renderLineParts(linkParts, lineIndex, index);
@@ -100,10 +94,10 @@ export const ChatMessage = ({
       }
     });
   };
+
   const renderLineParts = (parts: string[], lineIndex: number, partPrefix?: number) => {
     return parts.map((part, index) => {
       if (index % 3 === 0) {
-        // Check for bold text in text segments
         if (part.includes('**')) {
           return processTextWithBold(part, [], lineIndex);
         }
@@ -117,6 +111,7 @@ export const ChatMessage = ({
       return null;
     });
   };
+
   const handleShare = async () => {
     try {
       const shareUrl = `${window.location.origin}/shared-response/${messageId}`;
@@ -133,6 +128,7 @@ export const ChatMessage = ({
       });
     }
   };
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(message);
@@ -148,24 +144,20 @@ export const ChatMessage = ({
       });
     }
   };
+
   const handleLike = async () => {
     try {
-      // Check if this is a guest user
       const {
         data: {
           session
         }
       } = await supabase.auth.getSession();
       if (!session) {
-        // For guest users
         const guestId = getGuestId();
         if (messageId) {
-          // If we have a messageId, update the specific message
-          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
           const {
             error
           } = await supabase.from('guest_chat_messages').update({
-            // Store feedback in message field with a prefix or suffix to identify it
             message: message + "\n\n[USER FEEDBACK: LIKED]"
           }).eq('id', messageId);
           if (error) throw error;
@@ -178,7 +170,6 @@ export const ChatMessage = ({
         return;
       }
 
-      // For authenticated users
       if (!messageId) return;
       const {
         error
@@ -201,24 +192,20 @@ export const ChatMessage = ({
       });
     }
   };
+
   const handleDislike = async () => {
     try {
-      // Check if this is a guest user
       const {
         data: {
           session
         }
       } = await supabase.auth.getSession();
       if (!session) {
-        // For guest users
         const guestId = getGuestId();
         if (messageId) {
-          // If we have a messageId, update the specific message
-          // Note: We can't use rating for guest_chat_messages as it doesn't exist in the schema
           const {
             error
           } = await supabase.from('guest_chat_messages').update({
-            // Store feedback in message field with a prefix or suffix to identify it
             message: message + "\n\n[USER FEEDBACK: DISLIKED]"
           }).eq('id', messageId);
           if (error) throw error;
@@ -231,7 +218,6 @@ export const ChatMessage = ({
         return;
       }
 
-      // For authenticated users
       if (!messageId) return;
       const {
         error
@@ -255,19 +241,17 @@ export const ChatMessage = ({
     }
   };
 
-  // For user message (question at the top)
   if (isUser) {
     return <div className="w-full">
-        <div className="text-3xl font-bold text-[#1F2A40] mb-6 mt-4 px-4 md:px-0 leading-tight">
+        <div className="text-3xl font-bold text-[#33C3F0] mb-6 mt-4 px-4 md:px-0 leading-tight">
           {message}
         </div>
       </div>;
   }
 
-  // For AI response (answer below)
   return <div className="w-full">
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-8">
-        <div className="prose max-w-none text-[#1F2A40] leading-relaxed">
+        <div className="prose max-w-none text-[#33C3F0] leading-relaxed">
           {renderMessageWithLinks(message)}
         </div>
         
@@ -316,7 +300,6 @@ export const ChatMessage = ({
             </div>
           </div>}
         
-        {/* Sources section - this will contain the source links as shown in the reference image */}
         {sources && sources.length > 0 && <div className="mt-6 pt-4 border-t border-gray-700">
             <h3 className="font-medium text-gray-300 mb-3">Sources</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
