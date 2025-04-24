@@ -168,9 +168,9 @@ export const AppHeader = ({ showLogout = true }: { showLogout?: boolean }) => {
               variant="outline"
               size="sm"
               onClick={handleLogoutClick}
-              className="border-gray-300 hover:bg-gray-100 flex items-center gap-2 text-black" // Added text-black
+              className="border-gray-300 hover:bg-gray-100 flex items-center gap-2 text-black"
             >
-              <LogOut className="h-4 w-4 text-black" /> {/* Added text-black */}
+              <LogOut className="h-4 w-4 text-black" />
               Logout
             </Button>
           )}
