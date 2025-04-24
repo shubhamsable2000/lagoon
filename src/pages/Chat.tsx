@@ -112,7 +112,8 @@ const Chat = () => {
 
   useEffect(() => {
     if (messagesContainerRef.current && messages.length > 0) {
-      scrollToBottom();
+      // Remove auto scrolling behavior
+      // This was: scrollToBottom();
     }
   }, [messages]);
 
