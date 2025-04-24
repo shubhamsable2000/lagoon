@@ -161,19 +161,19 @@ export function ChatSidebar({
 
   const renderGuestFooter = () => (
     <div className="p-4 space-y-3">
-      <div className="mb-4 text-sm text-gray-400">
+      <div className="mb-4 text-sm text-white/70">
         Sign in to get personalized answers, save your conversations and access your chat history
       </div>
       <Button
         variant="default"
-        className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold rounded-md py-6"
+        className="w-full bg-white hover:bg-white/90 text-[#403E43] font-semibold rounded-md py-6"
         onClick={() => navigate('/login?signup=true')}
       >
         Sign Up
       </Button>
       <Button
         variant="outline"
-        className="w-full border-gray-700 bg-gray-800 text-white hover:bg-gray-700 rounded-md py-6"
+        className="w-full border-white/20 bg-white/10 text-white hover:bg-white/20 rounded-md py-6"
         onClick={() => navigate('/login')}
       >
         <LogIn className="mr-2 h-4 w-4" />
@@ -188,12 +188,12 @@ export function ChatSidebar({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
-              <div className="bg-chat-primary/20 text-chat-primary w-full h-full flex items-center justify-center text-sm font-medium">
+              <div className="bg-white/10 text-white w-full h-full flex items-center justify-center text-sm font-medium">
                 {userProfile.name?.[0]?.toUpperCase() || 'U'}
               </div>
             </Avatar>
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-chat-foreground">
+              <span className="text-sm font-medium text-white">
                 {userProfile.name}
               </span>
             </div>
@@ -252,12 +252,12 @@ export function ChatSidebar({
 
   return (
     <>
-      <Sidebar className="w-64 border-r border-chat-accent/10 bg-[#221F26] text-chat-foreground mt-0">
-        <div className="sticky top-0 z-10 p-3 bg-[#221F26] border-b border-gray-800">
+      <Sidebar className="w-64 border-r border-white/10 bg-[#403E43] text-white mt-0">
+        <div className="sticky top-0 z-10 p-3 bg-[#403E43] border-b border-white/20">
           <Button
             variant="outline"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg py-4 bg-gradient-to-r from-purple-800/50 to-indigo-800/50 hover:from-purple-700/60 hover:to-indigo-700/60 border-2 border-white/30 text-white shadow-md transition-all duration-300"
+            className="w-full justify-start gap-2 rounded-lg py-4 bg-white/10 hover:bg-white/20 border-white/30 text-white shadow-md transition-all duration-300"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
@@ -268,7 +268,7 @@ export function ChatSidebar({
           <Button
             variant="ghost"
             onClick={onNewChat}
-            className="w-full justify-start gap-2 rounded-lg px-3 py-3 text-chat-foreground bg-chat-accent/10 hover:bg-chat-accent/20 hover:text-chat-primary transition-colors border-2 border-white/20"
+            className="w-full justify-start gap-2 rounded-lg px-3 py-3 text-white bg-white/10 hover:bg-white/20 hover:text-white transition-colors border-2 border-white/20"
           >
             <MessageSquarePlus className="h-5 w-5" />
             <span className="text-sm font-medium">New Chat</span>
@@ -284,7 +284,7 @@ export function ChatSidebar({
               >
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
-                    className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+                    className="w-full justify-between px-4 py-2 text-sm font-normal text-white hover:bg-white/10 hover:text-white transition-colors mb-2"
                   >
                     <div className="flex items-center gap-3">
                       <Library className="h-4 w-4" />
@@ -298,7 +298,7 @@ export function ChatSidebar({
                       key={chat.conversation_id}
                       variant="ghost"
                       onClick={() => onChatSelect(chat.conversation_id)}
-                      className="w-full justify-start px-4 py-2 text-sm font-normal text-chat-foreground/80 hover:bg-chat-accent/10 hover:text-chat-primary transition-colors"
+                      className="w-full justify-start px-4 py-2 text-sm font-normal text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                     >
                       {chat.conversation_title || 'New Chat'}
                     </Button>
@@ -314,7 +314,7 @@ export function ChatSidebar({
           <div className="px-2 mb-2">
             <SidebarMenuButton
               onClick={handleNewsClick}
-              className="w-full justify-between px-4 py-2 text-sm font-normal text-chat-foreground hover:bg-chat-accent/10 hover:text-chat-primary transition-colors mb-2"
+              className="w-full justify-between px-4 py-2 text-sm font-normal text-white hover:bg-white/10 hover:text-white transition-colors mb-2"
             >
               <div className="flex items-center gap-3">
                 <Newspaper className="h-4 w-4" />
@@ -324,7 +324,7 @@ export function ChatSidebar({
             
             {news.length > 0 && (
               <div className="px-4 mb-4" onClick={handleNewsClick}>
-                <div className="cursor-pointer hover:bg-chat-accent/5 rounded-xl p-1">
+                <div className="cursor-pointer hover:bg-white/5 rounded-xl p-1">
                   <ImmigrationNewsCard news={news[0]} />
                 </div>
               </div>
