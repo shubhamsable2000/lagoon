@@ -1,3 +1,4 @@
+
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -150,7 +151,7 @@ const Chat = () => {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full bg-black">
+      <div className="flex h-screen w-full bg-white text-black">
         {isMobileMenuOpen && (
           <div
             className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
@@ -161,7 +162,7 @@ const Chat = () => {
         <div
           className={`${
             isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-[#221F26] border-r border-white/20 shadow-2xl`}
+          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-2xl`}
         >
           {isAuthenticated ? (
             <ChatSidebar
@@ -177,34 +178,34 @@ const Chat = () => {
           ) : (
             <div className="flex flex-col h-full p-4">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-white">Guest Mode</h2>
+                <h2 className="text-xl font-semibold text-black">Guest Mode</h2>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-white"
+                  className="text-black"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   <X className="h-5 w-5" />
                 </Button>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center gap-4">
-                <Bot className="h-16 w-16 text-white opacity-70" />
-                <h3 className="text-lg font-medium text-white text-center">
+                <Bot className="h-16 w-16 text-black opacity-70" />
+                <h3 className="text-lg font-medium text-black text-center">
                   You're in Guest Mode
                 </h3>
-                <p className="text-center text-white/80 px-4 mb-2">
+                <p className="text-center text-gray-700 px-4 mb-2">
                   Sign in to get personalized answers based on your visa status, save your conversations, and access your chat history.
                 </p>
                 <div className="flex flex-col w-full gap-3 mt-2">
                   <Button
-                    className="w-full bg-white hover:bg-gray-200 text-black"
+                    className="w-full bg-black hover:bg-gray-800 text-white"
                     onClick={() => navigate('/login?signup=true')}
                   >
                     Sign Up
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full border-gray-700 bg-transparent text-white hover:bg-white/10"
+                    className="w-full border-gray-300 bg-transparent text-black hover:bg-gray-100"
                     onClick={() => navigate('/login')}
                   >
                     <LogIn className="mr-2 h-4 w-4" />
@@ -223,15 +224,15 @@ const Chat = () => {
               onChatSelect={loadChatHistory}
             />
           ) : (
-            <div className="w-72 border-r border-white/10 bg-[#221F26] text-white h-full mt-[3rem]">
+            <div className="w-72 border-r border-gray-200 bg-white text-black h-full mt-[3rem]">
               <div className="flex flex-col h-screen p-4">
                 <div className="flex-1 flex flex-col items-center justify-center p-4">
                   <div className="space-y-4 text-center">
-                    <Bot className="h-16 w-16 mx-auto text-white opacity-60" />
-                    <h3 className="text-xl font-semibold text-white">
+                    <Bot className="h-16 w-16 mx-auto text-black opacity-60" />
+                    <h3 className="text-xl font-semibold text-black">
                       Guest Mode
                     </h3>
-                    <p className="text-white/70 text-sm max-w-[250px] mx-auto">
+                    <p className="text-gray-700 text-sm max-w-[250px] mx-auto">
                       Sign in to get personalized response, save your
                       conversations and access your chat history
                     </p>
@@ -239,14 +240,14 @@ const Chat = () => {
                   <div className="pt-4 space-y-3">
                     <Button
                       variant="default"
-                      className="w-full bg-white hover:bg-gray-200 text-black font-semibold rounded-md py-6"
+                      className="w-full bg-black hover:bg-gray-800 text-white font-semibold rounded-md py-6"
                       onClick={() => navigate('/login?signup=true')}
                     >
                       Sign Up
                     </Button>
                     <Button
                       variant="outline"
-                      className="w-full border-gray-600 bg-transparent text-white hover:bg-white/10 rounded-md py-6"
+                      className="w-full border-gray-300 bg-transparent text-black hover:bg-gray-100 rounded-md py-6"
                       onClick={() => navigate('/login')}
                     >
                       <LogIn className="mr-2 h-4 w-4" />
@@ -260,13 +261,13 @@ const Chat = () => {
         </div>
 
         <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between px-4 bg-black border-b border-white/10">
+          <div className="flex items-center justify-between px-4 bg-white border-b border-gray-200">
             <div className="flex items-center gap-2">
               <div className="md:hidden">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-white hover:bg-white/10"
+                  className="text-black hover:bg-gray-100"
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 >
                   {isMobileMenuOpen ? (
@@ -283,7 +284,7 @@ const Chat = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="text-white border-white/20 hover:bg-white/10 flex items-center gap-2"
+                  className="text-black border-gray-300 hover:bg-gray-100 flex items-center gap-2"
                   onClick={() => navigate('/login')}
                 >
                   <LogIn className="h-4 w-4" />
@@ -295,15 +296,15 @@ const Chat = () => {
           </div>
 
           {!isAuthenticated && isMobile && (
-            <div className="bg-white/5 border-y border-white/10 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
+            <div className="bg-gray-100 border-y border-gray-200 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-5 w-5 text-white" />
-                <span className="text-sm font-medium text-white">Your chats are saved in this browser. Sign in for personalized help.</span>
+                <AlertCircle className="h-5 w-5 text-black" />
+                <span className="text-sm font-medium text-black">Your chats are saved in this browser. Sign in for personalized help.</span>
               </div>
               <Button 
                 variant="default" 
                 size="sm" 
-                className="bg-white hover:bg-gray-200 text-black font-medium px-3 py-1"
+                className="bg-black hover:bg-gray-800 text-white font-medium px-3 py-1"
                 onClick={() => navigate('/login')}
               >
                 Sign in
@@ -318,7 +319,7 @@ const Chat = () => {
               ) : (
                 <div
                   ref={messagesContainerRef}
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth"
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-white"
                 >
                   <div className="max-w-4xl mx-auto">
                     {messages.map((message, index) => (
@@ -349,17 +350,17 @@ const Chat = () => {
                     ))}
                     
                     {isLoadingResponse && (
-                      <div className="bg-black/50 backdrop-blur-sm rounded-lg shadow-lg p-6 mb-6 animate-pulse border border-gray-800">
+                      <div className="bg-gray-100 backdrop-blur-sm rounded-lg shadow-lg p-6 mb-6 animate-pulse border border-gray-200">
                         <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 text-white" />
-                          <span className="text-gray-300">
+                          <Bot className="w-4 h-4 text-black" />
+                          <span className="text-gray-700">
                             {loadingMessages[loadingMessageIndex]}
                           </span>
                         </div>
                         <div className="flex space-x-2">
-                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                          <div className="w-2 h-2 bg-gray-300 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                         </div>
                       </div>
                     )}
@@ -378,12 +379,12 @@ const Chat = () => {
                 />
                 <div className="fixed bottom-0 left-0 right-0 md:left-72">
                   {!isAuthenticated && isMobile && (
-                    <div className="bg-black/80 backdrop-blur-sm p-3 border-t border-white/10">
+                    <div className="bg-white/80 backdrop-blur-sm p-3 border-t border-gray-200">
                       <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs text-white/70">Guest conversations are saved for this browser session</p>
+                        <p className="text-xs text-gray-700">Guest conversations are saved for this browser session</p>
                         <Button
                           variant="link"
-                          className="text-white text-xs p-0 h-auto"
+                          className="text-black text-xs p-0 h-auto"
                           onClick={() => navigate('/login')}
                         >
                           Sign in
