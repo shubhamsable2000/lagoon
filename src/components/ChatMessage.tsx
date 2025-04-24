@@ -50,7 +50,7 @@ export const ChatMessage = ({
           </h2>;
       }
       if (line.trim().startsWith('###')) {
-        return <h3 key={`line-${lineIndex}`} className="text-lg font-semibold mt-4 mb-2 text-white">
+        return <h3 key={`line-${lineIndex}`} className="text-lg mt-4 mb-2 text-sky-950 font-semibold">
             {line.replace(/^###\s+/, '')}
           </h3>;
       }
