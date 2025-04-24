@@ -1,4 +1,3 @@
-
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -294,7 +293,7 @@ export const ChatMessage = ({
   if (isUser) {
     return (
       <div className="w-full">
-        <div className="text-3xl font-bold text-white mb-6 mt-4 px-4 md:px-0">
+        <div className="text-3xl font-bold text-black mb-6 mt-4 px-4 md:px-0">
           {message}
         </div>
       </div>
