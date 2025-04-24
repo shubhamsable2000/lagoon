@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
@@ -46,10 +47,10 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className="fixed bottom-0 left-0 right-0 md:left-72 bg-gradient-to-t from-black to-transparent backdrop-blur-xl border-t border-white/10 z-20"
+      className={`fixed bottom-0 left-0 right-0 md:left-72 bg-black/80 backdrop-blur-lg border-t border-white/10 z-20 ${isMobile ? 'pb-20' : ''}`}
     >
-      <div className="max-w-[900px] mx-auto px-4 py-4">
-        <div className="relative flex items-center bg-white rounded-full shadow-lg">
+      <div className="max-w-[100%] mx-auto px-4 py-4">
+        <div className="relative flex items-center">
           <textarea
             ref={textareaRef}
             value={message}
@@ -57,18 +58,19 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
               setMessage(e.target.value);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask Donna how to apply for a green card..."
+            placeholder="Ask me anything..."
             disabled={disabled}
             rows={1}
-            className="w-full bg-transparent text-sky-900 rounded-l-full px-6 py-3 pr-24 resize-none focus:outline-none min-h-[50px] max-h-32 overflow-hidden placeholder:text-gray-400"
+            className="w-full bg-black/40 text-white rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden placeholder:text-white/60"
             style={{ lineHeight: '1.5' }}
           />
           <Button
             type="submit"
+            size="icon"
             disabled={!message.trim() || disabled}
-            className="absolute right-2 bg-black hover:bg-gray-800 text-white rounded-full px-6 py-2 h-[40px]"
+            className="absolute right-2 p-1 h-8 w-8 bg-chat-primary hover:bg-chat-primary/90"
           >
-            Ask Donna
+            <Send className="h-4 w-4" />
           </Button>
         </div>
       </div>
