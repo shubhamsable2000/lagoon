@@ -323,32 +323,40 @@ const Chat = () => {
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-white"
                 >
                   <div className="max-w-4xl mx-auto">
-                    {messages.map((message, index) => (
-                      <ChatMessage
-                        key={`message-${index}`}
-                        message={message.text}
-                        isUser={message.isUser}
-                        messageId={message.id}
-                        onGetDetailedAnswer={
-                          !message.isUser && index !== 0
-                            ? () => handleGetDetailedAnswer(message.text)
-                            : undefined
-                        }
-                        onRewrite={
-                          !message.isUser && index !== 0
-                            ? () => handleRewrite(message.text)
-                            : undefined
-                        }
-                        isWelcomeMessage={index === 0 && !message.isUser && messages.filter(m => !m.isUser).length === 1}
-                        sources={message.sources}
-                        followUpQuestions={!message.isUser ? message.followUpQuestions : undefined}
-                        onQuestionSelect={
-                          !message.isUser && index === messages.length - 1 
-                            ? handleRelatedQuestionSelect 
-                            : undefined
-                        }
-                      />
-                    ))}
+                    {/* Modified this part to prevent duplicate messages */}
+                    {messages.map((message, index) => {
+                      // Check for consecutive AI messages and only render the latest one
+                      if (!message.isUser && index > 0 && !messages[index-1].isUser) {
+                        return null; // Skip this message as it's a duplicate AI response
+                      }
+                      
+                      return (
+                        <ChatMessage
+                          key={`message-${index}`}
+                          message={message.text}
+                          isUser={message.isUser}
+                          messageId={message.id}
+                          onGetDetailedAnswer={
+                            !message.isUser && index !== 0
+                              ? () => handleGetDetailedAnswer(message.text)
+                              : undefined
+                          }
+                          onRewrite={
+                            !message.isUser && index !== 0
+                              ? () => handleRewrite(message.text)
+                              : undefined
+                          }
+                          isWelcomeMessage={index === 0 && !message.isUser && messages.filter(m => !m.isUser).length === 1}
+                          sources={message.sources}
+                          followUpQuestions={!message.isUser ? message.followUpQuestions : undefined}
+                          onQuestionSelect={
+                            !message.isUser && index === messages.length - 1 
+                              ? handleRelatedQuestionSelect 
+                              : undefined
+                          }
+                        />
+                      );
+                    })}
                     
                     {isLoadingResponse && (
                       <div className="bg-gray-100 backdrop-blur-sm rounded-lg shadow-lg p-6 mb-6 animate-pulse border border-gray-200">
