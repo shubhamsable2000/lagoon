@@ -1,4 +1,3 @@
-
 import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
@@ -262,42 +261,44 @@ const Chat = () => {
         </div>
 
         <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between px-4 bg-white border-b border-gray-200">
-            <div className="flex items-center gap-2">
-              <div className="md:hidden">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-black hover:bg-gray-100"
-                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                >
-                  {isMobileMenuOpen ? (
-                    <X className="h-6 w-6" />
-                  ) : (
-                    <Menu className="h-6 w-6" />
-                  )}
-                </Button>
+          <div className="sticky top-0 z-50 bg-white border-b border-gray-200">
+            <div className="flex items-center justify-between px-4">
+              <div className="flex items-center gap-2">
+                <div className="md:hidden">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-black hover:bg-gray-100"
+                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  >
+                    {isMobileMenuOpen ? (
+                      <X className="h-6 w-6" />
+                    ) : (
+                      <Menu className="h-6 w-6" />
+                    )}
+                  </Button>
+                </div>
+                <AppHeader />
               </div>
-              <AppHeader />
-            </div>
-            <div className="flex items-center gap-2">
-              {!isAuthenticated && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-black border-gray-300 hover:bg-gray-100 flex items-center gap-2"
-                  onClick={() => navigate('/login')}
-                >
-                  <LogIn className="h-4 w-4" />
-                  Sign In
-                </Button>
-              )}
-              {isAuthenticated && <HeaderActions onNewChat={startNewChat} />}
+              <div className="flex items-center gap-2">
+                {!isAuthenticated && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-black border-gray-300 hover:bg-gray-100 flex items-center gap-2"
+                    onClick={() => navigate('/login')}
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Sign In
+                  </Button>
+                )}
+                {isAuthenticated && <HeaderActions onNewChat={startNewChat} />}
+              </div>
             </div>
           </div>
 
           {!isAuthenticated && isMobile && (
-            <div className="bg-gray-100 border-y border-gray-200 px-4 py-3 flex items-center justify-between mt-4 shadow-md">
+            <div className="bg-gray-50 border-y border-gray-200 px-4 py-3 flex items-center justify-between mt-4 shadow-sm">
               <div className="flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-black" />
                 <span className="text-sm font-medium text-black">Your chats are saved in this browser. Sign in for personalized help.</span>
@@ -320,14 +321,12 @@ const Chat = () => {
               ) : (
                 <div
                   ref={messagesContainerRef}
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-white"
+                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-gray-50"
                 >
                   <div className="max-w-4xl mx-auto">
-                    {/* Modified this part to prevent duplicate messages */}
                     {messages.map((message, index) => {
-                      // Check for consecutive AI messages and only render the latest one
                       if (!message.isUser && index > 0 && !messages[index-1].isUser) {
-                        return null; // Skip this message as it's a duplicate AI response
+                        return null;
                       }
                       
                       return (
@@ -359,17 +358,17 @@ const Chat = () => {
                     })}
                     
                     {isLoadingResponse && (
-                      <div className="bg-gray-100 backdrop-blur-sm rounded-lg shadow-lg p-6 mb-6 animate-pulse border border-gray-200">
+                      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 animate-pulse">
                         <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 text-black" />
-                          <span className="text-gray-700">
+                          <Bot className="w-4 h-4 text-gray-600" />
+                          <span className="text-gray-600">
                             {loadingMessages[loadingMessageIndex]}
                           </span>
                         </div>
                         <div className="flex space-x-2">
-                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                          <div className="w-2 h-2 bg-gray-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                         </div>
                       </div>
                     )}
@@ -386,7 +385,7 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <div className="fixed bottom-0 left-0 right-0 md:left-72">
+                <div className="fixed bottom-0 left-0 right-0 md:left-72 bg-white border-t border-gray-200 shadow-lg">
                   {!isAuthenticated && isMobile && (
                     <div className="bg-white/80 backdrop-blur-sm p-3 border-t border-gray-200">
                       <div className="flex items-center justify-between mb-2">

@@ -31,9 +31,7 @@ export const ChatMessage = ({
   onQuestionSelect
 }: ChatMessageProps) => {
   const [liked, setLiked] = useState<boolean | null>(null);
-  const {
-    toast
-  } = useToast();
+  const { toast } = useToast();
 
   const renderMessageWithLinks = (text: string) => {
     let processedText = text;
@@ -242,72 +240,134 @@ export const ChatMessage = ({
   };
 
   if (isUser) {
-    return <div className="w-full">
-        <div className="text-3xl font-normal text-sky-900 mb-6 mt-4 px-4 md:px-0 leading-tight">
+    return (
+      <div className="w-full animate-fade-in">
+        <div className="text-xl font-medium text-gray-900 mb-6 mt-4 px-4 md:px-0 leading-relaxed">
           {message}
         </div>
-      </div>;
+      </div>
+    );
   }
 
-  return <div className="w-full">
-      <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-8">
-        <div className="prose max-w-none text-sky-900 font-normal leading-relaxed">
+  return (
+    <div className="w-full animate-fade-in">
+      <div className="bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 p-6 mb-8">
+        <div className="prose max-w-none text-gray-800 font-normal leading-relaxed">
           {renderMessageWithLinks(message)}
         </div>
         
-        {followUpQuestions && followUpQuestions.length > 0 && onQuestionSelect && <div className="mt-6 pt-4 border-t border-gray-700">
-            <h3 className="font-medium text-sky-900 mb-3">Follow-up Questions</h3>
+        {followUpQuestions && followUpQuestions.length > 0 && onQuestionSelect && (
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h3 className="font-medium text-gray-900 mb-3">Follow-up Questions</h3>
             <div className="flex flex-col gap-2">
-              {followUpQuestions.map((question, index) => <Button key={index} variant="outline" className="text-left justify-start h-auto py-2 px-3 border-gray-700 hover:bg-gray-800 text-sky-900" onClick={() => onQuestionSelect(question)}>
+              {followUpQuestions.map((question, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  className="text-left justify-start h-auto py-2 px-3 border-gray-300 hover:bg-gray-100 text-gray-700 transition-colors duration-200"
+                  onClick={() => onQuestionSelect(question)}
+                >
                   <MessageCircle className="h-4 w-4 mr-2 flex-shrink-0" />
                   <span>{question}</span>
-                </Button>)}
+                </Button>
+              ))}
             </div>
-          </div>}
+          </div>
+        )}
         
-        {!isWelcomeMessage && <div className="mt-8 pt-4 border-t border-gray-700">
-            {onGetDetailedAnswer && <div className="mb-4">
-                <Button variant="outline" onClick={onGetDetailedAnswer} className="text-sky-900 hover:text-white border-gray-700 hover:bg-gray-800">
+        {!isWelcomeMessage && (
+          <div className="mt-8 pt-4 border-t border-gray-200">
+            {onGetDetailedAnswer && (
+              <div className="mb-4">
+                <Button
+                  variant="outline"
+                  onClick={onGetDetailedAnswer}
+                  className="text-gray-700 hover:text-gray-900 border-gray-300 hover:bg-gray-100"
+                >
                   Get Detailed Answer
                 </Button>
-              </div>}
+              </div>
+            )}
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleShare} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleShare}
+                  className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                >
                   <Share2 className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Share</span>
                 </Button>
-                {onRewrite && <Button variant="ghost" size="sm" onClick={onRewrite} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
+                {onRewrite && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onRewrite}
+                    className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                  >
                     <RefreshCw className="w-4 h-4 mr-1" />
                     <span className="hidden sm:inline">Rewrite</span>
-                  </Button>}
-                <Button variant="ghost" size="sm" onClick={handleCopy} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                >
                   <Copy className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Copy</span>
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleLike} className={`h-8 px-2 hover:bg-gray-800 ${liked === true ? 'text-green-500' : 'text-sky-900 hover:text-white'}`}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLike}
+                  className={`h-8 px-2 hover:bg-gray-100 ${
+                    liked === true ? 'text-green-600' : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
                   <ThumbsUp className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Like</span>
                 </Button>
-                <Button variant="ghost" size="sm" onClick={handleDislike} className={`h-8 px-2 hover:bg-gray-800 ${liked === false ? 'text-red-500' : 'text-sky-900 hover:text-white'}`}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDislike}
+                  className={`h-8 px-2 hover:bg-gray-100 ${
+                    liked === false ? 'text-red-600' : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
                   <ThumbsDown className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Dislike</span>
                 </Button>
               </div>
             </div>
-          </div>}
+          </div>
+        )}
         
-        {sources && sources.length > 0 && <div className="mt-6 pt-4 border-t border-gray-700">
-            <h3 className="font-medium text-sky-900 mb-3">Sources</h3>
+        {sources && sources.length > 0 && (
+          <div className="mt-6 pt-4 border-t border-gray-200">
+            <h3 className="font-medium text-gray-900 mb-3">Sources</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {sources.map((source, index) => <a key={index} href={source.url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 underline">
+              {sources.map((source, index) => (
+                <a
+                  key={index}
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 hover:text-blue-700 underline transition-colors duration-200"
+                >
                   {source.title}
-                </a>)}
+                </a>
+              ))}
             </div>
-          </div>}
+          </div>
+        )}
       </div>
-    </div>;
+    </div>
+  );
 };
