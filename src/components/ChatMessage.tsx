@@ -294,7 +294,7 @@ export const ChatMessage = ({
   if (isUser) {
     return (
       <div className="w-full">
-        <div className="text-3xl font-bold text-[#1F2A40] mb-6 mt-4 px-4 md:px-0">
+        <div className="text-3xl font-bold text-[#1F2A40] mb-6 mt-4 px-4 md:px-0 leading-tight">
           {message}
         </div>
       </div>
@@ -305,7 +305,7 @@ export const ChatMessage = ({
   return (
     <div className="w-full">
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-8">
-        <div className="prose max-w-none text-[#1F2A40]">
+        <div className="prose max-w-none text-[#1F2A40] leading-relaxed">
           {renderMessageWithLinks(message)}
         </div>
         
