@@ -1,3 +1,4 @@
+
 import { MessageCircle, Share2, RefreshCw, ThumbsUp, ThumbsDown, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -303,8 +304,8 @@ export const ChatMessage = ({
   // For AI response (answer below)
   return (
     <div className="w-full">
-      <div className="bg-black rounded-lg shadow-lg p-6 mb-8">
-        <div className="prose prose-invert max-w-none">
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-8">
+        <div className="prose max-w-none">
           {renderMessageWithLinks(message)}
         </div>
         
