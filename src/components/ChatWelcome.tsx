@@ -95,33 +95,34 @@ export const ChatWelcome = ({
     "What visa do I need to start a business in the US?"
   ];
 
-  return <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4">
-      <div className="text-center mb-6 sm:mb-8 animate-fade-in pt-4 sm:pt-6">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-4 sm:mb-6 px-4 font-caslon">
-          <span className="inline text-4xl font-semibold sm:font-semibold">I'M DONNA!</span>
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4 bg-white">
+      <div className="text-center mb-10 sm:mb-12 animate-fade-in pt-6 sm:pt-8">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-black mb-6 sm:mb-8 px-4 font-caslon">
+          <span className="inline text-5xl font-bold sm:font-bold">I'M DONNA!</span>
         </h1>
-        <p className="text-black/70 sm:text-sm px-4 md:text-lg text-lg">
+        <p className="text-black/80 sm:text-lg px-4 md:text-xl text-xl max-w-xl mx-auto">
           Ask me anything about immigration, visas, or legal requirements
         </p>
       </div>
 
       <div className="w-full max-w-3xl mx-auto px-4">
-        <div className="flex items-center justify-center space-x-2 text-white/80 mb-6">
-          <Scale className="w-4 h-4 animate-pulse text-chat-primary" />
-          <span className="text-sm">
+        <div className="flex items-center justify-center space-x-2 text-black/70 mb-8">
+          <Scale className="w-5 h-5 animate-pulse text-black" />
+          <span className="text-sm md:text-base">
             Talk with top lawyers{" "}
-            <span className="inline-flex bg-chat-primary/20 text-chat-primary px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
+            <span className="inline-flex bg-black/10 text-black px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">
               Coming Soon
             </span>
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="mb-6">
+        <form onSubmit={handleSubmit} className="mb-10">
           <div className="relative">
             <Input 
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full border-2 border-white/60 hover:border-white/80 focus:border-white bg-black/50 backdrop-blur-md text-white placeholder:text-white/50 rounded-xl shadow-lg h-12 transition-all duration-300"
+              className="w-full border-2 border-black/30 hover:border-black/50 focus:border-black bg-white/90 backdrop-blur-md text-black placeholder:text-black/50 rounded-xl shadow-md h-14 transition-all duration-300 px-4 text-lg"
               placeholder={placeholderMessage}
               onKeyDown={e => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -136,7 +137,7 @@ export const ChatWelcome = ({
             <Button
               type="submit"
               size="icon"
-              className="absolute right-2 top-2 bg-white text-black hover:bg-white/90 h-8 w-8"
+              className="absolute right-3 top-3 bg-black text-white hover:bg-black/80 h-8 w-8"
               disabled={!message.trim()}
             >
               <Send className="h-4 w-4" />
@@ -144,13 +145,13 @@ export const ChatWelcome = ({
           </div>
         </form>
 
-        <div className="relative w-full overflow-hidden h-8 mb-8">
+        <div className="relative w-full overflow-hidden h-10 mb-12">
           <div className="absolute whitespace-nowrap animate-marquee">
             {exampleQuestions.map((question, index) => (
               <button
                 key={`first-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-black/80 hover:text-black font-medium transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -163,7 +164,7 @@ export const ChatWelcome = ({
               <button
                 key={`second-${index}`}
                 onClick={() => handleQuestionClick(question)}
-                className="inline-block mx-4 text-white hover:text-chat-primary transition-colors cursor-pointer"
+                className="inline-block mx-4 text-black/80 hover:text-black font-medium transition-colors cursor-pointer"
               >
                 {question}
               </button>
@@ -171,5 +172,6 @@ export const ChatWelcome = ({
           </div>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 };
