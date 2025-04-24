@@ -41,15 +41,29 @@ export const ChatMessage = ({
       const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
       const parts = line.split(markdownLinkRegex);
 
-      if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
-        return <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-6 mb-3 text-sky-900 border-b border-gray-700 pb-2">
-            {line.replace(/^##\s+/, '')}
-          </h2>;
-      }
-      if (line.trim().startsWith('###')) {
-        return <h3 key={`line-${lineIndex}`} className="text-lg mt-4 mb-2 text-sky-900 font-normal">
-            {line.replace(/^###\s+/, '')}
-          </h3>;
+      if (line.trim().match(/^#{1,6}\s+(.+)$/)) {
+        const headingLevel = (line.trim().match(/^(#{1,6})\s+/) || ['', ''])[1].length;
+        const headingText = line.trim().replace(/^#{1,6}\s+/, '');
+        
+        const headingClasses = {
+          1: "text-2xl font-bold mt-6 mb-4 text-sky-900",
+          2: "text-xl font-bold mt-6 mb-3 text-sky-900 border-b border-gray-200 pb-2",
+          3: "text-lg font-semibold mt-4 mb-2 text-sky-900",
+          4: "text-base font-semibold mt-3 mb-2 text-sky-900",
+          5: "text-sm font-semibold mt-3 mb-1 text-sky-900",
+          6: "text-xs font-semibold mt-2 mb-1 text-sky-900"
+        };
+        
+        const Tag = `h${headingLevel}` as keyof JSX.IntrinsicElements;
+        
+        return (
+          <Tag 
+            key={`line-${lineIndex}`} 
+            className={headingClasses[headingLevel as keyof typeof headingClasses]}
+          >
+            {headingText}
+          </Tag>
+        );
       }
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
