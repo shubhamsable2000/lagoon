@@ -97,10 +97,10 @@ export const ChatWelcome = ({
 
   return <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4">
       <div className="text-center mb-6 sm:mb-8 animate-fade-in pt-4 sm:pt-6">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-white mb-4 sm:mb-6 px-4 font-caslon">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium text-black mb-4 sm:mb-6 px-4 font-caslon">
           <span className="inline text-4xl font-semibold sm:font-semibold">I'M DONNA!</span>
         </h1>
-        <p className="text-white/70 sm:text-sm px-4 md:text-lg text-lg">
+        <p className="text-black/70 sm:text-sm px-4 md:text-lg text-lg">
           Ask me anything about immigration, visas, or legal requirements
         </p>
       </div>
