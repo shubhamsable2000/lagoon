@@ -61,7 +61,7 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
             placeholder="Ask me anything..."
             disabled={disabled}
             rows={1}
-            className="w-full bg-black/40 text-sky-900 rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden placeholder:text-sky-900/60"
+            className="w-full bg-black/40 text-white rounded-full px-4 py-2 pr-12 resize-none focus:outline-none focus:ring-1 focus:ring-chat-primary min-h-[40px] max-h-32 overflow-hidden placeholder:text-white/60"
             style={{ lineHeight: '1.5' }}
           />
           <Button

@@ -55,7 +55,7 @@ export const ChatMessage = ({
       }
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
-        return <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-sky-900">
+        return <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-sky-900 font-normal">
             <span className="mr-2 text-gray-400">•</span>
             <div>
               {renderLineParts(parts, lineIndex)}
@@ -64,7 +64,7 @@ export const ChatMessage = ({
       }
 
       if (line.includes('**')) {
-        return <p key={`line-${lineIndex}`} className="my-3 text-sky-900">
+        return <p key={`line-${lineIndex}`} className="my-3 text-sky-900 font-normal">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
@@ -73,7 +73,7 @@ export const ChatMessage = ({
         return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
 
-      return <p key={`line-${lineIndex}`} className="my-3 text-sky-900">
+      return <p key={`line-${lineIndex}`} className="my-3 text-sky-900 font-normal">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
@@ -104,7 +104,7 @@ export const ChatMessage = ({
         return part;
       } else if (index % 3 === 1) {
         const url = parts[index + 1];
-        return <a key={`link-${lineIndex}-${partPrefix || ''}-${index}`} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 underline">
+        return <a key={`link-${lineIndex}-${partPrefix || ''}-${index}`} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">
             {part}
           </a>;
       }
@@ -251,7 +251,7 @@ export const ChatMessage = ({
 
   return <div className="w-full">
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 mb-8">
-        <div className="prose max-w-none text-sky-900 leading-relaxed">
+        <div className="prose max-w-none text-sky-900 font-normal leading-relaxed">
           {renderMessageWithLinks(message)}
         </div>
         
