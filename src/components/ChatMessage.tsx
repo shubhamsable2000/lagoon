@@ -44,18 +44,18 @@ export const ChatMessage = ({
       const parts = line.split(markdownLinkRegex);
 
       if (line.trim().startsWith('##') && !line.trim().startsWith('###')) {
-        return <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-6 mb-3 text-white border-b border-gray-700 pb-2">
+        return <h2 key={`line-${lineIndex}`} className="text-xl font-bold mt-6 mb-3 text-sky-900 border-b border-gray-700 pb-2">
             {line.replace(/^##\s+/, '')}
           </h2>;
       }
       if (line.trim().startsWith('###')) {
-        return <h3 key={`line-${lineIndex}`} className="text-lg mt-4 mb-2 text-sky-950 font-semibold">
+        return <h3 key={`line-${lineIndex}`} className="text-lg mt-4 mb-2 text-sky-900 font-normal">
             {line.replace(/^###\s+/, '')}
           </h3>;
       }
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
-        return <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-gray-200">
+        return <div key={`line-${lineIndex}`} className="flex ml-2 my-2 text-sky-900 font-normal">
             <span className="mr-2 text-gray-400">•</span>
             <div>
               {renderLineParts(parts, lineIndex)}
@@ -64,7 +64,7 @@ export const ChatMessage = ({
       }
 
       if (line.includes('**')) {
-        return <p key={`line-${lineIndex}`} className="my-3 text-gray-200">
+        return <p key={`line-${lineIndex}`} className="my-3 text-sky-900 font-normal">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
@@ -73,7 +73,7 @@ export const ChatMessage = ({
         return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
 
-      return <p key={`line-${lineIndex}`} className="my-3 text-blue-950 font-bold">
+      return <p key={`line-${lineIndex}`} className="my-3 text-sky-900 font-normal">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
@@ -84,7 +84,7 @@ export const ChatMessage = ({
     const textParts = line.split(boldRegex);
     return textParts.map((part, index) => {
       if (index % 2 === 1) {
-        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-white">{part}</strong>;
+        return <strong key={`bold-${lineIndex}-${index}`} className="font-semibold text-sky-900">{part}</strong>;
       } else {
         const linkParts = part.split(/\[([^\]]+)\]\(([^)]+)\)/g);
         if (linkParts.length > 1) {
@@ -256,9 +256,9 @@ export const ChatMessage = ({
         </div>
         
         {followUpQuestions && followUpQuestions.length > 0 && onQuestionSelect && <div className="mt-6 pt-4 border-t border-gray-700">
-            <h3 className="font-medium text-gray-300 mb-3">Follow-up Questions</h3>
+            <h3 className="font-medium text-sky-900 mb-3">Follow-up Questions</h3>
             <div className="flex flex-col gap-2">
-              {followUpQuestions.map((question, index) => <Button key={index} variant="outline" className="text-left justify-start h-auto py-2 px-3 border-gray-700 hover:bg-gray-800 text-gray-300" onClick={() => onQuestionSelect(question)}>
+              {followUpQuestions.map((question, index) => <Button key={index} variant="outline" className="text-left justify-start h-auto py-2 px-3 border-gray-700 hover:bg-gray-800 text-sky-900" onClick={() => onQuestionSelect(question)}>
                   <MessageCircle className="h-4 w-4 mr-2 flex-shrink-0" />
                   <span>{question}</span>
                 </Button>)}
@@ -267,32 +267,32 @@ export const ChatMessage = ({
         
         {!isWelcomeMessage && <div className="mt-8 pt-4 border-t border-gray-700">
             {onGetDetailedAnswer && <div className="mb-4">
-                <Button variant="outline" onClick={onGetDetailedAnswer} className="text-gray-300 hover:text-white border-gray-700 hover:bg-gray-800">
+                <Button variant="outline" onClick={onGetDetailedAnswer} className="text-sky-900 hover:text-white border-gray-700 hover:bg-gray-800">
                   Get Detailed Answer
                 </Button>
               </div>}
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleShare} className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800">
+                <Button variant="ghost" size="sm" onClick={handleShare} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
                   <Share2 className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Share</span>
                 </Button>
-                {onRewrite && <Button variant="ghost" size="sm" onClick={onRewrite} className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800">
+                {onRewrite && <Button variant="ghost" size="sm" onClick={onRewrite} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
                     <RefreshCw className="w-4 h-4 mr-1" />
                     <span className="hidden sm:inline">Rewrite</span>
                   </Button>}
-                <Button variant="ghost" size="sm" onClick={handleCopy} className="h-8 px-2 text-gray-400 hover:text-white hover:bg-gray-800">
+                <Button variant="ghost" size="sm" onClick={handleCopy} className="h-8 px-2 text-sky-900 hover:text-white hover:bg-gray-800">
                   <Copy className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Copy</span>
                 </Button>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="sm" onClick={handleLike} className={`h-8 px-2 hover:bg-gray-800 ${liked === true ? 'text-green-500' : 'text-gray-400 hover:text-white'}`}>
+                <Button variant="ghost" size="sm" onClick={handleLike} className={`h-8 px-2 hover:bg-gray-800 ${liked === true ? 'text-green-500' : 'text-sky-900 hover:text-white'}`}>
                   <ThumbsUp className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Like</span>
                 </Button>
-                <Button variant="ghost" size="sm" onClick={handleDislike} className={`h-8 px-2 hover:bg-gray-800 ${liked === false ? 'text-red-500' : 'text-gray-400 hover:text-white'}`}>
+                <Button variant="ghost" size="sm" onClick={handleDislike} className={`h-8 px-2 hover:bg-gray-800 ${liked === false ? 'text-red-500' : 'text-sky-900 hover:text-white'}`}>
                   <ThumbsDown className="w-4 h-4 mr-1" />
                   <span className="hidden sm:inline">Dislike</span>
                 </Button>
@@ -301,7 +301,7 @@ export const ChatMessage = ({
           </div>}
         
         {sources && sources.length > 0 && <div className="mt-6 pt-4 border-t border-gray-700">
-            <h3 className="font-medium text-gray-300 mb-3">Sources</h3>
+            <h3 className="font-medium text-sky-900 mb-3">Sources</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {sources.map((source, index) => <a key={index} href={source.url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 underline">
                   {source.title}
