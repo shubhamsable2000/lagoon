@@ -18,6 +18,9 @@ export const useVoiceChat = () => {
     },
     onMessage: (message) => {
       console.log('Message received:', message);
+      if (message.type === 'error') {
+        toast.error('Voice chat error: ' + message.content);
+      }
     },
     onError: (error) => {
       console.error('ElevenLabs error:', error);
@@ -27,6 +30,11 @@ export const useVoiceChat = () => {
   });
 
   const startVoiceChat = async () => {
+    if (isProcessing) {
+      console.log('Voice chat is already processing');
+      return;
+    }
+
     try {
       setIsProcessing(true);
       const conversationId = await conversation.startSession({
@@ -37,6 +45,7 @@ export const useVoiceChat = () => {
       console.error('Error starting voice chat:', error);
       toast.error('Failed to start voice chat. Please try again.');
       setIsProcessing(false);
+      throw error; // Propagate error to handle it in the component
     }
   };
 
