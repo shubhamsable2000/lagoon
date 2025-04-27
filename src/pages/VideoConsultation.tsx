@@ -153,18 +153,11 @@ const VideoConsultation = () => {
     }
   };
 
-  const joinMeeting = async () => {
+  const joinMeeting = () => {
     console.log("Joining meeting with camera:", cameraOn, "and mic:", micOn);
     setInMeeting(true);
     toast.success("You've joined the consultation with Donna!");
-    
-    try {
-      await startVoiceChat();
-      console.log("Voice chat started successfully");
-    } catch (error) {
-      console.error("Error starting voice chat:", error);
-      toast.error("Failed to start voice chat. Please try again.");
-    }
+    // Voice chat will be started automatically in MeetingInterface
   };
 
   const endCall = () => {

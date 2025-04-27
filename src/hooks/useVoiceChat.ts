@@ -9,6 +9,10 @@ interface ConversationMessage {
   source: string;
 }
 
+// Define your ElevenLabs agent ID
+// In production, this should be set as an environment variable
+const ELEVENLABS_AGENT_ID = import.meta.env.VITE_ELEVENLABS_AGENT_ID || "TeziOZNiL5JEKwRY4Ftb";
+
 export const useVoiceChat = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -44,8 +48,9 @@ export const useVoiceChat = () => {
 
     try {
       setIsProcessing(true);
+      console.log('Starting voice chat with agent ID:', ELEVENLABS_AGENT_ID);
       const conversationId = await conversation.startSession({
-        agentId: process.env.ELEVENLABS_AGENT_ID || '',
+        agentId: ELEVENLABS_AGENT_ID,
       });
       console.log('Started conversation with ID:', conversationId);
     } catch (error) {

@@ -44,6 +44,25 @@ const MeetingInterface = ({
   } = useVoiceChat();
 
   useEffect(() => {
+    const initVoiceChat = async () => {
+      try {
+        console.log("Automatically initializing voice chat with Donna");
+        await startVoiceChat();
+        toast.success("Voice chat connected - Donna is ready to speak with you");
+      } catch (error) {
+        console.error("Failed to initialize voice chat:", error);
+        toast.error("Could not connect to voice chat. Please try again.");
+      }
+    };
+    
+    initVoiceChat();
+    
+    return () => {
+      stopVoiceChat();
+    };
+  }, []);
+
+  useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
@@ -177,7 +196,7 @@ const MeetingInterface = ({
                     </div>
                   ) : (
                     <p className="text-white/70 text-sm">
-                      Click the microphone button to start talking with Donna
+                      {status === "connecting" ? "Connecting to Donna..." : "Click the microphone button to start talking with Donna"}
                     </p>
                   )}
                 </div>
