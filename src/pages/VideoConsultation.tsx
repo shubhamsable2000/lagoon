@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video, Download } from "lucide-react";
+import { Camera, CameraOff, Mic, MicOff, MoreVertical, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
-import { Skeleton } from "@/components/ui/skeleton";
-import RoadmapGenerator from "@/components/RoadmapGenerator";
 import MeetingInterface from "@/components/MeetingInterface";
 
 const VideoConsultation = () => {
@@ -294,45 +292,6 @@ const VideoConsultation = () => {
           toggleMic={toggleMic}
           toggleCamera={toggleCamera}
         />
-        
-        <div className="absolute inset-0 grid grid-cols-1 md:grid-cols-3 gap-0 pointer-events-none">
-          <div className="col-span-1 md:col-span-2 pointer-events-none"></div>
-          
-          <div className="col-span-1 bg-transparent">
-            <div className="h-full flex flex-col">
-              <div className="flex-1 bg-transparent pointer-events-auto">
-                <div className="p-4 lg:p-6 pt-16 h-full flex flex-col">
-                  <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10 flex-1 flex flex-col">
-                    <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
-                      <h3 className="font-medium">Donna's Thought Process</h3>
-                      <div className="flex items-center">
-                        {processingStage === "analyzing" && (
-                          <span className="text-xs bg-blue-500 px-2 py-1 rounded-full flex items-center">
-                            <span className="animate-pulse mr-1">•</span> Analyzing
-                          </span>
-                        )}
-                        {processingStage === "creating" && (
-                          <span className="text-xs bg-yellow-500 px-2 py-1 rounded-full flex items-center">
-                            <span className="animate-pulse mr-1">•</span> Creating
-                          </span>
-                        )}
-                        {processingStage === "complete" && (
-                          <span className="text-xs bg-green-500 px-2 py-1 rounded-full flex items-center">
-                            <span className="mr-1">✓</span> Complete
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="flex-1 bg-gray-900 h-full border-l border-white/10">
-                      {/* Empty state when no chat or participants are open */}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     );
   }
