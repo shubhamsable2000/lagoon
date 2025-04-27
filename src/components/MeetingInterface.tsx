@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Camera, CameraOff, Mic, MicOff, PhoneOff, Share, MessageSquare, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -29,6 +30,8 @@ const MeetingInterface = ({
   const [localVideoRef, setLocalVideoRef] = useState<HTMLVideoElement | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [callDuration, setCallDuration] = useState(0);
+  const [inputValue, setInputValue] = useState("");
+  const [aiInputValue, setAiInputValue] = useState("");
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -49,6 +52,22 @@ const MeetingInterface = ({
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleInputSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (inputValue.trim()) {
+      // Handle user input submission
+      setInputValue("");
+    }
+  };
+
+  const handleAIInputSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (aiInputValue.trim()) {
+      // Handle AI assistant input submission
+      setAiInputValue("");
+    }
   };
 
   return (
@@ -117,13 +136,21 @@ const MeetingInterface = ({
 
           <div className="w-[40%] h-full border-l border-white/10 bg-gray-900">
             <div className="h-full flex flex-col p-4">
-              <div className="bg-black/30 rounded-lg p-4 flex-1">
+              <div className="bg-black/30 rounded-lg p-4 flex-1 flex flex-col">
                 <h3 className="text-white/90 text-lg font-medium mb-4">Conversation Insights</h3>
-                <div className="space-y-4">
+                <div className="space-y-4 flex-1 overflow-y-auto">
                   <p className="text-white/70 text-sm">
                     Waiting for conversation to begin...
                   </p>
                 </div>
+                <form onSubmit={handleAIInputSubmit} className="mt-4">
+                  <Input
+                    value={aiInputValue}
+                    onChange={(e) => setAiInputValue(e.target.value)}
+                    placeholder="Type insights here..."
+                    className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
+                  />
+                </form>
               </div>
             </div>
           </div>
