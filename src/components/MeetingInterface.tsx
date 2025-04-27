@@ -73,12 +73,12 @@ const MeetingInterface = ({
       </div>
 
       <div className="flex flex-1 h-full overflow-hidden">
-        <div className="flex-1 bg-black flex flex-col relative">
+        <div className="w-1/2 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 gap-4 p-4 h-full">
-            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5">
-              <Avatar className="h-32 w-32">
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5 max-h-[240px]">
+              <Avatar className="h-24 w-24">
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
-                <AvatarFallback className="bg-primary text-white text-5xl">D</AvatarFallback>
+                <AvatarFallback className="bg-primary text-white text-4xl">D</AvatarFallback>
               </Avatar>
               <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
                 <span>Donna</span>
@@ -89,7 +89,7 @@ const MeetingInterface = ({
               </div>
             </div>
 
-            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5">
+            <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5 max-h-[240px]">
               {cameraOn ? (
                 <video
                   ref={setLocalVideoRef}
@@ -100,8 +100,8 @@ const MeetingInterface = ({
                 />
               ) : (
                 <div className="flex items-center justify-center h-full">
-                  <Avatar className="h-32 w-32 bg-gray-700">
-                    <AvatarFallback className="text-5xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
+                  <Avatar className="h-24 w-24 bg-gray-700">
+                    <AvatarFallback className="text-4xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
                   </Avatar>
                 </div>
               )}
@@ -172,6 +172,7 @@ const MeetingInterface = ({
             </div>
           )}
         </div>
+        <div className="flex-1 bg-gray-900"></div>
       </div>
 
       <div className="bg-gray-900 px-6 py-4 flex justify-between items-center border-t border-white/10">
