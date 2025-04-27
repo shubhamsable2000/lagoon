@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -73,6 +74,7 @@ const MeetingInterface = ({
       </div>
 
       <div className="flex flex-1 h-[calc(100vh-8rem)] overflow-hidden">
+        {/* Left side: Video panels */}
         <div className="w-[55%] bg-black flex flex-col relative">
           <div className="grid grid-cols-1 gap-4 p-4 h-full">
             <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5 max-h-[240px]">
@@ -114,65 +116,75 @@ const MeetingInterface = ({
               </div>
             </div>
           </div>
-
-          {(chatOpen || participantsOpen) && (
-            <div className="h-full bg-gray-900/95 backdrop-blur-sm w-full border-l border-white/10 overflow-y-auto">
+        </div>
+        
+        {/* Right side: Chat/Participants or AI panel */}
+        <div className="w-[45%] flex flex-col h-full">
+          {(chatOpen || participantsOpen) ? (
+            <div className="bg-gray-900/95 backdrop-blur-sm flex-1 border-l border-white/10 overflow-hidden flex flex-col h-full">
               {chatOpen && (
-                <div className="p-4">
-                  <div className="flex justify-between items-center mb-4">
+                <div className="flex flex-col h-full">
+                  <div className="flex justify-between items-center px-4 py-3 border-b border-white/10">
                     <h3 className="text-white font-medium">Chat</h3>
                     <Button variant="ghost" size="sm" onClick={() => setChatOpen(false)}>
                       <MoreVertical size={18} />
                     </Button>
                   </div>
-                  <div className="flex flex-col space-y-4">
-                    <div className="bg-gray-800 p-3 rounded-lg">
-                      <div className="text-sm text-gray-400 mb-1">Donna</div>
-                      <div className="text-white">Hello! How can I assist you with your immigration questions today?</div>
+                  <div className="flex-1 p-4 overflow-y-auto">
+                    <div className="flex flex-col space-y-4">
+                      <div className="bg-gray-800 p-3 rounded-lg">
+                        <div className="text-sm text-gray-400 mb-1">Donna</div>
+                        <div className="text-white">Hello! How can I assist you with your immigration questions today?</div>
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
               
               {participantsOpen && (
-                <div className="p-4">
-                  <div className="flex justify-between items-center mb-4">
+                <div className="flex flex-col h-full">
+                  <div className="flex justify-between items-center px-4 py-3 border-b border-white/10">
                     <h3 className="text-white font-medium">Participants (2)</h3>
                     <Button variant="ghost" size="sm" onClick={() => setParticipantsOpen(false)}>
                       <MoreVertical size={18} />
                     </Button>
                   </div>
-                  <div className="flex flex-col space-y-2">
-                    <div className="flex items-center justify-between p-2 hover:bg-gray-800 rounded-md">
-                      <div className="flex items-center">
-                        <Avatar className="h-8 w-8 mr-2">
-                          <AvatarFallback>D</AvatarFallback>
-                        </Avatar>
-                        <span className="text-white">Donna</span>
+                  <div className="flex-1 p-4 overflow-y-auto">
+                    <div className="flex flex-col space-y-2">
+                      <div className="flex items-center justify-between p-2 hover:bg-gray-800 rounded-md">
+                        <div className="flex items-center">
+                          <Avatar className="h-8 w-8 mr-2">
+                            <AvatarFallback>D</AvatarFallback>
+                          </Avatar>
+                          <span className="text-white">Donna</span>
+                        </div>
+                        <div>
+                          <MicOff size={16} className="text-gray-400" />
+                        </div>
                       </div>
-                      <div>
-                        <MicOff size={16} className="text-gray-400" />
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between p-2 hover:bg-gray-800 rounded-md">
-                      <div className="flex items-center">
-                        <Avatar className="h-8 w-8 mr-2">
-                          <AvatarFallback>{userName.charAt(0).toUpperCase()}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-white">{userName} (You)</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        {!micOn && <MicOff size={16} className="text-gray-400" />}
-                        {!cameraOn && <CameraOff size={16} className="text-gray-400" />}
+                      <div className="flex items-center justify-between p-2 hover:bg-gray-800 rounded-md">
+                        <div className="flex items-center">
+                          <Avatar className="h-8 w-8 mr-2">
+                            <AvatarFallback>{userName.charAt(0).toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                          <span className="text-white">{userName} (You)</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          {!micOn && <MicOff size={16} className="text-gray-400" />}
+                          {!cameraOn && <CameraOff size={16} className="text-gray-400" />}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               )}
             </div>
+          ) : (
+            <div className="bg-gray-900 flex-1 h-full border-l border-white/10">
+              {/* Empty state when no chat or participants are open */}
+            </div>
           )}
         </div>
-        <div className="w-[45%] bg-gray-900 h-full overflow-hidden"></div>
       </div>
 
       <div className="bg-gray-900 px-6 py-4 flex justify-between items-center border-t border-white/10">
