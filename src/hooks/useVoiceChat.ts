@@ -9,10 +9,12 @@ export const useVoiceChat = () => {
   const conversation = useConversation({
     onConnect: () => {
       console.log('Connected to ElevenLabs');
+      toast.success('Connected to voice chat');
     },
     onDisconnect: () => {
       console.log('Disconnected from ElevenLabs');
       setIsProcessing(false);
+      toast.info('Voice chat ended');
     },
     onMessage: (message) => {
       console.log('Message received:', message);
@@ -27,9 +29,10 @@ export const useVoiceChat = () => {
   const startVoiceChat = async () => {
     try {
       setIsProcessing(true);
-      await conversation.startSession({
+      const conversationId = await conversation.startSession({
         agentId: process.env.ELEVENLABS_AGENT_ID || '',
       });
+      console.log('Started conversation with ID:', conversationId);
     } catch (error) {
       console.error('Error starting voice chat:', error);
       toast.error('Failed to start voice chat. Please try again.');
