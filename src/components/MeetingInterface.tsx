@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -31,14 +30,12 @@ const MeetingInterface = ({
   const [currentTime, setCurrentTime] = useState(new Date());
   const [callDuration, setCallDuration] = useState(0);
 
-  // Set stream to video element when component mounts or stream changes
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
       localVideoRef.srcObject = stream;
     }
   }, [localVideoRef, stream, cameraOn]);
 
-  // Update call duration timer
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -48,7 +45,6 @@ const MeetingInterface = ({
     return () => clearInterval(timer);
   }, []);
 
-  // Format duration as mm:ss
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -57,7 +53,6 @@ const MeetingInterface = ({
 
   return (
     <div className="flex flex-col h-screen bg-black overflow-hidden">
-      {/* Meeting header */}
       <div className="flex justify-between items-center px-6 py-3 bg-gray-900 border-b border-white/10 z-10">
         <div className="flex items-center">
           <h2 className="text-white font-medium">Immigration Consultation</h2>
@@ -77,12 +72,9 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting content */}
       <div className="flex flex-1 h-full overflow-hidden">
-        {/* Main video area */}
         <div className="flex-1 bg-black flex flex-col relative">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 p-4 h-full">
-            {/* Donna's video */}
+          <div className="grid grid-cols-1 gap-4 p-4 h-full">
             <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5">
               <Avatar className="h-32 w-32">
                 <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
@@ -97,7 +89,6 @@ const MeetingInterface = ({
               </div>
             </div>
 
-            {/* User's video */}
             <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5">
               {cameraOn ? (
                 <video
@@ -124,7 +115,6 @@ const MeetingInterface = ({
             </div>
           </div>
 
-          {/* Side panel (chat or participants) */}
           {(chatOpen || participantsOpen) && (
             <div className="absolute top-0 right-0 h-full bg-gray-900/95 backdrop-blur-sm w-80 border-l border-white/10 overflow-y-auto">
               {chatOpen && (
@@ -184,7 +174,6 @@ const MeetingInterface = ({
         </div>
       </div>
 
-      {/* Meeting controls */}
       <div className="bg-gray-900 px-6 py-4 flex justify-between items-center border-t border-white/10">
         <div className="hidden md:flex items-center gap-2 text-gray-400 text-sm">
           <span>End-to-end encrypted</span>
