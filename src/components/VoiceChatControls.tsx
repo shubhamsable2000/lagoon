@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Mic, MicOff } from "lucide-react";
+import { Mic, MicOff, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface VoiceChatControlsProps {
@@ -10,6 +10,7 @@ interface VoiceChatControlsProps {
   onStop: () => void;
   className?: string;
   disabled?: boolean;
+  isConnecting?: boolean;
 }
 
 export const VoiceChatControls = ({
@@ -17,7 +18,8 @@ export const VoiceChatControls = ({
   onStart,
   onStop,
   className,
-  disabled = false
+  disabled = false,
+  isConnecting = false
 }: VoiceChatControlsProps) => {
   const handleClick = () => {
     if (isProcessing) {
@@ -30,11 +32,11 @@ export const VoiceChatControls = ({
   return (
     <Button
       onClick={handleClick}
-      disabled={disabled}
+      disabled={disabled || isConnecting}
       className={cn(
         "rounded-full p-3 flex items-center justify-center transition-all",
         isProcessing ? "bg-red-500 hover:bg-red-600" : "bg-gray-700 hover:bg-gray-600",
-        disabled && "opacity-50 cursor-not-allowed",
+        (disabled || isConnecting) && "opacity-50 cursor-not-allowed",
         className
       )}
       style={{
@@ -42,7 +44,9 @@ export const VoiceChatControls = ({
         height: "48px"
       }}
     >
-      {isProcessing ? (
+      {isConnecting ? (
+        <Loader2 size={20} className="text-white animate-spin" />
+      ) : isProcessing ? (
         <MicOff size={20} className="text-white" />
       ) : (
         <Mic size={20} className="text-white" />

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -34,28 +35,34 @@ const MeetingInterface = ({
   const [callDuration, setCallDuration] = useState(0);
   const [inputValue, setInputValue] = useState("");
   const [aiInputValue, setAiInputValue] = useState("");
+  const [initAttempted, setInitAttempted] = useState(false);
 
   const {
     startVoiceChat,
     stopVoiceChat,
     isProcessing,
     isSpeaking,
-    status
+    status,
+    connectionAttempts
   } = useVoiceChat();
 
+  // Initialize voice chat when component mounts
   useEffect(() => {
     const initVoiceChat = async () => {
       try {
+        setInitAttempted(true);
         console.log("Automatically initializing voice chat with Donna");
         await startVoiceChat();
         toast.success("Voice chat connected - Donna is ready to speak with you");
       } catch (error) {
         console.error("Failed to initialize voice chat:", error);
-        toast.error("Could not connect to voice chat. Please try again.");
+        // Error toast is already displayed in useVoiceChat
       }
     };
     
-    initVoiceChat();
+    if (!initAttempted) {
+      initVoiceChat();
+    }
     
     return () => {
       stopVoiceChat();
@@ -104,8 +111,26 @@ const MeetingInterface = ({
       await stopVoiceChat();
       toast.info("Voice chat ended");
     } else {
-      await startVoiceChat();
-      toast.success("Voice chat started - You can now speak with Donna");
+      setInitAttempted(true);
+      try {
+        await startVoiceChat();
+        toast.success("Voice chat started - You can now speak with Donna");
+      } catch (error) {
+        // Error handling is done in useVoiceChat
+      }
+    }
+  };
+
+  // Determine the status message to display
+  const getStatusMessage = () => {
+    if (status === "connecting") {
+      return "Connecting to Donna...";
+    } else if (status === "connected") {
+      return isSpeaking ? "Donna is speaking..." : "Listening...";
+    } else if (connectionAttempts > 0) {
+      return `Connection attempt ${connectionAttempts} failed. ${connectionAttempts >= 3 ? "Please try again later." : "Trying again..."}`;
+    } else {
+      return "Click the microphone button to start talking with Donna";
     }
   };
 
@@ -196,7 +221,7 @@ const MeetingInterface = ({
                     </div>
                   ) : (
                     <p className="text-white/70 text-sm">
-                      {status === "connecting" ? "Connecting to Donna..." : "Click the microphone button to start talking with Donna"}
+                      {getStatusMessage()}
                     </p>
                   )}
                 </div>
