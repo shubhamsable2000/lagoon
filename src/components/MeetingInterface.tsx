@@ -73,43 +73,58 @@ const MeetingInterface = ({
       </div>
 
       <div className="flex-1 h-[calc(100vh-8rem)] overflow-hidden">
-        <div className="w-full h-full flex flex-col items-center justify-center gap-4 p-4">
-          <div className="w-full max-w-2xl bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5">
-            <Avatar className="h-24 w-24">
-              <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
-              <AvatarFallback className="bg-primary text-white text-4xl">D</AvatarFallback>
-            </Avatar>
-            <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
-              <span>Donna</span>
-              {!micOn && <MicOff size={16} className="ml-2" />}
+        <div className="flex w-full h-full">
+          <div className="w-[60%] h-full flex flex-col items-center justify-center gap-4 p-4">
+            <div className="w-full max-w-2xl bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5">
+              <Avatar className="h-24 w-24">
+                <AvatarImage alt="Donna" className="object-scale-down" src="/lovable-uploads/4f53b236-7b3f-403b-a5e9-318654f746ab.jpg" />
+                <AvatarFallback className="bg-primary text-white text-4xl">D</AvatarFallback>
+              </Avatar>
+              <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
+                <span>Donna</span>
+                {!micOn && <MicOff size={16} className="ml-2" />}
+              </div>
+              <div className="absolute top-4 right-4 flex space-x-2">
+                <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
+              </div>
             </div>
-            <div className="absolute top-4 right-4 flex space-x-2">
-              <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
+
+            <div className="w-full max-w-2xl bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5">
+              {cameraOn ? (
+                <video
+                  ref={setLocalVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <Avatar className="h-24 w-24 bg-gray-700">
+                    <AvatarFallback className="text-4xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </div>
+              )}
+              <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
+                <span>{userName} (You)</span>
+                {!micOn && <MicOff size={16} className="ml-2" />}
+              </div>
+              <div className="absolute top-4 right-4 flex space-x-2">
+                <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
+              </div>
             </div>
           </div>
 
-          <div className="w-full max-w-2xl bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video shadow-lg border border-white/5">
-            {cameraOn ? (
-              <video
-                ref={setLocalVideoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full">
-                <Avatar className="h-24 w-24 bg-gray-700">
-                  <AvatarFallback className="text-4xl">{userName.charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
+          <div className="w-[40%] h-full border-l border-white/10 bg-gray-900">
+            <div className="h-full flex flex-col p-4">
+              <div className="bg-black/30 rounded-lg p-4 flex-1">
+                <h3 className="text-white/90 text-lg font-medium mb-4">Conversation Insights</h3>
+                <div className="space-y-4">
+                  <p className="text-white/70 text-sm">
+                    Waiting for conversation to begin...
+                  </p>
+                </div>
               </div>
-            )}
-            <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm px-3 py-1 rounded-md text-white text-sm flex items-center">
-              <span>{userName} (You)</span>
-              {!micOn && <MicOff size={16} className="ml-2" />}
-            </div>
-            <div className="absolute top-4 right-4 flex space-x-2">
-              <span className="bg-black/40 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-md">HD</span>
             </div>
           </div>
         </div>
