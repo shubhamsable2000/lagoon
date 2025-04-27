@@ -3,6 +3,12 @@ import { useConversation } from '@11labs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+// Define a type for the message structure based on the actual API response
+interface ConversationMessage {
+  message: string;
+  source: string;
+}
+
 export const useVoiceChat = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -16,10 +22,11 @@ export const useVoiceChat = () => {
       setIsProcessing(false);
       toast.info('Voice chat ended');
     },
-    onMessage: (message) => {
+    onMessage: (message: ConversationMessage) => {
       console.log('Message received:', message);
-      if (message.type === 'error') {
-        toast.error('Voice chat error: ' + message.content);
+      // Access the message property instead of type/content
+      if (message.message.toLowerCase().includes('error')) {
+        toast.error('Voice chat error: ' + message.message);
       }
     },
     onError: (error) => {

@@ -9,20 +9,32 @@ interface VoiceChatControlsProps {
   onStart: () => void;
   onStop: () => void;
   className?: string;
+  disabled?: boolean;
 }
 
 export const VoiceChatControls = ({
   isProcessing,
   onStart,
   onStop,
-  className
+  className,
+  disabled = false
 }: VoiceChatControlsProps) => {
+  const handleClick = () => {
+    if (isProcessing) {
+      onStop();
+    } else {
+      onStart();
+    }
+  };
+
   return (
     <Button
-      onClick={isProcessing ? onStop : onStart}
+      onClick={handleClick}
+      disabled={disabled}
       className={cn(
         "rounded-full p-3 flex items-center justify-center transition-all",
         isProcessing ? "bg-red-500 hover:bg-red-600" : "bg-gray-700 hover:bg-gray-600",
+        disabled && "opacity-50 cursor-not-allowed",
         className
       )}
       style={{

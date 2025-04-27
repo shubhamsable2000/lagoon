@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/AppHeader";
 import MeetingInterface from "@/components/MeetingInterface";
+import { useVoiceChat } from "@/hooks/useVoiceChat";
 
 const VideoConsultation = () => {
   const [userName, setUserName] = useState("shubham sable");
@@ -22,6 +23,8 @@ const VideoConsultation = () => {
   const [currentQuery, setCurrentQuery] = useState("");
   const [processingStage, setProcessingStage] = useState<"listening" | "analyzing" | "creating" | "complete">("listening");
   const [visaType, setVisaType] = useState<string | null>(null);
+
+  const { startVoiceChat, stopVoiceChat, isProcessing: isVoiceChatProcessing } = useVoiceChat();
 
   useEffect(() => {
     const getUserName = async () => {
@@ -165,6 +168,7 @@ const VideoConsultation = () => {
   };
 
   const endCall = () => {
+    stopVoiceChat();
     setInMeeting(false);
     setShowRoadmap(false);
     setAiThoughts([]);
