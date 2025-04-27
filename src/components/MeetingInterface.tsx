@@ -5,6 +5,8 @@ import { Camera, CameraOff, Mic, MicOff, PhoneOff, Share, MessageSquare, Users }
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { useVoiceChat } from "@/hooks/useVoiceChat";
+import { VoiceChatControls } from "./VoiceChatControls";
 
 interface MeetingInterfaceProps {
   stream: MediaStream | null;
@@ -32,6 +34,14 @@ const MeetingInterface = ({
   const [callDuration, setCallDuration] = useState(0);
   const [inputValue, setInputValue] = useState("");
   const [aiInputValue, setAiInputValue] = useState("");
+
+  const {
+    startVoiceChat,
+    stopVoiceChat,
+    isProcessing,
+    isSpeaking,
+    status
+  } = useVoiceChat();
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -67,6 +77,16 @@ const MeetingInterface = ({
     if (aiInputValue.trim()) {
       // Handle AI assistant input submission
       setAiInputValue("");
+    }
+  };
+
+  const handleVoiceChatToggle = async () => {
+    if (isProcessing) {
+      await stopVoiceChat();
+      toast.info("Voice chat ended");
+    } else {
+      await startVoiceChat();
+      toast.success("Voice chat started - You can now speak with Donna");
     }
   };
 
@@ -137,17 +157,35 @@ const MeetingInterface = ({
           <div className="w-[40%] h-full border-l border-white/10 bg-gray-900">
             <div className="h-full flex flex-col p-4">
               <div className="bg-black/30 rounded-lg p-4 flex-1 flex flex-col">
-                <h3 className="text-white/90 text-lg font-medium mb-4">Conversation Insights</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-white/90 text-lg font-medium">Conversation with Donna</h3>
+                  <div className="flex items-center gap-2">
+                    <VoiceChatControls
+                      isProcessing={isProcessing}
+                      onStart={handleVoiceChatToggle}
+                      onStop={handleVoiceChatToggle}
+                    />
+                  </div>
+                </div>
                 <div className="space-y-4 flex-1 overflow-y-auto">
-                  <p className="text-white/70 text-sm">
-                    Waiting for conversation to begin...
-                  </p>
+                  {status === "connected" ? (
+                    <div className="flex items-center space-x-2 text-white/70">
+                      <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
+                      <span>
+                        {isSpeaking ? "Donna is speaking..." : "Listening..."}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-white/70 text-sm">
+                      Click the microphone button to start talking with Donna
+                    </p>
+                  )}
                 </div>
                 <form onSubmit={handleAIInputSubmit} className="mt-4">
                   <Input
                     value={aiInputValue}
                     onChange={(e) => setAiInputValue(e.target.value)}
-                    placeholder="Type insights here..."
+                    placeholder="Type message for Donna..."
                     className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
                   />
                 </form>

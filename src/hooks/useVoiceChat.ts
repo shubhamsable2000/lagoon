@@ -1,0 +1,66 @@
+
+import { useConversation } from '@11labs/react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+export const useVoiceChat = () => {
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('Connected to ElevenLabs');
+    },
+    onDisconnect: () => {
+      console.log('Disconnected from ElevenLabs');
+      setIsProcessing(false);
+    },
+    onMessage: (message) => {
+      console.log('Message received:', message);
+    },
+    onError: (error) => {
+      console.error('ElevenLabs error:', error);
+      toast.error('Voice chat error. Please try again.');
+      setIsProcessing(false);
+    }
+  });
+
+  const startVoiceChat = async () => {
+    try {
+      setIsProcessing(true);
+      await conversation.startSession({
+        agentId: process.env.ELEVENLABS_AGENT_ID || '',
+      });
+    } catch (error) {
+      console.error('Error starting voice chat:', error);
+      toast.error('Failed to start voice chat. Please try again.');
+      setIsProcessing(false);
+    }
+  };
+
+  const stopVoiceChat = async () => {
+    try {
+      await conversation.endSession();
+    } catch (error) {
+      console.error('Error stopping voice chat:', error);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const setVolume = async (volume: number) => {
+    try {
+      await conversation.setVolume({ volume });
+    } catch (error) {
+      console.error('Error setting volume:', error);
+    }
+  };
+
+  return {
+    startVoiceChat,
+    stopVoiceChat,
+    setVolume,
+    isProcessing,
+    status: conversation.status,
+    isSpeaking: conversation.isSpeaking
+  };
+};
