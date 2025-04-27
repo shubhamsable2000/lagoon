@@ -324,94 +324,10 @@ const VideoConsultation = () => {
                       </div>
                     </div>
                     
-                    <div className="p-4 overflow-y-auto flex-1">
-                      {currentQuery && (
-                        <div className="mb-4">
-                          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
-                            <h4 className="text-blue-400 text-sm font-medium mb-1">User Query:</h4>
-                            <p className="text-white">{currentQuery}</p>
-                          </div>
-                        </div>
-                      )}
-                      
-                      <div className="space-y-3">
-                        {aiThoughts.length > 0 ? (
-                          aiThoughts.map((thought, index) => (
-                            <div 
-                              key={index} 
-                              className={`bg-gray-800 rounded-lg p-3 transition-all ${
-                                index === aiThoughts.length - 1 ? 'animate-fade-in' : ''
-                              }`}
-                            >
-                              <p className="text-white text-sm">{thought}</p>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="flex flex-col items-center justify-center h-[300px] text-center">
-                            <div className="text-gray-400 mb-2">
-                              <MoreVertical size={40} strokeWidth={1} />
-                            </div>
-                            <h3 className="text-white text-lg font-medium mb-2">Ask me a question</h3>
-                            <p className="text-gray-400 text-sm max-w-xs">
-                              I'll help you understand visa requirements and create personalized roadmaps
-                            </p>
-                          </div>
-                        )}
-                        
-                        {(processingStage === "analyzing" || processingStage === "creating") && (
-                          <div className="bg-gray-800 rounded-lg p-4 animate-pulse">
-                            <div className="flex space-x-2">
-                              <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
-                              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                              <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="p-4 border-t border-white/10 bg-gray-900/80">
-                      <h4 className="text-white text-sm font-medium mb-2">Try asking:</h4>
-                      <div className="grid grid-cols-1 gap-2">
-                        <Button 
-                          variant="outline" 
-                          className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                          onClick={() => handleUserQuery("Can you give me a roadmap for O-1 visa?")}
-                        >
-                          Can you give me a roadmap for O-1 visa?
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          className="justify-start text-left text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                          onClick={() => handleUserQuery("I need help with H-1B visa roadmap")}
-                        >
-                          I need help with H-1B visa roadmap
-                        </Button>
-                      </div>
+                    <div className="flex-1 bg-gray-900 h-full border-l border-white/10">
+                      {/* Empty state when no chat or participants are open */}
                     </div>
                   </div>
-                  
-                  {showRoadmap && (
-                    <div className="bg-gray-900 rounded-lg overflow-hidden border border-white/10 mt-4 flex flex-col">
-                      <div className="text-white px-4 py-3 border-b border-white/10 flex justify-between items-center">
-                        <h3 className="font-medium">
-                          {visaType ? `${visaType} Visa Roadmap` : "Your Personalized Roadmap"}
-                        </h3>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-xs border-white/10 bg-gray-800 hover:bg-gray-700"
-                          onClick={downloadRoadmap}
-                        >
-                          <Download size={14} className="mr-1" /> Download
-                        </Button>
-                      </div>
-                      
-                      <div className="p-4 h-[400px] overflow-y-auto">
-                        <RoadmapGenerator visaType={visaType || "O-1"} />
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
