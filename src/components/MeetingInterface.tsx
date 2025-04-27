@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -41,22 +40,24 @@ const MeetingInterface = ({
     startVoiceChat,
     stopVoiceChat,
     isProcessing,
+    isConnecting,
     isSpeaking,
     status,
     connectionAttempts
   } = useVoiceChat();
 
-  // Initialize voice chat when component mounts
   useEffect(() => {
     const initVoiceChat = async () => {
       try {
         setInitAttempted(true);
         console.log("Automatically initializing voice chat with Donna");
-        await startVoiceChat();
-        toast.success("Voice chat connected - Donna is ready to speak with you");
+        
+        setTimeout(async () => {
+          await startVoiceChat();
+          toast.success("Voice chat connected - Donna is ready to speak with you");
+        }, 1000);
       } catch (error) {
         console.error("Failed to initialize voice chat:", error);
-        // Error toast is already displayed in useVoiceChat
       }
     };
     
@@ -93,7 +94,6 @@ const MeetingInterface = ({
   const handleInputSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (inputValue.trim()) {
-      // Handle user input submission
       setInputValue("");
     }
   };
@@ -101,7 +101,6 @@ const MeetingInterface = ({
   const handleAIInputSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (aiInputValue.trim()) {
-      // Handle AI assistant input submission
       setAiInputValue("");
     }
   };
@@ -121,10 +120,11 @@ const MeetingInterface = ({
     }
   };
 
-  // Determine the status message to display
   const getStatusMessage = () => {
-    if (status === "connecting") {
+    if (isConnecting) {
       return "Connecting to Donna...";
+    } else if (status === "connecting") {
+      return "Establishing connection...";
     } else if (status === "connected") {
       return isSpeaking ? "Donna is speaking..." : "Listening...";
     } else if (connectionAttempts > 0) {
@@ -208,21 +208,38 @@ const MeetingInterface = ({
                       isProcessing={isProcessing}
                       onStart={handleVoiceChatToggle}
                       onStop={handleVoiceChatToggle}
+                      isConnecting={isConnecting}
                     />
                   </div>
                 </div>
                 <div className="space-y-4 flex-1 overflow-y-auto">
-                  {status === "connected" ? (
-                    <div className="flex items-center space-x-2 text-white/70">
-                      <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
-                      <span>
-                        {isSpeaking ? "Donna is speaking..." : "Listening..."}
-                      </span>
+                  <div className="flex items-center space-x-2 text-white/70">
+                    {isConnecting || status === "connected" ? (
+                      <>
+                        <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span>
+                          {getStatusMessage()}
+                        </span>
+                      </>
+                    ) : (
+                      <p className="text-white/70 text-sm">
+                        {getStatusMessage()}
+                      </p>
+                    )}
+                  </div>
+                  
+                  {connectionAttempts >= 3 && (
+                    <div className="mt-4 p-3 bg-yellow-500/20 rounded-md">
+                      <p className="text-white/90 text-sm">
+                        Having trouble connecting? Try these steps:
+                      </p>
+                      <ul className="mt-2 list-disc pl-5 text-white/70 text-sm space-y-1">
+                        <li>Check your internet connection</li>
+                        <li>Refresh the page and try again</li>
+                        <li>Allow microphone access in your browser</li>
+                        <li>Try using a different browser</li>
+                      </ul>
                     </div>
-                  ) : (
-                    <p className="text-white/70 text-sm">
-                      {getStatusMessage()}
-                    </p>
                   )}
                 </div>
                 <form onSubmit={handleAIInputSubmit} className="mt-4">
