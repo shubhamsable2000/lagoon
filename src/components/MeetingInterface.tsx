@@ -73,7 +73,7 @@ const MeetingInterface = ({
       </div>
 
       <div className="flex flex-1 h-full overflow-hidden">
-        <div className="w-1/2 bg-black flex flex-col relative">
+        <div className="w-3/5 bg-black flex flex-col relative">
           <div className="grid grid-cols-1 gap-4 p-4 h-full">
             <div className="bg-gradient-to-br from-gray-900 to-black rounded-xl overflow-hidden relative aspect-video flex items-center justify-center shadow-lg border border-white/5 max-h-[240px]">
               <Avatar className="h-24 w-24">
@@ -172,7 +172,7 @@ const MeetingInterface = ({
             </div>
           )}
         </div>
-        <div className="flex-1 bg-gray-900"></div>
+        <div className="w-2/5 bg-gray-900"></div>
       </div>
 
       <div className="bg-gray-900 px-6 py-4 flex justify-between items-center border-t border-white/10">
