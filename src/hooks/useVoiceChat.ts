@@ -1,4 +1,3 @@
-
 import { useConversation } from '@11labs/react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
@@ -8,8 +7,8 @@ interface ConversationMessage {
   source: string;
 }
 
-// Use the provided agent ID
 const ELEVENLABS_AGENT_ID = "d5UMj6LTqg17Fjybvunm";
+const DONNA_INTRO = "Hi, I'm Donna, your AI immigration assistant. How can I help you today?";
 
 export const useVoiceChat = () => {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -24,7 +23,6 @@ export const useVoiceChat = () => {
     };
   }, []);
 
-  // Enhanced conversation hook with better error handling
   const conversation = useConversation({
     onConnect: () => {
       if (!isMounted.current) return;
@@ -34,6 +32,9 @@ export const useVoiceChat = () => {
       setIsConnecting(false);
       setConnectionError(null);
       setConnectionAttempts(0);
+
+      // Send Donna's introduction
+      conversation.sendTextMessage(DONNA_INTRO);
     },
     onDisconnect: (event) => {
       if (!isMounted.current) return;
@@ -64,20 +65,10 @@ export const useVoiceChat = () => {
       
       console.error('ElevenLabs error:', error);
       const errorObject = error instanceof Error ? error : new Error(String(error));
-      
-      if (typeof error === 'object' && error !== null && 'reason' in error) {
-        const closeEvent = error as { reason?: string };
-        if (closeEvent.reason?.includes("agent you are trying to reach does not exist")) {
-          errorObject.message = 'Invalid agent ID. Please check your ElevenLabs configuration.';
-        }
-      }
-      
       setConnectionError(errorObject);
       toast.error('Voice chat error. Please try again.');
       setIsProcessing(false);
       setIsConnecting(false);
-      
-      // Increment connection attempts
       setConnectionAttempts(prev => prev + 1);
     }
   });
@@ -101,45 +92,21 @@ export const useVoiceChat = () => {
         throw new Error('Missing ElevenLabs Agent ID');
       }
       
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      const connectionTimeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error("Connection timeout")), 10000);
-      });
-      
-      const conversationIdPromise = conversation.startSession({
+      const conversationId = await conversation.startSession({
         agentId: ELEVENLABS_AGENT_ID,
       });
       
-      const conversationId = await Promise.race([
-        conversationIdPromise,
-        connectionTimeoutPromise
-      ]) as string;
-      
       console.log('Started conversation with ID:', conversationId);
-      setIsConnecting(false);
       return conversationId;
     } catch (error) {
       if (!isMounted.current) return;
       
       console.error('Error starting voice chat:', error);
       const errorObject = error instanceof Error ? error : new Error(String(error));
-      
-      if (typeof error === 'object' && error !== null && 'reason' in error) {
-        const closeEvent = error as { reason?: string };
-        if (closeEvent.reason?.includes("agent you are trying to reach does not exist")) {
-          errorObject.message = 'Invalid agent ID. Please check your ElevenLabs configuration.';
-          toast.error('Invalid agent ID configuration');
-        }
-      }
-      
       setConnectionError(errorObject);
       setIsProcessing(false);
       setIsConnecting(false);
-      
-      // Increment connection attempts
       setConnectionAttempts(prev => prev + 1);
-      
       throw errorObject;
     }
   }, [conversation, isConnecting, isProcessing]);
@@ -177,6 +144,6 @@ export const useVoiceChat = () => {
     status: conversation.status,
     isSpeaking: conversation.isSpeaking,
     connectionError,
-    connectionAttempts  // Ensure connectionAttempts is explicitly included in the return object
+    connectionAttempts
   };
 };
