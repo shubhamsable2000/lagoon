@@ -177,6 +177,6 @@ export const useVoiceChat = () => {
     status: conversation.status,
     isSpeaking: conversation.isSpeaking,
     connectionError,
-    connectionAttempts
+    connectionAttempts  // Ensure connectionAttempts is explicitly included in the return object
   };
 };
