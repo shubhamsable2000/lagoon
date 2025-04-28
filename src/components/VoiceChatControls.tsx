@@ -35,7 +35,7 @@ export const VoiceChatControls = ({
       disabled={disabled || isConnecting}
       className={cn(
         "rounded-full p-3 flex items-center justify-center transition-all",
-        isProcessing ? "bg-red-500 hover:bg-red-600" : "bg-gray-700 hover:bg-gray-600",
+        isProcessing ? "bg-red-500 hover:bg-red-600" : "bg-green-600 hover:bg-green-700",
         (disabled || isConnecting) && "opacity-50 cursor-not-allowed",
         className
       )}

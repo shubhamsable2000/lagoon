@@ -11,30 +11,23 @@ interface ConversationMessage {
 
 // Define your ElevenLabs agent ID
 // In production, this should be set as an environment variable
-const ELEVENLABS_AGENT_ID = "TeziOZNiL5JEKwRY4Ftb";
-
-// Alternative agent IDs to try if the main one fails
-const FALLBACK_AGENT_IDS = [
-  "pqLXGOgvcN3fp86F6e60", // Alternative agent
-  "hIKoCvSS7goQSAhCRF5K"  // Another alternative
+const ELEVENLABS_AGENT_IDS = [
+  "TeziOZNiL5JEKwRY4Ftb",
+  "pqLXGOgvcN3fp86F6e60", 
+  "hIKoCvSS7goQSAhCRF5K"  
 ];
 
 export const useVoiceChat = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [connectionAttempts, setConnectionAttempts] = useState(0);
   const [currentAgentIndex, setCurrentAgentIndex] = useState(0);
-  const maxRetries = useRef(3);
+  const maxRetries = useRef(5); // Increased from 3 to 5
   const [isConnecting, setIsConnecting] = useState(false);
+  const [manualDisconnect, setManualDisconnect] = useState(false);
 
-  // Get the current agent ID based on attempts
+  // Get the current agent ID based on the rotation strategy
   const getCurrentAgentId = () => {
-    if (connectionAttempts === 0) {
-      return ELEVENLABS_AGENT_ID;
-    } else if (currentAgentIndex < FALLBACK_AGENT_IDS.length) {
-      return FALLBACK_AGENT_IDS[currentAgentIndex];
-    } else {
-      return ELEVENLABS_AGENT_ID; // Fallback to original if all else fails
-    }
+    return ELEVENLABS_AGENT_IDS[currentAgentIndex % ELEVENLABS_AGENT_IDS.length];
   };
 
   const conversation = useConversation({
@@ -50,7 +43,10 @@ export const useVoiceChat = () => {
       console.log('Disconnected from ElevenLabs');
       setIsProcessing(false);
       setIsConnecting(false);
-      toast.info('Voice chat ended');
+      if (!manualDisconnect) {
+        toast.info('Voice chat ended');
+      }
+      setManualDisconnect(false);
     },
     onMessage: (message: ConversationMessage) => {
       console.log('Message received:', message);
@@ -73,9 +69,15 @@ export const useVoiceChat = () => {
     
     if (isConnecting && connectionAttempts > 0 && connectionAttempts < maxRetries.current) {
       console.log(`Automatic reconnection attempt ${connectionAttempts} with agent ID: ${getCurrentAgentId()}`);
+      
+      // Exponential backoff for retries: 1s, 2s, 4s, 8s...
+      const backoffTime = Math.min(1000 * Math.pow(2, connectionAttempts - 1), 8000);
+      
       reconnectTimeout = window.setTimeout(() => {
+        // Try the next agent in the rotation
+        setCurrentAgentIndex(prevIndex => (prevIndex + 1) % ELEVENLABS_AGENT_IDS.length);
         startVoiceChat();
-      }, 2000);
+      }, backoffTime);
     }
     
     return () => {
@@ -113,13 +115,6 @@ export const useVoiceChat = () => {
     } catch (error) {
       console.error('Error starting voice chat:', error);
       
-      // Try the next agent if available
-      if (currentAgentIndex < FALLBACK_AGENT_IDS.length - 1) {
-        setCurrentAgentIndex(prevIndex => prevIndex + 1);
-      } else {
-        setCurrentAgentIndex(0);
-      }
-      
       // Increment the retry counter
       const newAttemptCount = connectionAttempts + 1;
       setConnectionAttempts(newAttemptCount);
@@ -130,6 +125,8 @@ export const useVoiceChat = () => {
         setIsProcessing(false);
         setIsConnecting(false);
       } else {
+        // Try the next agent immediately
+        setCurrentAgentIndex(prevIndex => (prevIndex + 1) % ELEVENLABS_AGENT_IDS.length);
         toast.error(`Connection attempt ${newAttemptCount} failed. Trying with a different agent...`);
       }
       
@@ -139,6 +136,7 @@ export const useVoiceChat = () => {
 
   const stopVoiceChat = async () => {
     try {
+      setManualDisconnect(true);
       setIsConnecting(false);
       await conversation.endSession();
     } catch (error) {

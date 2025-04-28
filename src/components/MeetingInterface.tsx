@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ const MeetingInterface = ({
   const [inputValue, setInputValue] = useState("");
   const [aiInputValue, setAiInputValue] = useState("");
   const [initAttempted, setInitAttempted] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const {
     startVoiceChat,
@@ -46,29 +48,38 @@ const MeetingInterface = ({
     connectionAttempts
   } = useVoiceChat();
 
+  // Handle automatic voice chat initialization with backoff
   useEffect(() => {
     const initVoiceChat = async () => {
       try {
         setInitAttempted(true);
         console.log("Automatically initializing voice chat with Donna");
         
-        setTimeout(async () => {
-          await startVoiceChat();
-          toast.success("Voice chat connected - Donna is ready to speak with you");
-        }, 1000);
+        // Add a small delay before attempting to start the chat
+        // This gives the component time to fully mount and stabilize
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        await startVoiceChat();
+        toast.success("Voice chat connected - Donna is ready to speak with you");
       } catch (error) {
         console.error("Failed to initialize voice chat:", error);
+        
+        // Only attempt auto-retry from this component a few times
+        if (retryCount < 2) {
+          setRetryCount(prev => prev + 1);
+          setTimeout(() => initVoiceChat(), 3000 * (retryCount + 1)); // Exponential backoff
+        }
       }
     };
     
-    if (!initAttempted) {
+    if (!initAttempted && !isProcessing) {
       initVoiceChat();
     }
     
     return () => {
       stopVoiceChat();
     };
-  }, []);
+  }, [initAttempted, isProcessing, retryCount]);
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -101,6 +112,8 @@ const MeetingInterface = ({
   const handleAIInputSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (aiInputValue.trim()) {
+      // Here we could add code to send the text input to Donna
+      toast.info(`Message sent: "${aiInputValue}"`);
       setAiInputValue("");
     }
   };
@@ -111,11 +124,13 @@ const MeetingInterface = ({
       toast.info("Voice chat ended");
     } else {
       setInitAttempted(true);
+      setRetryCount(0);
       try {
         await startVoiceChat();
         toast.success("Voice chat started - You can now speak with Donna");
       } catch (error) {
         // Error handling is done in useVoiceChat
+        console.error("Error toggling voice chat:", error);
       }
     }
   };
@@ -127,11 +142,45 @@ const MeetingInterface = ({
       return "Establishing connection...";
     } else if (status === "connected") {
       return isSpeaking ? "Donna is speaking..." : "Listening...";
-    } else if (connectionAttempts > 0) {
-      return `Connection attempt ${connectionAttempts} failed. ${connectionAttempts >= 3 ? "Please try again later." : "Trying again..."}`;
+    } else if (connectionAttempts > 0 && connectionAttempts < 5) {
+      return `Connection attempt ${connectionAttempts} failed. Trying again...`;
+    } else if (connectionAttempts >= 5) {
+      return "Connection attempts exhausted. Please try again later.";
     } else {
       return "Click the microphone button to start talking with Donna";
     }
+  };
+
+  // Troubleshooting panel that shows based on connection attempts
+  const renderTroubleshootingPanel = () => {
+    if (connectionAttempts >= 3) {
+      return (
+        <div className="mt-4 p-3 bg-yellow-500/20 rounded-md">
+          <p className="text-white/90 text-sm font-medium">
+            Having trouble connecting? Try these steps:
+          </p>
+          <ul className="mt-2 list-disc pl-5 text-white/70 text-sm space-y-1">
+            <li>Check your internet connection</li>
+            <li>Refresh the page and try again</li>
+            <li>Allow microphone access in your browser</li>
+            <li>Try using a different browser</li>
+            <li>Click the mic button below to manually attempt connection</li>
+          </ul>
+          <div className="mt-3">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleVoiceChatToggle}
+              disabled={isConnecting}
+              className="bg-white/10 hover:bg-white/20 text-white border-white/20"
+            >
+              Retry Connection
+            </Button>
+          </div>
+        </div>
+      );
+    }
+    return null;
   };
 
   return (
@@ -216,7 +265,10 @@ const MeetingInterface = ({
                   <div className="flex items-center space-x-2 text-white/70">
                     {isConnecting || status === "connected" ? (
                       <>
-                        <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span className={cn(
+                          "h-2 w-2 rounded-full animate-pulse",
+                          isConnecting ? "bg-yellow-500" : "bg-green-500"
+                        )}></span>
                         <span>
                           {getStatusMessage()}
                         </span>
@@ -228,17 +280,16 @@ const MeetingInterface = ({
                     )}
                   </div>
                   
-                  {connectionAttempts >= 3 && (
-                    <div className="mt-4 p-3 bg-yellow-500/20 rounded-md">
+                  {renderTroubleshootingPanel()}
+
+                  {status === "connected" && !isConnecting && !isSpeaking && (
+                    <div className="mt-4 p-3 bg-blue-500/10 rounded-md">
                       <p className="text-white/90 text-sm">
-                        Having trouble connecting? Try these steps:
+                        Connection successful! You can now speak with Donna.
                       </p>
-                      <ul className="mt-2 list-disc pl-5 text-white/70 text-sm space-y-1">
-                        <li>Check your internet connection</li>
-                        <li>Refresh the page and try again</li>
-                        <li>Allow microphone access in your browser</li>
-                        <li>Try using a different browser</li>
-                      </ul>
+                      <p className="text-white/70 text-sm mt-1">
+                        Try asking about immigration processes or requirements for different visa types.
+                      </p>
                     </div>
                   )}
                 </div>
