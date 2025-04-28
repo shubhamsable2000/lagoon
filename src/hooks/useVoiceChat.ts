@@ -82,7 +82,12 @@ export const useVoiceChat = () => {
       if (!isMounted.current) return;
       
       console.error('ElevenLabs error:', error);
-      setConnectionError(error instanceof Error ? error : new Error(String(error)));
+      // Fix: Check if error is an Error object before using instanceof
+      const errorObject = typeof error === 'object' && error !== null 
+        ? error 
+        : new Error(String(error));
+        
+      setConnectionError(errorObject);
       toast.error('Voice chat error. Please try again.');
       setIsProcessing(false);
       setIsConnecting(false);
@@ -168,7 +173,9 @@ export const useVoiceChat = () => {
       if (!isMounted.current) return;
       
       console.error('Error starting voice chat:', error);
-      setConnectionError(error instanceof Error ? error : new Error(String(error)));
+      // Fix: Create a proper Error object regardless of the error type
+      const errorObject = error instanceof Error ? error : new Error(String(error));
+      setConnectionError(errorObject);
       
       // Increment the retry counter
       const newAttemptCount = connectionAttempts + 1;
@@ -185,7 +192,7 @@ export const useVoiceChat = () => {
         toast.error(`Connection attempt ${newAttemptCount} failed. Trying with a different agent...`);
       }
       
-      throw error; // Propagate error to handle it in the component
+      throw errorObject; // Propagate error to handle it in the component
     }
   };
 
