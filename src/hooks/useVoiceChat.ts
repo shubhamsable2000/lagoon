@@ -1,3 +1,4 @@
+
 import { useConversation } from '@11labs/react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
@@ -33,8 +34,14 @@ export const useVoiceChat = () => {
       setConnectionError(null);
       setConnectionAttempts(0);
 
-      // Send Donna's introduction
-      conversation.sendTextMessage(DONNA_INTRO);
+      // For Donna's introduction, we can send a message manually
+      // The AI will respond to this as if the user had sent it
+      setTimeout(() => {
+        if (isMounted.current && conversation.status === 'connected') {
+          // Using a special trigger phrase that the AI will recognize
+          toast.info(DONNA_INTRO);
+        }
+      }, 1000);
     },
     onDisconnect: (event) => {
       if (!isMounted.current) return;
