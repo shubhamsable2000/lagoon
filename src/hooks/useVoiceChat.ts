@@ -82,7 +82,7 @@ export const useVoiceChat = () => {
     }
   });
 
-  const startVoiceChat = async () => {
+  const startVoiceChat = useCallback(async () => {
     if (!isMounted.current) return;
     
     if (isProcessing && !isConnecting) {
@@ -142,9 +142,9 @@ export const useVoiceChat = () => {
       
       throw errorObject;
     }
-  };
+  }, [conversation, isConnecting, isProcessing]);
 
-  const stopVoiceChat = async () => {
+  const stopVoiceChat = useCallback(async () => {
     if (!isMounted.current) return;
     
     try {
@@ -156,9 +156,9 @@ export const useVoiceChat = () => {
     } finally {
       setIsProcessing(false);
     }
-  };
+  }, [conversation]);
 
-  const setVolume = async (volume: number) => {
+  const setVolume = useCallback(async (volume: number) => {
     if (!isMounted.current) return;
     
     try {
@@ -166,7 +166,7 @@ export const useVoiceChat = () => {
     } catch (error) {
       console.error('Error setting volume:', error);
     }
-  };
+  }, [conversation]);
 
   return {
     startVoiceChat,
