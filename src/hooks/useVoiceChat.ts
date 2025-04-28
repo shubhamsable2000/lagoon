@@ -15,6 +15,7 @@ export const useVoiceChat = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<Error | null>(null);
+  const [connectionAttempts, setConnectionAttempts] = useState(0);
   const isMounted = useRef(true);
 
   useEffect(() => {
@@ -32,6 +33,7 @@ export const useVoiceChat = () => {
       toast.success('Connected to voice chat');
       setIsConnecting(false);
       setConnectionError(null);
+      setConnectionAttempts(0);
     },
     onDisconnect: (event) => {
       if (!isMounted.current) return;
@@ -74,6 +76,9 @@ export const useVoiceChat = () => {
       toast.error('Voice chat error. Please try again.');
       setIsProcessing(false);
       setIsConnecting(false);
+      
+      // Increment connection attempts
+      setConnectionAttempts(prev => prev + 1);
     }
   });
 
@@ -131,6 +136,10 @@ export const useVoiceChat = () => {
       setConnectionError(errorObject);
       setIsProcessing(false);
       setIsConnecting(false);
+      
+      // Increment connection attempts
+      setConnectionAttempts(prev => prev + 1);
+      
       throw errorObject;
     }
   };
@@ -167,6 +176,7 @@ export const useVoiceChat = () => {
     isConnecting,
     status: conversation.status,
     isSpeaking: conversation.isSpeaking,
-    connectionError
+    connectionError,
+    connectionAttempts
   };
 };
