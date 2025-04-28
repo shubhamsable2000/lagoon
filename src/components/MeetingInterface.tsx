@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -37,6 +36,7 @@ const MeetingInterface = ({
   const [aiInputValue, setAiInputValue] = useState("");
   const [initAttempted, setInitAttempted] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [manualRetry, setManualRetry] = useState(false);
 
   const {
     startVoiceChat,
@@ -45,13 +45,18 @@ const MeetingInterface = ({
     isConnecting,
     isSpeaking,
     status,
-    connectionAttempts
+    connectionAttempts,
+    connectionError
   } = useVoiceChat();
 
   // Handle automatic voice chat initialization with backoff
   useEffect(() => {
+    let isActive = true; // Closure variable to prevent state updates after unmount
+    
     const initVoiceChat = async () => {
       try {
+        if (!isActive) return;
+        
         setInitAttempted(true);
         console.log("Automatically initializing voice chat with Donna");
         
@@ -59,27 +64,32 @@ const MeetingInterface = ({
         // This gives the component time to fully mount and stabilize
         await new Promise(resolve => setTimeout(resolve, 1500));
         
+        if (!isActive) return;
+        
         await startVoiceChat();
         toast.success("Voice chat connected - Donna is ready to speak with you");
       } catch (error) {
+        if (!isActive) return;
+        
         console.error("Failed to initialize voice chat:", error);
         
         // Only attempt auto-retry from this component a few times
         if (retryCount < 2) {
           setRetryCount(prev => prev + 1);
-          setTimeout(() => initVoiceChat(), 3000 * (retryCount + 1)); // Exponential backoff
+          setTimeout(() => isActive && initVoiceChat(), 3000 * (retryCount + 1)); // Exponential backoff
         }
       }
     };
     
-    if (!initAttempted && !isProcessing) {
+    if (!initAttempted && !isProcessing && !manualRetry) {
       initVoiceChat();
     }
     
     return () => {
+      isActive = false;
       stopVoiceChat();
     };
-  }, [initAttempted, isProcessing, retryCount]);
+  }, [initAttempted, isProcessing, retryCount, manualRetry, startVoiceChat, stopVoiceChat]);
 
   useEffect(() => {
     if (localVideoRef && stream && cameraOn) {
@@ -122,9 +132,11 @@ const MeetingInterface = ({
     if (isProcessing) {
       await stopVoiceChat();
       toast.info("Voice chat ended");
+      setManualRetry(false);
     } else {
       setInitAttempted(true);
       setRetryCount(0);
+      setManualRetry(true);
       try {
         await startVoiceChat();
         toast.success("Voice chat started - You can now speak with Donna");
@@ -153,7 +165,7 @@ const MeetingInterface = ({
 
   // Troubleshooting panel that shows based on connection attempts
   const renderTroubleshootingPanel = () => {
-    if (connectionAttempts >= 3) {
+    if (connectionAttempts >= 3 || connectionError) {
       return (
         <div className="mt-4 p-3 bg-yellow-500/20 rounded-md">
           <p className="text-white/90 text-sm font-medium">
@@ -163,7 +175,9 @@ const MeetingInterface = ({
             <li>Check your internet connection</li>
             <li>Refresh the page and try again</li>
             <li>Allow microphone access in your browser</li>
-            <li>Try using a different browser</li>
+            <li>Try using a different browser (Chrome or Edge recommended)</li>
+            <li>Disable VPN or proxy services if you're using them</li>
+            <li>Check if your browser is blocking third-party cookies</li>
             <li>Click the mic button below to manually attempt connection</li>
           </ul>
           <div className="mt-3">
@@ -281,6 +295,17 @@ const MeetingInterface = ({
                   </div>
                   
                   {renderTroubleshootingPanel()}
+
+                  {connectionError && (
+                    <div className="mt-4 p-3 bg-red-500/10 rounded-md">
+                      <p className="text-white/90 text-sm font-medium">
+                        Connection error: {connectionError.message || "Unknown error"}
+                      </p>
+                      <p className="text-white/70 text-sm mt-1">
+                        Please try clicking the microphone button to reconnect.
+                      </p>
+                    </div>
+                  )}
 
                   {status === "connected" && !isConnecting && !isSpeaking && (
                     <div className="mt-4 p-3 bg-blue-500/10 rounded-md">
