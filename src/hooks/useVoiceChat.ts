@@ -11,8 +11,9 @@ interface ConversationMessage {
 
 // Define your ElevenLabs agent IDs
 // In production, this should be set as an environment variable
+// NOTE: These agent IDs need to be replaced with valid ones
 const ELEVENLABS_AGENT_IDS = [
-  "TeziOZNiL5JEKwRY4Ftb",
+  "TeziOZNiL5JEKwRY4Ftb", 
   "pqLXGOgvcN3fp86F6e60", 
   "hIKoCvSS7goQSAhCRF5K"  
 ];
@@ -58,13 +59,28 @@ export const useVoiceChat = () => {
       setCurrentAgentIndex(0);
       setConnectionError(null);
     },
-    onDisconnect: () => {
+    onDisconnect: (event) => {
       if (!isMounted.current) return;
       
-      console.log('Disconnected from ElevenLabs');
+      console.log('Disconnected from ElevenLabs', event);
       setIsProcessing(false);
       setIsConnecting(false);
-      if (!manualDisconnect) {
+      
+      // Check if the disconnect was due to the agent not existing
+      if (event && event.reason && event.reason.includes("agent you are trying to reach does not exist")) {
+        const errorMsg = `Agent ID ${getCurrentAgentId()} not found`;
+        console.error(errorMsg);
+        setConnectionError(new Error(errorMsg));
+        
+        // Try the next agent if we haven't exhausted all retries
+        if (connectionAttempts < maxRetries.current && !manualDisconnect) {
+          const newAttemptCount = connectionAttempts + 1;
+          setConnectionAttempts(newAttemptCount);
+          setCurrentAgentIndex(prevIndex => (prevIndex + 1) % ELEVENLABS_AGENT_IDS.length);
+          
+          toast.error(`Agent not found. Trying next agent...`);
+        }
+      } else if (!manualDisconnect) {
         toast.info('Voice chat ended');
       }
       setManualDisconnect(false);
@@ -87,6 +103,14 @@ export const useVoiceChat = () => {
         ? error 
         : new Error(String(error));
         
+      // Check if the error is a CloseEvent with information about invalid agent ID
+      if (typeof error === 'object' && error !== null && 'reason' in error) {
+        const closeEvent = error as { reason?: string };
+        if (closeEvent.reason && closeEvent.reason.includes("agent you are trying to reach does not exist")) {
+          errorObject.message = `Agent ID ${getCurrentAgentId()} not found. Please update your agent IDs.`;
+        }
+      }
+      
       setConnectionError(errorObject);
       toast.error('Voice chat error. Please try again.');
       setIsProcessing(false);
@@ -175,6 +199,16 @@ export const useVoiceChat = () => {
       console.error('Error starting voice chat:', error);
       // Fix: Create a proper Error object regardless of the error type
       const errorObject = error instanceof Error ? error : new Error(String(error));
+      
+      // Check if the error is a CloseEvent with information about invalid agent ID
+      if (typeof error === 'object' && error !== null && 'reason' in error) {
+        const closeEvent = error as { reason?: string };
+        if (closeEvent.reason && closeEvent.reason.includes("agent you are trying to reach does not exist")) {
+          errorObject.message = `Agent ID ${getCurrentAgentId()} not found. Please use valid agent IDs.`;
+          toast.error(`Invalid agent ID: ${getCurrentAgentId()}`);
+        }
+      }
+      
       setConnectionError(errorObject);
       
       // Increment the retry counter
@@ -183,7 +217,7 @@ export const useVoiceChat = () => {
       
       // If we still have retries left, the useEffect will handle reconnection
       if (newAttemptCount >= maxRetries.current) {
-        toast.error('Failed to start voice chat after multiple attempts. Please try again later.');
+        toast.error('Failed to start voice chat after multiple attempts. Please update your ElevenLabs agent IDs.');
         setIsProcessing(false);
         setIsConnecting(false);
       } else {

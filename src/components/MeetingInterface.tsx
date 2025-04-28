@@ -49,10 +49,9 @@ const MeetingInterface = ({
     connectionError
   } = useVoiceChat();
 
-  // Handle automatic voice chat initialization with backoff
   useEffect(() => {
-    let isActive = true; // Closure variable to prevent state updates after unmount
-    
+    let isActive = true;
+
     const initVoiceChat = async () => {
       try {
         if (!isActive) return;
@@ -60,8 +59,6 @@ const MeetingInterface = ({
         setInitAttempted(true);
         console.log("Automatically initializing voice chat with Donna");
         
-        // Add a small delay before attempting to start the chat
-        // This gives the component time to fully mount and stabilize
         await new Promise(resolve => setTimeout(resolve, 1500));
         
         if (!isActive) return;
@@ -73,10 +70,9 @@ const MeetingInterface = ({
         
         console.error("Failed to initialize voice chat:", error);
         
-        // Only attempt auto-retry from this component a few times
         if (retryCount < 2) {
           setRetryCount(prev => prev + 1);
-          setTimeout(() => isActive && initVoiceChat(), 3000 * (retryCount + 1)); // Exponential backoff
+          setTimeout(() => isActive && initVoiceChat(), 3000 * (retryCount + 1));
         }
       }
     };
@@ -122,7 +118,6 @@ const MeetingInterface = ({
   const handleAIInputSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (aiInputValue.trim()) {
-      // Here we could add code to send the text input to Donna
       toast.info(`Message sent: "${aiInputValue}"`);
       setAiInputValue("");
     }
@@ -141,7 +136,6 @@ const MeetingInterface = ({
         await startVoiceChat();
         toast.success("Voice chat started - You can now speak with Donna");
       } catch (error) {
-        // Error handling is done in useVoiceChat
         console.error("Error toggling voice chat:", error);
       }
     }
@@ -157,13 +151,12 @@ const MeetingInterface = ({
     } else if (connectionAttempts > 0 && connectionAttempts < 5) {
       return `Connection attempt ${connectionAttempts} failed. Trying again...`;
     } else if (connectionAttempts >= 5) {
-      return "Connection attempts exhausted. Please try again later.";
+      return "Connection attempts exhausted. Please check agent IDs.";
     } else {
       return "Click the microphone button to start talking with Donna";
     }
   };
 
-  // Troubleshooting panel that shows based on connection attempts
   const renderTroubleshootingPanel = () => {
     if (connectionAttempts >= 3 || connectionError) {
       return (
@@ -177,6 +170,7 @@ const MeetingInterface = ({
             <li>Allow microphone access in your browser</li>
             <li>Try using a different browser (Chrome or Edge recommended)</li>
             <li>Disable VPN or proxy services if you're using them</li>
+            <li>Update ElevenLabs agent IDs - current ones may be invalid</li>
             <li>Check if your browser is blocking third-party cookies</li>
             <li>Click the mic button below to manually attempt connection</li>
           </ul>
@@ -301,6 +295,11 @@ const MeetingInterface = ({
                       <p className="text-white/90 text-sm font-medium">
                         Connection error: {connectionError.message || "Unknown error"}
                       </p>
+                      {connectionError.message && connectionError.message.includes("agent") && (
+                        <p className="text-white/70 text-sm mt-1">
+                          Your ElevenLabs agent IDs need to be updated in the useVoiceChat.ts file.
+                        </p>
+                      )}
                       <p className="text-white/70 text-sm mt-1">
                         Please try clicking the microphone button to reconnect.
                       </p>
