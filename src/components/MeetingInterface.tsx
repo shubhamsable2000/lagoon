@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Camera, CameraOff, Mic, MicOff, PhoneOff, Share, MessageSquare, Users } from "lucide-react";
@@ -41,13 +41,22 @@ const MeetingInterface = ({
   const {
     startVoiceChat,
     stopVoiceChat,
+    setVolume,
+    processUserSpeech,
+    sendTextMessage,
     isProcessing,
     isConnecting,
     isSpeaking,
     status,
     connectionAttempts,
-    connectionError
+    connectionError,
+    messages
   } = useVoiceChat();
+
+  // Audio recording references
+  const [isRecording, setIsRecording] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
 
   useEffect(() => {
     let isActive = true;
@@ -115,11 +124,17 @@ const MeetingInterface = ({
     }
   };
 
-  const handleAIInputSubmit = (e: React.FormEvent) => {
+  const handleAIInputSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
     if (aiInputValue.trim()) {
-      toast.info(`Message sent: "${aiInputValue}"`);
-      setAiInputValue("");
+      try {
+        await sendTextMessage(aiInputValue);
+        setAiInputValue("");
+      } catch (error) {
+        console.error("Error sending message:", error);
+        toast.error("Failed to send message. Please try again.");
+      }
     }
   };
 
@@ -132,11 +147,22 @@ const MeetingInterface = ({
       setInitAttempted(true);
       setRetryCount(0);
       setManualRetry(true);
+      
       try {
         await startVoiceChat();
         toast.success("Voice chat started - You can now speak with Donna");
       } catch (error) {
         console.error("Error toggling voice chat:", error);
+      }
+    }
+  };
+
+  const handleQuickChat = async () => {
+    if (isProcessing && !isSpeaking) {
+      if (isRecording) {
+        stopRecording();
+      } else {
+        startRecording();
       }
     }
   };
@@ -189,6 +215,55 @@ const MeetingInterface = ({
       );
     }
     return null;
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorderRef.current = new MediaRecorder(stream);
+      chunksRef.current = [];
+
+      mediaRecorderRef.current.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunksRef.current.push(e.data);
+        }
+      };
+
+      mediaRecorderRef.current.onstop = async () => {
+        const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        const reader = new FileReader();
+        
+        reader.onloadend = async () => {
+          if (typeof reader.result === 'string') {
+            const base64Audio = reader.result.split(',')[1];
+            
+            try {
+              await processUserSpeech(base64Audio);
+            } catch (error) {
+              console.error('Error processing voice:', error);
+              toast.error("Failed to process your message. Please try again.");
+            }
+          }
+        };
+        
+        reader.readAsDataURL(audioBlob);
+      };
+
+      mediaRecorderRef.current.start();
+      setIsRecording(true);
+      
+    } catch (error) {
+      console.error('Error starting recording:', error);
+      toast.error("Could not access microphone. Please check permissions.");
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+    }
   };
 
   return (
@@ -263,19 +338,22 @@ const MeetingInterface = ({
                   <div className="flex items-center gap-2">
                     <VoiceChatControls
                       isProcessing={isProcessing}
+                      isConnecting={isConnecting}
+                      isSpeaking={isSpeaking}
                       onStart={handleVoiceChatToggle}
                       onStop={handleVoiceChatToggle}
-                      isConnecting={isConnecting}
+                      onVolumeChange={setVolume}
                     />
                   </div>
                 </div>
+                
                 <div className="space-y-4 flex-1 overflow-y-auto">
                   <div className="flex items-center space-x-2 text-white/70">
                     {isConnecting || status === "connected" ? (
                       <>
                         <span className={cn(
                           "h-2 w-2 rounded-full animate-pulse",
-                          isConnecting ? "bg-yellow-500" : "bg-green-500"
+                          isConnecting ? "bg-yellow-500" : isSpeaking ? "bg-blue-500" : "bg-green-500"
                         )}></span>
                         <span>
                           {getStatusMessage()}
@@ -307,16 +385,52 @@ const MeetingInterface = ({
                   )}
 
                   {status === "connected" && !isConnecting && !isSpeaking && (
-                    <div className="mt-4 p-3 bg-blue-500/10 rounded-md">
-                      <p className="text-white/90 text-sm">
-                        Connection successful! You can now speak with Donna.
-                      </p>
-                      <p className="text-white/70 text-sm mt-1">
-                        Try asking about immigration processes or requirements for different visa types.
-                      </p>
+                    <div className="mt-4 p-3 bg-green-500/10 rounded-md flex items-center justify-between">
+                      <div>
+                        <p className="text-white/90 text-sm">
+                          Ready to talk with Donna
+                        </p>
+                        <p className="text-white/70 text-sm mt-1">
+                          Click and hold to speak
+                        </p>
+                      </div>
+                      <Button 
+                        onMouseDown={startRecording}
+                        onMouseUp={stopRecording}
+                        onTouchStart={startRecording}
+                        onTouchEnd={stopRecording}
+                        className={cn(
+                          "rounded-full p-3 flex items-center justify-center", 
+                          isRecording ? "bg-red-500 hover:bg-red-600" : "bg-blue-500 hover:bg-blue-600", 
+                        )}
+                      >
+                        <Mic size={16} className="text-white" />
+                      </Button>
+                    </div>
+                  )}
+                  
+                  {/* Message history */}
+                  {messages.length > 0 && (
+                    <div className="mt-4 space-y-4">
+                      {messages.map((msg, index) => (
+                        <div key={index} className={cn(
+                          "p-3 rounded-lg",
+                          msg.role === 'user' 
+                            ? "bg-blue-500/20 ml-8" 
+                            : "bg-gray-500/20 mr-8"
+                        )}>
+                          <p className="text-white/90 text-sm">
+                            {msg.text}
+                          </p>
+                          <p className="text-white/50 text-xs mt-1">
+                            {msg.role === 'user' ? 'You' : 'Donna'}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
+                
                 <form onSubmit={handleAIInputSubmit} className="mt-4">
                   <Input
                     value={aiInputValue}

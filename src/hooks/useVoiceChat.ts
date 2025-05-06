@@ -2,6 +2,7 @@
 import { useConversation } from '@11labs/react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ConversationMessage {
   message: string;
@@ -16,14 +17,25 @@ export const useVoiceChat = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<Error | null>(null);
   const [connectionAttempts, setConnectionAttempts] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [messages, setMessages] = useState<{text: string, role: 'user' | 'assistant'}[]>([]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const isMounted = useRef(true);
 
+  // Create audio element for playback
   useEffect(() => {
+    audioRef.current = new Audio();
+    
     return () => {
       isMounted.current = false;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
     };
   }, []);
 
+  // Initialize conversation from ElevenLabs
   const conversation = useConversation({
     onConnect: () => {
       if (!isMounted.current) return;
@@ -34,12 +46,10 @@ export const useVoiceChat = () => {
       setConnectionError(null);
       setConnectionAttempts(0);
 
-      // For Donna's introduction, we can send a message manually
-      // The AI will respond to this as if the user had sent it
+      // Play Donna's introduction through OpenAI TTS
       setTimeout(() => {
-        if (isMounted.current && conversation.status === 'connected') {
-          // Using a special trigger phrase that the AI will recognize
-          toast.info(DONNA_INTRO);
+        if (isMounted.current) {
+          playIntroduction();
         }
       }, 1000);
     },
@@ -79,6 +89,94 @@ export const useVoiceChat = () => {
       setConnectionAttempts(prev => prev + 1);
     }
   });
+
+  // Play Donna's introduction using OpenAI TTS
+  const playIntroduction = async () => {
+    try {
+      setIsSpeaking(true);
+      const response = await supabase.functions.invoke('voice-chat', {
+        body: { text: DONNA_INTRO },
+      });
+
+      if (response.error) throw response.error;
+
+      // Play the audio
+      if (audioRef.current) {
+        audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
+        audioRef.current.onended = () => setIsSpeaking(false);
+        await audioRef.current.play();
+      }
+      
+      // Add message to conversation history
+      setMessages(prev => [...prev, { text: DONNA_INTRO, role: 'assistant' }]);
+      
+    } catch (error) {
+      console.error('Error playing introduction:', error);
+      setIsSpeaking(false);
+      toast.error('Failed to play introduction');
+    }
+  };
+
+  // Process user speech and get AI response
+  const processUserSpeech = async (audioData: string) => {
+    try {
+      setIsSpeaking(true);
+      
+      const response = await supabase.functions.invoke('voice-chat', {
+        body: { audio: audioData },
+      });
+
+      if (response.error) throw response.error;
+      
+      // Add user message to history
+      setMessages(prev => [...prev, { text: response.data.text, role: 'user' }]);
+      
+      // Add AI response to history
+      setMessages(prev => [...prev, { text: response.data.answer, role: 'assistant' }]);
+      
+      // Play the audio response
+      if (audioRef.current) {
+        audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
+        audioRef.current.onended = () => setIsSpeaking(false);
+        await audioRef.current.play();
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Error processing speech:', error);
+      setIsSpeaking(false);
+      throw error;
+    }
+  };
+
+  // Send text message and get spoken response
+  const sendTextMessage = async (text: string) => {
+    try {
+      setIsSpeaking(true);
+      
+      // Add user message to history
+      setMessages(prev => [...prev, { text, role: 'user' }]);
+      
+      const response = await supabase.functions.invoke('voice-chat', {
+        body: { text },
+      });
+
+      if (response.error) throw response.error;
+      
+      // Play the audio response
+      if (audioRef.current) {
+        audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
+        audioRef.current.onended = () => setIsSpeaking(false);
+        await audioRef.current.play();
+      }
+      
+      return response.data;
+    } catch (error) {
+      console.error('Error sending text message:', error);
+      setIsSpeaking(false);
+      throw error;
+    }
+  };
 
   const startVoiceChat = useCallback(async () => {
     if (!isMounted.current) return;
@@ -123,8 +221,16 @@ export const useVoiceChat = () => {
     
     try {
       setIsConnecting(false);
+      
+      // Stop any playing audio
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+      }
+      
       await conversation.endSession();
       setConnectionError(null);
+      setIsSpeaking(false);
     } catch (error) {
       console.error('Error stopping voice chat:', error);
     } finally {
@@ -136,6 +242,12 @@ export const useVoiceChat = () => {
     if (!isMounted.current) return;
     
     try {
+      // Set volume for audio element
+      if (audioRef.current) {
+        audioRef.current.volume = volume;
+      }
+      
+      // Also set volume for ElevenLabs
       await conversation.setVolume({ volume });
     } catch (error) {
       console.error('Error setting volume:', error);
@@ -146,11 +258,14 @@ export const useVoiceChat = () => {
     startVoiceChat,
     stopVoiceChat,
     setVolume,
+    processUserSpeech,
+    sendTextMessage,
     isProcessing,
     isConnecting,
+    isSpeaking,
     status: conversation.status,
-    isSpeaking: conversation.isSpeaking,
     connectionError,
-    connectionAttempts
+    connectionAttempts,
+    messages
   };
 };
