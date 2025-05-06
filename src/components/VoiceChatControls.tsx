@@ -46,7 +46,7 @@ export function VoiceChatControls({
         )}
         
         {showVolumeSlider && onVolumeChange && (
-          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-gray-900 p-2 rounded-md shadow-lg w-32">
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-gray-900 p-2 rounded-md shadow-lg w-32 z-50">
             <input
               type="range"
               min="0"
@@ -64,7 +64,7 @@ export function VoiceChatControls({
         onClick={isProcessing ? onStop : onStart}
         disabled={isConnecting}
         className={cn(
-          "rounded-full w-10 h-10 flex items-center justify-center",
+          "rounded-full w-12 h-12 flex items-center justify-center",
           isProcessing 
             ? "bg-red-500 hover:bg-red-600" 
             : "bg-green-500 hover:bg-green-600",
@@ -72,15 +72,15 @@ export function VoiceChatControls({
         )}
       >
         {isProcessing ? (
-          <MicOff size={18} className="text-white" />
+          <MicOff size={20} className="text-white" />
         ) : (
-          <Mic size={18} className="text-white" />
+          <Mic size={20} className="text-white" />
         )}
       </Button>
 
       {isProcessing && (
         <div className={cn(
-          "text-xs px-2 py-1 rounded-full",
+          "text-xs px-3 py-1.5 rounded-full",
           isSpeaking 
             ? "bg-blue-500/30 text-blue-100 animate-pulse" 
             : "bg-green-500/30 text-green-100"

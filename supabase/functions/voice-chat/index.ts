@@ -222,6 +222,7 @@ serve(async (req) => {
           input: body.text,
           voice: 'alloy',
           response_format: 'mp3',
+          speed: 1.0,
         }),
       });
 
@@ -234,8 +235,9 @@ serve(async (req) => {
       const audioBuffer = await speechResponse.arrayBuffer();
       const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
 
+      console.log('Successfully generated speech, returning audio');
       return new Response(
-        JSON.stringify({ audio: base64Audio }),
+        JSON.stringify({ audio: base64Audio, answer: body.text }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }

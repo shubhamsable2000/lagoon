@@ -94,6 +94,8 @@ export const useVoiceChat = () => {
   const playIntroduction = async () => {
     try {
       setIsSpeaking(true);
+      toast.info("Donna: " + DONNA_INTRO);
+      
       const response = await supabase.functions.invoke('voice-chat', {
         body: { text: DONNA_INTRO },
       });
@@ -102,9 +104,29 @@ export const useVoiceChat = () => {
 
       // Play the audio
       if (audioRef.current) {
+        console.log("Playing Donna's introduction");
         audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
-        audioRef.current.onended = () => setIsSpeaking(false);
-        await audioRef.current.play();
+        audioRef.current.onended = () => {
+          console.log("Introduction playback ended");
+          setIsSpeaking(false);
+        };
+        
+        try {
+          const playPromise = audioRef.current.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(e => {
+              console.error('Audio playback error:', e);
+              setIsSpeaking(false);
+              toast.error('Failed to play audio. Please check your audio settings.');
+            });
+          }
+        } catch (playError) {
+          console.error('Play error:', playError);
+          setIsSpeaking(false);
+        }
+      } else {
+        console.error('Audio element not initialized');
+        setIsSpeaking(false);
       }
       
       // Add message to conversation history
@@ -136,9 +158,28 @@ export const useVoiceChat = () => {
       
       // Play the audio response
       if (audioRef.current) {
+        console.log("Playing AI response");
         audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
-        audioRef.current.onended = () => setIsSpeaking(false);
-        await audioRef.current.play();
+        audioRef.current.onended = () => {
+          console.log("AI response playback ended");
+          setIsSpeaking(false);
+        };
+        
+        try {
+          const playPromise = audioRef.current.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(e => {
+              console.error('Audio playback error:', e);
+              setIsSpeaking(false);
+            });
+          }
+        } catch (playError) {
+          console.error('Play error:', playError);
+          setIsSpeaking(false);
+        }
+      } else {
+        console.error('Audio element not initialized');
+        setIsSpeaking(false);
       }
       
       return response.data;
@@ -163,11 +204,35 @@ export const useVoiceChat = () => {
 
       if (response.error) throw response.error;
       
+      // Add AI response to history
+      if (response.data.answer) {
+        setMessages(prev => [...prev, { text: response.data.answer, role: 'assistant' }]);
+      }
+      
       // Play the audio response
       if (audioRef.current) {
+        console.log("Playing AI response to text message");
         audioRef.current.src = `data:audio/mp3;base64,${response.data.audio}`;
-        audioRef.current.onended = () => setIsSpeaking(false);
-        await audioRef.current.play();
+        audioRef.current.onended = () => {
+          console.log("Text message response playback ended");
+          setIsSpeaking(false);
+        };
+        
+        try {
+          const playPromise = audioRef.current.play();
+          if (playPromise !== undefined) {
+            playPromise.catch(e => {
+              console.error('Audio playback error:', e);
+              setIsSpeaking(false);
+            });
+          }
+        } catch (playError) {
+          console.error('Play error:', playError);
+          setIsSpeaking(false);
+        }
+      } else {
+        console.error('Audio element not initialized');
+        setIsSpeaking(false);
       }
       
       return response.data;
@@ -212,6 +277,10 @@ export const useVoiceChat = () => {
       setIsProcessing(false);
       setIsConnecting(false);
       setConnectionAttempts(prev => prev + 1);
+      
+      // Attempt to use OpenAI TTS directly if ElevenLabs fails
+      playIntroduction();
+      
       throw errorObject;
     }
   }, [conversation, isConnecting, isProcessing]);
