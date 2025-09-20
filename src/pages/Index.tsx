@@ -28,7 +28,7 @@ import { useState, useEffect } from 'react';
 import { AppFooter } from '@/components/AppFooter';
 import { Textarea } from '@/components/ui/textarea';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { TypeformModal } from '@/components/TypeformModal';
+import { AttorneyConsultationModal } from '@/components/AttorneyConsultationModal';
 import { 
   SidebarProvider, 
   SidebarTrigger, 
@@ -49,7 +49,7 @@ export default function Index() {
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const isMobile = useIsMobile();
-  const [isTypeformOpen, setIsTypeformOpen] = useState(false);
+  const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState(
     'How can I transition from F-1 OPT to an H-1B visa?'
   );
@@ -420,7 +420,7 @@ export default function Index() {
 
             <Button
               className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm"
-              onClick={() => setIsTypeformOpen(true)}
+              onClick={() => setIsConsultationModalOpen(true)}
             >
               Talk to Attorney
             </Button>
@@ -549,9 +549,9 @@ export default function Index() {
 
         </div>
 
-        <TypeformModal
-          isOpen={isTypeformOpen}
-          onClose={() => setIsTypeformOpen(false)}
+        <AttorneyConsultationModal
+          open={isConsultationModalOpen}
+          onOpenChange={setIsConsultationModalOpen}
         />
       </div>
     </SidebarProvider>
