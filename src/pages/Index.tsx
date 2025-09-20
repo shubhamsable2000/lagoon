@@ -469,17 +469,12 @@ export default function Index() {
             <div className="mb-4">
               <div className="flex flex-wrap justify-center gap-3">
                 {demoQuestions.map((question, index) => (
-                  <button
+                  <span
                     key={index}
-                    onClick={() => handleQuestionClick(question)}
-                    className={`px-3 py-1 rounded-full text-xs sm:text-sm transition-all ${
-                      prompt === question
-                        ? 'bg-black text-white font-medium'
-                        : 'bg-white/50 text-black/70 hover:bg-black/10 backdrop-blur-sm border border-black/10'
-                    }`}
+                    className="px-3 py-1 rounded-full text-xs sm:text-sm bg-white/50 text-black/70 backdrop-blur-sm border border-black/10"
                   >
                     {question}
-                  </button>
+                  </span>
                 ))}
               </div>
             </div>
