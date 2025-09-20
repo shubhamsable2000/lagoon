@@ -2,10 +2,10 @@ import { useRef, useEffect, useState } from 'react';
 import { ChatMessage } from '@/components/ChatMessage';
 import { ChatInput } from '@/components/ChatInput';
 import { ChatWelcome } from '@/components/ChatWelcome';
-import { Bot, LogIn, Menu, X, AlertCircle } from 'lucide-react';
+import { Bot, LogIn, AlertCircle } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 import { RelatedQuestions } from '@/components/RelatedQuestions';
-import { ChatSidebar } from '@/components/ChatSidebar';
+import { AppSidebar } from '@/components/AppSidebar';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { ScrollButtons } from '@/components/chat/ScrollButtons';
 import { HeaderActions } from '@/components/chat/HeaderActions';
@@ -15,13 +15,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { MobileNavBar } from '@/components/MobileNavBar';
 
 const Chat = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(true);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
   const isMobile = useIsMobile();
@@ -151,135 +149,12 @@ const Chat = () => {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full bg-white text-black">
-        {isMobileMenuOpen && (
-          <div
-            className="fixed inset-0 bg-black/70 z-40 md:hidden backdrop-blur-sm"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
-        )}
-
-        <div
-          className={`${
-            isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-          } fixed inset-y-0 left-0 z-50 w-72 md:hidden transition-transform duration-200 ease-in-out bg-white border-r border-gray-200 shadow-2xl`}
-        >
-          {isAuthenticated ? (
-            <ChatSidebar
-              onNewChat={() => {
-                startNewChat();
-                setIsMobileMenuOpen(false);
-              }}
-              onChatSelect={(id) => {
-                loadChatHistory(id);
-                setIsMobileMenuOpen(false);
-              }}
-            />
-          ) : (
-            <div className="flex flex-col h-full p-4">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-black">Guest Mode</h2>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-black"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              <div className="flex-1 flex flex-col items-center justify-center gap-4">
-                <Bot className="h-16 w-16 text-black opacity-70" />
-                <h3 className="text-lg font-medium text-black text-center">
-                  You're in Guest Mode
-                </h3>
-                <p className="text-center text-gray-700 px-4 mb-2">
-                  Sign in to get personalized answers based on your visa status, save your conversations, and access your chat history.
-                </p>
-                <div className="flex flex-col w-full gap-3 mt-2">
-                  <Button
-                    className="w-full bg-black hover:bg-gray-800 text-white"
-                    onClick={() => navigate('/login?signup=true')}
-                  >
-                    Sign Up
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full border-gray-300 bg-transparent text-black hover:bg-gray-100"
-                    onClick={() => navigate('/login')}
-                  >
-                    <LogIn className="mr-2 h-4 w-4" />
-                    Log In
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="hidden md:block">
-          {isAuthenticated ? (
-            <ChatSidebar
-              onNewChat={startNewChat}
-              onChatSelect={loadChatHistory}
-            />
-          ) : (
-            <div className="w-72 border-r border-gray-200 bg-white text-black h-full mt-[3rem]">
-              <div className="flex flex-col h-screen p-4">
-                <div className="flex-1 flex flex-col items-center justify-center p-4">
-                  <div className="space-y-4 text-center">
-                    <Bot className="h-16 w-16 mx-auto text-black opacity-60" />
-                    <h3 className="text-xl font-semibold text-black">
-                      Guest Mode
-                    </h3>
-                    <p className="text-gray-700 text-sm max-w-[250px] mx-auto">
-                      Sign in to get personalized response, save your
-                      conversations and access your chat history
-                    </p>
-                  </div>
-                  <div className="pt-4 space-y-3">
-                    <Button
-                      variant="default"
-                      className="w-full bg-black hover:bg-gray-800 text-white font-semibold rounded-md py-6"
-                      onClick={() => navigate('/login?signup=true')}
-                    >
-                      Sign Up
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="w-full border-gray-300 bg-transparent text-black hover:bg-gray-100 rounded-md py-6"
-                      onClick={() => navigate('/login')}
-                    >
-                      <LogIn className="mr-2 h-4 w-4" />
-                      Log in
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="flex-1 flex flex-col">
+      <div className="flex h-screen w-full">
+        <AppSidebar />
+        <div className="flex-1 flex flex-col bg-white text-black">
           <div className="sticky top-0 z-50 bg-white border-b border-gray-200">
             <div className="flex items-center justify-between px-4">
-              <div className="flex items-center gap-2">
-                <div className="md:hidden">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-black hover:bg-gray-100"
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  >
-                    {isMobileMenuOpen ? (
-                      <X className="h-6 w-6" />
-                    ) : (
-                      <Menu className="h-6 w-6" />
-                    )}
-                  </Button>
-                </div>
-                <AppHeader />
-              </div>
+              <AppHeader />
               <div className="flex items-center gap-2">
                 {!isAuthenticated && (
                   <Button
@@ -296,23 +171,6 @@ const Chat = () => {
               </div>
             </div>
           </div>
-
-          {!isAuthenticated && isMobile && (
-            <div className="bg-gray-50 border-y border-gray-200 px-4 py-3 flex items-center justify-between mt-4 shadow-sm">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="h-5 w-5 text-black" />
-                <span className="text-sm font-medium text-black">Your chats are saved in this browser. Sign in for personalized help.</span>
-              </div>
-              <Button 
-                variant="default" 
-                size="sm" 
-                className="bg-black hover:bg-gray-800 text-white font-medium px-3 py-1"
-                onClick={() => navigate('/login')}
-              >
-                Sign in
-              </Button>
-            </div>
-          )}
 
           <div className="flex-1 flex flex-col mt-16 relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
@@ -385,27 +243,11 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <div className="fixed bottom-0 left-0 right-0 md:left-72 bg-white border-t border-gray-200 shadow-lg">
-                  {!isAuthenticated && isMobile && (
-                    <div className="bg-white/80 backdrop-blur-sm p-3 border-t border-gray-200">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-xs text-gray-700">Guest conversations are saved for this browser session</p>
-                        <Button
-                          variant="link"
-                          className="text-black text-xs p-0 h-auto"
-                          onClick={() => navigate('/login')}
-                        >
-                          Sign in
-                        </Button>
-                      </div>
-                    </div>
-                  )}
+                <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg">
                   <ChatInput
                     onSendMessage={handleSendUserMessage}
                     disabled={isLoadingResponse}
                   />
-                  
-                  {isMobile && <MobileNavBar />}
                 </div>
               </>
             )}

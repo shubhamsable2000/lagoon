@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Home,
+  MessageSquare,
   FileText,
   Users,
   Route,
@@ -31,6 +32,11 @@ const navigationItems = [
     title: 'Home',
     url: '/',
     icon: Home
+  },
+  {
+    title: 'Chat',
+    url: '/chat',
+    icon: MessageSquare
   },
   {
     title: 'Immigration News',
