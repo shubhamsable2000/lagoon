@@ -517,7 +517,7 @@ export default function Index() {
                 </div>
               </div>
               <span className="text-xs font-semibold text-black">
-                1.5K+ consultations
+                25K+ questions answered
               </span>
             </div>
 
