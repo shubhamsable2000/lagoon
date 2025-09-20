@@ -149,10 +149,10 @@ const Chat = () => {
 
   return (
     <SidebarProvider>
-      <div className="flex h-screen w-full">
+      <div className="flex h-screen w-full overflow-hidden">
         <AppSidebar />
-        <div className="flex-1 flex flex-col bg-white text-black">
-          <div className="sticky top-0 z-50 bg-white border-b border-gray-200 h-16">
+        <div className="flex-1 flex flex-col bg-white text-black min-h-0">
+          <div className="sticky top-0 z-50 bg-white border-b border-gray-200 h-16 flex-shrink-0">
             <div className="flex items-center justify-between px-4 h-full">
               <AppHeader />
               <div className="flex items-center gap-2">
@@ -172,14 +172,14 @@ const Chat = () => {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)]">
+          <div className="flex-1 flex flex-col relative overflow-hidden">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendUserMessage} />
               ) : (
                 <div
                   ref={messagesContainerRef}
-                  className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-gray-50"
+                  className="flex-1 overflow-y-auto pb-20 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-gray-50"
                 >
                   <div className="max-w-4xl mx-auto pt-4">
                     {messages.map((message, index) => {
@@ -243,10 +243,12 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <ChatInput
-                  onSendMessage={handleSendUserMessage}
-                  disabled={isLoadingResponse}
-                />
+                <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 md:p-4">
+                  <ChatInput
+                    onSendMessage={handleSendUserMessage}
+                    disabled={isLoadingResponse}
+                  />
+                </div>
               </>
             )}
           </div>
