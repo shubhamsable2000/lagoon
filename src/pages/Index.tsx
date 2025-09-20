@@ -467,7 +467,7 @@ export default function Index() {
             </form>
 
             <div className="mb-4">
-              <div className="flex flex-wrap justify-start gap-3">
+              <div className="flex flex-wrap justify-center gap-3">
                 {demoQuestions.map((question, index) => (
                   <span
                     key={index}
