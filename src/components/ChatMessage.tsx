@@ -265,7 +265,7 @@ export const ChatMessage = ({
 
   return (
     <div className="w-full animate-fade-in">
-      <div className={`bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 p-6 ${isWelcomeMessage ? 'mb-0' : 'mb-8'}`}>
+      <div className="bg-gray-50 border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 p-6 mb-8">
         <div className="prose max-w-none text-gray-800 font-normal leading-relaxed">
           {renderMessageWithLinks(message)}
         </div>
