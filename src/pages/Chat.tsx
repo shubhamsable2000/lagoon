@@ -152,8 +152,8 @@ const Chat = () => {
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col bg-white text-black">
-          <div className="sticky top-0 z-50 bg-white border-b border-gray-200">
-            <div className="flex items-center justify-between px-4">
+          <div className="sticky top-0 z-50 bg-white border-b border-gray-200 h-16">
+            <div className="flex items-center justify-between px-4 h-full">
               <AppHeader />
               <div className="flex items-center gap-2">
                 {!isAuthenticated && (
@@ -172,7 +172,7 @@ const Chat = () => {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)]">
+          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)] mt-16">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendUserMessage} />
