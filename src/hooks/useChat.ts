@@ -86,16 +86,7 @@ export const useChat = () => {
       console.log("Retrieved profile:", profile);
       setUserInfo(profile);
       
-      const welcomeMessage = `Hi ${profile.name || 'there'}! 👋 
-
-I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you! 
-
-As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I'll make sure to tailor my advice specifically to your situation. What can I help you with today?${LEGAL_DISCLAIMER}`;
-      
-      setMessages([{
-        text: welcomeMessage,
-        isUser: false
-      }]);
+      setMessages([]);
     } catch (error) {
       console.error("Error checking session:", error);
       setIsGuestMode(true);
@@ -106,18 +97,7 @@ As someone on a ${profile.visa_status} visa from ${profile.country_of_origin}, I
   };
 
   const initGuestMode = () => {
-    const welcomeMessage = `Hi there! 👋 
-
-I'm Donna, your friendly immigration guide! I specialize in making complex immigration matters feel less overwhelming. Whether you need help understanding visa requirements, planning your next steps, or just want to chat about your immigration journey - I'm here for you!
-
-Note: You're currently using guest mode. Your conversations will be saved for this browser session. Sign in to access your chat history from any device and get more personalized assistance.
-
-What can I help you with today?${LEGAL_DISCLAIMER}`;
-    
-    setMessages([{
-      text: welcomeMessage,
-      isUser: false
-    }]);
+    setMessages([]);
   };
 
   const loadChatHistory = async (conversationId: string) => {
