@@ -68,16 +68,16 @@ export const ChatMessage = ({
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         const bulletContent = line.trim().replace(/^[•*-]\s*/, '');
-        return <div key={`line-${lineIndex}`} className="flex my-1 text-gray-700">
-            <span className="mr-2 text-gray-400 mt-0.5 text-sm">•</span>
-            <div className="flex-1 leading-relaxed text-sm md:text-base">
+        return <div key={`line-${lineIndex}`} className="flex my-1 text-gray-700 w-full">
+            <span className="mr-2 text-gray-400 mt-0.5 text-sm flex-shrink-0">•</span>
+            <div className="flex-1 leading-relaxed text-sm md:text-base break-words overflow-wrap-anywhere min-w-0">
               {renderLineParts(bulletContent.split(/\[([^\]]+)\]\(([^)]+)\)/g), lineIndex)}
             </div>
           </div>;
       }
 
       if (line.includes('**')) {
-        return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base">
+        return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base break-words overflow-wrap-anywhere">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
@@ -86,7 +86,7 @@ export const ChatMessage = ({
         return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
 
-      return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base">
+      return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base break-words overflow-wrap-anywhere">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
@@ -117,7 +117,7 @@ export const ChatMessage = ({
         return part;
       } else if (index % 3 === 1) {
         const url = parts[index + 1];
-        return <a key={`link-${lineIndex}-${partPrefix || ''}-${index}`} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline">
+        return <a key={`link-${lineIndex}-${partPrefix || ''}-${index}`} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 underline break-words overflow-wrap-anywhere">
             {part}
           </a>;
       }
