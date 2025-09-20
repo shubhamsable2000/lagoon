@@ -65,9 +65,9 @@ export default function Index() {
   }, []);
 
   const demoQuestions = [
-    'How can I transition from F-1 OPT to an H-1B visa?',
-    'What are the requirements for an O-1 visa?',
-    'Can I work while my green card is pending?',
+    'What are the other visa options for me?',
+    'How to transition to green card quickly?',
+    'What are requirements for O-1 visa?',
   ];
 
   const handleQuestionClick = (question: string) => {
