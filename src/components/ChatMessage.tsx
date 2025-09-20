@@ -256,7 +256,7 @@ export const ChatMessage = ({
 
   if (isUser) {
     return (
-      <div className="w-full animate-fade-in px-[5%]">
+      <div className="w-full animate-fade-in">
         <div className="text-lg md:text-2xl font-normal text-gray-900 leading-relaxed mb-3">
           {message}
         </div>
@@ -266,7 +266,7 @@ export const ChatMessage = ({
   }
 
   return (
-    <div className="w-full animate-fade-in px-[5%]">
+    <div className="w-full animate-fade-in">
       <div className="prose max-w-none leading-relaxed mb-4 text-gray-700">
         {renderMessageWithLinks(message)}
       </div>
