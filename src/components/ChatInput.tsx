@@ -47,9 +47,9 @@ export const ChatInput = ({ onSendMessage, disabled }: ChatInputProps) => {
   return (
     <form 
       onSubmit={handleSubmit}
-      className={`fixed bottom-0 left-0 right-0 md:left-72 bg-white backdrop-blur-lg border-t border-gray-300 z-20 ${isMobile ? 'pb-20' : ''}`}
+      className="relative"
     >
-      <div className="max-w-[100%] mx-auto px-4 py-4">
+      <div className="fixed bottom-0 left-0 right-0 max-w-[100%] mx-auto px-4 py-4 bg-white border-t border-gray-300 z-20">
         <div className="relative flex items-center">
           <textarea
             ref={textareaRef}

@@ -243,12 +243,10 @@ const Chat = () => {
                   onScrollTop={scrollToTop}
                   onScrollBottom={scrollToBottom}
                 />
-                <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg">
-                  <ChatInput
-                    onSendMessage={handleSendUserMessage}
-                    disabled={isLoadingResponse}
-                  />
-                </div>
+                <ChatInput
+                  onSendMessage={handleSendUserMessage}
+                  disabled={isLoadingResponse}
+                />
               </>
             )}
           </div>
