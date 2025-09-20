@@ -76,9 +76,9 @@ export function AppSidebar() {
     >
       {state === 'expanded' && (
         <SidebarHeader className="p-6 bg-gray-50 border-b border-gray-200">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <svg
-              className="w-8 h-8"
+              className="w-6 h-6"
               viewBox="0 0 32 32"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -89,7 +89,7 @@ export function AppSidebar() {
                 strokeWidth="2"
               />
             </svg>
-            <span className="text-2xl font-bold text-black">Lagoon</span>
+            <span className="text-lg font-bold text-black">Lagoon</span>
           </div>
         </SidebarHeader>
       )}
