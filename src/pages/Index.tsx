@@ -402,7 +402,7 @@ export default function Index() {
               className="bg-black text-white hover:bg-gray-800 font-medium shadow-sm"
               onClick={() => setIsTypeformOpen(true)}
             >
-              Talk to Lawyer
+              Talk to Attorney
             </Button>
           </div>
         </div>
