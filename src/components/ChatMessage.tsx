@@ -46,12 +46,12 @@ export const ChatMessage = ({
         const headingText = line.trim().replace(/^#{1,6}\s+/, '');
         
         const headingClasses = {
-          1: "text-2xl font-bold mt-8 mb-6 text-gray-900",
-          2: "text-xl font-bold mt-6 mb-4 text-gray-900",
-          3: "text-lg font-semibold mt-5 mb-3 text-gray-900",
-          4: "text-base font-semibold mt-4 mb-2 text-gray-900",
-          5: "text-sm font-semibold mt-3 mb-2 text-gray-900",
-          6: "text-xs font-semibold mt-2 mb-1 text-gray-900"
+          1: "text-xl md:text-2xl font-bold mt-4 mb-3 text-gray-900",
+          2: "text-lg md:text-xl font-bold mt-3 mb-2 text-gray-900",
+          3: "text-base md:text-lg font-semibold mt-3 mb-2 text-gray-900",
+          4: "text-sm md:text-base font-semibold mt-2 mb-1 text-gray-900",
+          5: "text-sm font-semibold mt-2 mb-1 text-gray-900",
+          6: "text-xs font-semibold mt-1 mb-1 text-gray-900"
         };
         
         const Tag = `h${headingLevel}` as keyof JSX.IntrinsicElements;
@@ -68,25 +68,25 @@ export const ChatMessage = ({
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
         const bulletContent = line.trim().replace(/^[•*-]\s*/, '');
-        return <div key={`line-${lineIndex}`} className="flex my-3 text-gray-700">
-            <span className="mr-3 text-gray-400 mt-1">•</span>
-            <div className="flex-1 leading-relaxed">
+        return <div key={`line-${lineIndex}`} className="flex my-1 text-gray-700">
+            <span className="mr-2 text-gray-400 mt-0.5 text-sm">•</span>
+            <div className="flex-1 leading-relaxed text-sm md:text-base">
               {renderLineParts(bulletContent.split(/\[([^\]]+)\]\(([^)]+)\)/g), lineIndex)}
             </div>
           </div>;
       }
 
       if (line.includes('**')) {
-        return <p key={`line-${lineIndex}`} className="mb-6 text-gray-700 leading-relaxed">
+        return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
 
       if (line.trim() === '') {
-        return <div key={`line-${lineIndex}`} className="h-6"></div>;
+        return <div key={`line-${lineIndex}`} className="h-3"></div>;
       }
 
-      return <p key={`line-${lineIndex}`} className="mb-6 text-gray-700 leading-relaxed">
+      return <p key={`line-${lineIndex}`} className="mb-3 text-gray-700 leading-relaxed text-sm md:text-base">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
@@ -257,30 +257,30 @@ export const ChatMessage = ({
   if (isUser) {
     return (
       <div className="w-full animate-fade-in">
-        <div className="text-2xl font-normal text-gray-900 px-4 md:px-0 leading-relaxed mb-6">
+        <div className="text-lg md:text-2xl font-normal text-gray-900 px-2 md:px-0 leading-relaxed mb-3">
           {message}
         </div>
-        <div className="border-b border-gray-200 my-6"></div>
+        <div className="border-b border-gray-200 my-3"></div>
       </div>
     );
   }
 
   return (
     <div className="w-full animate-fade-in">
-      <div className="prose max-w-none leading-relaxed mb-8 text-gray-700">
+      <div className="prose max-w-none leading-relaxed mb-4 text-gray-700">
         {renderMessageWithLinks(message)}
       </div>
       
       {/* Follow-up Questions */}
       {followUpQuestions && followUpQuestions.length > 0 && onQuestionSelect && (
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <h3 className="font-medium text-gray-900 mb-3">Follow-up Questions</h3>
+        <div className="mt-4 pt-3 border-t border-gray-200">
+          <h3 className="font-medium text-gray-900 mb-2 text-sm">Follow-up Questions</h3>
           <div className="flex flex-col gap-2">
             {followUpQuestions.map((question, index) => (
               <Button
                 key={index}
                 variant="outline"
-                className="text-left justify-start h-auto py-2 px-3 border-gray-300 hover:bg-gray-100 text-gray-700 transition-colors duration-200"
+                className="text-left justify-start h-auto py-2 px-3 border-gray-300 hover:bg-gray-100 text-gray-700 transition-colors duration-200 text-sm"
                 onClick={() => onQuestionSelect(question)}
               >
                 <MessageCircle className="h-4 w-4 mr-2 flex-shrink-0" />
@@ -293,25 +293,25 @@ export const ChatMessage = ({
       
       {/* Sources */}
       {sources && sources.length > 0 && (
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <h3 className="font-medium text-gray-900 mb-3">Sources</h3>
-          <div className="space-y-3">
+        <div className="mt-4 pt-3 border-t border-gray-200">
+          <h3 className="font-medium text-gray-900 mb-2 text-sm">Sources</h3>
+          <div className="space-y-2">
             {sources.map((source, index) => (
               <div
                 key={index}
-                className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors duration-200"
+                className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors duration-200"
               >
-                <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 bg-gray-300 rounded-full flex-shrink-0 mt-1"></div>
+                <div className="flex items-start gap-2">
+                  <div className="w-5 h-5 bg-gray-300 rounded-full flex-shrink-0 mt-1"></div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-gray-900 mb-1 truncate">
+                    <div className="text-xs font-medium text-gray-900 mb-1 truncate">
                       {new URL(source.url).hostname}
                     </div>
                     <a
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-700 underline text-sm font-medium block mb-1"
+                      className="text-blue-600 hover:text-blue-700 underline text-xs font-medium block mb-1"
                     >
                       {source.title}
                     </a>
@@ -328,11 +328,12 @@ export const ChatMessage = ({
       
       {/* Action Buttons */}
       {!isWelcomeMessage && (
-        <div className="mt-6 pt-4 border-t border-gray-200">
+        <div className="mt-4 pt-3 border-t border-gray-200">
           {onGetDetailedAnswer && (
-            <div className="mb-4">
+            <div className="mb-3">
               <Button
                 variant="outline"
+                size="sm"
                 onClick={onGetDetailedAnswer}
                 className="text-gray-700 hover:text-gray-900 border-gray-300 hover:bg-gray-100"
               >
@@ -342,7 +343,7 @@ export const ChatMessage = ({
           )}
 
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -350,7 +351,7 @@ export const ChatMessage = ({
                 className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
               >
                 <Share2 className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Share</span>
+                <span className="hidden sm:inline text-xs">Share</span>
               </Button>
               {onRewrite && (
                 <Button
@@ -360,7 +361,7 @@ export const ChatMessage = ({
                   className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
                 >
                   <RefreshCw className="w-4 h-4 mr-1" />
-                  <span className="hidden sm:inline">Rewrite</span>
+                  <span className="hidden sm:inline text-xs">Rewrite</span>
                 </Button>
               )}
               <Button
@@ -370,10 +371,10 @@ export const ChatMessage = ({
                 className="h-8 px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100"
               >
                 <Copy className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Copy</span>
+                <span className="hidden sm:inline text-xs">Copy</span>
               </Button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -383,7 +384,7 @@ export const ChatMessage = ({
                 }`}
               >
                 <ThumbsUp className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Like</span>
+                <span className="hidden sm:inline text-xs">Like</span>
               </Button>
               <Button
                 variant="ghost"
@@ -394,7 +395,7 @@ export const ChatMessage = ({
                 }`}
               >
                 <ThumbsDown className="w-4 h-4 mr-1" />
-                <span className="hidden sm:inline">Dislike</span>
+                <span className="hidden sm:inline text-xs">Dislike</span>
               </Button>
             </div>
           </div>
