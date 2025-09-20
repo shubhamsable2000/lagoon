@@ -2,12 +2,12 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Home,
-  MessageSquare,
-  BookOpen,
-  Users,
   FileText,
-  Shield,
-  Settings,
+  Users,
+  Route,
+  CreditCard,
+  FileCheck,
+  Vault,
   ChevronLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,29 +33,34 @@ const navigationItems = [
     icon: Home
   },
   {
-    title: 'Chat with Donna',
-    url: '/chat',
-    icon: MessageSquare
-  },
-  {
-    title: 'How It Works',
-    url: '/how-it-works',
-    icon: BookOpen
-  },
-  {
-    title: 'About Us',
-    url: '/about-us',
-    icon: Users
-  },
-  {
     title: 'Immigration News',
     url: '/immigration-news',
     icon: FileText
   },
   {
-    title: 'Privacy Policy',
-    url: '/privacy-policy',
-    icon: Shield
+    title: 'Find Attorneys',
+    url: '/find-attorneys',
+    icon: Users
+  },
+  {
+    title: 'O-1 Visa Pathway',
+    url: '/o1-visa-pathway',
+    icon: Route
+  },
+  {
+    title: 'Green Card Pathway',
+    url: '/green-card-pathway',
+    icon: CreditCard
+  },
+  {
+    title: 'Legal Documents Reviewer',
+    url: '/document-reviewer',
+    icon: FileCheck
+  },
+  {
+    title: 'Vault',
+    url: '/vault',
+    icon: Vault
   }
 ];
 
