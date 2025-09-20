@@ -471,7 +471,8 @@ export default function Index() {
                 {demoQuestions.map((question, index) => (
                   <span
                     key={index}
-                    className="text-xs sm:text-sm text-black/70"
+                    className="text-xs sm:text-sm text-black/70 cursor-pointer hover:text-black/90 transition-colors"
+                    onClick={() => handleQuestionClick(question)}
                   >
                     {question}
                   </span>
