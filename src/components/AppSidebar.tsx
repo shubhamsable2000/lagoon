@@ -75,7 +75,7 @@ export function AppSidebar() {
       } as React.CSSProperties}
     >
       {state === 'expanded' && (
-        <SidebarHeader className="p-6 bg-gray-50 border-b border-gray-200">
+        <SidebarHeader className="p-6 bg-gray-50">
           <div className="flex items-center gap-1 -ml-2">
             <svg
               className="w-6 h-6"
