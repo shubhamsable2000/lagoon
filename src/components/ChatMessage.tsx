@@ -67,25 +67,26 @@ export const ChatMessage = ({
       }
 
       if (line.trim().startsWith('•') || line.trim().startsWith('*') || line.trim().startsWith('-')) {
-        return <div key={`line-${lineIndex}`} className="flex ml-0 my-2 text-gray-700">
-            <span className="mr-3 text-gray-400">•</span>
-            <div className="flex-1">
-              {renderLineParts(parts, lineIndex)}
+        const bulletContent = line.trim().replace(/^[•*-]\s*/, '');
+        return <div key={`line-${lineIndex}`} className="flex my-3 text-gray-700">
+            <span className="mr-3 text-gray-400 mt-1">•</span>
+            <div className="flex-1 leading-relaxed">
+              {renderLineParts(bulletContent.split(/\[([^\]]+)\]\(([^)]+)\)/g), lineIndex)}
             </div>
           </div>;
       }
 
       if (line.includes('**')) {
-        return <p key={`line-${lineIndex}`} className="mb-4 text-gray-700 leading-relaxed">
+        return <p key={`line-${lineIndex}`} className="mb-6 text-gray-700 leading-relaxed">
             {processTextWithBold(line, parts, lineIndex)}
           </p>;
       }
 
       if (line.trim() === '') {
-        return <div key={`line-${lineIndex}`} className="h-4"></div>;
+        return <div key={`line-${lineIndex}`} className="h-6"></div>;
       }
 
-      return <p key={`line-${lineIndex}`} className="mb-4 text-gray-700 leading-relaxed">
+      return <p key={`line-${lineIndex}`} className="mb-6 text-gray-700 leading-relaxed">
           {renderLineParts(parts, lineIndex)}
         </p>;
     });
