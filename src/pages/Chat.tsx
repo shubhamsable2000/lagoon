@@ -182,7 +182,7 @@ const Chat = () => {
                   className="flex-1 overflow-y-auto pb-20 md:pb-24 w-full scroll-smooth bg-gray-50 overflow-x-hidden"
                 >
                   <div className="w-full max-w-4xl mx-auto pt-2 md:pt-4 pr-[5%] md:px-8 lg:px-12 min-w-0">
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 md:p-6">
+                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 md:p-6 max-w-full overflow-hidden">
                       {messages.map((message, index) => {
                         if (!message.isUser && index > 0 && !messages[index-1].isUser) {
                           return null;
