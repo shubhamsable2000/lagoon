@@ -181,7 +181,7 @@ const Chat = () => {
                   ref={messagesContainerRef}
                   className="flex-1 overflow-y-auto pb-20 md:pb-24 w-full scroll-smooth bg-gray-50 overflow-x-hidden"
                 >
-                  <div className="w-full max-w-4xl mx-auto pt-2 md:pt-4 px-[5%] md:px-8 lg:px-12 min-w-0">
+                  <div className="w-full max-w-4xl mx-auto pt-2 md:pt-4 pr-[5%] md:px-8 lg:px-12 min-w-0">
                     {messages.map((message, index) => {
                       if (!message.isUser && index > 0 && !messages[index-1].isUser) {
                         return null;
