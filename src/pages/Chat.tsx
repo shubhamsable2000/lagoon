@@ -182,54 +182,56 @@ const Chat = () => {
                   className="flex-1 overflow-y-auto pb-20 md:pb-24 w-full scroll-smooth bg-gray-50 overflow-x-hidden"
                 >
                   <div className="w-full max-w-4xl mx-auto pt-2 md:pt-4 pr-[5%] md:px-8 lg:px-12 min-w-0">
-                    {messages.map((message, index) => {
-                      if (!message.isUser && index > 0 && !messages[index-1].isUser) {
-                        return null;
-                      }
+                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 md:p-6">
+                      {messages.map((message, index) => {
+                        if (!message.isUser && index > 0 && !messages[index-1].isUser) {
+                          return null;
+                        }
+                        
+                        return (
+                          <ChatMessage
+                            key={`message-${index}`}
+                            message={message.text}
+                            isUser={message.isUser}
+                            messageId={message.id}
+                            onGetDetailedAnswer={
+                              !message.isUser && index !== 0
+                                ? () => handleGetDetailedAnswer(message.text)
+                                : undefined
+                            }
+                            onRewrite={
+                              !message.isUser && index !== 0
+                                ? () => handleRewrite(message.text)
+                                : undefined
+                            }
+                            isWelcomeMessage={index === 0 && !message.isUser && messages.filter(m => !m.isUser).length === 1}
+                            sources={message.sources}
+                            followUpQuestions={!message.isUser ? message.followUpQuestions : undefined}
+                            onQuestionSelect={
+                              !message.isUser && index === messages.length - 1 
+                                ? handleRelatedQuestionSelect 
+                                : undefined
+                            }
+                          />
+                        );
+                      })}
                       
-                      return (
-                        <ChatMessage
-                          key={`message-${index}`}
-                          message={message.text}
-                          isUser={message.isUser}
-                          messageId={message.id}
-                          onGetDetailedAnswer={
-                            !message.isUser && index !== 0
-                              ? () => handleGetDetailedAnswer(message.text)
-                              : undefined
-                          }
-                          onRewrite={
-                            !message.isUser && index !== 0
-                              ? () => handleRewrite(message.text)
-                              : undefined
-                          }
-                          isWelcomeMessage={index === 0 && !message.isUser && messages.filter(m => !m.isUser).length === 1}
-                          sources={message.sources}
-                          followUpQuestions={!message.isUser ? message.followUpQuestions : undefined}
-                          onQuestionSelect={
-                            !message.isUser && index === messages.length - 1 
-                              ? handleRelatedQuestionSelect 
-                              : undefined
-                          }
-                        />
-                      );
-                    })}
-                    
-                    {isLoadingResponse && (
-                      <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 animate-pulse">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <Bot className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-600">
-                            {loadingMessages[loadingMessageIndex]}
-                          </span>
+                      {isLoadingResponse && (
+                        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 animate-pulse">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <Bot className="w-4 h-4 text-gray-600" />
+                            <span className="text-gray-600">
+                              {loadingMessages[loadingMessageIndex]}
+                            </span>
+                          </div>
+                          <div className="flex space-x-2">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                            <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                          </div>
                         </div>
-                        <div className="flex space-x-2">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
-                        </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
