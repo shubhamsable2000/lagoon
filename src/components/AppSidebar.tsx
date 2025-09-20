@@ -97,7 +97,7 @@ export function AppSidebar() {
       <SidebarContent className="bg-gray-50">
         <SidebarGroup className="pt-6">
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-2">
+            <SidebarMenu className="space-y-0">
               {navigationItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
