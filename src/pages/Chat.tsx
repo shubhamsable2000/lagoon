@@ -172,7 +172,7 @@ const Chat = () => {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)] pt-16">
+          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendUserMessage} />

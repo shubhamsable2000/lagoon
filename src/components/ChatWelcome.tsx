@@ -96,8 +96,8 @@ export const ChatWelcome = ({
   ];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto pt-4 bg-white">
-      <div className="text-center mb-10 sm:mb-12 animate-fade-in pt-6 sm:pt-8">
+    <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 max-w-[100vw] mx-auto bg-white">
+      <div className="text-center mb-10 sm:mb-12 animate-fade-in">
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-black mb-6 sm:mb-8 px-4 font-caslon">
           <span className="inline text-5xl font-bold sm:font-bold">I'M DONNA!</span>
         </h1>
