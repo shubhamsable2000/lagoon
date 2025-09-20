@@ -380,7 +380,7 @@ export default function Index() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4 ml-0">
                   <SidebarTrigger className="h-8 w-8 text-black hover:text-gray-700 -ml-2" />
-                  <a href="/" className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2">
+                  <a href="/" className="flex items-center text-2xl font-bold text-black gap-1 sm:gap-2 -ml-1">
                     <svg
                       className="w-6 h-6 sm:w-8 sm:h-8 mr-1 sm:mr-2"
                       viewBox="0 0 32 32"
