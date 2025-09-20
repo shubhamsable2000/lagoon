@@ -443,7 +443,7 @@ export default function Index() {
             <div className="h-px w-24 bg-gradient-to-r from-transparent via-black/30 to-transparent my-4"></div>
           </div>
 
-          <div className="max-w-2xl mx-auto px-4 sm:px-0">
+          <div className="max-w-2xl mx-auto px-4 sm:px-0 -mt-4">
             <form onSubmit={handlePromptSubmit} className="mb-4">
               <div className="relative max-w-2xl">
                 <Input
