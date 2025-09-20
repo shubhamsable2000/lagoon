@@ -66,7 +66,7 @@ export function AttorneyConsultationModal({ open, onOpenChange }: AttorneyConsul
       <DialogContent className="bg-white text-black max-w-md mx-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-black">
-            Schedule Attorney Consultation
+            Schedule Free Attorney Consultation
           </DialogTitle>
         </DialogHeader>
         
