@@ -413,7 +413,7 @@ export default function Index() {
         <div className="absolute inset-0 bg-white"></div>
 
         <div className="container max-w-6xl mx-auto px-4 pt-24 md:pt-40 pb-32 relative z-10">
-          <div className="flex flex-col items-center text-center mb-16">
+          <div className="flex flex-col items-center text-center mb-16 mt-8">
             <div className="inline-block glass-morphism px-4 py-1 rounded-full mb-6">
               <span className="text-black text-sm font-medium flex items-center">
                 <Sparkle className="h-4 w-4 mr-2 text-black" /> Your Immigration
