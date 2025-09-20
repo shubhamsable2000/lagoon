@@ -256,7 +256,7 @@ export const ChatMessage = ({
   if (isUser) {
     return (
       <div className="w-full animate-fade-in">
-        <div className="text-xl font-medium text-gray-900 mb-6 px-4 md:px-0 leading-relaxed">
+        <div className="text-xl font-medium text-gray-900 mb-2 px-4 md:px-0 leading-relaxed">
           {message}
         </div>
       </div>
