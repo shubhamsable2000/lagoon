@@ -259,6 +259,7 @@ export const ChatMessage = ({
         <div className="text-xl font-medium text-gray-900 px-4 md:px-0 leading-relaxed">
           {message}
         </div>
+        <div className="border-b border-gray-200 my-6"></div>
       </div>
     );
   }
