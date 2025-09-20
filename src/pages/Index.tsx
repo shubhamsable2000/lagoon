@@ -471,7 +471,7 @@ export default function Index() {
                 {demoQuestions.map((question, index) => (
                   <span
                     key={index}
-                    className="px-3 py-1 rounded-full text-xs sm:text-sm bg-white/50 text-black/70 backdrop-blur-sm border border-black/10"
+                    className="text-xs sm:text-sm text-black/70"
                   >
                     {question}
                   </span>
