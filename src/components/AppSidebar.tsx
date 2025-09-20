@@ -53,8 +53,8 @@ const navigationItems = [
     icon: CreditCard
   },
   {
-    title: 'Legal Documents Reviewer',
-    url: '/document-reviewer',
+    title: 'Documents Analyzer',
+    url: '/documents-analyzer',
     icon: FileCheck
   },
   {
