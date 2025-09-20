@@ -230,6 +230,13 @@ const Chat = () => {
                         </div>
                       </div>
                     )}
+
+                    {showRelatedQuestions && lastUserQuestion && (
+                      <RelatedQuestions
+                        currentQuestion={lastUserQuestion}
+                        onQuestionSelect={handleRelatedQuestionSelect}
+                      />
+                    )}
                   </div>
                 </div>
               )}
