@@ -172,7 +172,7 @@ const Chat = () => {
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)] mt-16">
+          <div className="flex-1 flex flex-col relative h-[calc(100vh-4rem)]">
             <div className="flex flex-1 overflow-hidden">
               {showWelcome ? (
                 <ChatWelcome onSendMessage={handleSendUserMessage} />
@@ -181,7 +181,7 @@ const Chat = () => {
                   ref={messagesContainerRef}
                   className="flex-1 overflow-y-auto pb-32 md:pb-24 px-4 md:px-8 lg:px-12 w-full scroll-smooth bg-gray-50"
                 >
-                  <div className="max-w-4xl mx-auto">
+                  <div className="max-w-4xl mx-auto pt-4">
                     {messages.map((message, index) => {
                       if (!message.isUser && index > 0 && !messages[index-1].isUser) {
                         return null;
