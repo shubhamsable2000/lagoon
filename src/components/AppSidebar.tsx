@@ -76,7 +76,7 @@ export function AppSidebar() {
     >
       {state === 'expanded' && (
         <SidebarHeader className="p-6 bg-gray-50 border-b border-gray-200">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 -ml-2">
             <svg
               className="w-6 h-6"
               viewBox="0 0 32 32"
