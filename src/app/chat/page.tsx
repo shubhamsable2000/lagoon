@@ -261,15 +261,21 @@ function ChatThread({
     id: currentThreadId || 'default',
     api: "/api/chat",
     initialMessages: [], // Start empty
-    experimental_prepareRequestBody: ({ messages, id }) => {
-      return {
-        messages,
-        id,
+    // Use custom fetch to inject our data into the request body
+    fetch: async (url, options) => {
+      const originalBody = JSON.parse(options?.body as string || '{}');
+      const enhancedBody = {
+        ...originalBody,
         threadId: threadIdRef.current,
         guestId: !isAuthenticatedRef.current ? guestIdRef.current : undefined,
         userId: isAuthenticatedRef.current ? userIdRef.current : undefined,
         title: threadsRef.current.find(t => t.id === threadIdRef.current)?.title,
       };
+      console.log('Enhanced request body:', enhancedBody);
+      return fetch(url, {
+        ...options,
+        body: JSON.stringify(enhancedBody),
+      });
     },
     onFinish: async (message) => {
       // Update thread title if this is the first message
