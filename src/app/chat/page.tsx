@@ -11,11 +11,131 @@ import { Sidebar } from "@/components/chat/sidebar";
 import { cn } from "@/lib/utils";
 import { useThreads } from "@/hooks/useThreads";
 import { X } from "lucide-react";
+import Link from "next/link";
 import {
   SignInButton,
   SignUpButton,
+  SignedIn,
   SignedOut,
+  useUser,
 } from '@clerk/nextjs';
+
+// Guest Sign Up Modal - shown after 2 questions
+function GuestSignUpModal({ 
+  isOpen, 
+  onClose 
+}: { 
+  isOpen: boolean; 
+  onClose: () => void;
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Modal */}
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-8 animate-in zoom-in-95 duration-200">
+        {/* Close button */}
+        <button 
+          onClick={onClose}
+          className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+        >
+          <X className="h-5 w-5 text-gray-500" />
+        </button>
+
+        {/* Logo */}
+        <div className="flex items-center justify-center text-xl font-bold text-black gap-1 mb-6">
+          <svg
+            className="w-10 h-10"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413"
+              stroke="#222222"
+              strokeWidth="2"
+            />
+          </svg>
+        </div>
+
+        {/* Heading */}
+        <h2 className="text-2xl font-bold text-center mb-2" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+          Sign up to unlock the<br />full potential of Lagoon
+        </h2>
+        
+        <p className="text-sm text-gray-500 text-center mb-6">
+          By continuing, you agree to our{' '}
+          <Link href="/privacy" className="text-gray-700 underline hover:text-black">
+            privacy policy
+          </Link>
+          .
+        </p>
+
+        {/* Sign In with Google */}
+        <SignInButton mode="modal">
+          <button className="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 hover:bg-gray-50 font-medium py-3 px-4 rounded-xl mb-3 transition-colors">
+            <svg className="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            Continue with Google
+          </button>
+        </SignInButton>
+
+        {/* Sign In with Apple */}
+        <SignInButton mode="modal">
+          <button className="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 hover:bg-gray-50 font-medium py-3 px-4 rounded-xl mb-4 transition-colors">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+            </svg>
+            Continue with Apple
+          </button>
+        </SignInButton>
+
+        {/* Email input */}
+        <div className="mb-3">
+          <input 
+            type="email" 
+            placeholder="Enter your email"
+            className="w-full border border-gray-300 rounded-xl py-3 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-gray-400"
+          />
+        </div>
+
+        {/* Continue with email button */}
+        <SignUpButton mode="modal">
+          <button className="w-full bg-gray-100 hover:bg-gray-200 text-gray-400 font-medium py-3 px-4 rounded-xl mb-4 transition-colors">
+            Continue with email
+          </button>
+        </SignUpButton>
+
+        {/* SSO link */}
+        <div className="text-center mb-4">
+          <button className="text-sm text-gray-500 hover:text-gray-700 transition-colors">
+            Single sign-on (SSO)
+          </button>
+        </div>
+
+        {/* Close link */}
+        <div className="text-center">
+          <button 
+            onClick={onClose}
+            className="text-sm font-medium text-gray-700 hover:text-black transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Component that handles auto-submitting the initial query using the thread runtime
 function AutoSubmitQuery({ initialQuery, threadId, onSubmitted }: { initialQuery: string | null; threadId: string | null; onSubmitted: () => void }) {
@@ -84,6 +204,7 @@ function ChatThread({
   updateThreadTitle,
   createThread,
   onThreadCreated,
+  onGuestMessageSent,
 }: {
   threadId: string | null;
   initialMessages: Message[];
@@ -96,6 +217,7 @@ function ChatThread({
   updateThreadTitle: (threadId: string, title: string) => void;
   createThread: (title?: string) => Promise<string | null>;
   onThreadCreated: (threadId: string) => void;
+  onGuestMessageSent?: () => void;
 }) {
   // Track the current thread ID (may be created during first message)
   const [currentThreadId, setCurrentThreadId] = useState<string | null>(threadId);
@@ -203,6 +325,7 @@ function ChatThread({
         }}
         isCreatingThreadRef={isCreatingThreadRef}
         threadIdRef={threadIdRef}
+        onGuestMessageSent={onGuestMessageSent}
       />
     </AssistantRuntimeProvider>
   );
@@ -218,11 +341,13 @@ function ThreadWithAutoCreate({
   onThreadCreated,
   isCreatingThreadRef,
   threadIdRef,
+  onGuestMessageSent,
 }: {
   initialQuery: string | null;
   threadId: string | null;
   onQuerySubmitted: () => void;
   createThread: (title?: string) => Promise<string | null>;
+  onGuestMessageSent?: () => void;
   generateTitle: (message: string) => string;
   onThreadCreated: (threadId: string) => void;
   isCreatingThreadRef: React.MutableRefObject<boolean>;
@@ -235,11 +360,13 @@ function ThreadWithAutoCreate({
   const createThreadRef = useRef(createThread);
   const generateTitleRef = useRef(generateTitle);
   const onThreadCreatedRef = useRef(onThreadCreated);
+  const onGuestMessageSentRef = useRef(onGuestMessageSent);
   
   // Keep refs updated
   createThreadRef.current = createThread;
   generateTitleRef.current = generateTitle;
   onThreadCreatedRef.current = onThreadCreated;
+  onGuestMessageSentRef.current = onGuestMessageSent;
 
   // Intercept the append function to create thread first
   // Only re-apply when threadRuntime changes
@@ -298,6 +425,11 @@ function ThreadWithAutoCreate({
         isCreatingThreadRef.current = false;
       }
       
+      // Track guest message for sign-up modal
+      if (onGuestMessageSentRef.current) {
+        onGuestMessageSentRef.current();
+      }
+      
       // Now send the message
       return originalAppend(message);
     };
@@ -339,6 +471,21 @@ function ChatContent() {
     loadMessages,
     updateThreadTitle,
   } = useThreads();
+
+  // Guest sign-up modal state
+  const [showGuestSignUpModal, setShowGuestSignUpModal] = useState(false);
+  const guestMessageCountRef = useRef(0);
+  
+  // Track guest messages and show modal after 2 questions
+  const handleGuestMessageSent = useCallback(() => {
+    if (!isAuthenticated) {
+      guestMessageCountRef.current += 1;
+      // Show modal after 2 messages
+      if (guestMessageCountRef.current >= 2) {
+        setShowGuestSignUpModal(true);
+      }
+    }
+  }, [isAuthenticated]);
 
   // Initialize thread ID from URL or create new one
   const [activeThreadId, setActiveThreadId] = useState<string | null>(threadIdParam);
@@ -494,6 +641,7 @@ function ChatContent() {
           threads={threads}
           onSelectThread={handleSelectThread}
           onDeleteThread={handleDeleteThread}
+          isAuthenticated={isAuthenticated}
         />
 
         {/* Main Content */}
@@ -522,6 +670,7 @@ function ChatContent() {
                 updateThreadTitle={updateThreadTitle}
                 createThread={createThread}
                 onThreadCreated={handleThreadCreated}
+                onGuestMessageSent={handleGuestMessageSent}
               />
             )}
           </main>
@@ -593,6 +742,12 @@ function ChatContent() {
           </div>
         </div>
       </SignedOut>
+
+      {/* Guest Sign Up Modal - shown after 2 questions */}
+      <GuestSignUpModal 
+        isOpen={showGuestSignUpModal} 
+        onClose={() => setShowGuestSignUpModal(false)} 
+      />
     </>
   );
 }
