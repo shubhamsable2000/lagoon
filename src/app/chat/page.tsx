@@ -420,11 +420,20 @@ function ThreadWithAutoCreate({
       setTimeout(() => sentMessagesRef.current.delete(messageKey), 5000);
       
       // If no thread exists, create one first
+      console.log('ThreadWithAutoCreate: checking thread', { 
+        threadIdRef: threadIdRef.current, 
+        isCreating: isCreatingThreadRef.current 
+      });
+      
       if (!threadIdRef.current && !isCreatingThreadRef.current) {
+        console.log('ThreadWithAutoCreate: Creating new thread...');
         isCreatingThreadRef.current = true;
         
         const title = generateTitleRef.current(messageText || 'New conversation');
+        console.log('ThreadWithAutoCreate: Generated title:', title);
+        
         const newThreadId = await createThreadRef.current(title);
+        console.log('ThreadWithAutoCreate: Created thread:', newThreadId);
         
         if (newThreadId) {
           // Update the ref immediately
@@ -434,6 +443,7 @@ function ThreadWithAutoCreate({
           // Use window.history to update URL synchronously
           const newUrl = `/chat?thread=${newThreadId}`;
           window.history.replaceState({}, '', newUrl);
+          console.log('ThreadWithAutoCreate: Updated URL to:', newUrl);
           
           // Notify parent component
           onThreadCreatedRef.current(newThreadId);
@@ -444,6 +454,8 @@ function ThreadWithAutoCreate({
         
         isCreatingThreadRef.current = false;
       }
+      
+      console.log('ThreadWithAutoCreate: Sending message with threadId:', threadIdRef.current);
       
       // Track guest message for sign-up modal
       console.log('About to call onGuestMessageSent, ref exists:', !!onGuestMessageSentRef.current);
