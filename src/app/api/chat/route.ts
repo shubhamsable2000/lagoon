@@ -12,21 +12,26 @@ const perplexity = createOpenAI({
 export async function POST(req: Request) {
   const body = await req.json();
   
-  // Try to extract threadId from custom header first, then Referer
-  const threadIdFromHeader = req.headers.get('X-Thread-Id') || '';
-  const guestIdFromHeader = req.headers.get('X-Guest-Id') || '';
-  const userIdFromHeader = req.headers.get('X-User-Id') || '';
+  // Parse cookies
+  const cookieHeader = req.headers.get('cookie') || '';
+  const cookies: Record<string, string> = {};
+  cookieHeader.split(';').forEach(cookie => {
+    const [key, value] = cookie.trim().split('=');
+    if (key && value) cookies[key] = value;
+  });
   
+  // Extract values from cookies
+  const threadIdFromCookie = cookies['chat_thread_id'] || '';
+  const guestIdFromCookie = cookies['chat_guest_id'] || '';
+  const userIdFromCookie = cookies['chat_user_id'] || '';
+  
+  // Also try Referer header as fallback
   const referer = req.headers.get('referer') || '';
-  console.log('Headers:', { threadIdFromHeader, guestIdFromHeader, userIdFromHeader });
-  console.log('Referer header:', referer);
   const refererUrl = new URL(referer, 'http://localhost');
   const threadIdFromReferer = refererUrl.searchParams.get('thread');
-  console.log('Thread ID from referer:', threadIdFromReferer);
   
-  // Get guestId from cookie if not in body
-  const cookieHeader = req.headers.get('cookie') || '';
-  const guestIdFromCookie = cookieHeader.match(/guestId=([^;]+)/)?.[1];
+  console.log('Cookies:', { threadIdFromCookie, guestIdFromCookie, userIdFromCookie });
+  console.log('Referer:', referer, 'Thread from referer:', threadIdFromReferer);
   
   const { 
     messages: uiMessages, 
@@ -42,10 +47,10 @@ export async function POST(req: Request) {
     title?: string;
   } = body;
 
-  // Use custom headers first, then body values, then fallback to referer/cookie
-  const threadId = threadIdFromHeader || bodyThreadId || threadIdFromReferer || undefined;
-  let guestId = guestIdFromHeader || bodyGuestId || guestIdFromCookie || undefined;
-  let resolvedUserId = userIdFromHeader || userId;
+  // Use cookies first, then body values, then fallback to referer
+  const threadId = threadIdFromCookie || bodyThreadId || threadIdFromReferer || undefined;
+  let guestId = guestIdFromCookie || bodyGuestId || undefined;
+  let resolvedUserId = userIdFromCookie || userId;
 
   // If we have a threadId but missing identity info, try to get it from the conversation
   if (threadId && (!guestId || !resolvedUserId)) {

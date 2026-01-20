@@ -257,28 +257,20 @@ function ChatThread({
     return truncated.length < cleaned.length ? `${truncated}...` : truncated;
   }, []);
 
+  // Set cookies for chat context (cookies are automatically sent with requests)
+  useEffect(() => {
+    // Set cookies that will be sent with chat API requests
+    if (typeof document !== 'undefined') {
+      document.cookie = `chat_thread_id=${threadIdRef.current || ''}; path=/; SameSite=Lax`;
+      document.cookie = `chat_guest_id=${!isAuthenticatedRef.current ? (guestIdRef.current || '') : ''}; path=/; SameSite=Lax`;
+      document.cookie = `chat_user_id=${isAuthenticatedRef.current ? (userIdRef.current || '') : ''}; path=/; SameSite=Lax`;
+    }
+  }, [currentThreadId, guestId, userId, isAuthenticated]);
+
   const chat = useChat({
     id: currentThreadId || 'default',
     api: "/api/chat",
     initialMessages: [], // Start empty
-    // Use custom fetch to inject our data via headers (body injection doesn't work with AI SDK)
-    fetch: async (url, options) => {
-      const headers = new Headers(options?.headers);
-      headers.set('X-Thread-Id', threadIdRef.current || '');
-      headers.set('X-Guest-Id', !isAuthenticatedRef.current ? (guestIdRef.current || '') : '');
-      headers.set('X-User-Id', isAuthenticatedRef.current ? (userIdRef.current || '') : '');
-      
-      console.log('Custom fetch called with headers:', {
-        threadId: threadIdRef.current,
-        guestId: guestIdRef.current,
-        userId: userIdRef.current,
-      });
-      
-      return fetch(url, {
-        ...options,
-        headers,
-      });
-    },
     onFinish: async (message) => {
       // Update thread title if this is the first message
       // Use threadIdRef.current since currentThreadId might not be updated yet
