@@ -205,6 +205,7 @@ function ChatThread({
   createThread,
   onThreadCreated,
   onGuestMessageSent,
+  onShowSignUpModal,
 }: {
   threadId: string | null;
   initialMessages: Message[];
@@ -218,6 +219,7 @@ function ChatThread({
   createThread: (title?: string) => Promise<string | null>;
   onThreadCreated: (threadId: string) => void;
   onGuestMessageSent?: () => void;
+  onShowSignUpModal?: () => void;
 }) {
   // Track the current thread ID (may be created during first message)
   const [currentThreadId, setCurrentThreadId] = useState<string | null>(threadId);
@@ -230,6 +232,7 @@ function ChatThread({
   const isAuthenticatedRef = useRef(isAuthenticated);
   const threadsRef = useRef(threads);
   const isCreatingThreadRef = useRef(false);
+  const onShowSignUpModalRef = useRef(onShowSignUpModal);
 
   // Keep refs updated synchronously
   threadIdRef.current = currentThreadId;
@@ -237,6 +240,7 @@ function ChatThread({
   userIdRef.current = userId;
   isAuthenticatedRef.current = isAuthenticated;
   threadsRef.current = threads;
+  onShowSignUpModalRef.current = onShowSignUpModal;
 
   // Update currentThreadId when threadId prop changes
   useEffect(() => {
@@ -272,6 +276,16 @@ function ChatThread({
       // Use threadIdRef.current since currentThreadId might not be updated yet
       const activeThread = threadIdRef.current || currentThreadId;
       console.log('onFinish called:', { activeThread, messagesCount: chat.messages.length });
+      
+      // Count user messages and show sign-up modal for guests after 2 messages
+      if (!isAuthenticatedRef.current && onShowSignUpModalRef.current) {
+        const userMessageCount = chat.messages.filter(m => m.role === 'user').length;
+        console.log('Guest user message count:', userMessageCount);
+        if (userMessageCount >= 2) {
+          console.log('Showing sign-up modal for guest');
+          onShowSignUpModalRef.current();
+        }
+      }
       
       // Update title for new threads (first 2 messages = user + assistant)
       if (activeThread && chat.messages.length <= 2) {
@@ -426,7 +440,9 @@ function ThreadWithAutoCreate({
       }
       
       // Track guest message for sign-up modal
+      console.log('About to call onGuestMessageSent, ref exists:', !!onGuestMessageSentRef.current);
       if (onGuestMessageSentRef.current) {
+        console.log('Calling onGuestMessageSent callback');
         onGuestMessageSentRef.current();
       }
       
@@ -673,6 +689,7 @@ function ChatContent() {
                 createThread={createThread}
                 onThreadCreated={handleThreadCreated}
                 onGuestMessageSent={handleGuestMessageSent}
+                onShowSignUpModal={() => setShowGuestSignUpModal(true)}
               />
             )}
           </main>
