@@ -40,6 +40,7 @@ interface SidebarProps {
   threads?: Thread[];
   onSelectThread?: (threadId: string) => void;
   onDeleteThread?: (threadId: string) => void;
+  isAuthenticated?: boolean;
 }
 
 // Group threads by date
@@ -551,6 +552,7 @@ function MobileSidebar({
   currentThreadId,
   onSelectThread,
   onDeleteThread,
+  isAuthenticated,
 }: Omit<SidebarProps, 'isOpen' | 'onToggle'>) {
   const [open, setOpen] = useState(false);
 
@@ -561,80 +563,87 @@ function MobileSidebar({
           <Menu className="h-5 w-5 text-gray-600" />
         </button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[300px] p-0 flex flex-col bg-gradient-to-b from-gray-50 to-gray-100/50">
-        {/* Mobile Header */}
-        <div className="p-4 border-b border-gray-100">
-          <Link href="/" className="flex items-center gap-2">
-            <svg
-              className="w-7 h-7"
-              viewBox="0 0 32 32"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413"
-                stroke="#222222"
-                strokeWidth="2"
-              />
-            </svg>
-            <span className="text-xl font-bold text-black">Lagoon</span>
-          </Link>
-        </div>
-
-        {/* New Chat Button */}
-        <div className="px-3 py-4">
-          <Button
-            onClick={() => {
-              onNewChat();
-              setOpen(false);
-            }}
-            className="w-full justify-start gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium h-10 rounded-xl border-0 shadow-none transition-all"
-            variant="ghost"
-          >
-            <Plus className="h-4 w-4" />
-            New chat
-          </Button>
-        </div>
-
-        {/* Divider */}
-        <div className="h-px bg-gray-100 mx-3" />
-
-        {/* History Section */}
-        <div className="px-3 py-2">
-          <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">History</span>
-        </div>
-
-        {/* Thread List */}
-        <div className="flex-1 overflow-y-auto px-2">
-          {threads && threads.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 px-4">
-              <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                <MessageSquare className="h-5 w-5 text-gray-400" />
-              </div>
-              <p className="text-sm text-gray-500 text-center">No conversations yet</p>
+      <SheetContent side="left" className="w-[300px] p-0 flex flex-col bg-white">
+        {/* Show sign-in prompt for guests */}
+        {!isAuthenticated ? (
+          <GuestSignInPrompt onClose={() => setOpen(false)} />
+        ) : (
+          <>
+            {/* Mobile Header */}
+            <div className="p-4 border-b border-gray-100">
+              <Link href="/" className="flex items-center gap-2">
+                <svg
+                  className="w-7 h-7"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M28 14C28 19.5228 23.5228 24 18 24C15.9653 24 14.0666 23.4223 12.4453 22.4167C12.9422 21.5144 13.2 20.4943 13.2 19.4167C13.2 16.0068 10.6932 13.2 7.2 13.2C6.42157 13.2 5.6757 13.3478 4.9866 13.6204C5.8544 8.95839 9.7393 5.33334 14.4 5.33334C20.6976 5.33334 25.8 10.4358 25.8 16.7333C25.8 19.5391 24.7424 22.1073 23.0125 24.0979C23.8376 23.5442 24.5736 22.8703 25.1919 22.0979C26.9436 20.1219 28 17.4977 28 14.6C28 8.08174 22.9183 3 16.4 3C10.6026 3 5.92447 6.78178 4.79588 11.9621C3.03605 13.208 1.9 15.2255 1.9 17.5C1.9 21.0899 4.56729 24 7.9 24C8.7 24 9.46593 23.856 10.1683 23.5927C11.9657 26.8794 15.7532 29 20 29C25.5228 29 30 24.5228 30 19C30 16.6132 29.1484 14.4271 27.7413 12.7413"
+                    stroke="#222222"
+                    strokeWidth="2"
+                  />
+                </svg>
+                <span className="text-xl font-bold text-black">Lagoon</span>
+              </Link>
             </div>
-          ) : (
-            <div className="space-y-1">
-              {threads?.map((thread) => (
-                <ThreadItem
-                  key={thread.id}
-                  thread={thread}
-                  isActive={thread.id === currentThreadId}
-                  onSelect={() => {
-                    onSelectThread?.(thread.id);
-                    setOpen(false);
-                  }}
-                  onDelete={() => onDeleteThread?.(thread.id)}
-                />
-              ))}
-        </div>
-      )}
-    </div>
 
-        {/* Footer */}
-        <div className="p-3 border-t border-gray-100">
-          <span className="text-xs text-gray-400">© 2025 Lagoon</span>
-        </div>
+            {/* New Chat Button */}
+            <div className="px-3 py-4">
+              <Button
+                onClick={() => {
+                  onNewChat();
+                  setOpen(false);
+                }}
+                className="w-full justify-start gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium h-10 rounded-xl border-0 shadow-none transition-all"
+                variant="ghost"
+              >
+                <Plus className="h-4 w-4" />
+                New chat
+              </Button>
+            </div>
+
+            {/* Divider */}
+            <div className="h-px bg-gray-100 mx-3" />
+
+            {/* History Section */}
+            <div className="px-3 py-2">
+              <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">History</span>
+            </div>
+
+            {/* Thread List */}
+            <div className="flex-1 overflow-y-auto px-2">
+              {threads && threads.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 px-4">
+                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+                    <MessageSquare className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <p className="text-sm text-gray-500 text-center">No conversations yet</p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {threads?.map((thread) => (
+                    <ThreadItem
+                      key={thread.id}
+                      thread={thread}
+                      isActive={thread.id === currentThreadId}
+                      onSelect={() => {
+                        onSelectThread?.(thread.id);
+                        setOpen(false);
+                      }}
+                      onDelete={() => onDeleteThread?.(thread.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-3 border-t border-gray-100">
+              <span className="text-xs text-gray-400">© 2025 Lagoon</span>
+            </div>
+          </>
+        )}
       </SheetContent>
     </Sheet>
   );
@@ -648,6 +657,7 @@ export function Sidebar({
   threads,
   onSelectThread,
   onDeleteThread,
+  isAuthenticated,
 }: SidebarProps) {
   return (
     <>
@@ -669,6 +679,7 @@ export function Sidebar({
         currentThreadId={currentThreadId}
         onSelectThread={onSelectThread}
         onDeleteThread={onDeleteThread}
+        isAuthenticated={isAuthenticated}
       />
     </>
   );

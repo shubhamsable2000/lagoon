@@ -480,8 +480,10 @@ function ChatContent() {
   const handleGuestMessageSent = useCallback(() => {
     if (!isAuthenticated) {
       guestMessageCountRef.current += 1;
+      console.log('Guest message sent, count:', guestMessageCountRef.current);
       // Show modal after 2 messages
       if (guestMessageCountRef.current >= 2) {
+        console.log('Showing guest sign-up modal');
         setShowGuestSignUpModal(true);
       }
     }
