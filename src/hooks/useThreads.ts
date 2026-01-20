@@ -28,24 +28,26 @@ function getGuestId(): string {
   return guestId;
 }
 
+// Initialize guest ID immediately (not in useEffect) to ensure it's available on first render
+function getInitialGuestId(): string {
+  if (typeof window === 'undefined') return '';
+  return getGuestId();
+}
+
 export function useThreads() {
   const { user, isLoaded: isUserLoaded } = useUser();
   const [threads, setThreads] = useState<Thread[]>([]);
   const [currentThreadId, setCurrentThreadId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [guestId, setGuestId] = useState<string>('');
+  
+  // Initialize guest ID synchronously to ensure it's available on first render
+  // This is safe because getGuestId() handles SSR by returning ''
+  const [guestId] = useState<string>(() => getInitialGuestId());
 
   // Determine the user identifier - Clerk user ID if authenticated, guest ID otherwise
   const userId = user?.id || null;
   const effectiveId = userId || guestId;
   const isAuthenticated = !!userId;
-
-  // Initialize guest ID on client side (only needed for anonymous users)
-  useEffect(() => {
-    if (!userId) {
-      setGuestId(getGuestId());
-    }
-  }, [userId]);
 
   // Fetch threads on mount or when user changes
   useEffect(() => {
