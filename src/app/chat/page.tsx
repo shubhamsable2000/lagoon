@@ -261,20 +261,22 @@ function ChatThread({
     id: currentThreadId || 'default',
     api: "/api/chat",
     initialMessages: [], // Start empty
-    // Use custom fetch to inject our data into the request body
+    // Use custom fetch to inject our data via headers (body injection doesn't work with AI SDK)
     fetch: async (url, options) => {
-      const originalBody = JSON.parse(options?.body as string || '{}');
-      const enhancedBody = {
-        ...originalBody,
+      const headers = new Headers(options?.headers);
+      headers.set('X-Thread-Id', threadIdRef.current || '');
+      headers.set('X-Guest-Id', !isAuthenticatedRef.current ? (guestIdRef.current || '') : '');
+      headers.set('X-User-Id', isAuthenticatedRef.current ? (userIdRef.current || '') : '');
+      
+      console.log('Custom fetch called with headers:', {
         threadId: threadIdRef.current,
-        guestId: !isAuthenticatedRef.current ? guestIdRef.current : undefined,
-        userId: isAuthenticatedRef.current ? userIdRef.current : undefined,
-        title: threadsRef.current.find(t => t.id === threadIdRef.current)?.title,
-      };
-      console.log('Enhanced request body:', enhancedBody);
+        guestId: guestIdRef.current,
+        userId: userIdRef.current,
+      });
+      
       return fetch(url, {
         ...options,
-        body: JSON.stringify(enhancedBody),
+        headers,
       });
     },
     onFinish: async (message) => {

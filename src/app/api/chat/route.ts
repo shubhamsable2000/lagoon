@@ -12,8 +12,13 @@ const perplexity = createOpenAI({
 export async function POST(req: Request) {
   const body = await req.json();
   
-  // Try to extract threadId from Referer header if not in body
+  // Try to extract threadId from custom header first, then Referer
+  const threadIdFromHeader = req.headers.get('X-Thread-Id') || '';
+  const guestIdFromHeader = req.headers.get('X-Guest-Id') || '';
+  const userIdFromHeader = req.headers.get('X-User-Id') || '';
+  
   const referer = req.headers.get('referer') || '';
+  console.log('Headers:', { threadIdFromHeader, guestIdFromHeader, userIdFromHeader });
   console.log('Referer header:', referer);
   const refererUrl = new URL(referer, 'http://localhost');
   const threadIdFromReferer = refererUrl.searchParams.get('thread');
@@ -37,10 +42,10 @@ export async function POST(req: Request) {
     title?: string;
   } = body;
 
-  // Use body values first, then fallback to header/cookie values
-  const threadId = bodyThreadId || threadIdFromReferer || undefined;
-  let guestId = bodyGuestId || guestIdFromCookie || undefined;
-  let resolvedUserId = userId;
+  // Use custom headers first, then body values, then fallback to referer/cookie
+  const threadId = threadIdFromHeader || bodyThreadId || threadIdFromReferer || undefined;
+  let guestId = guestIdFromHeader || bodyGuestId || guestIdFromCookie || undefined;
+  let resolvedUserId = userIdFromHeader || userId;
 
   // If we have a threadId but missing identity info, try to get it from the conversation
   if (threadId && (!guestId || !resolvedUserId)) {
