@@ -6,7 +6,6 @@ import { createAdminClient } from '@/lib/supabase/server';
 const perplexity = createOpenAI({
   apiKey: process.env.PERPLEXITY_API_KEY ?? '',
   baseURL: 'https://api.perplexity.ai',
-  compatibility: 'compatible',
 });
 
 export async function POST(req: Request) {
@@ -163,7 +162,6 @@ Keep step labels under 50 characters. Only use plans when actually helpful.`;
     system: systemPrompt,
     messages,
     temperature: 0.2,
-    maxTokens: 2000,
     onFinish: async ({ text }) => {
       if (threadId && text) {
         const supabase = createAdminClient();

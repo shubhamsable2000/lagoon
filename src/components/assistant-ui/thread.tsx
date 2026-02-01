@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, type FC } from "react";
+import type { JSX } from "react";
 import { Plan, type TodoItem, type TodoStatus } from "@/components/tool-ui/plan";
 
 // Get the useSmooth hook from internal API for typing effect

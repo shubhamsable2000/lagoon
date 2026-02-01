@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense, useRef, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useChat, type Message } from "@ai-sdk/react";
+import { useChat, type UIMessage } from "@ai-sdk/react";
 import { useAISDKRuntime } from "@assistant-ui/react-ai-sdk";
 import { AssistantRuntimeProvider, useThreadRuntime } from "@assistant-ui/react";
 import { Thread } from "@/components/assistant-ui/thread";
@@ -211,7 +211,7 @@ function ChatThread({
   onShowSignUpModal,
 }: {
   threadId: string | null;
-  initialMessages: Message[];
+  initialMessages: UIMessage[];
   initialQuery: string | null;
   onQuerySubmitted: () => void;
   guestId: string;
@@ -270,10 +270,9 @@ function ChatThread({
     }
   }, [currentThreadId, guestId, userId, isAuthenticated]);
 
-  const chat = useChat({
+  const chat = useChat<UIMessage>({
     id: currentThreadId || 'default',
-    api: "/api/chat",
-    initialMessages: [], // Start empty
+    messages: [], // Start empty
     onFinish: async (message) => {
       // Update thread title if this is the first message
       // Use threadIdRef.current since currentThreadId might not be updated yet
@@ -294,15 +293,10 @@ function ChatThread({
       if (activeThread && chat.messages.length <= 2) {
         const firstUserMessage = chat.messages.find(m => m.role === 'user');
         if (firstUserMessage) {
-          let messageContent = '';
-          if (typeof firstUserMessage.content === 'string') {
-            messageContent = firstUserMessage.content;
-          } else if (Array.isArray(firstUserMessage.content)) {
-            messageContent = firstUserMessage.content
-              .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-              .map(p => p.text)
-              .join('');
-          }
+          const messageContent = firstUserMessage.parts
+            .filter((part): part is { type: 'text'; text: string } => part.type === 'text')
+            .map(part => part.text)
+            .join('');
           
           if (messageContent) {
             const title = generateTitle(messageContent);
@@ -393,13 +387,18 @@ function ThreadWithAutoCreate({
     threadRuntime.append = async (message) => {
       // Extract message text for deduplication
       let messageText = '';
-      if (Array.isArray(message.content)) {
-        messageText = message.content
-          .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
-          .map(p => p.text)
-          .join('');
-      } else if (typeof message.content === 'string') {
-        messageText = message.content;
+      if (typeof message === 'string') {
+        messageText = message;
+      } else {
+        const { content } = message;
+        if (Array.isArray(content)) {
+          messageText = content
+            .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+            .map(p => p.text)
+            .join('');
+        } else if (typeof content === 'string') {
+          messageText = content;
+        }
       }
       
       // Create a unique key for this message (thread + content)
@@ -548,7 +547,7 @@ function ChatContent() {
 
   // Initialize thread ID from URL or create new one
   const [activeThreadId, setActiveThreadId] = useState<string | null>(threadIdParam);
-  const [initialMessages, setInitialMessages] = useState<Message[]>([]);
+  const [initialMessages, setInitialMessages] = useState<UIMessage[]>([]);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [messagesVersion, setMessagesVersion] = useState(0);
 
@@ -580,7 +579,7 @@ function ChatContent() {
         setMessagesLoaded(false); // Reset loaded state
         const messages = await loadMessages(activeThreadId);
         // Convert to the UIMessage format expected by useChat (with parts array)
-        const chatMessages: Message[] = messages.map((m) => ({
+        const chatMessages: UIMessage[] = messages.map((m) => ({
           id: m.id,
           role: m.role as 'user' | 'assistant',
           // UIMessage expects 'parts' array, not 'content' string
