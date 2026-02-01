@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useThreads } from "@/hooks/useThreads";
 import { X } from "lucide-react";
 import Link from "next/link";
+import { FullStory, init, isInitialized } from "@fullstory/browser";
 import {
   SignInButton,
   SignUpButton,
@@ -19,6 +20,8 @@ import {
   SignedOut,
   useUser,
 } from '@clerk/nextjs';
+
+const FULLSTORY_ORG_ID = process.env.NEXT_PUBLIC_FULLSTORY_ORG_ID;
 
 // Guest Sign Up Modal - shown after 2 questions
 function GuestSignUpModal({ 
@@ -481,6 +484,7 @@ function ThreadWithAutoCreate({
 }
 
 function ChatContent() {
+  const { user, isLoaded } = useUser();
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialQuery = searchParams.get("q");
@@ -499,6 +503,31 @@ function ChatContent() {
     loadMessages,
     updateThreadTitle,
   } = useThreads();
+
+  useEffect(() => {
+    if (!FULLSTORY_ORG_ID) return;
+    if (!isInitialized()) {
+      init({ orgId: FULLSTORY_ORG_ID });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!FULLSTORY_ORG_ID || !isLoaded) return;
+    const uid = userId || guestId;
+    if (!uid) return;
+
+    const properties: Record<string, unknown> = {
+      isGuest: !userId && !!guestId,
+    };
+    if (user?.fullName) properties.displayName = user.fullName;
+    const email = user?.primaryEmailAddress?.emailAddress;
+    if (email) properties.email = email;
+
+    FullStory("setIdentity", {
+      uid,
+      properties,
+    });
+  }, [userId, guestId, user, isLoaded]);
 
   // Guest sign-up modal state
   const [showGuestSignUpModal, setShowGuestSignUpModal] = useState(false);
