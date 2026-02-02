@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ClerkProvider } from '@clerk/nextjs';
 import Script from "next/script";
 import "./globals.css";
+import { OnboardingGate } from "@/components/onboarding/onboarding-gate";
 
 export const metadata: Metadata = {
   title: "Donna Law - Your AI Immigration Assistant | Visa Help & Immigration Guidance",
@@ -31,6 +32,7 @@ export default function RootLayout({
           </Script>
         </head>
         <body className="antialiased">
+          <OnboardingGate />
           {children}
         </body>
       </html>

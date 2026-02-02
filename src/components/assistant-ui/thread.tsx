@@ -27,9 +27,9 @@ const { useSmooth } = INTERNAL;
 
 export function Thread() {
   return (
-    <ThreadPrimitive.Root className="flex h-full flex-col bg-white">
+    <ThreadPrimitive.Root className="flex h-full min-h-screen flex-col bg-white">
       <ThreadPrimitive.Viewport className="flex-1 overflow-y-auto scroll-smooth">
-        <div className="mx-auto max-w-3xl px-4 pt-8 pb-32">
+        <div className="mx-auto w-full max-w-3xl px-3 pt-3 pb-24 sm:px-6 sm:pt-8 sm:pb-32">
           <ThreadPrimitive.Empty>
             <ThreadEmpty />
           </ThreadPrimitive.Empty>
@@ -74,12 +74,12 @@ const ThreadEmpty: FC = () => {
 
 const ThreadComposer: FC = () => {
   return (
-    <div className="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-2 sm:p-4">
-      <div className="mx-auto max-w-3xl">
-        <ComposerPrimitive.Root className="relative flex items-center rounded-xl border border-gray-200 bg-gray-50 focus-within:border-gray-300 focus-within:bg-white transition-all shadow-sm">
+    <div className="sticky bottom-0 left-0 right-0 bg-gradient-to-t from-white via-white/95 to-transparent pt-3 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto w-full max-w-3xl px-2 sm:px-4">
+        <ComposerPrimitive.Root className="relative flex items-center rounded-2xl border border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/70 focus-within:border-gray-300 transition-all shadow-lg">
           <ComposerPrimitive.Input
             placeholder="Ask Donna..."
-            className="flex h-10 sm:h-11 w-full bg-transparent px-3 sm:px-4 py-2 pr-20 sm:pr-24 text-sm text-black placeholder:text-gray-400 focus:outline-none rounded-xl resize-none"
+            className="flex min-h-[56px] w-full bg-transparent px-4 sm:px-4 py-3 pr-20 sm:pr-24 text-base sm:text-sm text-black placeholder:text-gray-400 focus:outline-none rounded-xl resize-none"
             autoFocus
           />
           <ComposerPrimitive.Send asChild>
@@ -100,11 +100,8 @@ const ThreadComposer: FC = () => {
 
 const ThreadUserMessage: FC = () => {
   return (
-    <MessagePrimitive.Root className="py-6">
+    <MessagePrimitive.Root className="py-4 sm:py-6">
       <div className="flex items-start gap-4">
-        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-          <User className="w-4 h-4 text-gray-600" />
-        </div>
         <div className="flex-1 min-w-0 pt-1">
           <p className="text-sm font-semibold text-gray-900 mb-1">You</p>
           <div className="text-base text-gray-800 leading-relaxed">
@@ -129,11 +126,8 @@ const ThreadAssistantMessage: FC = () => {
   };
 
   return (
-    <MessagePrimitive.Root className="py-6">
+    <MessagePrimitive.Root className="py-4 sm:py-6">
       <div className="flex items-start gap-4">
-        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-black flex items-center justify-center">
-          <Sparkles className="w-4 h-4 text-white" />
-        </div>
         <div className="flex-1 min-w-0 pt-1">
           <p className="text-sm font-semibold text-gray-900 mb-2">Donna</p>
           
@@ -152,7 +146,7 @@ const ThreadAssistantMessage: FC = () => {
             </div>
 
             {/* Action buttons - only show when there's content */}
-            <ActionBarPrimitive.Root className="mt-3 flex items-center gap-1">
+            <ActionBarPrimitive.Root className="mt-3 hidden items-center gap-1 sm:flex">
               <ActionBarPrimitive.Copy asChild>
                 <button
                   className="p-1.5 hover:bg-gray-100 rounded-md transition-colors"

@@ -23,6 +23,12 @@ export async function POST(req: Request) {
   const threadIdFromCookie = cookies['chat_thread_id'] || '';
   const guestIdFromCookie = cookies['chat_guest_id'] || '';
   const userIdFromCookie = cookies['chat_user_id'] || '';
+  const onboardingCountryCookie = cookies['onboarding_country']
+    ? decodeURIComponent(cookies['onboarding_country'])
+    : '';
+  const onboardingStatusCookie = cookies['onboarding_status']
+    ? decodeURIComponent(cookies['onboarding_status'])
+    : '';
   
   // Also try Referer header as fallback
   const referer = req.headers.get('referer') || '';
@@ -81,6 +87,30 @@ export async function POST(req: Request) {
   
   const messages = await convertToModelMessages(uiMessages);
 
+  let onboardingCountry = onboardingCountryCookie;
+  let onboardingStatus = onboardingStatusCookie;
+
+  if (resolvedUserId) {
+    const supabase = createAdminClient();
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('country_of_origin, visa_status')
+      .eq('id', resolvedUserId)
+      .single();
+
+    if (profile) {
+      onboardingCountry = profile.country_of_origin || onboardingCountry;
+      onboardingStatus = profile.visa_status || onboardingStatus;
+    }
+  }
+
+  const userContext = [
+    onboardingCountry ? `- Country of citizenship: ${onboardingCountry}` : '',
+    onboardingStatus ? `- Current U.S. immigration status: ${onboardingStatus}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
   const systemPrompt = `You are Donna, a friendly immigration assistant for US immigration law.
 
 RESPONSE STYLE - BE CONCISE:
@@ -111,7 +141,10 @@ When explaining step-by-step processes with 3+ steps, use this format:
 <step id="2" status="pending" description="Optional details">Another step</step>
 </plan>
 
-Keep step labels under 50 characters. Only use plans when actually helpful.`;
+Keep step labels under 50 characters. Only use plans when actually helpful.
+
+USER CONTEXT (use to tailor answers when relevant):
+${userContext || '- Not provided'}`;
 
   // Determine if this is a guest or authenticated user
   const isGuest = !resolvedUserId;

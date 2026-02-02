@@ -7,6 +7,12 @@
   --foreground: #000000;
 }
 
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html.no-scroll,
 html.no-scroll body {
   overflow: hidden;
